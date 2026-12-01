@@ -230,6 +230,17 @@ refusal cases (`slash-commands-§2`) joined the schema-seam refusals in
 (`debug-logging-§15`), each landing ungated in a revealed console with one chat pointer, a refusal
 staying in chat, and the stub streaming to chat.
 
+### The kit's own suites
+
+The vendored kit is revision 68 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.124.0).
+Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
+`test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
+two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision
+68 (`toc-file-§5`): every `core\`, `modules\` or `settings\` path a comment line of
+`MultiMeters.toc` names must resolve to a tracked file, so a LOAD-BEARING note that names a file
+after a rename or a peel goes red rather than misleading the next reader. It needs no consumer facts;
+the root is `.`.
+
 ## What the mock models, and what it admits it cannot
 
 **The two skin gates (kit revision 50, `skinning-§1`).** `test_skin_values` and `test_skin_switch` are kit suites declared by the pair; `tests/skin_facts.lua` is their facts, not a suite. Its rows are the typed values no token reaches, each with a cause id, and a stale row fails. Its surfaces are what this addon paints: a new painted surface goes in the list, or nothing tests it. Since kit revision 58 (LibKa0s v1.108.0) each family a surface draws (texture, color, font, shadow) has to move on its own, and a row may name a kit category (`not a color`, `unreachable default`) in place of a cause. A data fill is declared `expect = "texture"`, the name cell's clear bar `clear = true`. The kit compares a surface's families across every object it walks, so a fill whose color is the point is declared on a second row whose stat bar answers no regions (`soloCell`): the bar's gloss region would otherwise move the color family for it.
