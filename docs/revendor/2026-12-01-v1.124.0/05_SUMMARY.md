@@ -24,3 +24,19 @@ bundle, and extends this summary with what it adopts.
 - **Dead stub mirrors:** none.
 - **Gate:** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 201 files; `ka0s-bounded lua
   tests/run.lua` 2700 passed, 0 failed, 1 skipped (2701 total); no file over the 1500-line cap.
+
+## M2: adoptions (RV124A-MM)
+
+Candidates in `02_CANDIDATES.md`, rulings in `03_DECISIONS.md`, the item in `04_EXECUTION_PLAN.md`.
+
+- **Adopted, `showlines-glyph`:** the Columns page's show/hide glyph tooltip (`settings/ColumnBlocks.lua`) now
+  goes through LibKa0s-Tooltip-1.0 minor 2: `ShowLines(glyph, nil, { one line in NS.SkinPanelColor("gtip.value") },
+  "body")` on enter and `HideFor(GameTooltip, glyph)` on leave. The hand-written Own / PlaceBeside / attach-above
+  wrapper is retired; a degraded path without minor 2 keeps the same owner, line and attach-above point. The look is
+  unchanged; leaving the glyph no longer hides a tooltip another frame has taken over.
+- **Declined (no issue filed):** `tooltipblock`, `placeor-meter`, `header-mark-state`.
+- **Tests:** three new cases in `tests/test_columnblocks.lua` (two characterization, one HideFor). No icon drawn.
+- **Smoke owed:** PANEL-60 in `docs/smoke-tests.md`.
+- **Gate:** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 201 files; `ka0s-bounded lua tests/run.lua`
+  2703 passed, 0 failed, 1 skipped; `tests/perf.lua` runs clean; no file over the 1500-line cap.
+  `docs/test-cases.md` regenerated and the README badge set to 2703/2703 (it still read 2698 before this item).

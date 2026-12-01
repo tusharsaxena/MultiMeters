@@ -151,6 +151,50 @@ test("Blocks: the glyph's tooltip is placed beside its group, like the drag hand
     assertEqual(y, 2)
 end)
 
+test("Blocks: the glyph's tooltip is one line in the panel skin's gtip.value color, shown", function()
+    -- RV124A-MM characterization. The words are one AddLine colored by NS.SkinPanelColor, never
+    -- through a skin owner, so the Ignore-panel fallback still applies. red under: a ShowLines call
+    -- passing opts.skin instead of the explicit color, or a title line ahead of the words.
+    local inst = T.load()
+    local blocks = render(inst)
+    local tip = inst.mocks.GameTooltip
+    tip.__lines = {}
+    blocks[1].mmGlyph:_run("OnEnter")
+    assertEqual(#tip.__lines, 1, "the glyph's tooltip is not exactly one line")
+    local r, g, b = inst.NS.SkinPanelColor("gtip.value")
+    local line = tip.__lines[1]
+    assertEqual(line.r, r); assertEqual(line.g, g); assertEqual(line.b, b)
+    assertTrue(tip:IsShown(), "the glyph's tooltip is not shown")
+end)
+
+test("Blocks: leaving the glyph hides the tooltip it owns", function()
+    -- RV124A-MM characterization. red under: an OnLeave that never hides.
+    local inst = T.load()
+    local blocks = render(inst)
+    local tip = inst.mocks.GameTooltip
+    local glyph = blocks[1].mmGlyph
+    glyph:_run("OnEnter")
+    assertTrue(tip:IsShown())
+    glyph:_run("OnLeave")
+    assertFalse(tip:IsShown(), "leaving the glyph left its tooltip up")
+end)
+
+test("Blocks: leaving the glyph leaves a tooltip another frame took over", function()
+    -- RV124A-MM (LibKa0s-Tooltip-1.0 minor 2 HideFor). Between the glyph's OnEnter and its OnLeave
+    -- another frame may own GameTooltip; that tooltip is not the glyph's to hide.
+    -- red under: an unconditional GameTooltip:Hide() in OnLeave.
+    local inst = T.load()
+    local blocks = render(inst)
+    local tip = inst.mocks.GameTooltip
+    local glyph = blocks[1].mmGlyph
+    glyph:_run("OnEnter")
+    local other = {}
+    tip:SetOwner(other, "ANCHOR_NONE")
+    tip:Show()
+    glyph:_run("OnLeave")
+    assertTrue(tip:IsShown(), "the glyph's OnLeave hid a tooltip another frame owns")
+end)
+
 test("Blocks: a repaint gives every block back before it takes any out", function()
     -- THE GHOST LABEL OVER ROW ONE. The blocks are CreateFrame children, not AceGUI widgets, so
     -- ClearScroll's ReleaseChildren neither hides them nor knows they exist -- they ride a released

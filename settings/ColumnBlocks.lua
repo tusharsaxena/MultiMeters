@@ -177,22 +177,32 @@ local function acquireBlock(parent)
     -- canvas, which standalone-windows *Tooltip placement* does not bind, but the
     -- glyph shares its row with LibKa0s' ReorderList handle, whose tooltip
     -- LibKa0s-Tooltip-1.0 places beside the group; a corner offset off the glyph
-    -- would make one row open its two tooltips in two places. Without the library,
-    -- or with geometry it cannot read, the tooltip attaches above the glyph.
+    -- would make one row open its two tooltips in two places. LibKa0s-Tooltip-1.0's
+    -- ShowLines owns, fills, shows and places it (PlaceOr's body chain: beside, then
+    -- attached, then above the glyph). The color is passed explicitly, not as a skin
+    -- owner, so NS.SkinPanelColor's Ignore-panel fallback still decides it. Leaving
+    -- hides it only while the glyph still owns it (HideFor). Without the library the
+    -- tooltip attaches above the glyph and is hidden outright.
     glyph:SetScript("OnEnter", function(self)
         if not GameTooltip then return end
+        local words = block.mmEnabled and L["Click to hide this column"] or L["Click to show this column"]
         local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-        if Tip and Tip.Own then Tip.Own(GameTooltip, self) else GameTooltip:SetOwner(self, "ANCHOR_NONE") end
-        GameTooltip:AddLine(block.mmEnabled and L["Click to hide this column"]
-            or L["Click to show this column"], NS.SkinPanelColor("gtip.value"))
-        GameTooltip:Show()
-        if not (Tip and Tip.PlaceBeside and Tip.PlaceBeside(GameTooltip, self)) then
-            GameTooltip:ClearAllPoints()
-            GameTooltip:SetPoint("BOTTOM", self, "TOP", 0, (Tip and Tip.TIP_GAP) or 2)
+        if Tip and type(Tip.ShowLines) == "function" then
+            Tip.ShowLines(self, nil, {
+                { left = words, color = { NS.SkinPanelColor("gtip.value") }, wrap = false },
+            }, "body")
+            return
         end
+        GameTooltip:SetOwner(self, "ANCHOR_NONE")
+        GameTooltip:AddLine(words, NS.SkinPanelColor("gtip.value"))
+        GameTooltip:Show()
+        GameTooltip:ClearAllPoints()
+        GameTooltip:SetPoint("BOTTOM", self, "TOP", 0, 2)
     end)
-    glyph:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+    glyph:SetScript("OnLeave", function(self)
+        local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
+        if Tip and type(Tip.HideFor) == "function" then Tip.HideFor(GameTooltip, self)
+        elseif GameTooltip then GameTooltip:Hide() end
     end)
     block.mmGlyph = glyph
 
