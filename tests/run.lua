@@ -486,6 +486,9 @@ local SUITES = {
     { name = "test_skin_values", dir = "tests/_kit/" },
     { name = "test_skin_switch", dir = "tests/_kit/" },
     { name = "test_client_globals", dir = "tests/_kit/" },
+    -- Kit revision 68 (LibKa0s v1.123.0): every core\, modules\ or settings\ path a root TOC
+    -- comment names must resolve to a tracked file (toc-file-§5). The root defaults to ".".
+    { name = "test_toc_paths", dir = "tests/_kit/" },
 }
 
 -- ---------------------------------------------------------------------------

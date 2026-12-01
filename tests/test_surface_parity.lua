@@ -111,6 +111,14 @@ test("parity: the Options stub carries every public member of the live Helpers s
         -- the stub on the commit that gives it a caller.
         "PageHeader", "SubTabStrip",
 
+        -- ── the icon chooser (Options minor 39, OptionsIconChooser minor 1, LibKa0s v1.123.0) ─────
+        --
+        -- Attached to every instance. `grep -rn 'IconChooser' core modules settings` returns nothing:
+        -- no page of this addon picks an icon, so a stub member would have no caller. Each joins the
+        -- stub on the commit that gives it one.
+        "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+        "IconChooserIsStoodDown",
+
         -- ── the panel machinery answered elsewhere ──────────────────────────────────────────────
         --
         -- `OpenOptionsPanel` is the one member a user actually reaches for, and the stub answers it
