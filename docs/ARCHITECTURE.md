@@ -336,7 +336,7 @@ library's own placement):
 
 | Tooltip | Placed by | Why it stays |
 |---|---|---|
-| The Columns editor's show/hide glyph (`settings/ColumnBlocks.lua`) | `PlaceBeside` by this addon, attached above without the library | The page is on the Settings canvas, which the rule does not bind. It is placed like the `ReorderList` handle beside it, so a row's two tooltips open in one place, and no longer at `ANCHOR_RIGHT`. |
+| The Columns editor's show/hide glyph (`settings/ColumnBlocks.lua`) | `LibKa0s-Tooltip-1.0`'s `ShowLines` with `PlaceOr`'s `body` chain (beside, then attached, then above the glyph), hidden through `HideFor`; without the library, attached above the glyph and hidden outright | The page is on the Settings canvas, which the rule does not bind. It is placed like the `ReorderList` handle beside it, so a row's two tooltips open in one place, and no longer at `ANCHOR_RIGHT`. `HideFor` leaves a tooltip another frame took over (RV124A-MM, LibKa0s v1.124.0). |
 | Every other Settings-canvas tooltip (rail entries, row descriptions, Defaults) | LibKa0s Options | Settings canvas pages are options-ui's, not this rule's. |
 | The minimap button's status tooltip | LibKa0s Launcher (`PlaceLauncher`) | The library's site. No host tooltip lines. |
 | The launcher's right-click options menu | The client's `MenuUtil` | A menu the client's menu system draws places its own entries' tooltips. |

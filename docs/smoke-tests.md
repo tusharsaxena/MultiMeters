@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-59 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass |
+| PANEL-1 to PANEL-60 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
@@ -657,6 +657,14 @@ right. Open the panel with `/mm config`.
   or click its scrollbar → it stays open; pick an entry → it closes on the pick as before. Repeat once
   in combat → the same. Another addon's AceGUI dropdown outside a Ka0s window keeps its own behavior.
   No Lua error. Result:
+- **PANEL-60. Columns: glyph tooltip through the library (RV124A-MM, LibKa0s v1.124.0).** Settings →
+  Columns, hover a tick, then a cross → each opens one line, *Click to hide this column* / *Click to
+  show this column*, in the same place and color as PANEL-41 (beside the settings panel, level with the
+  block, where the drag handle's *Drag to reorder* opens). Move off → it hides. Slide from a glyph
+  straight onto the drag handle beside it → the handle's tooltip opens and stays up. Repeat with the
+  skin's Scope **Ignore settings panel** ticked → the line keeps the stock tooltip color. Fail: a
+  tooltip at a corner of the glyph, a second line, a tooltip left pinned after leaving, the handle's
+  tooltip closed, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2337,3 +2345,7 @@ INSTALL-19, COMBAT-31, COMBAT-32 and COMBAT-33 (the MultiMeters and KickCD Forev
 sheet (a copy of `Ka0sPendingSmoke-2026-11-23.csv`, the port's rows reported in chat) and recorded on the
 owner's word on each `Result:` line as `pass (owner, 2026-11-24)`. R2P-MM-1, the owner's 2026-11-23
 amendment, passed the same day and is recorded in `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`.
+
+Owed: PANEL-60 (RV124A-MM, the Columns glyph tooltip through LibKa0s-Tooltip-1.0 minor 2's
+`ShowLines` and `HideFor`; Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`), with an empty
+`Result:`.

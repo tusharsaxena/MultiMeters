@@ -2883,12 +2883,15 @@ Total.
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_columnblocks.lua (39)
+### test_columnblocks.lua (42)
 
 - Blocks: one block per item, each carrying its index and its label
 - Blocks: the glyph says enabled or disabled, and clicking it toggles
 - Blocks: the glyph's tooltip says what the CLICK will do
 - Blocks: the glyph's tooltip is placed beside its group, like the drag handle's, never at a corner
+- Blocks: the glyph's tooltip is one line in the panel skin's gtip.value color, shown
+- Blocks: leaving the glyph hides the tooltip it owns
+- Blocks: leaving the glyph leaves a tooltip another frame took over
 - Blocks: a repaint gives every block back before it takes any out
 - Blocks: a released block is off its AceGUI frame, not merely hidden
 - Blocks: a reused block reports the index it now carries, not the one it was built with
@@ -3082,6 +3085,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -3200,7 +3208,7 @@ Total.
 | test_skin_settings.lua | 5 |
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
-| test_columnblocks.lua | 39 |
+| test_columnblocks.lua | 42 |
 | test_columns.lua | 14 |
 | test_windows_rail.lua | 16 |
 | test_degraded.lua | 38 |
@@ -3211,5 +3219,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 29 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2698** |
+| **Total** | **2703** |
