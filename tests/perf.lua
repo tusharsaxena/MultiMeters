@@ -355,9 +355,10 @@ assert_(restricted.unitsPerIter == 0,
      .. "cached map rather than re-walking the unit API mid-pull")
         :format(restricted.unitsPerIter))
 
--- A restricted pass costs about 36% more than the unrestricted one (412373.3
--- against 303415.8 for the same 20x7 window). The gap was measured rather than
--- assumed, by re-running this scenario with pieces removed:
+-- A restricted pass cost about 36% more than the unrestricted one (412373.3
+-- against 303415.8 for the same 20x7 window, 2026-09-08; about 21% since
+-- 6aa3d06, see the 2026-12-08 re-derivation below). The gap was measured rather
+-- than assumed, by re-running this scenario with pieces removed:
 --
 --   * ~47KB is identity correlation itself — one key per source per non-sort
 --     column (120 of them at this size), the lookup maps per column, and the
@@ -396,10 +397,20 @@ assert_(restricted.unitsPerIter == 0,
 -- pinning it to a commit is a hundred-commit range this item did not open.
 -- Recorded as observed rather than attributed.
 --
+-- RE-DERIVED DOWNWARD 2026-12-08 (MM-5). The restricted pass had fallen to
+-- 360212.1 and the ceiling still sat at 427000, 18.5% above it, so a ~67 KB/iter
+-- regression in identity correlation would have passed. The drop is one commit,
+-- measured on both sides of it from `git archive` trees:
+--
+--   6aa3d06^  406171.6   the figure the 2026-10-31 re-measure saw
+--   6aa3d06   360212.1   MKF-MM-03: only the sort column and the local row are
+--                        certain mid-fight (R4), so the pass correlates less
+--   HEAD      360212.1   three runs, identical; refresh20x7 297216.1
+--
 -- The ceiling carries the same ~3.5% headroom as the dormant one above (3.55%).
 -- What it catches is identity correlation GROWING; the gap to `refresh20x7` is
 -- expected and is not itself a failure.
-local RESTRICTED_BYTES_CEILING = 427000   -- measured 412373.3 over 3 runs, 2026-09-08, +3.5%
+local RESTRICTED_BYTES_CEILING = 372800   -- measured 360212.1 over 3 runs, 2026-12-08, +3.5%
 assert_(restricted.bytesPerIter <= RESTRICTED_BYTES_CEILING,
     ("a restricted pass allocated %.0f bytes/iter, over the %d-byte ceiling — identity "
      .. "correlation grew"):format(restricted.bytesPerIter, RESTRICTED_BYTES_CEILING))
