@@ -52,8 +52,8 @@ local Util = NS.Util
 -- BOTH paths — a half-vendored libs/LibKa0s can have Core.lua present and
 -- Perf.lua missing — and set HERE because this file is the first of the five the
 -- TOC loads.
-NS.LIBKA0S_MISSING = "The LibKa0s library is missing from this installation of Ka0s Multi Meters " ..
-    "(expected in libs/LibKa0s)"
+NS.LIBKA0S_MISSING = "The LibKa0s library is missing from this installation of "
+    .. NS.Constants.BRAND .. " (expected in libs/LibKa0s)"
 
 -- The stored-color reader's fallback, defined ONCE and above the branch because
 -- BOTH paths need it: a missing libs/LibKa0s has no RGBA at all, and a vendored

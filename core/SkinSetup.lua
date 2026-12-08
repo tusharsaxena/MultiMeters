@@ -832,7 +832,7 @@ end
 NS.Skin = Skin:For(addonName)
 NS.SKIN_LIVE = true
 Skin:RegisterOwner(addonName, {
-    label  = "Ka0s Multi Meters",
+    label  = NS.Constants.BRAND,
     get    = NS.SkinChoice,
     set    = NS.WriteSkinChoice,
     tokens = NS.SKIN_TOKENS,

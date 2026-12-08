@@ -46,7 +46,6 @@ NS.L = L
 -- Addon shell
 -- ---------------------------------------------------------------------------
 
-L["Ka0s Multi Meters"] = "Ka0s Multi Meters"
 -- The Show window key's label in this addon's section of Options -> Keybindings, and its row on the
 -- General page's Keybindings tab, with the row's tooltip (core/LauncherSetup.lua's NS.BINDINGS,
 -- launcher-§6).

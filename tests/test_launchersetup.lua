@@ -888,10 +888,17 @@ end)
 
 test("Binding: the binding labels are the brand and the localized action", function()
     -- red under: no labels (Key Bindings shows the raw CLICK command), or a header that is not the
-    -- brand name the launcher's label carries.
+    -- brand name the launcher's label carries, or either one retyped rather than read from the one
+    -- brand constant (launcher-§6: "read from the addon's one brand constant (the one its launcher
+    -- label reads), never a retyped literal").
     local inst = T.load()
     local env = inst.mocks._G
-    assertEqual(rawget(env, "BINDING_HEADER_MULTIMETERS"), "Ka0s Multi Meters")
+    local BRAND = inst.NS.Constants.BRAND
+    assertEqual(BRAND, "Ka0s Multi Meters", "NS.Constants.BRAND is the brand")
+    inst.NS.Launcher:Register()
+    assertEqual(rawget(env, "BINDING_HEADER_MULTIMETERS"), broker(inst).label,
+        "the binding header and the launcher label are one string")
+    assertEqual(rawget(env, "BINDING_HEADER_MULTIMETERS"), BRAND)
     assertEqual(rawget(env, "BINDING_NAME_" .. TOGGLE_COMMAND), inst.NS.L["Toggle meter windows"])
     assertEqual(rawget(env, "BINDING_NAME_" .. TOGGLE_COMMAND), "Toggle meter windows")
 end)
@@ -948,7 +955,7 @@ test("Binding: Bindings.xml carries one CLICK MultiMetersToggleWindows:LeftButto
     local list = T.assertBindingsXml(T.root .. "/Bindings.xml", {
         category = "BINDING_HEADER_MULTIMETERS",
         commands = inst.NS.BINDINGS,
-        brand    = inst.NS.L["Ka0s Multi Meters"],
+        brand    = inst.NS.Constants.BRAND,
         globals  = inst.mocks._G,
         labels   = { [TOGGLE_COMMAND] = "Toggle meter windows" },
     })

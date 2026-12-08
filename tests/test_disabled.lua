@@ -164,7 +164,7 @@ end
 
 local function refusalLine(inst)
     return inst.mocks.LibStub("LibKa0s-Slash-1.0").DISABLED_LINE_FORMAT
-        :format(inst.NS.L["Ka0s Multi Meters"], "/mm enable")
+        :format(inst.NS.Constants.BRAND, "/mm enable")
 end
 
 -- ---------------------------------------------------------------------------

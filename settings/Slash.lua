@@ -336,7 +336,7 @@ cli = SlashLib:New({
     -- line, and it means this addon has one brand spelling rather than a second one
     -- invented for this message. NEVER the TOC `Title`, which MAY carry color
     -- escapes.
-    brandName = L["Ka0s Multi Meters"],
+    brandName = NS.Constants.BRAND,
 
     -- `liveVerbs`: the library's own thirteen reserved verbs, read from it, plus the
     -- host's `profile` and `probe`, and nothing else. See "The disabled gate" above. The

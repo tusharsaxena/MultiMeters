@@ -144,7 +144,7 @@ local function helpers() return NS.Helpers end
 -- AFTER this file has run, so a captured reference would be nil forever.
 
 local descriptor = {
-    parentTitle   = "Ka0s Multi Meters",
+    parentTitle   = NS.Constants.BRAND,
     -- Named rather than anonymous so /framestack attributes the canvas to this
     -- addon and two addons cannot collide on it.
     mainPanelName = "MultiMetersMainPanel",

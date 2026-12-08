@@ -392,10 +392,10 @@ NS.DebugLog = lib:New({
     -- infer from `name`.
     addonName = addonName,
     -- The library appends its own " — Debug", giving "Ka0s Multi Meters — Debug".
-    title = "Ka0s Multi Meters",
+    title = NS.Constants.BRAND,
     -- The brand both diagnostics markers carry (debug-logging-§14). The same string
     -- as `title` today, spelled out so the markers do not depend on the window title.
-    brandName = "Ka0s Multi Meters",
+    brandName = NS.Constants.BRAND,
     -- The report's sections, from core/Diagnostics.lua. Asked for each time a report
     -- runs, never here: that file loads after this one, and a list captured now would
     -- be empty. A missing module answers no sections, so the report still carries the
