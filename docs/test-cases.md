@@ -2530,13 +2530,15 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (29)
+### test_disabled.lua (31)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
 - Disabled 3b: standDown runs its seven steps in the documented order
 - Disabled 4: no timer, ticker or OnUpdate is left armed
 - Disabled 4b: the skin notice's combat retry is canceled by the stand-down
+- Disabled 4b2: the combat retry arms once, and out of combat it asks again and claims
+- Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed
 - Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake
 - Disabled 5: every frame that was shown is hidden
 - Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
@@ -3196,7 +3198,7 @@ Total.
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 29 |
+| test_disabled.lua | 31 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 37 |
 | test_options_tabs.lua | 15 |
@@ -3230,4 +3232,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2712** |
+| **Total** | **2714** |

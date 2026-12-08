@@ -313,6 +313,42 @@ test("Disabled 4b: the skin notice's combat retry is canceled by the stand-down"
     lib.__noticeClaimed = nil
 end)
 
+test("Disabled 4b2: the combat retry arms once, and out of combat it asks again and claims", function()
+    -- The other half of 4b, on an addon that stays enabled: one retry however often combat is
+    -- asked about, and the retry itself is the ask that claims the notice once combat ends.
+    -- red under: arming a second retry on a second combat ask, or a retry that does not ask.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    local before = #inst.mocks.__timers()
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertEqual(#inst.mocks.__timers(), before + 1, "a second combat ask armed a second retry")
+    inst.mocks.__restricted = false
+    inst.mocks.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, lib.SKIN_NOTICE_VERSION, "the retry did not claim the notice")
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed", function()
+    -- red under: a stood-down ask that shows or arms, or one that no longer records the claim.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    assertTrue(NS.SetByPath("enabled", false))
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+    local frame, why = NS.MaybeShowSkinNotice()
+    assertEqual(frame, nil)
+    assertEqual(why, "standdown")
+    assertEqual(#inst.mocks.__timers(), 0, "a stood-down ask armed a timer")
+    assertEqual(NS.db.global.skinNotice, lib.SKIN_NOTICE_VERSION, "the claimed notice was not recorded")
+    lib.__noticeClaimed = nil
+end)
+
 test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake", function()
     -- red under: queuing the tail on a handle-less C_Timer.After and canceling it
     --            only by moving a generation: every callback still wakes.
