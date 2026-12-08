@@ -144,7 +144,7 @@ local function helpers() return NS.Helpers end
 -- AFTER this file has run, so a captured reference would be nil forever.
 
 local descriptor = {
-    parentTitle   = "Ka0s Multi Meters",
+    parentTitle   = NS.Constants.BRAND,
     -- Named rather than anonymous so /framestack attributes the canvas to this
     -- addon and two addons cannot collide on it.
     mainPanelName = "MultiMetersMainPanel",
@@ -446,6 +446,16 @@ if not lib then
     -- library-absent line.
     Helpers.SkinVerb       = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
+    -- The notice's combat retry (LibKa0s v1.129.0, OptionsSkinPickerQueue minor 2, O.SkinNoticeArm).
+    -- No library, no notice: the handle's Ask answers SkinNotice's "unavailable", nothing is ever
+    -- armed, and Cancel has nothing to put out.
+    Helpers.SkinNoticeArm = function()
+        return {
+            Ask     = function() return nil, "unavailable" end,
+            Cancel  = function() end,
+            Pending = function() return false end,
+        }
+    end
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end

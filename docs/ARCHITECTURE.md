@@ -56,7 +56,7 @@ load order and the AceAddon lifecycle: **[module-map.md](module-map.md)**. The s
 | Layer | Files | Responsibility |
 |---|---|---|
 | `locales/` | `enUS.lua` | `NS.L`, with the key-is-the-string fallback. Loads first. |
-| `core/` boundary | `Compat.lua` | All 47 shims, including the twelve world reads the simulator answers, the eight `C_DamageMeter` reads and the chat export's `ChatSender`. Four of them, the spell and spec readers, are bound to `LibKa0s-Compat-1.0` and answer `nil` without it. No logic. |
+| `core/` boundary | `Compat.lua` | 47 entry points on `NS.Compat`: 39 shims of its own (`documentation-§3`'s count), including the twelve world reads the simulator answers, the eight `C_DamageMeter` reads and the chat export's `ChatSender`, plus eight bound to `LibKa0s-Compat-1.0` (the spell and spec readers and the four identity readers), which answer the absent table's value without it. No logic. |
 | `core/` boundary | `EnvSetup.lua` | The `LibKa0s-Env-1.0` seam: `NS.Meta` / `NS.Version`, the TOC-manifest reader `Compat.lua` used to own. |
 | `core/` values | `Constants.lua`, `Namespace.lua`, `State.lua` | The stat catalog, the bus catalog, identity, session-only flags and the shared cache. |
 | `core/` the rule | `Secrets.lua` | **The only file that inspects a meter value.** Its guards `IsSecret` / `CanAccess` / `IsSafeKey` are `LibKa0s-Compat-1.0`'s, with a guard arm that re-implements each body when the library is absent. |
@@ -154,12 +154,12 @@ also the one sanctioned second sender of `ENTERING_WORLD`, `METER_SESSION` and `
 ## Slash commands
 
 `/mm` and `/multimeters` dispatch `NS.COMMANDS` (`settings/Slash.lua`) through LibKa0s-Slash-1.0:
-**22 verbs**, the thirteen reserved ones and the reserved `skin` (LibKa0s v1.82.0), then this addon's eight, plus the `window` sub-tree. The eighth
+**23 verbs**, the thirteen reserved ones, the reserved `skin` (LibKa0s v1.82.0) and the reserved `probe` (`slash-commands-§2`, v2.127.0), then this addon's eight, plus the `window` sub-tree. The eighth
 is `sim`, the simulator (MultiMeters#60), whose whole grammar is LibKa0s-Sim-1.0's `RunVerb`. A bare `/mm`
 opens the settings panel. The verb table, the sub-tree, the `debug` words, the degraded behavior and
 every refusal line: **[slash-dispatch.md](slash-dispatch.md)**.
 
-The report verbs (`window list` and the three `debug` probes) write to the debug console through
+The report verbs (`window list` and the three probes, `/mm probe recap|identity|feign` with their `/mm debug` aliases) write to the debug console through
 LibKa0s-DebugLog-1.0's `D:Report`, ungated, with one chat pointer line; acknowledgments, refusals,
 usage, `list` and the help index stay in chat (`debug-logging-§15`, the owner's ruling of 2026-11-08,
 LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-console-with-one-chat-pointer).
@@ -167,7 +167,7 @@ LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-conso
 ### Disabled — total, and the slash surface is not
 
 `slash-commands-§7`. Disabled means the addon is not running, and the command surface stays: all
-thirteen live reserved verbs and the `profile` verb answer and only the eight feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's seven) refuse, on one line naming `/mm enable`.
+thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the eight feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's seven) refuse, on one line naming `/mm enable`.
 The gate and its live list: [slash-dispatch.md](slash-dispatch.md#disabled--total-and-the-slash-surface-is-not);
 the teardown: [disabled-state.md](disabled-state.md).
 
@@ -232,62 +232,22 @@ Perf buckets, declared in `core/PerfSetup.lua` with their nesting: `meterEvent` 
 
 ## Taint notes
 
-**This is the constraint that shapes the whole addon.** Read it before changing anything on the data
-path; the full trip is in [data-flow.md](data-flow.md).
+**This is the constraint that shapes the whole addon.** `C_DamageMeter`'s session returns are
+`SecretWhenInCombat`: while the **`Combat`** addon restriction is active, every numeric field comes
+back to tainted code (all of ours) as a **secret value**, which may be stored, passed, concatenated,
+handed to a widget setter or `AbbreviateNumbers`, and tested `== nil`, and never compared, added,
+used as a key, indexed, `#`-measured or `table.concat`'d. `sourceGUID` is secret too, so row identity
+mid-pull is rebuilt from `isLocalPlayer` (see [Known limitations](#known-limitations)). Three rules
+follow, each enforced in one place:
 
-`C_DamageMeter`'s session returns are `SecretWhenInCombat`. While the **`Combat`** addon restriction
-is active, the numeric fields come back to tainted code — which is all of ours — as **secret values**.
+- **R1** — `modules/Provider.lua` is the only caller of `C_DamageMeter`, and `core/Secrets.lua` the
+  only file that inspects a value.
+- **R2** — row order is never computed from values while comparison is illegal.
+- **R3** — layout is computed from config and test-mode state, never read back off a frame.
 
-| Tainted code MAY | Tainted code MAY NOT |
-|---|---|
-| store them in variables and in table **values** | do arithmetic on them |
-| pass them to Lua functions and return them | compare them, or boolean-test them |
-| concatenate with `..`, and `string.format` / `string.join` them | use them as table **keys** |
-| pass them to `StatusBar:SetValue` / `SetMinMaxValues` and `FontString:SetText` | apply the `#` length operator |
-| call `type()` on them, and test `== nil` | index them |
-| call `AbbreviateNumbers` on them (`FormatNumber` refuses them, R3) | call `table.concat` with them |
-
-Each forbidden operation raises **immediately**. The single exception the addon leans on is that a
-**non-boolean** secret may still be tested for nil-ness, which is why `== nil` appears everywhere a
-truth test would be natural — `value or 0` is a truth test and raises; `value == nil and 0 or value`
-does not. `table.concat` is worth naming twice: it is the one string operation that raises on a
-secret, which is exactly why LibKa0s uses it as the detection probe.
-
-`classFilename`, `specIconID`, `isLocalPlayer` and `deathRecapID` are `NeverSecret` and always
-readable — all four verified in-game under an active restriction. `name` is `ConditionalSecret`.
-
-**`sourceGUID` is NOT.** The addon was built on the reading that a meter source GUID is never secret
-and is therefore its only legal join key; in-game it comes back secret *and* inaccessible for the
-whole of a pull, so the join has no key while the restriction is active. `isLocalPlayer` is what row
-identity is rebuilt from — see Known limitations below.
-
-
-Three design rules follow, and they are enforced in one place each rather than remembered in twenty:
-
-- **R1 — `modules/Provider.lua` is the only caller of `C_DamageMeter`, and `core/Secrets.lua` is the
-  only file that inspects a value.** Everything downstream treats a value as an opaque handle it may
-  hand to a widget setter or the native formatter, and to nothing else. If a module needs to know
-  something about a value — is it secret, may I sort these, how many entries does this array have —
-  it asks `NS.Secrets`.
-- **R2 — row order is never computed from values while comparison is illegal.** `orderByValue`
-  proves comparability in a separate pass *before* `table.sort` is entered, because a comparator that
-  discovers an illegal comparison halfway through has already raised.
-- **R3 — layout is computed from config and test-mode state, never read back off a frame.** The
-  strip slot's room (`layout.stripHeight`, `TEST_STRIP.HEIGHT`, 18 px, while test mode is on or a simulation runs: the docked strip's `BodyOffset`, AD-88-MM) is the one
-  input that is not config, and it too is arithmetic over state rather than a measurement. It sizes the row capacity; the column headers and the body are placed by the strip's own `strip:BodyOffset()` (Widgets minor 27, relayed through the dock's `onOffset` on each show and hide), flush under the strip, which hangs off the title band's bottom edge (`WindowProto:BandBottom`); the strips never take a meter value, so asking them reads no secret frame. While a strip shows, neither the title nor the session line carries a mode word. `SetValue(secret)` marks a
-  frame `HasSecretValues`, which makes its position data secret and propagates that to anything
-  anchored to it. There is not one `GetPoint` / `GetWidth` / `GetLeft` in `modules/Row.lua`, in
-  `modules/Row_NameCell.lua`, the name cell peeled out of it, in `modules/Row_Border.lua` or in `modules/Row_Cells.lua`; a window keeps drag and resize on a
-  bare `inst.anchor` frame that never holds a value.
-
-Two consequences worth stating once, because both look like bugs: **percentage text slots go quiet in
-combat** (a percentage is a division), and **a pet keeps its own row rather than being summed into its
-owner's while restricted** (a sum is arithmetic, and the native formatter renders but does not sum).
-The second is why the scoring feature is deferred — [scope.md](scope.md#deferred-scoring).
-
-The rest of the model — secret GUIDs out of the unit API, what R3 buys when it runs the other way,
-why an export refuses entire rather than degrading, and why secrecy keys off `Combat` rather than
-`ChallengeMode` — is in **[midnight-quirks.md](midnight-quirks.md)**.
+The operation table, the `NeverSecret` fields, each rule's detail and the two consequences that look
+like bugs: **[taint.md](taint.md)**. The data path is [data-flow.md](data-flow.md); the rest of the
+model is [midnight-quirks.md](midnight-quirks.md).
 
 ## The segment selector
 
@@ -312,175 +272,20 @@ tiers above. Tooltip spell lines share GameTooltip's level, re-stated per draw. 
 
 ## Tooltip placement
 
-A meter row is a body element (standalone-windows, *Tooltip placement*; AD-92-MM, LibKa0s#92), so
-the cell, name and breakdown-row tooltips (`modules/Tooltip.lua`'s
-`openTooltip` and `applyPlacement`) are owned at `ANCHOR_NONE` and, after the Show, placed by
-`LibKa0s-Tooltip-1.0`'s `PlaceBeside`: beside the window, right then left (`tooltip.anchor` BESIDE,
-the default) or left then right (BESIDE_LEFT, the owner's option A of 2026-11-17), top level with the
-hovered row, one absolute point on UIParent. The group is the window's clean `anchor` frame and the
-element the hovered cell's row, so no geometry is read off a cell that may hold a secret (rule R3).
-The X/Y offsets nudge the measured rects before the point is computed, and the result is still clamped
-on screen. The X nudge widens the group on the side it points to rather than moving it, so it pushes a
-tooltip on that side further out and leaves one on the other side 2 px off the window: it never carries
-the tooltip over the rows (body rule 3). When the placer writes nothing because only GameTooltip's own
-size reads back secret (tainted code measuring inside Blizzard's shared tooltip mid-pull),
-`besideBlind` still places it beside the window from the window's rect and the row's top, hanging from
-TOPLEFT at the right edge + 2 px or TOPRIGHT at the left edge - 2 px, on the side with more room (the
-screen-half method the client bags use; the player's side wins a tie). Only when the window or the
-row cannot be read either (or the library is absent) does the tooltip attach centered above the row,
-`pcall`'d, never on the cursor. The v26 to v27 step moved every stored anchor
-to BESIDE. The title-bar controls are chrome, on `AttachTitleTip` (above, AD-86-MM).
-
-**Tooltips this addon does not place, and why** (the rule's *What it does not bind* list, or the
-library's own placement):
-
-| Tooltip | Placed by | Why it stays |
-|---|---|---|
-| The Columns editor's show/hide glyph (`settings/ColumnBlocks.lua`) | `LibKa0s-Tooltip-1.0`'s `ShowLines` with `PlaceOr`'s `body` chain (beside, then attached, then above the glyph), hidden through `HideFor`; without the library, attached above the glyph and hidden outright | The page is on the Settings canvas, which the rule does not bind. It is placed like the `ReorderList` handle beside it, so a row's two tooltips open in one place, and no longer at `ANCHOR_RIGHT`. `HideFor` leaves a tooltip another frame took over (RV124A-MM, LibKa0s v1.124.0). |
-| Every other Settings-canvas tooltip (rail entries, row descriptions, Defaults) | LibKa0s Options | Settings canvas pages are options-ui's, not this rule's. |
-| The minimap button's status tooltip | LibKa0s Launcher (`PlaceLauncher`) | The library's site. No host tooltip lines. |
-| The launcher's right-click options menu | The client's `MenuUtil` | A menu the client's menu system draws places its own entries' tooltips. |
-| A LibDataBroker display's bar (Titan Panel and the like) | The display | The display draws the frame and places the tooltip. |
-| Title-bar marks, the Export modal's marks, the debug console, the sim panel, the copy window | LibKa0s (`AttachTitleTip`, `W.HeaderButtons`, the library windows) | The library's own sites follow the rule in its code. |
-| Blizzard's death recap frame, the fallback for a Deaths click | Blizzard | Blizzard's own frame; this addon writes no line on it. |
-
-In-client checks: [smoke-tests.md](smoke-tests.md) TIP-23, TIP-29 and TIP-38 to TIP-41, and PANEL-41.
+A meter row is a body element (standalone-windows, *Tooltip placement*; AD-92-MM): the cell, name and
+breakdown-row tooltips are placed beside the window by `LibKa0s-Tooltip-1.0`'s `PlaceBeside`, from
+the window's clean `anchor` and the hovered row (rule R3), with a blind fallback and never on the
+cursor. The placement, the fallbacks and the tooltips this addon does not place:
+**[tooltip-placement.md](tooltip-placement.md)**.
 
 ## Skins
 
-Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 2026-10-29 skinning rollout
-(Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items MM-01 to MM-04; the calls are its
-`DECISIONS.md`, cross-cutting X1 to X13 and the MultiMeters section's D1 to D16).
-
-- **The seam.** `core/SkinSetup.lua` registers the owner `"MultiMeters"` (the folder name) at file load
-  with its read and write seams (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through the schema seam)
-  and its ten owner tokens (`NS.SKIN_TOKENS`: `mm.rowHover`, `mm.rowStripe`, `mm.tipHint`, `mm.dim`,
-  `mm.testWord`, `mm.warn`, `mm.tipBarBg`, `mm.hudShadow`, `mm.skinStripe`, `mm.skinSelfEdge`), each holding the exact pixel Ka0s Default drew before and following the
-  nearest library role token under every other skin (X1, X2, X12). It publishes `NS.Skin` (the owner's
-  facade) and the call-site helpers `NS.SkinColor`, `NS.SkinEscape`, `NS.SkinWindowLooks`, `NS.SkinMediaKey`,
-  `NS.SkinPaintAce` and `NS.SkinPaintAceTree`. Its degraded arm answers every facade name, its colors
-  from `NS.SKIN_FALLBACK`, a host copy of the Ka0s Default values `tests/test_skinsetup.lua` holds to
-  the library's.
-- **The choice** is eight addon-wide profile keys under `skin` (`source`, `skin`, the Scope's
-  `ignorePanel` and `ignoreFonts`, the overrides `font` and `texture`, the Font outline `outline`, and `pickerSeen`), skip-render
-  rows in `settings/Schema_Skin.lua` written only through `NS.SetByPath` ([schema.md](schema.md)). A new
-  profile's skin is `NS.DEFAULT_SKIN`, `Skin:DefaultSkin()` read once at file load (skinning-§2: Ka0s
-  Default on Retail, `ka0s` without the library), and so is the read before the store exists. The
-  library's Skin tab (key `Appearance`, `O.AppearanceTab`) draws every one but `pickerSeen` on the General page,
-  after Statistic colors and before Keybindings ([settings-panel.md](settings-panel.md)).
-- **Repaint flow.** `NS.ApplySkinChoice` runs right after `NS:InitDB` and on every profile event
-  (`core/Database.lua`'s rebuild), applying the stored Scope, overrides and Font outline with the stored skin, and
-  from each Skin tab row with only its own half. `Skin:SetChoice` repaints every frame recorded for
-  this owner and then fires `NS.Skin.OnLooksChanged`, whose one listener, `WindowManager:Reskin`,
-  re-runs `ApplyConfig` on every live window, so the chrome's `skin` colors are resolved again (into
-  the window's `skinLooks`), `ApplyBorder` re-runs after the Shell's repaint, the player's own edge,
-  fill and header are laid over the new skin where a mode says Custom or Class, and the HUD media
-  resolve again.
-- **The meter window** paints through `S.Shell` with no top bar (`modules/Window_Frame.lua`), and its chrome
-  follows the skin (item MM-A1, the owner's ruling R-3, which overrules X4 for this window: the
-  inventory's D1, D3, D4 and D16). Five color modes carry `skin` beside `class` and `custom` and ship on
-  it: the fill (`frame.backdropColorMode`, `win.bg`); the edge (`frame.borderColorMode`, the skin's
-  whole edge, which the Shell draws on its edge holder in `win.borderStyle`, `win.borderSize`,
-  `win.border` and `win.inner`); the title and session line (`header.colorMode`, `title.text`); and
-  the header controls at rest and under the pointer (`frame.controlColorMode`, `icon.tint`;
-  `frame.controlHoverColorMode`, `text.link` since smoke round 1's SR-MM, `btn.hover` before it;
-  the close takes `close.rest`, which follows `icon.tint`, and `close.hot`). Every control carries a
-  one-line tooltip above it (`LibKa0s-Tooltip-1.0`'s `AttachTitleTip`, in `gtip.title`; the settings mark's is `W.HeaderButtons`' own). The meter window's title bar reads, left to right, its extras · settings · close (standalone-windows, *Title-bar controls*, AD-86-MM), its seven marks built by `LibKa0s-Widgets-1.0`'s `HeaderButtons`, the settings mark opening this addon's settings. The Export modal is a companion of the meter window that opened it (standard v2.119.0, *Settings is on every window but a companion*; FB-MM-01): it opens only from that window's export mark or `/mm export`, exports that window's segment and keeps no position, so `HeaderButtons` builds it with `companion = true` and it carries the close alone, as does the library's copy window it opens (WidgetsCopyWindow 7); the meter strip keeps its own placement and player options (*Documented deviations*). This addon builds no `DragHandle`, so no drag-strip settings mark is owed. The title bar background has a companion instead,
-  `header.bgColorFromSkin` (`title.bg`, clear for a skin with no title band). The v21 step put every
-  stored window on all six once. Under `class` or `custom` the Shell draws no edge and `ApplyBorder`
-  lays the player's LSM edge and fill over it, tinting Core's inner rule from `win.inner`; the stored
-  colors are never rewritten, so a mode set back to Custom draws them again. Under Ka0s Default the
-  window now wears Ka0s Default's `win.*` fill and edge and its `title.bg` band, which the owner
-  accepted. Without the library (`NS.SKIN_LIVE` false) a `skin` mode falls back to its swatch and the
-  edge to the player's, the pre-skin look. The Shell is called with `noTopBar`: the title bar is this
-  window's own band (`headerBand`, filled by the strip `headerBG`), because its height is the player's
-  Padding and Header height and its color can be the player's swatch. Since R5-MM1 (Ka0sAddonsCommonTasks
-  `docs/2026-11-03-SMOKE_ROUND5/`, the owner's item 2) it is laid like LootHistory's bar: flush inside
-  the edge at the edge's own inset (S.Shell's rule, a flat edge's `win.borderSize` else 1, under the
-  skin's edge; the player's edge size under theirs), `TitleBandHeight()` high (30 shipped), in the
-  skin's title gradient (`title.bgTop` to `title.bgBottom`) while the companion is on and flat for a
-  flat skin or the swatch. Every header child is anchored by its middle to the band at y 0 (R5-WIN),
-  and a collapsed window is the band plus its two edges. The HUD's colors and shadows follow through their own companions (below). The notice, the
-  empty state, the session line's dim notes (`mm.dim`) and the TEST MODE word (`mm.testWord`) read
-  tokens, and both mode strips are handed the owner. The rows' hover wash (`mm.rowHover`), their
-  alternating stripe (`mm.rowStripe`), the self edge (`text.accent`) and a classless name
-  (`text.highlight`) follow the skin too, each Ka0s Default's old pixel, except the hover wash and
-  the stripe: AD-82-MM raised them to white .15 and .08 (were .10 and .05) to clear LibKa0s#82 and
-  #84's row floors in CIE L* (a stripe 6 off the window, a hover 12 off it and 3 off a striped row),
-  which `tests/test_skinsetup.lua` holds on Ka0s Default's window. With both settings off a skin
-  still draws its stripe and edge through `rows.alternatingBackgroundFromSkin` and
-  `rows.highlightSelfFromSkin` (`mm.skinStripe`, `mm.skinSelfEdge`), which are clear under Ka0s Default. `RefreshUpvalues` resolves
-  them, the chrome's five `skin` colors and the session line's two escapes, once into the window's `skinLooks`
-  (`NS.SkinWindowLooks`), so no row and no refresh pass reads a token (R2).
-- **The HUD** (skinning-§6; X4 reversed by the owner's rulings of 2026-11-01, FS-MM-FLIP). The face,
-  bar texture, border style and thickness, the HUD text, label and border colors, the tooltip bar's
-  backdrop and the four text shadows follow the skin, each through a companion read behind any class
-  or per-statistic mode. Every string takes `S.HudFont` through `NS.SkinHudFont`, since a 12.0.7 client
-  draws no shadow set on a FontString; shared GameTooltip lines take it too, and `restoreFonts` puts
-  `GameTooltipText` back. `mm.hudShadow` and `mm.tipBarBg` keep this addon's pixels under Ka0s Default.
-  `S.BarGloss` draws gloss on cell and tooltip bars (A3): it reads no value or color off a bar, so it
-  is safe on a cell holding a secret, where `S.BarTexture` is not. Each HUD media picker has the composer's "Use the skin's ..." companion beside it
-  (`<key>FromSkin`: `columnHeader`, `text`, `tooltip` `.fontFromSkin` follow `hud.font`, `header.fontFromSkin` `font.title`;
-  `bars.textureFromSkin` and `tooltip.barTextureFromSkin` follow `bar.texture`;
-  `bars.borderStyleFromSkin` and `tooltip.barBorderStyleFromSkin` follow `bar.borderStyle`), default
-  on for every new window (X3), and the Quick style tab carries a meta pair that broadcasts them
-  (D11). `NS.SkinMediaKey` resolves through `S.Resolve` on `ApplyConfig` and on a tooltip's build,
-  never on the refresh path, and never through `S.BarTexture`, which reads a StatusBar back (D6;
-  a cell holds a secret value). The stored pick is never rewritten. The schema's v20 step put every
-  stored window's companions on once through `Skin.ResetToSkin` (owner ruling O2), so under Ka0s
-  Default the HUD draws Ka0s Prototype (Oxanium SemiBold until LibKa0s v1.82.0) and the Ka0s Default bar where it drew Friz Quadrata
-  and Blizzard Raid Bar (X5); every other skin draws its own HUD face (LibKa0s v1.81.0). The v20 step
-  names the companions themselves, so `ResetToSkin` (Skin minor 8) sets an absent one with no seeding.
-  **Ignore fonts covers the HUD:** while the owner ignores fonts, `S.Resolve` answers the stored pick
-  for `hud.font` whatever the companion says, so every face above draws each window's own pick, live
-  through `OnLooksChanged`; a nil answer falls back to the stored pick in `NS.SkinMediaKey`. Textures
-  and borders are not fonts and keep following.
-- **Font flags and HUD sizes** (LibKa0s v1.82.0, rulings D-07 and D-09). Every font setting is the
-  minimum set (size, color with a class option, flags, shadow), and each flags row leads with From
-  skin (`"@skin"`), the default, which `NS.SkinFontFlags` draws through `S.FontFlags` and the Skin
-  tab's Font outline (`skin.outline`); a picked flag wins. The schema's v22 step moved every stored
-  flag still at its old default onto From skin, once. While a face follows the skin, its size draws
-  at `S.HudFontSize` (`NS.SkinHudFontSize`, the skin's HUD scale; the name column's width follows the
-  drawn size); its own face and Ignore fonts draw the stored size, which is never rewritten.
-- **The tooltips.** GameTooltip's frame stays Blizzard's (skinning-§7); the lines this addon writes
-  take `gtip.title`, `gtip.value` and `mm.tipHint` (X8), and the tooltip's bars, borders and face
-  follow the HUD companions above. `modules/Tooltip.lua` still sets the font on the GameTooltip lines
-  it writes and restores Blizzard's object on teardown (D10). Class and statistic colors stay theirs.
-- **The export modal** wears `S.Shell`, `S.TitleBar`, `S.Button`, `S.Inset`, `S.Text` and `S.Font`;
-  its copy window and dropdowns take the owner. Under Ka0s Default it gains a title band and its
-  buttons' fill, edge, icon and disabled gray move slightly (D8), and its strings, like the empty
-  state's two lines (`S.Text`), draw Ka0s Default's own face (Ka0s Prototype since LibKa0s v1.82.0, Oxanium before it) where they drew Friz Quadrata:
-  v1.79.0's Ka0s Default reaching every surface the skin paints, kept unless **Ignore fonts** is
-  ticked ([SKIN-2](smoke-tests.md)).
-- **The settings pages** follow the owner through the library unless **Ignore settings panel** is on
-  (the shipped default). The AceGUI widgets this addon acquires itself (the Windows page's action
-  dropdown and window-name box, the Columns blocks' slots and rule, the Profiles page's
-  AceConfigDialog tree) are painted through `NS.SkinPaintAce` / `NS.SkinPaintAceTree`. The Columns
-  editor's reorder list (`W.ReorderList`, its drop line, carried copy and drag handle) is panel-scoped
-  by the library (WidgetsReorder minor 3), and the three colors this addon paints there itself (the
-  block labels, the carried copy's text, the glyph's tooltip line) read `NS.SkinPanelColor`, which
-  answers the stock pixel while `Skin:GetIgnore` says the panel is ignored (the skin library
-  follow-ups' D-03), so the page never mixes two looks.
-- **The first-run picker** (owner ruling O3). `NS.MaybeShowSkinPicker` shows the library's
-  `O.SkinPicker` two seconds after a login or reload, and after every profile event, while the
-  profile's `skin.pickerSeen` is false and the addon stands up; a start in combat is held for the
-  `PLAYER_REGEN_ENABLED` edge `core/MultiMeters.lua` already receives. A pick previews; Apply, the
-  gear and Apply to all save through `NS.WriteSkinChoice`, which is what gives it the Skin tab's Font, Texture, Font outline and Scope rows (LibKa0s v1.83.0; a preview left unapplied is put back on close); the player's close sets `pickerSeen`, and
-  `NS.HideSkinPicker` (the stand-down, a profile event) takes it down without setting it. Its preview
-  is test mode (`spec.preview`, LibKa0s OptionsSkinPicker 11, R6-PV): shown with no meter window on
-  screen, the picker puts the windows in test mode; the eye toggles it; every close (Apply, Apply to
-  all, the gear, the close mark, Escape, `NS.HideSkinPicker`) puts back the state it opened on. Each
-  enter and exit is `WindowManager:SetTestMode`, the switch `/mm test`, the General page's Test mode
-  box and the launcher share, so its combat and simulation refusals hold and the box follows; the
-  exit passes `keepShown = false`, so the windows go back where the visibility rules put them, and a
-  window `/mm toggle` had closed is closed again. The library titles it "Choose a skin" and puts the owner label,
-  "Ka0s Multi Meters", on its own line above the dropdown (OptionsSkinPicker minor 2). The reserved `/mm skin` verb opens the same window whatever `pickerSeen` says (`NS.RunSkinVerb`, `O.SkinVerb`).
-- **The EllesmereUI provider** is the library's (`SkinEUI.lua`), chosen by `skin.source = "eui"`; when
-  its gate fails the addon wears its Ka0s skin and the Skin tab names the condition.
-- **What stays.** Chat output (X7), inline help markup (X9), StaticPopups, the class and spell art,
-  the statistic palette (D14) and the diagnostics report's escapes (D15).
-
-In-client checks: [smoke-tests.md](smoke-tests.md) SKIN-1 to SKIN-24, SKIN-50 to SKIN-52, INSTALL-15 and DEGRADED-11.
+Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7). `core/SkinSetup.lua` is the seam: it
+registers the owner `"MultiMeters"`, its ten owner tokens and the call-site helpers; the choice is
+eight addon-wide `skin` keys drawn by the General page's Skin tab; the meter window, the HUD, the
+tooltips, the export modal and the settings pages each follow the skin through their own companions.
+The seam, the repaint flow, every surface, the first-run picker and what stays unskinned:
+**[skins.md](skins.md)**.
 
 ## Known limitations
 
@@ -557,16 +362,19 @@ issue's image links are pinned to the commit that last carried them (issue #1's 
 ### Conditional (documentation-§3, Tier 2)
 
 Each trigger was measured against the source, and each row carries the count that decided it, so a
-re-check re-runs the count rather than re-arguing the verdict. **All seven ship.**
+re-check re-runs the count rather than re-arguing the verdict. **Eight ship; three are Not applicable.**
 
 | Doc | Status | Trigger, as measured |
 |---|---|---|
 | `perf-analysis/README.md` | Present | **The performance harness is wired**: `core/PerfSetup.lua` plus `Perf.Note` brackets in eight files (`performance-§12`). `docs/perf-analysis/20260909-014604/` is the standing example. |
-| `compat-layer.md` | Present | **`core/Compat.lua`: 916 lines, 47 shims** (8 bound to `LibKa0s-Compat-1.0`, 8 `C_DamageMeter`, 4 death-recap), against a trigger of three or more addon-specific shims. |
-| `midnight-quirks.md` | Present | **Four client-version workarounds of the addon's own** (isolated event registrations, `ADDON_RESTRICTION_STATE_CHANGED` against a namespace a client may lack, the settle pass, the secret-value model); the file is required in every addon from v2.102.0 and also carries the vendored client-quirks catalog. The detail moved here from [Taint notes](#taint-notes) rather than being copied. |
+| `compat-layer.md` | Present | **`core/Compat.lua`: 916 lines, 39 shims** by `documentation-§3`'s grep (8 `C_DamageMeter`, 4 death-recap among them; the eight entry points bound to `LibKa0s-Compat-1.0` are the library's and not counted, per that section), against a trigger of three or more addon-specific shims. |
+| `midnight-quirks.md` | Present | **Four client-version workarounds of the addon's own** (isolated event registrations, `ADDON_RESTRICTION_STATE_CHANGED` against a namespace a client may lack, the settle pass, the secret-value model); the file is required because the roster's **Clients** value includes Retail (documentation-§3, client-quirks-§1, since v2.117.0) and also carries the vendored client-quirks catalog. The detail moved here from [Taint notes](#taint-notes) rather than being copied. |
 | `forever-quirks.md` | Not applicable | Clients is `Retail`, by the owner's decision; the Forever catalog is carried only where Clients includes Forever (documentation-§3, forever-quirks-§1) |
+| `forever-probes.md` | Not applicable | Clients is `Retail`, so there is no WoW Forever port and no unanswered Forever probe (documentation-§3, v2.127.0). |
+| `known-limitations.md` | Not applicable | **[Known limitations](#known-limitations) is 50 lines** (heading to the next section, measured 2026-12-08), under the roughly 60-line spill threshold. |
+| `taint.md` | Present | **[Taint notes](#taint-notes) was 59 lines** (heading to the next section, measured 2026-12-08), at the roughly 60-line spill threshold, and the hub as a whole was 777 lines against `documentation-§3`'s roughly 400; the section spilled here on 2026-12-08 (audit MM-A-06), leaving a summary. |
 | `debug.md` | Present | **One diagnostics report, three probe verbs, the report verbs on `D:Report`, the `tooltip` session flag and the `NS.Debug` channels** (`debug-logging-§14`, `§15`). Written 2026-09-09, when the row's own re-check trigger fired. |
-| `slash-dispatch.md` | Present | **22 verbs in `NS.COMMANDS` (as measured on 2026-11-06) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
+| `slash-dispatch.md` | Present | **23 verbs in `NS.COMMANDS` (as measured on 2026-12-08) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
 | `message-bus.md` | Present | **15 distinct messages**, against more than ten; one catalog (`core/Constants.lua` `MSG`), one sender each. Moved out of the hub on 2026-09-24. |
 | `profiles.md` | Present | **User-visible profiles**: `settings/Profiles.lua` registers AceDBOptions-3.0's tree as a settings page. |
 
@@ -586,6 +394,8 @@ re-check re-runs the count rather than re-arguing the verdict. **All seven ship.
 | Doc | Covers |
 |---|---|
 | `disabled-state.md` | What *disabled* means here — the one latch, its two holds, the full teardown and rebuild, what survives because it is setup, and the slash and launcher surfaces while the addon is off |
+| `skins.md` | The LibKa0s skin this addon wears (skinning-§1 to §7): the seam, the choice, the repaint flow, each skinned surface, the first-run picker and what stays unskinned. Moved out of the hub on 2026-12-08 |
+| `tooltip-placement.md` | Where the meter's row tooltips open (standalone-windows, *Tooltip placement*), the fallbacks, and the tooltips this addon does not place. Moved out of the hub on 2026-12-08 |
 | `texture-paths.md` | The hard-coded texture-path census (`library-stack-§8`): every `Interface\` path in authored source, its disposition, and the command that measures it |
 | `superpowers/` | Tier 3 planning history, frozen — the approved design specs and build plans behind each feature, under `specs/` and `plans/`, dated and never revised after the fact. The `/mm sim` simulator's is `specs/2026-10-23-simulator-design.md` (MultiMeters#60) |
 | `revendor/` | Frozen — one dated bundle per LibKa0s re-vendor: the payload delta and what was adopted, declined or filed from it |
@@ -616,7 +426,7 @@ Rows are shaped `| Rule | What differs | Why | Decided | Re-check trigger |`.
 | options-ui-§15 — the per-instance scale, alpha and lock stay on the instance's own page: "the two are different settings and MUST NOT be conflated" | Master controls' **Lock frame** (`master.locked`) is a view over every window's own `frame.locked`, not a separate addon-wide lock. It reads ticked only when every window is locked (`WindowManager:IsLocked`), and ticking or unticking it writes each window's own lock through `WindowManager:SetLocked`, the same switch as `/mm lock on` and `/mm lock off`. The row is `sessionOnly` and stores nothing; `core/Database.lua`'s v13 → v14 step carried a stored `master.locked = true` onto every window and pruned the key. A window's own padlock (its header, or Frame → Lock window) still locks that window alone. Master scale and Master alpha are unchanged and still compose with the per-window pair. | With a separate master lock ORed over the per-window locks, `/mm lock` set the per-window locks, and the Lock frame checkbox could then neither unlock the windows nor visibly lock them (owner-reported bug, 2026-09-16). The owner chose one switch over two. Implementation: the `master.locked` entry in `settings/Schema_Compose.lua`'s Master controls `dress()`, and `WindowProto:RefreshUpvalues` in `modules/Window.lua`. | 2026-09-16 | The standard defines a master lock that coexists with per-window locks without this trap, or MultiMeters drops per-window locks. |
 | `skinning-§6` — a skin's real `bar.borderStyle` wins with the companion on, even with *Show border* off | A cell's outline shows only when `bars.border` (*Show border*) is on, in every skin; `NS.SkinBorderShown` (`core/SkinSetup.lua`) no longer asks `S.BarBorder` whether a real style should draw. Style, thickness and color still follow the skin when it does show. Every other border (window, header, tooltip, icon) keeps its skin. | Owner ruling of 2026-11-02 (smoke feedback SF-MM-2, images 56 to 62): cell borders are off by default in every skin; a skin's edge around every cell read as clutter. | 2026-11-02 | The standard ratifies an addon's own default for a bar border, or `S.BarBorder` gains a way for a host to decline a skin's real style. |
 | `documentation-§6` (v2.102.x) — a present-tense citation of the repo's own code names a symbol or heading, never a bare line number (SHOULD) | Two citations in this register keep their bare line numbers: `settings/ColumnBlocks.lua:61-62` and `modules/Tooltip.lua:107`, in the two `library-stack-§8` rows above. Every other own-code citation in the live docs names a symbol. | `tests/test_texture_paths.lua` parses these two citations and asserts that the line numbers still match the declarations they name, so a line that moves turns the suite red. The rot the rule targets cannot happen here, and a symbol would take away the check that the cited line is the one declared. Owner ruling 2026-11-06. | 2026-11-06 | `tests/test_texture_paths.lua` stops checking these citations, or the two `library-stack-§8` rows retire. |
-| standalone-windows, *Title-bar controls* (v2.113.0) — the marks share "one size, one pitch and one paint path", and an addon that adopted `W.HeaderButtons` "builds every window's marks with it rather than placing them by hand" | The meter window's seven marks are built by `W.HeaderButtons` (the order extras · settings · close, the settings mark, the close through `MakeCloseButton`) with `place = false`, and `modules/HeaderControls.lua` places them itself, at the library's own `HEADER.PAD` and `HEADER.GAP` read at call time. Over the library's paint it keeps the strip's player options: a per-mark show toggle (a hidden mark yields its slot), **Control size** (`frame.controlSize`, 18 by default, the rule's size), the two color modes (`skin` by default, which is the rule's `icon.tint` / `text.link` / `close.rest` / `close.hot`; `class` and `custom` are the player's), the hover reveal (off by default) and the art ladder under the shipped icon. The Export modal is on `W.HeaderButtons` outright, as a companion (the close alone, FB-MM-01). Each `HeaderButton` records a rest repaint with the library that its one per-owner skin listener re-runs after every switch; that listener is registered after WindowManager's Reskin, so `HeaderControls` registers its own after it (at the first build) and re-lays every strip from config, and it drops the skin's font record on a word it adopts as an ASCII glyph, which keeps a Custom or Class color and the header font across a switch (AD-86-MM review). | `HeaderButtons` lays a strip once, at build, and paints only the skin's two colors, while these options are stored schema rows (Windows > Header > Controls and Button style) that re-lay and repaint the strip on every `ApplyHeader`. Building the marks through the library and placing them from the same constants gives the rule's order, settings mark, close, pitch and shipped look while keeping every stored profile's choices; dropping the options would take features players set and migrate every saved window. The shipped profile draws exactly the rule's strip. AD-86-MM (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, LibKa0s#86). | 2026-11-17 | `W.HeaderButtons` gains a re-lay for a hidden or resized mark (it could then place this strip), or the owner retires the strip's size, color-mode or toggle options. |
+| standalone-windows, *Title-bar controls* (v2.113.0) — the marks share "one size, one pitch and one paint path", and an addon that adopted `W.HeaderButtons` "builds every window's marks with it rather than placing them by hand" | The meter window's seven marks are built by `W.HeaderButtons` (the order extras · settings · close, the settings mark, the close through `MakeCloseButton`) with `place = false`, and `modules/HeaderControls.lua` places them itself, at the library's own `HEADER.PAD` and `HEADER.GAP` read at call time. Over the library's paint it keeps the strip's player options: a per-mark show toggle (a hidden mark yields its slot), **Control size** (`frame.controlSize`, 18 by default, the rule's size), the two color modes (`skin` by default, which is the rule's `icon.tint` / `text.link` / `close.rest` / `close.hot`; `class` and `custom` are the player's), the hover reveal (off by default) and the art ladder under the shipped icon. The Export modal is on `W.HeaderButtons` outright, as a companion (the close alone, FB-MM-01). Each `HeaderButton` records a rest repaint with the library that its one per-owner skin listener re-runs after every switch; that listener is registered after WindowManager's Reskin, so `HeaderControls` registers its own after it (at the first build) and re-lays every strip from config, and it drops the skin's font record on a word it adopts as an ASCII glyph, which keeps a Custom or Class color and the header font across a switch (AD-86-MM review). | Since `LibKa0s-Widgets-1.0`'s WidgetsHeader minor 3, a library-placed strip can hide a mark and re-lay itself (`btn:SetShownState`, `hb:Relayout`), so the per-mark show toggle alone no longer needs the host to place the strip; the rest still does. The library places every mark at its one `HEADER.SIZE` (no per-window size such as **Control size**) and paints only the skin's two colors (no `class` or `custom` mode, no hover reveal, no host art ladder), while these options are stored schema rows (Windows > Header > Controls and Button style) that re-lay and repaint the strip on every `ApplyHeader`. Building the marks through the library and placing them from the same constants gives the rule's order, settings mark, close, pitch and shipped look while keeping every stored profile's choices; dropping the options would take features players set and migrate every saved window. The shipped profile draws exactly the rule's strip. AD-86-MM (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, LibKa0s#86). Re-ruled 2026-12-08 (audit MM-A-34): the hidden-mark half of the old trigger fired with WidgetsHeader minor 3, but adopting `place = true` for the toggle alone retires nothing while the size, color modes, hover reveal and art ladder still need host placement and paint, so the row narrows to those and the header-mark-state adoption stays declined (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/DECLINES.md`). | 2026-11-17; re-ruled 2026-12-08 | `W.HeaderButtons` places a strip at a per-window mark size (it could then honor **Control size**) and paints a host-chosen color or art per mark, or the owner retires the strip's size, color-mode, hover-reveal and art-ladder options. |
 
 Retired rows keep a one-line pointer here; their reasoning stays in the frozen record that holds it.
 
@@ -692,8 +502,16 @@ file/path pair and the command that measures it, is **[texture-paths.md](texture
 
 ## Complexity register
 
-None. On 2026-09-09 the last of this addon's twenty-three warned functions came under CCN 15, and the
-table that used to stand here went with them.
+None. The live register is [`docs/automated-tests/RESULTS.md`](automated-tests/RESULTS.md)'s
+*Complexity watch list*, regenerated by every recorded run; this section says only what it held last.
+On 2026-09-09 the last of this addon's twenty-three warned functions came under CCN 15, and the table
+that used to stand here went with them. Six crossed again by 2026-12-08 (`besideBlind` 19,
+`lineStyle` 17, `barColor` 16, `loadInstance` 16, `WindowProto:ApplyMinimized` 16,
+`HeaderControls:Apply` 16; MM-3) and were peeled the same day along decision-removing seams
+(`screenRect` + `pickSide`, `lineBorder` + `lineTextBase`, a load-time `COLOR_MODES` dispatch,
+`initStore`, `collapsedHeight`, `stripAnchor`), so the sighted complexity suite reads 0 warnings,
+max CCN 15. The watch list in `RESULTS.md` still names the last two until the next recorded run
+regenerates it.
 
 `performance-§10` makes the complexity report a *report* that a commit MUST NOT be gated on, and asks
 that every function `lizard` warns on carry a one-line disposition. The register answered its
@@ -712,55 +530,6 @@ that shelled out to it would be the commit gate `performance-§10` forbids. The 
 
 ## Load order
 
-`MultiMeters.toc` is the source of truth; the order is dependency, not alphabetical. Full
-per-file reasoning in [module-map.md](module-map.md#load-order). The root `Bindings.xml` is not in
-the TOC: the client reads it from the addon folder by name. The binding constraints:
-
-1. `libs/` — Ace3, LibKa0s, LibSharedMedia, LibDataBroker, LibDBIcon.
-2. `locales/enUS.lua` — first, so `NS.L` exists for every declaration below.
-3. `core/Compat.lua` **first** in the core block — it is the boundary every later file's cross-patch
-   call goes through — then `core/SimSetup.lua` **straight after it** (LibKa0s-Sim-1.0's seam wraps
-   every `NS.Compat` member in place at load, so a file between the two could capture or call a member
-   before the wrap: host contract H2, a LOAD-BEARING TOC note), and `core/EnvSetup.lua` after that and
-   **before `core/Namespace.lua`**, whose `resolveVersion()` runs at *file scope* and reads the TOC manifest
-   through the `NS.Meta` seam that file publishes. A seam that loaded later would pin `NS.version` to
-   `FALLBACK_VERSION` for the whole session, silently.
-4. `core/MediaSetup.lua` **before `core/Constants.lua`**, which resolves `FONT_MONO` from the
-   `NS.MediaFont` it publishes. It is the one seam outside the cause clause, so it is free to load
-   first and has to.
-5. `core/PoolSetup.lua` after the `libs/` block and **before `modules/Window.lua`**, ahead of the
-   pool's only consumer, `modules/Window_Render.lua`. It carries no other constraint: it publishes `NS.Pool` and captures nothing.
-6. `core/CoreSetup.lua` before `core/MultiMeters.lua`, whose AceConsole reclaim reads
-   `NS.Util.print`; and **first of the six seams that share the cause clause**, because it defines
-   `NS.LIBKA0S_MISSING`. `core/SkinSetup.lua` follows it and sits **above every file that builds a
-   frame** and above `settings/Schema_Skin.lua`: it registers the owner and publishes `NS.Skin` and
-   the skin rows' value tables at file load.
-7. `core/LauncherSetup.lua` **after `core/Constants.lua`**, whose `LOGO_128` its descriptor reads at
-   *file scope*: `LibKa0s-Launcher-1.0` raises on a launcher with no icon, and one wearing nothing
-   draws nothing and raises nothing (`launcher-§4`, anti-pattern #82). Everything else it names —
-   `NS.db`, `NS.WindowManager`, `NS.OpenOptionsPanel` — is resolved at *call* time, so it is free to
-   load before all three, and `Register()` runs from `OnInitialize` after `InitDB`.
-8. `core/PerfSetup.lua` after `core/Namespace.lua` (a nil `version` stamps every capture record `v?`)
-   and **before every `modules/` file that takes `local Perf = NS.Perf` as a load-time upvalue**.
-9. `defaults/Profile.lua` after `core/Constants.lua`, whose stat catalog it captures at load.
-10. `modules/Format.lua` first in the module block; `modules/Row.lua` resolves `Tooltip` and
-   `DrillDown` at *call* time because both load after it. `modules/Targets.lua` loads before
-   `modules/Tooltip.lua`, its only caller. **Each of the fourteen `modules/` peels follows the parent it
-   was cut from, and every one of those positions is load-bearing**: each resolves at *file scope*
-   something its parent publishes, so a peel loading first captures nil and stays nil for the
-   session. `modules/Export.lua` was the one file in the block whose position carried no constraint
-   at all, and that is no longer true — `modules/Export_Modal.lua` reads `Export.__EM_DASH`,
-   `Export.__cfgOf` and `Export.__channelRow` at file scope, so it must follow it.
-11. The settings block opens with the schema files in the order `settings/Schema_Vocab.lua` →
-    `settings/Schema_Compose.lua` → `settings/Schema.lua` → `settings/Schema_General.lua` →
-    `settings/Schema_Skin.lua` → `settings/Schema_Paths.lua`, and each position is
-    load-bearing: the composers resolve `NS.SchemaVocab` at *file scope*, the array resolves every `NS.SchemaCompose` member at *file
-    scope*, the path seam builds its `path → row` index by walking `NS.Schema` at *file scope*, and
-    `Slash.lua` and `OptionsSetup.lua` both point their seams at the `NS.SetByPath` / `NS.GetSetting`
-    that `settings/Schema_Paths.lua` — not `Schema.lua` — publishes. That pins the path file from
-    **both** sides, which is why splitting the schema took three files rather than two.
-    `settings/Schema_General.lua` appends the array's tail to what `Schema.lua` declared and runs the
-    two passes over it. `settings/Schema_Skin.lua` follows it: it appends the eight
-    skin rows to the finished array, which the path file then indexes. Then
-    `settings/OptionsSetup.lua` before every page file, which call `NS.Helpers` members inside
-    schema-row literals at file load.
+`MultiMeters.toc` is the source of truth; the order is dependency, not alphabetical. Every
+load-bearing position and its reason, including the root `Bindings.xml` the TOC does not list:
+**[module-map.md](module-map.md#load-order)**.

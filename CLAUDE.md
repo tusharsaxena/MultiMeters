@@ -52,12 +52,12 @@ Start here, then read the docs:
 - Topic detail in `docs/` as needed (`scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`,
   `data-flow.md`, `compat-layer.md`, `midnight-quirks.md`, `common-tasks.md`, `smoke-tests.md`,
   `slash-dispatch.md`, `message-bus.md`, `profiles.md`, `debug.md`, `disabled-state.md`,
-  `performance.md`, `texture-paths.md`).
+  `performance.md`, `texture-paths.md`, `taint.md`, `skins.md`, `tooltip-placement.md`).
 
 Green gate before every commit: `lua tests/run.lua` and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15). Never
 auto-stage/commit/push and never bump the version without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.129.0 (MIT).
 LibKa0s icons: chat, ph:chat-text, chevron-down, chevron-up, clear, close, confirm, copy, expand, export, eye, info, lock, minimise, move, reset, segment, settings, sort-down, sort-up, spreadsheet, unlock, volume-high.

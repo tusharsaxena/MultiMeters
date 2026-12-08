@@ -257,8 +257,10 @@ and every column backed by a real session.
 | `spellEventOff` / `spellEventOn` | `OnSpellSucceeded` with a spell that is **not** Feign Death — the early return nearly every cast in a raid takes — brackets dormant, then armed | the dormant arm allocates **exactly 0** bytes/iter; neither arm reaches the meter API |
 | `feignTraceAbsent` / `feignTraceOff` | a **Deaths-only** refresh with `core/Diagnostics_Feign.lua`'s `TraceFeign` removed, then present and disarmed | the disarmed trace is **never called** and allocates **nothing** measurable against the absent arm |
 
-**A restricted pass costs about 36% more than an unrestricted one** — 412373.3 bytes against
-303415.8 for the same 20×7 window, both re-measured 2026-09-08 over three runs. A large part of that
+**A restricted pass costs about 21% more than an unrestricted one** — 360212.1 bytes against
+297216.1 for the same 20×7 window, both re-measured 2026-12-08 over three runs (the gap was 36% on
+2026-09-08 and narrowed at 6aa3d06, MKF-MM-03, which correlates only the sort column and the local
+row mid-fight). A large part of that
 gap is the harness rather than the addon: the mock simulates a secret value as a *table* with a
 trapping metatable, so every secret field becomes an allocation the client does not make. The rest is
 identity correlation itself: one key per source per non-sort column, the lookup maps per column, and
@@ -324,9 +326,10 @@ above are the closing run's and stay as recorded.
   ceiling this replaced had drifted to 10.7% of headroom, and the disarmed feign trace's 6720
   bytes/iter walked in underneath it while the suite exited 0. A ceiling three times looser than it
   reads is not guarding anything. `tests/perf.lua` carries the run-by-run derivation for both this
-  and `RESTRICTED_BYTES_CEILING` (427000 against 412373.3). Re-measured 2026-10-31, three runs: the
-  dormant arm 297216.1 and the restricted pass 406173.3, so the headroom now reads 5.6% and 5.1%.
-  Neither ceiling was moved: no finding asked for it, and this is the next re-derivation's input.
+  and `RESTRICTED_BYTES_CEILING` (372800 against 360212.1). Re-measured 2026-10-31, three runs: the
+  dormant arm 297216.1 and the restricted pass 406173.3. Re-measured 2026-12-08 (MM-5), three runs:
+  the dormant arm 297216.1 and the restricted pass 360212.1, so the restricted ceiling, then 427000
+  and 18.5% loose, was re-derived downward to 372800 (+3.5%).
 - the dormant arm allocates no more than the armed one, which is what the gating idiom buys.
 - the probe changes neither how many meter API calls nor how many columns a pass costs.
 - the dormant arm reproduces the plain `refresh20x7` figure, proving the two are the same path.

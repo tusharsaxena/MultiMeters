@@ -166,7 +166,7 @@ local LIVE_WHILE_DISABLED = {
     enable = true, disable = true,
     debug = true, diagnostics = true, perf = true,
     get = true, set = true, list = true, reset = true, resetall = true,
-    profile = true,
+    profile = true, probe = true,
 }
 
 --- The rendered refusal, READ OUT OF THE LOCALE TABLE rather than retyped, so a reworded line
@@ -176,7 +176,7 @@ local LIVE_WHILE_DISABLED = {
 -- suite would be a second copy free to drift from the one the dispatcher prints. The brand name is
 -- the plain-text `Ka0s <Name>` the LDB object also wears (launcher-§1).
 local REFUSAL = T.load().mocks.LibStub("LibKa0s-Slash-1.0").DISABLED_LINE_FORMAT
-    :format(NS.L["Ka0s Multi Meters"], "/mm enable")
+    :format(NS.Constants.BRAND, "/mm enable")
 
 --- Did this line refuse? Matched on the WHOLE sentence and not on `/mm enable` alone: the help
 --- index prints a row for that very verb, so the shorter match called every help block a refusal.

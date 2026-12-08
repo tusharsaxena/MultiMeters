@@ -16,9 +16,9 @@ A bare `/mm` (empty, or whitespace only) runs the `config` verb with `""` and op
 panel on its landing page; `/mm help` prints the index (`slash-commands-§4`, LibKa0s-Slash minor 11).
 The library-absent stub in `settings/Slash.lua` mirrors the rule, so there `config` answers that the
 panel is unavailable.
-`NS.COMMANDS` in `settings/Slash.lua` is the sender-authoritative dispatch table: **22 verbs**, the
-fourteen reserved ones first in the order the standard fixes (`skin`, LibKa0s v1.82.0's skin picker
-verb, right after `config`), then this addon's eight: `profile`, the six window verbs, then `sim`. The dispatcher, the
+`NS.COMMANDS` in `settings/Slash.lua` is the sender-authoritative dispatch table: **23 verbs**, the
+fifteen reserved ones first in the order the standard fixes (`skin`, LibKa0s v1.82.0's skin picker
+verb, right after `config`; `probe`, `slash-commands-§2` v2.127.0, after `version`), then this addon's eight: `profile`, the six window verbs, then `sim`. The dispatcher, the
 help renderer and the schema CLI are LibKa0s-Slash-1.0's; the verb table stays this addon's and is
 passed *in*, because the settings landing page renders the same rows and library ownership would make
 that a load-time cycle between two majors.
@@ -38,6 +38,7 @@ that a load-time cycle between two majors.
 | `diagnostics` | Write the diagnostics report into the debug console, after whatever trace is already there (`debug-logging-§14`). The report is LibKa0s-DebugLog-1.0's `RunDiagnostics`: the markers, the identity header, the per-section pcall, the line cap and the escape strip are the library's, and the sections are `core/Diagnostics.lua`'s. `/mm debug diagnostics` runs the same report. It is on the live list, so it answers while the addon is disabled, and it lands with logging off, turning logging on for the session first (a `/reload` turns it off). The console's orange Diagnostics link runs the same report. With LibKa0s absent it prints the collection's placeholder line |
 | `perf` | Performance capture — `/mm perf help` for the run's own verbs |
 | `version` | Print the addon version, read from the TOC manifest |
+| `probe <word>` | The client probes, under the top-level name `slash-commands-§2` (v2.127.0) reserves: **`recap`**, **`identity`**, **`feign on`** / **`feign off`** and **`feign`**, the same acts as the `debug` words of the same names, which stay as aliases. A bare or unknown word prints the probe words on one line and does nothing else. On the live list, so it answers while the addon is disabled. See [The `debug` words](#the-debug-words) |
 | `profile [name]` | Bare, list the profiles with the current one marked. With a name, switch to that **existing** profile; an unknown name is refused and never created. See [The `profile` verb](#the-profile-verb) |
 | `lock` | Lock or unlock every window for dragging. It governs movement and nothing else: unlocking no longer switches Test mode on. General → Master controls' **Lock frame** box is the same switch |
 | `test` | Toggle test mode — placeholder rows, for positioning. The General page's Test mode box is the same switch. Combat starting ends it, and a start during combat is refused |
@@ -93,6 +94,12 @@ refuses an argument, because only `feign` reads one. `diag`, the report's old na
 unknown words: `debug-logging-§14` allows the report no other name, so it gets no alias and no hint. What each one prints is in
 [debug.md](debug.md).
 
+`recap`, `identity` and `feign` are this addon's client probes, and their top-level name is the
+reserved `probe` verb (`slash-commands-§2`, v2.127.0): `/mm probe recap` runs the same
+`DEBUG_REPORTS` entry `/mm debug recap` runs, and `/mm probe feign …` the same `doDebugFeign`. The
+`debug` words stay as aliases. `probe` differs from `debug` in one way only: a bare or unknown word
+prints the probe words and toggles nothing.
+
 ### The `profile` verb
 
 `/mm profile` lists the profiles, sorted without regard to case, the current one marked `(current)`,
@@ -124,7 +131,7 @@ nothing written from a game event. It is one `LibKa0s-Lifecycle-1.0` latch with 
 `disabled` from the stored `enabled` path, `perf` from the capture harness — and releasing one never
 stands up an addon the other still holds down. It replaced a draw gate.
 
-**The command surface is deliberately unchanged.** The library's thirteen live reserved verbs and `profile` answer,
+**The command surface is deliberately unchanged.** The library's thirteen live reserved verbs, `profile` and `probe` answer,
 and the bare `/mm` opens the settings panel; only the eight feature verbs (`skin` and this addon's own seven) refuse, on one line naming
 `/mm enable`. Full detail, the teardown table and the launcher's options menu while disabled:
 [disabled-state.md](disabled-state.md).
@@ -132,10 +139,11 @@ and the bare `/mm` opens the settings panel; only the eight feature verbs (`skin
 **The gate is the library's, and the live set is its data** (LibKa0s-Slash minor 13; the thirteenth verb, `diagnostics`, from minor 16). The host passes
 two descriptor fields. `isEnabled` asks `NS.IsDisabled` at dispatch time and never caches it, so the
 command after `/mm enable` works. The live set is `liveVerbs`, which the host builds from the
-library's `LIVE_VERBS`, the standard's thirteen reserved verbs, plus `profile` and nothing else. It is
-read from the library rather than copied, so it never narrows the reserved set. `profile` is added
-because a profile switch can flip `enabled`: a player who turned the addon off in one profile must be
-able to reach one where it is on. `diagnostics` is in that set
+library's `LIVE_VERBS`, the standard's thirteen reserved verbs, plus `profile` and `probe` and nothing
+else. It is read from the library rather than copied, so it never narrows the reserved set. `profile`
+is added because a profile switch can flip `enabled`: a player who turned the addon off in one profile
+must be able to reach one where it is on. `probe` is added because its `debug` aliases are already
+live, and a diagnostic (`slash-commands-§2` lets a host list it). `diagnostics` is in that set
 and in `NS.COMMANDS`, so the report runs with the addon off, which is when a player is most likely
 to need it (`debug-logging-§14`).
 
@@ -196,6 +204,10 @@ Every refusal is one line in chat and changes nothing.
 
 Every line goes through `NS.L`, except the profile verb's, which are LibKa0s-Slash-1.0's `PROFILE_*`
 strings and reach a translation through the library's own `L` override.
+
+So does every verb's description in `NS.COMMANDS`, which the help index and the settings landing
+page read (`localization-§1`); `tests/test_locale.lua` fails on a row whose description is a bare
+literal or a key `locales/enUS.lua` does not declare.
 
 ## Related
 

@@ -23,7 +23,7 @@
 -- canonical topic doc to spill into. Holding them to the spill threshold would be asking them to
 -- move somewhere the same section forbids. Every other mandated section has a named home —
 -- Overview → scope.md, Module Map → module-map.md, Settings Schema → schema.md, Message Bus →
--- message-bus.md, Slash Commands → slash-dispatch.md, Taint Notes → midnight-quirks.md, Known
+-- message-bus.md, Slash Commands → slash-dispatch.md, Taint Notes → taint.md, Known
 -- Limitations → scope.md, Event Subscriptions → module-map.md — and is held.
 --
 -- WHAT IT DOES NOT DO, DELIBERATELY. It does not assert the 400-line whole-file SHOULD: the two

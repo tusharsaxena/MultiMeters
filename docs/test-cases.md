@@ -243,7 +243,7 @@ Total.
 - State: WipeCache on a cache that was never created is a no-op, not an error
 - State: loading core/State.lua creates no frame and registers no game event
 
-### test_locale.lua (11)
+### test_locale.lua (12)
 
 - Locale: a missing key returns the key itself
 - Locale: the fallback never returns nil, for any key shape
@@ -252,6 +252,7 @@ Total.
 - Locale: no key is declared twice
 - Locale: every translated value carries the same format specifiers as its key
 - Locale: every stat label and short label in the catalog is declared
+- Locale: every slash verb's help text goes through NS.L and is declared
 - Locale: keys are the English strings, not opaque identifiers
 - Locale: NS.L is never handed to a LibKa0s descriptor as its `L`
 - Locale: the locale file registers no second table over NS.L
@@ -748,7 +749,7 @@ Total.
 - Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10 s) (R4-MM1)
 - Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 ticks (R4-MM1)
 
-### test_sim_checkbox.lua (10)
+### test_sim_checkbox.lua (12)
 
 - Sim checkbox: Master controls carries a composed, session-only Sim mode row after Test mode
 - Sim checkbox: the hooks are one NS pair, the launcher's own
@@ -760,6 +761,8 @@ Total.
 - Sim checkbox: a sim running with its window hidden reads ticked; unticking stops it (R7-SIM)
 - Sim checkbox: unticking a running sim with its window open stops it and closes the window (R7-SIM)
 - Sim checkbox: the sim window's own show and hide refresh an open page (R7-SIM)
+- Sim checkbox: exactly one page refresh per show and per hide of the sim window
+- Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)
 
 ### test_sim_start_panel.lua (8)
 
@@ -2251,7 +2254,7 @@ Total.
 - Rename to an empty name answers a sentence, not the row's label
 - A test-mode start refused in combat names its guard in the log
 
-### test_schema.lua (40)
+### test_schema.lua (41)
 
 - Schema: a `hidden` row is writable and listable but draws no control
 - Schema: the sort and the session type are hidden rows the seam validates (issue #50)
@@ -2268,6 +2271,7 @@ Total.
 - Schema: Lock frame is the COMPOSED row, session-only, over every window's own lock
 - Schema: ticking Test mode in combat is refused, says why, and leaves the box unticked
 - Schema: the master controls are ADDON-WIDE, and the per-window three are untouched
+- Schema: every Master controls row wears the composer's own words, one note at most after them
 - Schema: a moved setting is declared ONCE, not twice
 - Schema: every color swatch has its mode beside it, on the same line
 - Schema: NO color row is ever disabled, and every one says why in words
@@ -2452,7 +2456,7 @@ Total.
 - Slash: `sim` is listed, and a bare `/mm sim` prints the simulator's status
 - Slash: `sim` is a feature verb, refused while disabled
 
-### test_slash_diagnostics.lua (20)
+### test_slash_diagnostics.lua (25)
 
 - Slash: `perf` is declared in NS.COMMANDS and routed to NS.Perf.OnCommand
 - Slash: the library did not register `perf` behind the addon's back
@@ -2474,6 +2478,11 @@ Total.
 - Slash: a word the ladder does not know toggles the console, as a bare `debug` does
 - Slash: with core/Diagnostics.lua absent the debug verbs go quiet, not through
 - Slash: a Diagnostics too old to arm a trace reports off rather than promising one
+- Slash: `probe` is a top-level verb whose help row names its three words
+- Slash: `probe <word>` and `debug <word>` reach the same report, each its own
+- Slash: `probe feign on|off` arms and disarms, and bare `probe feign` prints
+- Slash: a bare or unknown `probe` word prints the usage, runs nothing, moves no window
+- Slash: `probe` answers while the addon is disabled, as its `debug` aliases do
 
 ### test_reports.lua (17)
 
@@ -2523,12 +2532,17 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (27)
+### test_disabled.lua (32)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
 - Disabled 3b: standDown runs its seven steps in the documented order
 - Disabled 4: no timer, ticker or OnUpdate is left armed
+- Disabled 4b: the skin notice's combat retry is canceled by the stand-down
+- Disabled 4b2: the combat retry arms once, and out of combat it asks again and claims
+- Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed
+- Disabled 4b4: a retry that fires while stood down, never canceled, writes nothing
+- Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake
 - Disabled 5: every frame that was shown is hidden
 - Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - Disabled 7: every reserved verb and the bare command answer normally
@@ -2607,7 +2621,7 @@ Total.
 - Options: every media row asks for a Ka0sMedia_* picker, the two broadcast rows included
 - Options: AceGUI-3.0-SharedMediaWidgets is gone from the load and the disk
 
-### test_options_tabs.lua (15)
+### test_options_tabs.lua (16)
 
 - Panel: every tabbed page opens on its first tab and draws a strip
 - Panel: Profiles draws no strip
@@ -2615,6 +2629,7 @@ Total.
 - Panel: the Master controls tab draws four pairs, Test mode beside Minimap button, then Sim mode
 - Panel: the Master controls tab closes with the composer's two reset buttons
 - Panel: the Statistic colors tab says where its colors are actually worn
+- Panel: the Statistic colors note sits a row gap under the swatches, the library's and only one (LibKa0s#127)
 - Panel: every Windows entry sits under the Active window band, and General has no second picker
 - Panel: choosing a window in the banner retargets every page and keeps the tab
 - Panel: Reset all settings' tooltip says it is the same act as Profiles -> Reset Profile
@@ -2928,7 +2943,7 @@ Total.
 - Blocks: the release is announced on the debug log, with the count
 - Blocks: the returned list and the list parked on the ctx are two tables, same contents
 
-### test_columns.lua (14)
+### test_columns.lua (15)
 
 - Columns: the page draws one block per statistic in the catalog
 - Columns: the blocks are in the STORED order, ticked ones first
@@ -2944,6 +2959,7 @@ Total.
 - Columns: the page draws two tabs, Columns then Column header
 - Columns: the Column header tab renders exactly its group's rows, Text then Background, with no group heading
 - Columns: leaving the Columns tab mid-drag cancels the reorder BEFORE the scroll clear
+- Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
 ### test_windows_rail.lua (16)
 
@@ -3108,7 +3124,7 @@ Total.
 | test_secrets.lua | 42 |
 | test_compat.lua | 45 |
 | test_state.lua | 17 |
-| test_locale.lua | 11 |
+| test_locale.lua | 12 |
 | test_database.lua | 28 |
 | test_database_migrations.lua | 51 |
 | test_migrations.lua | 17 |
@@ -3128,7 +3144,7 @@ Total.
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 13 |
-| test_sim_checkbox.lua | 10 |
+| test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
 | test_launchersetup.lua | 57 |
@@ -3176,21 +3192,21 @@ Total.
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 44 |
 | test_windowmanager.lua | 49 |
-| test_schema.lua | 40 |
+| test_schema.lua | 41 |
 | test_schema_paths.lua | 50 |
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 5 |
 | test_slash.lua | 52 |
-| test_slash_diagnostics.lua | 20 |
+| test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 27 |
+| test_disabled.lua | 32 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 37 |
-| test_options_tabs.lua | 15 |
+| test_options_tabs.lua | 16 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 6 |
@@ -3209,7 +3225,7 @@ Total.
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
 | test_columnblocks.lua | 42 |
-| test_columns.lua | 14 |
+| test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
 | test_degraded.lua | 38 |
 | test_surface_parity.lua | 5 |
@@ -3221,4 +3237,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2703** |
+| **Total** | **2719** |

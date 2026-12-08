@@ -1,7 +1,9 @@
 # Debug surface
 
 Everything `/mm debug` reaches: the console, the two session flags behind it, the channels that write
-into it, the diagnostics report, and the three probes that print a report of their own.
+into it, the diagnostics report, and the three probes that print a report of their own. The probes'
+top-level name is `/mm probe <word>` (`slash-commands-§2`); `/mm debug <word>` stays as the alias
+into the same act.
 
 The console itself is `LibKa0s-DebugLog-1.0`'s window — its buffer, its copy window and its
 formatters are the library's, configured in `core/DebugLogSetup.lua`. What is documented here is
@@ -15,10 +17,11 @@ this addon's own surface on top of it.
 | `/mm debug on` / `off` | Set the session logging flag. Works with the window closed. |
 | `/mm debug tooltip` | Toggle the tooltip log channel. Off by default; prints the state it landed in. |
 | `/mm diagnostics`, `/mm debug diagnostics` | Write the diagnostics report into the console, after whatever is already there (`debug-logging-§14`), turning logging on for the session first if it is off. Both forms run the same report; `diag`, its old name, is an unknown word now. |
-| `/mm debug recap` | Write the death-recap probe alone to the console, a report (issue #1). |
-| `/mm debug identity` | Write the mid-pull correlation capture to the console, a report (issue #22). |
-| `/mm debug feign on` / `off` | Arm and disarm the feign-death recording (issue #25). One chat line. |
-| `/mm debug feign` | Write the recording to the console, a report. |
+| `/mm probe recap`, `/mm debug recap` | Write the death-recap probe alone to the console, a report (issue #1). |
+| `/mm probe identity`, `/mm debug identity` | Write the mid-pull correlation capture to the console, a report (issue #22). |
+| `/mm probe feign on` / `off`, `/mm debug feign on` / `off` | Arm and disarm the feign-death recording (issue #25). One chat line. |
+| `/mm probe feign`, `/mm debug feign` | Write the recording to the console, a report. |
+| `/mm probe`, or `/mm probe <unknown word>` | Print the probe words on one chat line and do nothing else (no console toggle, unlike `debug`). |
 
 ## Reports go to the console, with one chat pointer
 
@@ -28,9 +31,9 @@ read-out a player asks for by name. This addon has four report verbs besides the
 | Verb | Title (header and pointer) | Written by |
 |---|---|---|
 | `/mm window list`, and a bare `/mm window` | `window list` | `WINDOW_VERBS.list`, `settings/Slash.lua` |
-| `/mm debug recap` | `debug recap` | `Diagnostics.RunTopic`, `core/Diagnostics.lua` |
-| `/mm debug identity` | `debug identity` | the same |
-| `/mm debug feign` | `debug feign` | the same |
+| `/mm probe recap`, `/mm debug recap` | `debug recap` | `Diagnostics.RunTopic`, `core/Diagnostics.lua` |
+| `/mm probe identity`, `/mm debug identity` | `debug identity` | the same |
+| `/mm probe feign`, `/mm debug feign` | `debug feign` | the same |
 
 Each goes through `LibKa0s-DebugLog-1.0`'s `D:Report(tag, title, fn)`: a `/mm <title>` header,
 then the body, through the **ungated** append, so it lands with logging off and leaves logging off.

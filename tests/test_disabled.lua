@@ -34,10 +34,12 @@ local RESERVED = {
     "get", "set", "list", "reset", "resetall",
 }
 
--- The host verbs that stay live on top of the reserved set: `profile` alone (LibKa0s-Slash minor
--- 17). The host passes lib.LIVE_VERBS plus this, because a profile switch can flip `enabled` and a
--- player who turned the addon off in one profile must be able to reach one where it is on.
-local HOST_LIVE = { "profile" }
+-- The host verbs that stay live on top of the reserved set: `profile` (LibKa0s-Slash minor 17),
+-- because a profile switch can flip `enabled` and a player who turned the addon off in one profile
+-- must be able to reach one where it is on; and `probe` (slash-commands-§2, v2.127.0), a diagnostic
+-- whose `debug` aliases the library's list already keeps live. The host passes lib.LIVE_VERBS plus
+-- these two.
+local HOST_LIVE = { "profile", "probe" }
 
 --- One registration, as a string a diff can be read from. Keyed by TARGET as well
 --- as by name because "the addon registers UNIT_SPELLCAST_SUCCEEDED" and "the
@@ -162,7 +164,7 @@ end
 
 local function refusalLine(inst)
     return inst.mocks.LibStub("LibKa0s-Slash-1.0").DISABLED_LINE_FORMAT
-        :format(inst.NS.L["Ka0s Multi Meters"], "/mm enable")
+        :format(inst.NS.Constants.BRAND, "/mm enable")
 end
 
 -- ---------------------------------------------------------------------------
@@ -280,6 +282,124 @@ test("Disabled 4: no timer, ticker or OnUpdate is left armed", function()
     assertEqual(#inst.mocks.__timers(), 0, "something re-armed itself while disabled")
 end)
 
+test("Disabled 4b: the skin notice's combat retry is canceled by the stand-down", function()
+    -- The one-time notice asks again every few seconds while the player is in
+    -- combat. slash-commands-§7 names exactly that retry as the measured case of a
+    -- timer "armed to wake up and find a flag": left armed, it wakes after the
+    -- switch and, when another addon has claimed the notice, writes
+    -- db.global.skinNotice from a disabled addon.
+    -- red under: arming the retry on a handle-less C_Timer.After, or a stand-down
+    --            that does not cancel it.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertTrue(#inst.mocks.__timers() > 0, "the fixture needs the retry armed")
+    inst.mocks.__restricted = false
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+
+    assertTrue(NS.SetByPath("enabled", false))
+    inst.mocks.__resetSvWrites()
+    assertEqual(#inst.mocks.__timers(), 0, "the retry is still armed after the stand-down")
+    inst.mocks.__fireTimers()
+
+    local writes = inst.mocks.__svWrites()
+    local paths = {}
+    for i, w in ipairs(writes) do paths[i] = w.path end
+    assertEqual(#writes, 0, "wrote: " .. table.concat(paths, ", "))
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4b2: the combat retry arms once, and out of combat it asks again and claims", function()
+    -- The other half of 4b, on an addon that stays enabled: one retry however often combat is
+    -- asked about, and the retry itself is the ask that claims the notice once combat ends.
+    -- red under: arming a second retry on a second combat ask, or a retry that does not ask.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    local before = #inst.mocks.__timers()
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertEqual(#inst.mocks.__timers(), before + 1, "a second combat ask armed a second retry")
+    inst.mocks.__restricted = false
+    inst.mocks.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, lib.SKIN_NOTICE_VERSION, "the retry did not claim the notice")
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed", function()
+    -- red under: a stood-down ask that shows or arms, or one that no longer records the claim.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    assertTrue(NS.SetByPath("enabled", false))
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+    local frame, why = NS.MaybeShowSkinNotice()
+    assertEqual(frame, nil)
+    assertEqual(why, "standdown")
+    assertEqual(#inst.mocks.__timers(), 0, "a stood-down ask armed a timer")
+    assertEqual(NS.db.global.skinNotice, lib.SKIN_NOTICE_VERSION, "the claimed notice was not recorded")
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4b4: a retry that fires while stood down, never canceled, writes nothing", function()
+    -- The library handle's own guard (O.SkinNoticeArm, LIB-PCS-25), apart from the stand-down's
+    -- cancel: the retry is armed in combat, the addon then reads stood down without
+    -- NS.CancelSkinNoticeRetry running, and the retry fires anyway.
+    -- red under: the hand-rolled NOTICE_RETRY timer, whose retry re-entered NS.MaybeShowSkinNotice
+    --            and, stood down, still recorded the claimed notice through O.SkinNotice.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    inst.mocks.__restricted = false
+
+    local function visible()
+        local n = 0
+        for _, f in ipairs(inst.mocks.__frames) do
+            if f.IsVisible and f:IsVisible() then n = n + 1 end
+        end
+        return n
+    end
+    local realStoodDown = NS.IsStoodDown
+    NS.IsStoodDown = function() return true end
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+    NS.db.global.skinNotice = nil
+    local before = visible()
+    local fired = inst.mocks.__fireTimers()
+    NS.IsStoodDown = realStoodDown
+    assertTrue(fired >= 1, "the fixture needs the retry armed")
+    assertEqual(NS.db.global.skinNotice, nil, "a stood-down retry recorded the notice")
+    assertEqual(visible(), before, "a stood-down retry put something on screen")
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake", function()
+    -- red under: queuing the tail on a handle-less C_Timer.After and canceling it
+    --            only by moving a generation: every callback still wakes.
+    local inst, NS = scene()
+    local sent = 0
+    inst.mocks.C_ChatInfo = { SendChatMessage = function() sent = sent + 1 end }
+    assertTrue(NS.Export.Send({ "one", "two", "three", "four" }, "RAID"))
+    assertEqual(sent, 1, "line 1 goes now, the rest are queued")
+    assertTrue(#inst.mocks.__timers() >= 3, "the fixture needs the tail queued")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "a queued export line is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "a canceled line still woke")
+    assertEqual(sent, 1, "a line went out after the stand-down")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 5. Nothing is on screen
 -- ---------------------------------------------------------------------------
@@ -301,6 +421,42 @@ end)
 -- 6. Fire everything anyway
 -- ---------------------------------------------------------------------------
 
+--- Every receiver each bus message has, as the callable the bus would call.
+local function busReceivers(inst)
+    local out = {}
+    for message, list in pairs(inst.mocks.__msgRegistry) do
+        local fns = {}
+        for _, fn in pairs(list) do fns[#fns + 1] = fn end
+        out[message] = fns
+    end
+    return out
+end
+
+--- Call each callable in `fns` (an array, or a bus registry's map) with the
+--- event; answers how many it called.
+local function callEach(fns, event)
+    local n = 0
+    for _, fn in pairs(fns or {}) do
+        fn(event, "player")
+        n = n + 1
+    end
+    return n
+end
+
+--- Fire one event at the live set, and then at whatever a survivor would be: the
+--- live bus receivers for a message, every target unconditionally for a game
+--- event. Answers how many handlers it reached.
+local function fireAnyway(inst, event, isMessage, targets)
+    local n = inst.mocks.__fire(event, "player")
+    if isMessage then
+        return n + callEach(inst.mocks.__msgRegistry[event], event)
+    end
+    for target in pairs(targets) do
+        n = n + inst.mocks.__fireUnconditional(target, event, "player")
+    end
+    return n
+end
+
 test("Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing",
 function()
     -- The client will not fire these, because nothing is registered -- but a
@@ -309,30 +465,51 @@ function()
     -- handler whether or not its registration is still there, and is what proves
     -- a survivor WOULD have been caught rather than that the harness went quiet.
     --
-    -- PLAYER_REGEN_DISABLED is named explicitly because the collection's live
-    -- example of this failure is an addon that writes `locked = true` and prints a
-    -- line to chat on entering combat WHILE DISABLED -- and the player's evidence
-    -- that the addon is off is the absence of exactly that line.
+    -- EACH FIRE IS SHOWN TO HAVE REACHED A HANDLER (slash-commands-§7 step 6), per
+    -- event: a fire that reached nothing proves nothing, and the count is what
+    -- tells the two apart. A bus message is fired through the bus itself -- the
+    -- live receiver set, which is what a SURVIVOR would still be in -- and the
+    -- kit cannot reach a receiver once its registration is gone. So the callable
+    -- each receiver registered for each message is taken from the bus registry
+    -- BEFORE the switch and called by hand afterwards, to prove the fire had a
+    -- handler to reach. That call comes AFTER the three zeros are measured: it
+    -- bypasses the stood-down bus by construction, and a receiver whose job is
+    -- a write (Roster's METER_RESET forget) writes when called directly, which
+    -- says nothing about whether the stood-down addon can be made to do it.
     --
-    -- red under: giving any handler an early return instead of unregistering it,
-    --            which is the draw gate and would leave the handler reachable.
+    -- PLAYER_REGEN_DISABLED is asserted among the fired events because the
+    -- collection's live example of this failure is an addon that writes
+    -- `locked = true` and prints a line to chat on entering combat WHILE DISABLED
+    -- -- and the player's evidence that the addon is off is the absence of
+    -- exactly that line.
+    --
+    -- red under: a handler reached unconditionally that writes a SavedVariables key
+    --            or prints on any fired event -- `frame.locked = true` plus a chat
+    --            line on PLAYER_REGEN_DISABLED -- or a bus receiver that survives
+    --            the stand-down and writes a key when its message arrives; and
+    --            under any event or message whose fire reaches no handler at all.
     local inst, NS = scene()
     local events = eventNames(inst)
     assertTrue(#events > 10, "only " .. #events .. " events at baseline")
+    local fired = {}
+    for _, event in ipairs(events) do fired[event] = true end
+    assertTrue(fired.PLAYER_REGEN_DISABLED, "PLAYER_REGEN_DISABLED is not among the fired events")
 
-    local targets = {}
-    for _, r in ipairs(inst.mocks.__registrations()) do targets[r.target] = true end
+    local targets, isMessage = {}, {}
+    for _, r in ipairs(inst.mocks.__registrations()) do
+        targets[r.target] = true
+        if r.kind == "message" then isMessage[r.event] = true end
+    end
+    local receivers = busReceivers(inst)
 
     assertTrue(NS.SetByPath("enabled", false))
 
     inst.mocks.__resetSvWrites()
     local chatN = #inst.mocks.__chat
 
+    local reach = {}
     for _, event in ipairs(events) do
-        inst.mocks.__fire(event, "player")
-        for target in pairs(targets) do
-            inst.mocks.__fireUnconditional(target, event, "player")
-        end
+        reach[event] = fireAnyway(inst, event, isMessage[event], targets)
     end
     inst.mocks.__fireTimers()
 
@@ -344,6 +521,14 @@ function()
     local printed = chatSince(inst, chatN)
     assertEqual(#printed, 0, "said: " .. table.concat(printed, " / "))
     assertEqual(#shownFrames(inst), 0, "an event re-showed a frame")
+
+    -- The reach proof for the bus half, by hand, now that the zeros are taken.
+    local unreached = {}
+    for _, event in ipairs(events) do
+        local n = reach[event] + callEach(receivers[event], event)
+        if n < 1 then unreached[#unreached + 1] = event end
+    end
+    assertEqual(#unreached, 0, "reached no handler: " .. table.concat(unreached, ", "))
 end)
 
 -- ---------------------------------------------------------------------------

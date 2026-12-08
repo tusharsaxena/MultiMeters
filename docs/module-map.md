@@ -42,7 +42,7 @@ MultiMeters (AceAddon; the private NS table is promoted in place — no _G.Multi
 │                         C_SpecializationInfo, all eight C_DamageMeter reads,
 │                         C_StringUtil.CreateNumericRuleFormatter and the chat
 │                         sender C_ChatInfo.SendChatMessage, plus the world reads the
-│                         simulator answers. 47 shims, no logic
+│                         simulator answers. 39 shims, no logic
 │   ├── SimSetup.lua    — the LibKa0s-Sim-1.0 seam: wraps every NS.Compat member at
 │                         load (pure, guarded, the rest). STRAIGHT after Compat.lua
 │   ├── EnvSetup.lua    — the LibKa0s-Env seam: NS.Meta / NS.Version, the TOC-manifest
@@ -279,7 +279,7 @@ MultiMeters (AceAddon; the private NS table is promoted in place — no _G.Multi
     │                     SetByPath, SetByPaths, FindSchemaRow, RegisterSchemaRows,
     │                     ApplyDefault, NS.Bulk; SchemaForPage, ValidateSchema.
     │                     THE ONE CONFIG_CHANGED SENDER
-    ├── Slash.lua       — LibKa0s-Slash-1.0 seam: NS.COMMANDS (22 verbs), the five
+    ├── Slash.lua       — LibKa0s-Slash-1.0 seam: NS.COMMANDS (23 verbs), the five
     │                     schema adapters, the `profile` row, the six window verbs,
     │                     and the one gate that refuses a feature verb while the
     │                     addon is disabled
@@ -313,8 +313,8 @@ own strings entirely.
 
 | File | Owns | Publishes | Consumes |
 |---|---|---|---|
-| `Compat.lua` | All 47 shims, the world reads the simulator answers among them — the TOC-manifest reader is no longer among them; it moved to `EnvSetup.lua`. Never inspects a meter value; reading a field off a session table and passing it on is not inspection. The four spell and spec readers are bound to `LibKa0s-Compat-1.0`, and each answers `nil` without it | `NS.Compat` | `_G`, `LibKa0s-Compat-1.0` |
-| `Constants.lua` | The stat catalog, the **shipped** per-stat palette (`STAT_COLORS`, the seed for the `statColors.*` setting and the fallback every `NS.StatColor` call degrades to, plus the `STAT_DIM` factor), the two stat lookups — `STAT_BY_KEY` ("may this be a column") and `READABLE_STAT_BY_KEY` ("may this be read", the catalog plus `OFF_CATALOG_STATS`), enum resolutions, the `MSG` catalog (strict through `LibKa0s-Bus-1.0`'s `Catalog`), timing and pool bounds, the `LAYERS` table (every strata and frame-level band, frame-layering-§5), the monospace font path (resolved from the LibKa0s payload, falling back to the client font) and its LSM key | `NS.Constants`, `NS.Const` | `_G.Enum`, `NS.MediaFont`, `LibKa0s-Bus-1.0` (`Catalog`) |
+| `Compat.lua` | All 39 shims of its own (`documentation-§3`'s count), the world reads the simulator answers among them — the TOC-manifest reader is no longer among them; it moved to `EnvSetup.lua`. Never inspects a meter value; reading a field off a session table and passing it on is not inspection. Eight more entry points, the spell and spec readers and the four identity readers, are bound to `LibKa0s-Compat-1.0` and answer the absent table's value without it | `NS.Compat` | `_G`, `LibKa0s-Compat-1.0` |
+| `Constants.lua` | `BRAND`, the one brand string every surface that names the addon reads (launcher-§1, §6; not routed through `NS.L`), the stat catalog, the **shipped** per-stat palette (`STAT_COLORS`, the seed for the `statColors.*` setting and the fallback every `NS.StatColor` call degrades to, plus the `STAT_DIM` factor), the two stat lookups — `STAT_BY_KEY` ("may this be a column") and `READABLE_STAT_BY_KEY` ("may this be read", the catalog plus `OFF_CATALOG_STATS`), enum resolutions, the `MSG` catalog (strict through `LibKa0s-Bus-1.0`'s `Catalog`), timing and pool bounds, the `LAYERS` table (every strata and frame-level band, frame-layering-§5), the monospace font path (resolved from the LibKa0s payload, falling back to the client font) and its LSM key | `NS.Constants`, `NS.Const` | `_G.Enum`, `NS.MediaFont`, `LibKa0s-Bus-1.0` (`Catalog`) |
 | `SimSetup.lua` | The LibKa0s-Sim-1.0 seam: wraps every `NS.Compat` function member in place at load, except the seventeen pure ones, with three guarded answers (`ResetAllCombatSessions`, `ChatSender`, `OpenDeathRecap`) that never reach the client while a session runs. With the library absent, the reference seam and session stubs | `NS.SimSeam`, `NS.SimHost` (`.Guarded`), and `NS.Sim` (the stub) when the library is absent | `LibKa0s-Sim-1.0`, `NS.Compat`; `NS.Sim`, `NS.SimHost.World`/`.world`, `NS.Print`, `NS.Debug` at call time |
 | `EnvSetup.lua` | The LibKa0s-Env seam: this addon's TOC manifest, and the one place the manifest-then-constant version pair is resolved. Repeats the reader ladder itself on a degraded install, so an install missing LibKa0s still reports its packaged version | `NS.Meta`, `NS.Version` | `LibKa0s-Env-1.0`, `NS.version` at call time. Owns no state and registers no event |
 | `Namespace.lua` | Addon identity, the collection's one class-color reader (four surfaces can wear one — the bars and cell text in `Row.lua`, both header strips in `Window_Header.lua`, the tooltip), the one **statistic**-palette reader beside it (`NS.StatColor`, which reads the `statColors.*` setting and falls back to `Constants.STAT_COLORS`) and the bus-target factory, whose record is `LibKa0s-Bus-1.0`'s, with the untracked-target stub when the library is absent. No side effects at all: building the record is bookkeeping, and nothing registers | `NS.PREFIX`, `NS.GRAY`, `NS.name`, `NS.version`, `NS.FALLBACK_VERSION`, `NS.ClassRGB`, `NS.PlayerClassRGB`, `NS.StatColor`, `NS.NewBusTarget`, `NS.BusStandDown`, `NS.BusStandUp`, `NS.busRecord`, `NS.BusLib` | `NS.Meta`, `_G.RAID_CLASS_COLORS`, `_G.UnitClass`, `LibKa0s-Bus-1.0`, `NS.IsStoodDown` (late-bound) |
@@ -458,7 +458,11 @@ draws) come from `core/LauncherSetup.lua` at load.
       `NS.ApplySkin` and `NS.Print` at call time.
    8. `PerfSetup.lua` — after `Namespace` (a nil `version` stamps every capture record `v?`) and
       **before every `modules/` file that takes `local Perf = NS.Perf` at load**.
-   9. `DebugLogSetup.lua` — after `Constants`, `State` and `CoreSetup`.
+   9. `DebugLogSetup.lua` — after `Constants`, `State` and `CoreSetup`. `LauncherSetup.lua` follows
+      it, **after `Constants.lua`** (load-bearing): its descriptor reads `LOGO_128` at *file scope*,
+      and `LibKa0s-Launcher-1.0` raises on a launcher with no icon (`launcher-§4`, anti-pattern #82).
+      Everything else it names (`NS.db`, `NS.WindowManager`, `NS.OpenOptionsPanel`) is resolved at
+      *call* time, and `Register()` runs from `OnInitialize` after `InitDB`.
    10. `MediaSetup.lua` — **before `Constants.lua`**, which resolves `FONT_MONO` from `NS.MediaFont`,
       and therefore before `defaults/Profile.lua` names the font at load. This is one of the few
       TOC positions in `core/` that is load-bearing rather than conventional.
@@ -629,7 +633,7 @@ roll-call, and it used to sit in `docs/ARCHITECTURE.md` → `## Overview`.
 Chrome comes from LibKa0s-Core-1.0's shared `SKIN` / `ApplySkin`, never a private lookalike, so the
 meter window, the debug console and the perf step panel wear the same Ka0s edge as every sibling
 addon. Since the 2026-10-29 skinning rollout each of those surfaces also wears this addon's own
-skin, through `core/SkinSetup.lua` (ARCHITECTURE.md [Skins](ARCHITECTURE.md#skins)). Twelve LibKa0s majors are consumed — Core, Media, Perf, DebugLog, Env, Pool, Launcher, Slash, Options,
+skin, through `core/SkinSetup.lua` ([skins.md](skins.md)). Twelve LibKa0s majors are consumed — Core, Media, Perf, DebugLog, Env, Pool, Launcher, Slash, Options,
 Sim, Skin and Widgets. Eleven are reached through a seam file of their own (`core/CoreSetup.lua`,
 `core/MediaSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`, `core/EnvSetup.lua`, `core/SimSetup.lua`,
 `core/SkinSetup.lua`, `core/PoolSetup.lua`, `core/LauncherSetup.lua`, `settings/Slash.lua`,

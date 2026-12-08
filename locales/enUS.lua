@@ -46,7 +46,6 @@ NS.L = L
 -- Addon shell
 -- ---------------------------------------------------------------------------
 
-L["Ka0s Multi Meters"] = "Ka0s Multi Meters"
 -- The Show window key's label in this addon's section of Options -> Keybindings, and its row on the
 -- General page's Keybindings tab, with the row's tooltip (core/LauncherSetup.lua's NS.BINDINGS,
 -- launcher-§6).
@@ -863,47 +862,42 @@ L["Turn Use the skin's font on or off for the cell text, both header strips and 
     "Turn Use the skin's font on or off for the cell text, both header strips and the tooltip at once. Each of them is still its own setting."
 
 -- The Master controls tab (options-ui-§15). The canonical set is composed by
--- LibKa0s-Options-1.0 and the composer's own strings are English literals; these
--- are what this addon hands it through `labels`, plus the sentences it dresses
--- each row's tooltip with.
-L["Enable Multi Meters"] = "Enable Multi Meters"
-L["Master switch for the addon. When off, no window is drawn and no data is read."] =
-    "Master switch for the addon. When off, no window is drawn and no data is read."
-L["General visibility"] = "General visibility"
-L["When this addon's windows are shown at all, whatever one window's own settings under Windows > Visibility > Rules say. Never is the master switch's quieter half and is read beside it; the two combat answers are read with the per-window context rules, so Test mode still forces a window on."] =
-    "When this addon's windows are shown at all, whatever one window's own settings under Windows > Visibility > Rules say. Never is the master switch's quieter half and is read beside it; the two combat answers are read with the per-window context rules, so Test mode still forces a window on."
+-- LibKa0s-Options-1.0 and its labels and tooltips are the composer's own words
+-- (anti-pattern #106), so the row names are not declared here. What is: the one
+-- sentence per row this addon appends through the composer's `notes`, the
+-- Reset position tooltip it passes as `resetPositionTooltip`, and the General
+-- visibility answers it passes as the dropdown's values.
+L["When off, every event it registered is unregistered and every timer is canceled, not merely ignored."] =
+    "When off, every event it registered is unregistered and every timer is canceled, not merely ignored."
+L["It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."] =
+    "It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."
+L["It multiplies into each window's own Window scale under Windows > Frame > Size and position."] =
+    "It multiplies into each window's own Window scale under Windows > Frame > Size and position."
+L["It multiplies into each window's own Window opacity under Windows > Frame > Size and position."] =
+    "It multiplies into each window's own Window opacity under Windows > Frame > Size and position."
+L["It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."] =
+    "It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."
+L["It does not turn debug logging on."] =
+    "It does not turn debug logging on."
+L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
+    "Shared by every profile, because the button belongs to the installation rather than to one character's layout."
+L["Combat ends it, and /mm test does the same."] =
+    "Combat ends it, and /mm test does the same."
+L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."] =
+    "Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."
+L["Move the window selected on the Windows page back to where it started."] =
+    "Move the window selected on the Windows page back to where it started."
 L["Only in combat"] = "Only in combat"
 L["Only out of combat"] = "Only out of combat"
-L["Master scale"] = "Master scale"
-L["Scale multiplier for every window, multiplied into each window's own Window scale under Windows > Frame > Size and position. A window at 0.80 under a master of 0.50 draws at 0.40."] =
-    "Scale multiplier for every window, multiplied into each window's own Window scale under Windows > Frame > Size and position. A window at 0.80 under a master of 0.50 draws at 0.40."
-L["Master opacity"] = "Master opacity"
-L["Opacity multiplier for every window, multiplied into each window's own Window opacity under Windows > Frame > Size and position."] =
-    "Opacity multiplier for every window, multiplied into each window's own Window opacity under Windows > Frame > Size and position."
-L["Lock frame"] = "Lock frame"
-L["Lock or unlock every window at once, the same as /mm lock on and /mm lock off. Ticked when every window is locked; a window's own Lock window (Windows > Frame > Size and position, or the lock button in its header) still locks it on its own."] =
-    "Lock or unlock every window at once, the same as /mm lock on and /mm lock off. Ticked when every window is locked; a window's own Lock window (Windows > Frame > Size and position, or the lock button in its header) still locks it on its own."
 -- Said once, appended to every non-palette color swatch's tooltip
 -- (settings/Schema.lua's SWATCH_NOTE). options-ui-§17 forbids graying a swatch
 -- out under a non-custom mode, because its ALPHA is still read.
 L["Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies."] =
     "Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies."
-L["Minimap button"] = "Minimap button"
 L["Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."] =
     "Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."
-L["Show this addon's button on the minimap. Left-click it to open these settings; right-click it for a menu that turns the addon on or off, locks the windows, starts test mode, and shows or hides the meter windows. Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
-    "Show this addon's button on the minimap. Left-click it to open these settings; right-click it for a menu that turns the addon on or off, locks the windows, starts test mode, and shows or hides the meter windows. Shared by every profile, because the button belongs to the installation rather than to one character's layout."
-L["Test mode"] = "Test mode"
-L["Fill every window with placeholder data so you can lay out columns without being in combat. Combat ends it. The same as /mm test."] =
-    "Fill every window with placeholder data so you can lay out columns without being in combat. Combat ends it. The same as /mm test."
-L["Sim mode"] = "Sim mode"
-L["Run the simulation, the same as /mm sim: ticking it opens the sim panel, which plays a scripted fight through every window. The box stays ticked while the panel is open or a fight runs, and unticking it stops the fight and closes the panel. Nothing is saved. Combat, a group, an instance or a reload ends a fight."] =
-    "Run the simulation, the same as /mm sim: ticking it opens the sim panel, which plays a scripted fight through every window. The box stays ticked while the panel is open or a fight runs, and unticking it stops the fight and closes the panel. Nothing is saved. Combat, a group, an instance or a reload ends a fight."
 L["Test mode off \226\128\148 combat started"] = "Test mode off \226\128\148 combat started"
 L["Cannot start test mode during combat"] = "Cannot start test mode during combat"
-L["Debug console"] = "Debug console"
-L["Show or hide the on-screen debug console. Session only; it does not turn debug logging on."] =
-    "Show or hide the on-screen debug console. Session only; it does not turn debug logging on."
 L["Reset all settings"] = "Reset all settings"
 L["Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."] =
     "Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."
@@ -1124,6 +1118,35 @@ L["export is unavailable \226\128\148 modules/Export.lua did not load."] =
 L["export is not available right now."] = "export is not available right now."
 L["there is no window to export."] = "there is no window to export."
 
+-- Every other verb's COMMANDS description (settings/Slash.lua's NS.COMMANDS): the help index and
+-- the settings landing page read these (localization-§1, slash help). `skin`, `profile` and `probe`
+-- carry their own blocks; `config`, `version` and `resetall` share keys declared under Slash
+-- Commands above.
+L["Show this help"] = "Show this help"
+L["Turn the addon on"] = "Turn the addon on"
+L["Turn the addon off without unloading it"] = "Turn the addon off without unloading it"
+L["List every setting"] = "List every setting"
+L["Read one setting: /mm get <path>"] = "Read one setting: /mm get <path>"
+L["Write one setting: /mm set <path> <value>"] = "Write one setting: /mm set <path> <value>"
+L["Reset one setting: /mm reset <path>"] = "Reset one setting: /mm reset <path>"
+L["Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording"] =
+    "Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording"
+L["Write the diagnostics report to the debug console"] =
+    "Write the diagnostics report to the debug console"
+L["Performance capture; try /mm perf help"] = "Performance capture; try /mm perf help"
+L["Lock or unlock all windows for dragging"] = "Lock or unlock all windows for dragging"
+L["Toggle test mode \226\128\148 placeholder rows for positioning"] =
+    "Toggle test mode \226\128\148 placeholder rows for positioning"
+L["Show or hide a window by name, or all windows"] = "Show or hide a window by name, or all windows"
+L["Window management \226\128\148 list, new, delete, copy"] =
+    "Window management \226\128\148 list, new, delete, copy"
+L["Move every window back to the center of the screen"] =
+    "Move every window back to the center of the screen"
+L["Export a window's segment \226\128\148 /mm export [window]"] =
+    "Export a window's segment \226\128\148 /mm export [window]"
+L["Simulator \226\128\148 a scripted fight through the real meter; try /mm sim"] =
+    "Simulator \226\128\148 a scripted fight through the real meter; try /mm sim"
+
 -- The `profile` verb's COMMANDS description (settings/Slash.lua). Its output lines are
 -- LibKa0s-Slash-1.0's own `PROFILE_*` strings, not keys here.
 L["List profiles, or switch to one: profile <name>"] =
@@ -1139,6 +1162,12 @@ L["tooltip logging ON \226\128\148 mouse over a row and read the console."] =
     "tooltip logging ON \226\128\148 mouse over a row and read the console."
 L["tooltip logging off."] = "tooltip logging off."
 
+-- The `probe` verb (settings/Slash.lua): its COMMANDS description and its usage line.
+L["Client probes: 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' arm the feign recording, 'feign' print it"] =
+    "Client probes: 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' arm the feign recording, 'feign' print it"
+L["probes: `/mm probe recap`, `/mm probe identity`, `/mm probe feign on|off`, `/mm probe feign`."] =
+    "probes: `/mm probe recap`, `/mm probe identity`, `/mm probe feign on|off`, `/mm probe feign`."
+
 -- The degradation stub's own lines (settings/Slash.lua, LibKa0s-Slash-1.0 absent). The first
 -- `%s` is the verb (`/mm list`), the second core/CoreSetup.lua's shared cause clause.
 L["%s is unavailable. %s."] = "%s is unavailable. %s."
@@ -1153,6 +1182,8 @@ L["%s is unavailable: the LibKa0s library did not load."] =
 L["Blizzard\226\128\153s death recap cannot open a simulated death."] =
     "Blizzard\226\128\153s death recap cannot open a simulated death."
 L["The simulator needs LibKa0s-Sim-1.0."] = "The simulator needs LibKa0s-Sim-1.0."
+-- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words.
+L["Not available during a performance capture."] = "Not available during a performance capture."
 L["v%s"] = "v%s"
 L["v%s slash commands"] = "v%s slash commands"
 L["unknown command '%s'"] = "unknown command '%s'"

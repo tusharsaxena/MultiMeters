@@ -29,6 +29,15 @@ NS.Constants = Constants
 -- same table, so a reader who learned one in a sibling addon finds it here.
 NS.Const = Constants
 
+-- The brand, `Ka0s <Name>` (launcher-§1), in ONE place. Every surface that names the addon to the
+-- player reads it from here: the launcher's label, the Keybindings category title
+-- (BINDING_HEADER_MULTIMETERS, launcher-§6: "read from the addon's one brand constant (the one its
+-- launcher label reads), never a retyped literal"), the debug console's title and brand, the perf
+-- panel's title, the skin owner's label, the settings canvas's parent title, the disabled line and
+-- the missing-library line. Not routed through NS.L: a name is not translated. NOT the folder name
+-- (`addonName`, an identifier) and NOT the TOC `Title`, which MAY carry color escapes.
+Constants.BRAND = "Ka0s Multi Meters"
+
 -- ---------------------------------------------------------------------------
 -- Shipped media
 -- ---------------------------------------------------------------------------

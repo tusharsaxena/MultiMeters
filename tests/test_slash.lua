@@ -94,7 +94,7 @@ test("Slash: every reserved verb is present, in the order the standard fixes", f
     -- every skinned addon, right after `config`, and is a feature verb, refused while disabled.
     local RESERVED = {
         "help", "config", "skin", "enable", "disable", "list", "get", "set",
-        "reset", "resetall", "debug", "diagnostics", "perf", "version",
+        "reset", "resetall", "debug", "diagnostics", "perf", "version", "probe",
     }
     local names = verbNames(NS.COMMANDS)
     for i, want in ipairs(RESERVED) do

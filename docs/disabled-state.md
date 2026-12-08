@@ -34,13 +34,14 @@ second was written.
 |---|---|
 | `NS.Sim:Stop("standDown")` | **first**, a running simulation (`/mm sim`, MultiMeters#60, host contract H6), while every module its resync reaches is still up |
 | `NS.HideSkinPicker()` | the first-run skin picker, taken down **without** marking it seen (its pending preview put back, a combat-held start dropped), so it comes back on the next login the addon stands up for |
+| `NS.CancelSkinNoticeRetry()` | the one-time skin notice's combat retry, on the handle LibKa0s `O.SkinNoticeArm` builds (v1.129.0), canceled so it never wakes; a retry that fires while stood down does nothing anyway, so it cannot write `db.global.skinNotice` from a disabled addon |
 | `NS:UnregisterAllEvents()` | all twenty-two game events — `core/MultiMeters.lua` is the only file that owns one |
 | `NS:CancelAllTimers()` + `NS.ResetStatePending()` | the player-state settle pass, and the flag that would otherwise never re-book one |
 | every AceAddon child's `UnregisterAllMessages()` | each module is its own AceEvent target, so the addon object's own call reaches none of them |
 | `NS.BusStandDown()` | every event and message registration on every bus target `NS.NewBusTarget` has made — windows, `Format`, `Targets`, the export modal, the Profiles page — through `LibKa0s-Bus-1.0`'s record, which keeps what it took down |
 | `WindowManager:Suspend()` | every window's OnUpdate, then one visibility pass so what is on screen acts on the decision now |
 | `Provider:Suspend()` | stops the addon ASKING the meter for anything |
-| `Export.CancelSend()` | a staggered chat dump already queued — `C_Timer.After` has no handle, so the generation is bumped instead |
+| `Export.CancelSend()` | a staggered chat dump already queued — each line's `C_Timer.NewTimer` handle is canceled (and the generation bumped), so nothing of it is left to wake |
 
 Hiding is enforced **at the source**: `NS.ShouldShow` reads the latch as step 0, above everything,
 so nothing — a combat transition, a target swap, a settings write — can re-show a window behind the
@@ -99,9 +100,10 @@ and is untouched.
 
 **The gate is the library's, not this file's.** `settings/Slash.lua` passes `isEnabled` and
 `brandName` on the descriptor, and a `liveVerbs` **built from the library's own `LIVE_VERBS`** (the
-standard's thirteen reserved verbs) **plus `profile`** and nothing else. Reading the reserved set from
-the library rather than copying it means it can never be narrowed here. `profile` is on it because a
-profile switch can flip `enabled`, so it is one of the ways back to an enabled addon. The hand-rolled
+standard's thirteen reserved verbs) **plus `profile` and `probe`** and nothing else. Reading the
+reserved set from the library rather than copying it means it can never be narrowed here. `profile` is
+on it because a profile switch can flip `enabled`, so it is one of the ways back to an enabled addon;
+`probe` because it is a diagnostic whose `debug` aliases are already live (`slash-commands-§2`). The hand-rolled
 `ALWAYS_LIVE` wrap this addon carried, and its own spelling of the refusal line, are both gone — the
 line is `cli:DisabledLine()`, built from the format string every addon in the collection shares.
 `isEnabled` is asked at dispatch time and never cached, so the command after `/mm enable` works.

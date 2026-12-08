@@ -156,11 +156,11 @@ function()
     end
 
     assertEqual(table.concat(lines, "\n"), table.concat({
-        L["Enable Multi Meters"] .. " | " .. L["General visibility"],
-        L["Master scale"] .. " | " .. L["Master opacity"],
-        L["Lock frame"] .. " | " .. L["Debug console"],
-        L["Minimap button"] .. " | " .. L["Test mode"],
-        L["Sim mode"],
+        "Enable Multi Meters | General visibility",
+        "Master scale | Master opacity",
+        "Lock frame | Debug console",
+        "Minimap button | Test mode",
+        "Sim mode",
         L["Reset position"] .. " | " .. L["Reset all settings"],
     }, "\n"))
 end)
@@ -239,6 +239,28 @@ test("Panel: the Statistic colors tab says where its colors are actually worn", 
     assertEqual(ctx.activeTab, L["Statistic colors"])
     assertTrue(textOnPage():find(note, 1, true) ~= nil,
         "the Statistic colors tab drew no note saying where its colors are worn")
+end)
+
+test("Panel: the Statistic colors note sits a row gap under the swatches, the library's and only one (LibKa0s#127)",
+function()
+    -- The note follows the last swatch row; a schema row already ends in the flow engine's row
+    -- gap, so the note takes that gap and adds no number of this page's own.
+    -- red under: a host spacer added on top of the row's gap, or none at all.
+    local inst = T.load()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    local ctx = showPage(inst, "general")
+    ctx.__tabKids[3]:__fire("OnClick")
+    local note = inst.NS.L["These colors are worn wherever an element's color mode is set to Per-statistic \226\128\148 a cell's bar and its background (Windows > Bars > Bar), the numbers on it (Windows > Bars > Text), and the column header strip (Windows > Columns > Column header). The name tooltip's all-statistics list always uses them, whatever those modes say."]
+    local kids = ctx.scroll and ctx.scroll.children or {}
+    local at
+    for i, w in ipairs(kids) do if w.text == note then at = i end end
+    assertTrue(at ~= nil and at > 2, "the Statistic colors tab drew no note")
+    local gap, before = kids[at - 1], kids[at - 2]
+    local shape = tostring(gap and gap.type) .. "/" .. tostring(gap and gap.height) .. " after "
+        .. tostring(before and before.type) .. "/" .. tostring(before and before.height)
+    assertTrue(gap ~= nil and lib.__isSpacer(gap), "no spacer above the note: " .. shape)
+    assertEqual(gap.height, lib.LAYOUT.ROW_VSPACER, "the gap above the note is not a row's: " .. shape)
+    assertTrue(not lib.__isSpacer(before), "the gap above the note is doubled: " .. shape)
 end)
 
 test("Panel: every Windows entry sits under the Active window band, and General has no second picker",

@@ -448,20 +448,53 @@ local function alphaOf(v, fallback)
     return v
 end
 
-local function lineStyle(config, color)
-    local path, size, flags = tooltipFont(config)
+--- One line's outline: its size, its file and its color (options-ui-§17).
+---
+--- Size zero drops the FILE with it. A zero edgeSize with a texture still
+--- present is the combination WoW draws as a hard 1px line, which is the
+--- setting doing the opposite of what it says (modules/Window.lua says the same
+--- about the window's own border).
+---
+--- THE OUTLINE ANSWERS A MODE TOO, and its `class` is the HOVERED player's --
+--- the same class the fill it surrounds takes, and the one a tooltip is about.
+--- Two values, not three: an outline around one spell line has no statistic of
+--- its own to be colored by. Resolved to three numbers plus the swatch's own
+--- alpha, which survives the mode exactly as it does for the fill and the
+--- backdrop. KEYED, because that is the shape this file's own `rgba` reads and
+--- the shape the stored swatch this replaces already had.
+--- @return number, string|nil, table  size, file, { r, g, b, a }
+local function lineBorder(config, color)
     local borderSize = config.barBorderSize
     if type(borderSize) ~= "number" or borderSize < 0 then borderSize = 0 end
+    local ebr, ebg, ebb, eba = rgba(config.barBorderColor, 0, 0, 0, 1)
+    if config.barBorderColorFromSkin == true then
+        local r, g, b, a = NS.Skin.Color("bar.border")
+        if r then ebr, ebg, ebb, eba = r, g, b, a or 1 end
+    end
+    ebr, ebg, ebb = modeColor(config.barBorderColorMode, config.statKey, color, ebr, ebg, ebb)
+    local border = (borderSize > 0) and mediaPath("border", config.barBorderStyle) or nil
+    return borderSize, border, { r = ebr, g = ebg, b = ebb, a = eba }
+end
 
+--- The text color before any mode: the swatch, or the skin's HUD text color
+--- while its companion is on (FS-MM-FLIP) -- ahead of the swatch and behind
+--- every mode, which modeColor applies over it. A degraded facade answers
+--- nothing: the swatch stands.
+local function lineTextBase(config)
     local tr, tg, tb = rgba(config.textColor,
         SLOT_COLOR_DEFAULT[1], SLOT_COLOR_DEFAULT[2], SLOT_COLOR_DEFAULT[3], 1)
-    -- The HUD colors' companions (FS-MM-FLIP): the skin's, ahead of the swatch and behind every mode,
-    -- which modeColor below applies over them. A degraded facade answers nothing: the swatch stands.
-    local S = NS.Skin
     if config.textColorFromSkin == true then
-        local r, g, b = S.HudTextColor()
+        local r, g, b = NS.Skin.HudTextColor()
         if r then tr, tg, tb = r, g, b end
     end
+    return tr, tg, tb
+end
+
+local function lineStyle(config, color)
+    local path, size, flags = tooltipFont(config)
+    local borderSize, border, borderColor = lineBorder(config, color)
+    local tr, tg, tb = lineTextBase(config)
+    local S = NS.Skin
 
     -- CLASS IS THE HOVERED PLAYER'S, which the bars already wear -- `color` is
     -- that same table, resolved by the caller off `row.classFilename`. A tooltip
@@ -501,13 +534,6 @@ local function lineStyle(config, color)
     end
     br, bg_, bb = modeColor(config.barBgColorMode, config.statKey, color, br, bg_, bb)
 
-    local ebr, ebg, ebb, eba = rgba(config.barBorderColor, 0, 0, 0, 1)
-    if config.barBorderColorFromSkin == true then
-        local r, g, b, a = S.Color("bar.border")
-        if r then ebr, ebg, ebb, eba = r, g, b, a or 1 end
-    end
-    ebr, ebg, ebb = modeColor(config.barBorderColorMode, config.statKey, color, ebr, ebg, ebb)
-
     return {
         color      = color,
         textColor  = { tr, tg, tb },
@@ -517,22 +543,11 @@ local function lineStyle(config, color)
         shadowFromSkin = config.fontShadowFromSkin,
         texture    = mediaPath("statusbar", config.barTexture),
         textureFromSkin = config.barTextureFromSkin,
-        -- Size zero drops the FILE with it. A zero edgeSize with a texture still
-        -- present is the combination WoW draws as a hard 1px line, which is the
-        -- setting doing the opposite of what it says (modules/Window.lua says
-        -- the same about the window's own border).
-        border     = (borderSize > 0) and mediaPath("border", config.barBorderStyle) or nil,
+        -- See lineBorder. The two bar colors above are positional because
+        -- their consumer unpacks them; the outline's is keyed.
+        border     = border,
         borderSize = borderSize,
-        -- THE OUTLINE ANSWERS A MODE TOO (options-ui-§17), and its `class` is the
-        -- HOVERED player's -- the same class the fill it surrounds takes, and the
-        -- one a tooltip is about. Two values, not three: an outline around one
-        -- spell line has no statistic of its own to be colored by. Resolved to
-        -- three numbers plus the swatch's own alpha, which survives the mode
-        -- exactly as it does for the fill and the backdrop above.
-        -- KEYED, because that is the shape this file's own `rgba` reads and the
-        -- shape the stored swatch this replaces already had. The two bar colors
-        -- above are positional because their consumer unpacks them.
-        borderColor = { r = ebr, g = ebg, b = ebb, a = eba },
+        borderColor = borderColor,
         fontPath   = path,
         fontSize   = size,
         fontFlags  = flags,

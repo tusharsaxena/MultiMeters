@@ -545,7 +545,7 @@ is a sub-verb nobody can discover (`slash-commands-§4`).
 
 **5. Decide nothing about the disabled state — the library already has.** `settings/Slash.lua` hands
 LibKa0s-Slash-1.0 an `isEnabled`, a `brandName` and a `liveVerbs` built from the library's own
-`LIVE_VERBS` (the standard's thirteen reserved verbs) plus `profile`. Any verb this addon ships that is
+`LIVE_VERBS` (the standard's thirteen reserved verbs) plus `profile` and `probe`. Any verb this addon ships that is
 *not* on that list is refused while the addon is off, on one tagged line naming `/mm enable`
 (`slash-commands-§2`). A new host verb is therefore gated by default and there is nothing to
 remember. **Never narrow the reserved set** — standard v2.57.0 reversed exactly such a narrowing, and

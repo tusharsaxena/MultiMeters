@@ -41,14 +41,15 @@ function()
     assertTrue(row ~= nil, "no state.sim row on the General page")
     assertEqual(row.composed, true, "the row must come from the composer, not the schema's own text")
     assertEqual(row.group, L["Master controls"])
-    assertEqual(row.label, L["Sim mode"])
+    assertEqual(row.label, "Sim mode")
     assertEqual(row.type, "bool")
     assertEqual(row.sessionOnly, true, "a sim is session state: a reload ends it")
     assertEqual(row.default, false, "Reset all settings must stop a running sim, not start one")
     assertEqual(rows[at - 1].path, "state.testMode", "Sim mode sits straight after Test mode")
     -- Test mode is the second column of Minimap button's line, so Sim mode opens the next one.
     assertEqual(row.startsLine, true)
-    assertTrue(row.desc ~= nil and row.desc:find("/mm sim", 1, true) ~= nil,
+    -- The composer's words, with this addon's one note naming the verb (options-ui-§15).
+    assertTrue(row.tooltip ~= nil and row.tooltip:find("/mm sim", 1, true) ~= nil,
         "the tooltip names the slash verb the box is")
 end)
 
@@ -228,4 +229,40 @@ test("Sim checkbox: the sim window's own show and hide refresh an open page (R7-
     assertTrue(refreshes > before, "the window's own show did not refresh the page")
 
     H.RefreshScalars = real
+end)
+
+test("Sim checkbox: exactly one page refresh per show and per hide of the sim window", function()
+    -- red under: a second notification path left beside the first (a host wrapper or frame hook
+    -- kept next to the library's onShown), which refreshes twice; or none at all.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local refreshes = 0
+    local H = NS.Helpers
+    local real = H.RefreshScalars
+    H.RefreshScalars = function(...) refreshes = refreshes + 1; return real(...) end
+
+    NS.Sim:RunVerb("")
+    assertEqual(refreshes, 1, "opening the sim window")
+    local frame = panelFrame(inst)
+    assertTrue(frame ~= nil, "no MultiMetersSimPanel frame")
+    frame:Hide()
+    assertEqual(refreshes, 2, "the window's own hide")
+    frame:Show()
+    assertEqual(refreshes, 3, "the window's own show")
+    NS.Sim:HidePanel()
+    assertEqual(refreshes, 4, "HidePanel")
+    NS.Sim:ShowPanel()
+    assertEqual(refreshes, 5, "a second ShowPanel")
+
+    H.RefreshScalars = real
+end)
+
+test("Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)",
+function()
+    -- red under: wrapping the instance's ShowPanel to find the frame by its global name, the
+    -- workaround LibKa0s-Sim-1.0 minor 7's panel.onShown retires.
+    local inst = T.load{ enable = true }
+    local info = debug.getinfo(inst.NS.Sim.ShowPanel, "S")
+    assertTrue(info.source:find("SimPanel.lua", 1, true) ~= nil,
+        "NS.Sim.ShowPanel is not the library's own: " .. tostring(info.source))
 end)

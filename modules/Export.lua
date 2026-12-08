@@ -769,9 +769,8 @@ function Export.SendDelay(index)
 end
 
 -- Bumped by every send and by every cancellation, and captured by each queued
--- line. A line whose generation is stale simply does not send, which is how the
--- tail of a whisper dump is dropped the moment the server says there is nobody
--- by that name — without a timer handle per line to hold and cancel.
+-- line. A line whose generation is stale does not send: the belt to
+-- queuedTimers' braces, so a line already past its cancel can never go out.
 local sendGeneration = 0
 
 -- The whisper dump currently in flight, or nil: { target, generation }. Read by
@@ -781,6 +780,10 @@ local pendingWhisper
 -- The generation of a staggered dump whose tail is still queued, or nil. Read
 -- only by the cancel trace below, so a cancel that drops nothing says nothing.
 local queuedGeneration
+
+-- The C_Timer.NewTimer handles of the queued tail, canceled together by
+-- cancelQueue so a dropped dump leaves nothing armed (slash-commands-§7).
+local queuedTimers = {}
 
 --- The [Export] trace (debug-logging-§8, Diagnosis: deferred work). A staggered
 --- dump is work HELD on a clock, and "my export only half arrived" is the report
@@ -816,17 +819,19 @@ local function cancelQueue(reason)
     queuedGeneration = nil
     sendGeneration = sendGeneration + 1
     pendingWhisper = nil
+    for i = #queuedTimers, 1, -1 do
+        queuedTimers[i]:Cancel()
+        queuedTimers[i] = nil
+    end
 end
 
 --- The same, published.
 ---
---- `core/LifecycleSetup.lua`'s stand-down calls it: a staggered chat dump is the
---- one thing in this addon still on a clock that `NS:CancelAllTimers()` cannot
---- reach, because it rides `C_Timer.After`, which hands back no handle to cancel.
---- Bumping the generation is the only cancel available -- the queued callbacks
---- still fire and each returns without sending -- and an addon the player has
---- switched off finishing a whisper dump into a raid is exactly the kind of thing
---- slash-commands-§7 means by "not running".
+--- `core/LifecycleSetup.lua`'s stand-down calls it: a staggered chat dump rides
+--- its own C_Timer.NewTimer handles, which `NS:CancelAllTimers()` does not reach,
+--- so this cancels every queued line's handle -- nothing is left to wake -- and
+--- an addon the player has switched off finishing a whisper dump into a raid is
+--- exactly the kind of thing slash-commands-§7 means by "not running".
 function Export.CancelSend()
     cancelQueue("stood down")
 end
@@ -889,9 +894,9 @@ local function printLocally(lines, chatType)
     return true
 end
 
---- Line 1 now, every later line on its own C_Timer.After, all of them dropped
---- the moment a newer send moves `sendGeneration` on.
-local function sendStaggered(lines, chatType, to, send, after, generation)
+--- Line 1 now, every later line on its own C_Timer.NewTimer, all of them
+--- canceled the moment a newer send or the stand-down calls cancelQueue.
+local function sendStaggered(lines, chatType, to, send, newTimer, generation)
     local last = #lines
     -- HELD AND FLUSHED, as a pair (debug-logging-§8, Diagnosis: deferred work).
     -- The hold line says a tail was queued; the flush line below says it went
@@ -909,7 +914,7 @@ local function sendStaggered(lines, chatType, to, send, after, generation)
     send(lines[1], chatType, nil, to)
     for i = 2, last do
         local line = lines[i]
-        after(Export.SendDelay(i), function()
+        queuedTimers[#queuedTimers + 1] = newTimer(Export.SendDelay(i), function()
             if generation ~= sendGeneration then return end
             send(line, chatType, nil, to)
             -- The dump is over, so nothing is waiting on a system message any
@@ -918,6 +923,7 @@ local function sendStaggered(lines, chatType, to, send, after, generation)
             -- them" — as one.
             if i == last then
                 pendingWhisper, queuedGeneration = nil, nil
+                for k = #queuedTimers, 1, -1 do queuedTimers[k] = nil end
                 traceExport("sent the queued rest of a dump (%d lines) to %s", last - 1, chatType)
             end
         end)
@@ -956,15 +962,15 @@ function Export.Send(lines, channel, target)
     cancelQueue("superseded by a new send")
     local generation = sendGeneration
 
-    local after = _G.C_Timer and _G.C_Timer.After
+    local newTimer = _G.C_Timer and _G.C_Timer.NewTimer
     -- Inside the click or not at all: see "Getting a dump past the server".
-    if Export.NeedsHardwareEvent(chatType) or not after then
+    if Export.NeedsHardwareEvent(chatType) or not newTimer then
         traceExport("sent %d lines to %s at once", #lines, chatType)
         for _, line in ipairs(lines) do send(line, chatType, nil, to) end
         return true
     end
 
-    sendStaggered(lines, chatType, to, send, after, generation)
+    sendStaggered(lines, chatType, to, send, newTimer, generation)
 
     -- Armed only for a whisper, and only while its own lines are still queued:
     -- the error this watches for is the server's answer to a name nobody is

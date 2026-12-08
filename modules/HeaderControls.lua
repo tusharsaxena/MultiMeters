@@ -677,6 +677,28 @@ end
 -- Layout
 -- ---------------------------------------------------------------------------
 
+--- Where the strip hangs: the frame it is anchored to, the title row's center
+--- and the edge inset.
+---
+--- ONE CENTER FOR THE WHOLE TITLE ROW. modules/Window.lua owns it, because the
+--- title and the session line are placed against the same number: the strip
+--- used to be pinned a pixel under the frame padding, which put it 3px below
+--- the text beside it and read as the icons hanging off the bottom of the bar.
+--- Anchored by the MIDDLE (RIGHT) to the title band (R5-WIN, the round 5 lead's
+--- call 6), at TitleRowMid's 0.
+---
+--- Off the BAND's corner at the library's pitch (AD-86-MM): HEADER.PAD in,
+--- HEADER.GAP apart, as HeaderButtons lays every other Ka0s title bar. Without
+--- the band (a frame built before it), the frame's edge inset stands in for the
+--- band's.
+--- @return table, number, number  band, y, edge inset
+local function stripAnchor(window, size)
+    local y = window.TitleRowMid and window:TitleRowMid(size) or 0
+    local band = window.headerBand or window.frame
+    local e = ((not window.headerBand) and window.HeaderInset) and window:HeaderInset() or 0
+    return band, y, e
+end
+
 --- Place, draw and show every control. Called from Window:ApplyHeader.
 function HeaderControls:Apply(window)
     local controls = window.controls
@@ -690,19 +712,8 @@ function HeaderControls:Apply(window)
     local style = HeaderControls.Style(window)
     HeaderControls:ApplyLevels(window)
 
-    -- ONE CENTER FOR THE WHOLE TITLE ROW. modules/Window.lua owns it, because the
-    -- title and the session line are placed against the same number: the strip
-    -- used to be pinned a pixel under the frame padding, which put it 3px below
-    -- the text beside it and read as the icons hanging off the bottom of the bar.
-    -- Anchored by the MIDDLE (RIGHT) to the title band (R5-WIN, the round 5 lead's
-    -- call 6), at TitleRowMid's 0.
-    local y = window.TitleRowMid and window:TitleRowMid(size) or 0
-    local band = window.headerBand or window.frame
-    -- Off the BAND's corner at the library's pitch (AD-86-MM): HEADER.PAD in, HEADER.GAP
-    -- apart, as HeaderButtons lays every other Ka0s title bar. Without the band (a frame
-    -- built before it), the frame's edge inset stands in for the band's.
+    local band, y, e = stripAnchor(window, size)
     local pad, gap = pitch()
-    local e = ((not window.headerBand) and window.HeaderInset) and window:HeaderInset() or 0
     local used = 0
 
     for i = 1, #CONTROLS do

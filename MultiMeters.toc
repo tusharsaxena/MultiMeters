@@ -89,12 +89,13 @@ core\Database.lua
 # The migration ladder and its runner, peeled off for layout-§1. LOAD-BEARING POSITION: it reads
 # NS.Database, NS.SCHEMA_VERSION and Database._copy at FILE SCOPE.
 core\Database_Migrations.lua
-# `/mm diagnostics`. Last in the block: it reads modules at CALL time and owns no
-# state, so nothing depends on where it loads.
+# `/mm diagnostics`. It reads modules at CALL time and owns no state, so nothing it
+# reads depends on where it loads.
 core\Diagnostics.lua
-# The long-lived probes peeled out of core\Diagnostics.lua (layout-§1). LOAD-BEARING:
-# each resolves NS.Diagnostics and that file's print helpers at FILE SCOPE, so all three
-# must load AFTER it. Deleting one with its issue is a TOC line and a file, nothing else.
+# The four files peeled out of core\Diagnostics.lua (layout-§1): the three long-lived
+# probes, then Diagnostics_Runtime, the report's addon-state sections. LOAD-BEARING:
+# each resolves NS.Diagnostics and that file's print helpers at FILE SCOPE, so all four
+# must load AFTER it. Deleting a probe with its issue is a TOC line and a file.
 core\Diagnostics_DeathRecap.lua
 core\Diagnostics_Identity.lua
 core\Diagnostics_Feign.lua

@@ -452,7 +452,7 @@ anchored to a frame that has held a meter value (rule R3). The tooltip is placed
 clean `anchor` frame and the hovered row, never off a cell. Only when the placer cannot read the
 screen does `modules/Tooltip.lua` attach the tooltip above the row, a relative `SetPoint` that is
 `pcall`'d because the row could in principle carry secret anchoring data. It never follows the cursor.
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the tooltips the rule leaves alone.
+See [tooltip-placement.md](tooltip-placement.md) for the tooltips the rule leaves alone.
 
 ## The unverified assumption
 

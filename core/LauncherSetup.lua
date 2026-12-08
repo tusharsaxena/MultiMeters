@@ -163,7 +163,7 @@ end
 -- because the second name holds a space and a colon, and so that neither global needs a
 -- .luacheckrc entry.
 local TOGGLE_COMMAND = "CLICK " .. TOGGLE_BUTTON .. ":LeftButton"
-rawset(_G, "BINDING_HEADER_MULTIMETERS", L["Ka0s Multi Meters"])
+rawset(_G, "BINDING_HEADER_MULTIMETERS", NS.Constants.BRAND)
 rawset(_G, "BINDING_NAME_" .. TOGGLE_COMMAND, L["Toggle meter windows"])
 
 -- THE ONE BINDINGS TABLE (launcher-§6): every Bindings.xml command, in that file's order, Show
@@ -356,7 +356,7 @@ NS.Launcher = Launcher:New({
     --
     -- NOT THE FOLDER NAME EITHER: that is the registration `name` above, which LibDBIcon keys the
     -- saved position by. `MultiMeters` is an identifier, `Ka0s Multi Meters` is a name.
-    label = L["Ka0s Multi Meters"],
+    label = NS.Constants.BRAND,
 
     -- A FUNCTION, not the table — see the header.
     minimap = minimapTable,

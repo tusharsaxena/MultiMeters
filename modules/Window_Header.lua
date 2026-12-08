@@ -883,6 +883,16 @@ function WindowProto:ApplyTestStrip()
     self:ApplyResizeBounds()
 end
 
+--- A collapsed window's height: EXACTLY THE BAND AND ITS EDGES (R5-MM1), the
+--- band plus the edge above and below it, so no strip of the window's fill shows
+--- under a collapsed bar. With the header hidden, the padding's own collapsed
+--- state stands.
+local function collapsedHeight(win)
+    local band = win:TitleBandHeight()
+    if band > 0 then return band + 2 * win:HeaderInset() end
+    return win.layout.padding * 2 + win.layout.titleHeight
+end
+
 --- Show or hide everything below the title bar, per `frame.minimized`.
 ---
 --- APPLIED FROM CONFIG AT THE TAIL OF ApplyConfig, not from the click. Any
@@ -920,15 +930,7 @@ function WindowProto:ApplyMinimized()
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", self.anchor, "TOPLEFT", 0, 0)
         frame:SetPoint("TOPRIGHT", self.anchor, "TOPRIGHT", 0, 0)
-        -- EXACTLY THE BAND AND ITS EDGES (R5-MM1): the band plus the edge above and
-        -- below it, so no strip of the window's fill shows under a collapsed bar.
-        -- With the header hidden, the padding's own collapsed state stands.
-        local band = self:TitleBandHeight()
-        if band > 0 then
-            frame:SetHeight(band + 2 * self:HeaderInset())
-        else
-            frame:SetHeight(self.layout.padding * 2 + self.layout.titleHeight)
-        end
+        frame:SetHeight(collapsedHeight(self))
     else
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", self.anchor, "TOPLEFT", 0, 0)

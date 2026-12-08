@@ -26,8 +26,17 @@ db.global = {
     schemaVersion = 29,    -- as stored; the runner's target, NS.SCHEMA_VERSION (the default is 0)
     roster = { byGuid = {}, pets = {} },   -- the remembered roster; learned data (+ count, stored)
     minimap = { hide = false },            -- LibDBIcon-1.0 owns this table's shape
+    skinNotice = nil,      -- written on first use only; no AceDB default (named non-setting state)
 }
 ```
+
+**`skinNotice` is named non-setting state** (`architecture-§5`: recorded data), so it carries no row
+and no register row. It is a number, the one-time skin notice version this account has seen
+(LibKa0s `O.SkinNotice`, OptionsSkinPicker minor 9): its one owner is `core/SkinSetup.lua`, and its
+only writer is that file's `noticeStore.set`, which LibKa0s's `O.SkinNotice` calls when this addon
+shows the notice and when it records another addon's claim, the stood-down record path included
+(`NS.MaybeShowSkinNotice`). It has **no AceDB default**, so an account that never saw a notice stores
+nothing. It is account-wide so a profile switch never shows the notice twice.
 
 **`roster` is named non-setting state** (`architecture-§5`: learned data), so it carries no row and
 no register row. It is the map of everyone the live group build has seen since the last meter reset,

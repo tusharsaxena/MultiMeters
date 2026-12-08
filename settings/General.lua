@@ -51,12 +51,6 @@ local L = NS.L
 
 local PAGE = "general"
 
--- The gap between the swatch grid and the sentence explaining it. A paragraph
--- flush against the thing it describes reads as part of it; settings/Columns.lua
--- asks for the same measurement, for the same reason, and both take it from
--- LibKa0s' own section spacing rather than inventing a second opinion about what
--- a gap is.
-local NOTE_GAP = 10
 
 local H = NS.Helpers or {}
 
@@ -209,14 +203,11 @@ local function Build(mainCategory)
     -- here: the pair's text, its order and its blast radius are the library's, so
     -- nine addons cannot end up with nine wordings of "reset everything".
     --
-    -- WHAT THIS FILE STILL SAYS is the one thing the composer cannot know. Reset
-    -- position is PER-WINDOW in this addon -- it moves the window the Windows page
-    -- has selected, and only that one -- and it is reached from the General page,
-    -- which draws no banner and so names no window. The composer's own tooltip is
-    -- the collection's ("move the frame back to where it started"), and it takes no
-    -- override, so the sentence that makes it true here goes on screen under the
-    -- pair instead. Raised upstream as a `labels`-style override for the two
-    -- buttons; until it lands this is the honest place for it.
+    -- Reset position is PER-WINDOW in this addon -- it moves the window the Windows
+    -- page has selected, and only that one -- and it is reached from the General
+    -- page, which draws no banner and so names no window. Its tooltip says so
+    -- through the composer's `resetPositionTooltip` (settings/Schema_Compose.lua),
+    -- the one canonical text a host may replace (options-ui-§15).
     local function afterMaster(c)
         local tail = NS.MasterControlsAfterGroup
         if tail then tail(c) end
@@ -238,8 +229,9 @@ local function Build(mainCategory)
     -- them apart rather than answering a mode -- and a note that said "only when
     -- Per-statistic is set" without it would be wrong.
     local function afterStatColors(c)
-        local scroll = H.EnsureScroll and H.EnsureScroll(c)
-        if scroll and H.AddSpacer then H.AddSpacer(scroll, NOTE_GAP) end
+        -- No spacer of this page's own above it: the last swatch row already ends in the flow
+        -- engine's row gap (ROW_VSPACER), so the note sits one row gap under the grid, as a
+        -- schema row's line would (LibKa0s#127; a host 10 here doubled it to 18).
         H.TextRow(c, L["These colors are worn wherever an element's color mode is set to Per-statistic \226\128\148 a cell's bar and its background (Windows > Bars > Bar), the numbers on it (Windows > Bars > Text), and the column header strip (Windows > Columns > Column header). The name tooltip's all-statistics list always uses them, whatever those modes say."])
         if H.Relayout then H.Relayout(c) end
     end

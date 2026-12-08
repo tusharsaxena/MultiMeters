@@ -601,16 +601,23 @@ local MASTER_ROWS, MASTER_TAIL = compose("MasterControls", {
         alpha      = "master.alpha",
         locked     = "master.locked",
     },
-    labels = {
-        enabled      = L["Enable Multi Meters"],
-        visibility   = L["General visibility"],
-        scale        = L["Master scale"],
-        locked       = L["Lock frame"],
-        debugConsole = L["Debug console"],
-        testMode     = L["Test mode"],
-        minimap      = L["Minimap button"],
-        simMode      = L["Sim mode"],
+    -- THE WORDS ARE THE COMPOSER'S (options-ui-§15, MUST; anti-pattern #106). No
+    -- `labels`, and no desc or tooltip dressed on below: what the canonical tooltip
+    -- cannot say about this addon follows it as ONE sentence per leaf, here.
+    notes = {
+        enabled      = L["When off, every event it registered is unregistered and every timer is canceled, not merely ignored."],
+        visibility   = L["It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."],
+        scale        = L["It multiplies into each window's own Window scale under Windows > Frame > Size and position."],
+        alpha        = L["It multiplies into each window's own Window opacity under Windows > Frame > Size and position."],
+        locked       = L["It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."],
+        debugConsole = L["It does not turn debug logging on."],
+        minimap      = L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."],
+        testMode     = L["Combat ends it, and /mm test does the same."],
+        simMode      = L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."],
     },
+    -- The one canonical text that has to name this addon's frames: Reset position is
+    -- PER-WINDOW here, and the General page draws no banner to say which window.
+    resetPositionTooltip = L["Move the window selected on the Windows page back to where it started."],
     -- Resolved at CALL time, both of them. The popup is declared by
     -- settings/General.lua, which loads after this file. The registry is
     -- modules/WindowManager.lua's, which loads BEFORE it (TOC), but only a click
@@ -634,9 +641,10 @@ local MASTER_ROWS, MASTER_TAIL = compose("MasterControls", {
     end,
 })
 
+-- BEHAVIOR ONLY: onChange, get / set, values and validators. Never a desc, tooltip or label --
+-- those are the composer's, with this addon's one sentence in `notes` above (options-ui-§15).
 dress(MASTER_ROWS, {
     ["enabled"] = {
-        desc = L["Master switch for the addon. When off, the addon stops watching, stops drawing and stops writing \226\128\148 every event it registered is unregistered and every timer is canceled, not merely ignored."],
         -- THE LATCH, not a repaint (slash-commands-§7). This row used to call
         -- refreshVisibility, which is the DRAW GATE in one line: the frames went
         -- away and all twenty-one game-event registrations stayed live. The
@@ -651,16 +659,13 @@ dress(MASTER_ROWS, {
     },
     ["master.visibility"] = {
         values = MASTERVIS_VALUES, sorting = MASTERVIS_SORT,
-        desc = L["When this addon's windows are shown at all, whatever one window's own settings under Windows > Visibility > Rules say. Never is the master switch's quieter half and is read beside it; the two combat answers are read with the per-window context rules, so Test mode still forces a window on."],
         onChange = refreshVisibility,
     },
     ["master.scale"] = {
         fmt = "%.2fx",
-        desc = L["Scale multiplier for every window, multiplied into each window's own Window scale under Windows > Frame > Size and position. A window at 0.80 under a master of 0.50 draws at 0.40."],
         validate = isNumberIn(0.5, 2.0),
     },
     ["master.alpha"] = {
-        desc = L["Opacity multiplier for every window, multiplied into each window's own Window opacity under Windows > Frame > Size and position."],
         validate = isNumberIn(0, 1),
     },
     -- LOCK FRAME IS A VIEW, NOT A LOCK OF ITS OWN (docs/ARCHITECTURE.md's deviation
@@ -676,7 +681,6 @@ dress(MASTER_ROWS, {
     -- partial install then answers unticked rather than freezing a nil in.
     ["master.locked"] = {
         sessionOnly = true,
-        desc = L["Lock or unlock every window at once, the same as /mm lock on and /mm lock off. Ticked when every window is locked; a window's own Lock window (Windows > Frame > Size and position, or the lock button in its header) still locks it on its own."],
         get = function()
             local M = NS.WindowManager
             return M ~= nil and M.IsLocked ~= nil and M:IsLocked() or false
@@ -692,7 +696,6 @@ dress(MASTER_ROWS, {
     -- (debug-logging section 5). The composer marks the row `sessionOnly`; the two
     -- accessors below ARE its whole storage.
     ["state.debugConsole"] = {
-        desc = L["Show or hide the on-screen debug console. Session only; it does not turn debug logging on."],
         get = function() return NS.DebugLog ~= nil and NS.DebugLog:IsShown() end,
         set = function(v)
             local D = NS.DebugLog
@@ -722,7 +725,6 @@ dress(MASTER_ROWS, {
     --   checkbox immediately rather than at the next reload. Answering `false` is the normal
     --   state of a build with no broker library, so nothing reads the result.
     ["global.minimap.shown"] = {
-        desc = L["Show this addon's button on the minimap. Left-click it to open these settings; right-click it for a menu that turns the addon on or off, locks the windows, starts test mode, and shows or hides the meter windows. Shared by every profile, because the button belongs to the installation rather than to one character's layout."],
         get = function()
             local t = NS.db and NS.db.global and NS.db.global.minimap
             return not (t and t.hide)
@@ -738,13 +740,7 @@ dress(MASTER_ROWS, {
     -- and the combat ending call, and it repaints the panel so this box follows
     -- them -- and through the state writer otherwise, which is the sole sender of
     -- TEST_MODE_CHANGED either way.
-    -- Sim mode's box: the words only. Its get / set are the composer's, over the launcher's own
-    -- sim pair, and are left alone here.
-    ["state.sim"] = {
-        desc = L["Run the simulation, the same as /mm sim: ticking it opens the sim panel, which plays a scripted fight through every window. The box stays ticked while the panel is open or a fight runs, and unticking it stops the fight and closes the panel. Nothing is saved. Combat, a group, an instance or a reload ends a fight."],
-    },
     ["state.testMode"] = {
-        desc = L["Fill every window with placeholder data so you can lay out columns without being in combat. Combat ends it. The same as /mm test."],
         get = function() return NS.State ~= nil and NS.State.testMode == true end,
         set = function(v)
             local M = NS.WindowManager
