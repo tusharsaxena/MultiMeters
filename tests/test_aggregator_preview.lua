@@ -240,7 +240,13 @@ test("Preview: the test column draws the same people as the test group", functio
     local inst = T.load()
     local column = inst.NS.Aggregator.TestColumn(1, "DamageDone")
     local group = inst.NS.Aggregator.TestGroup()
-    for i, src in ipairs(column.sources) do
+    local people = {}
+    -- The Hunter's pet (TS-9) is a source too, and not a member.
+    for _, src in ipairs(column.sources) do
+        if not src.guid:match("^Pet%-") then people[#people + 1] = src end
+    end
+    assertEqual(#people, #group, "one source per member")
+    for i, src in ipairs(people) do
         assertEqual(src.name, group[i].name, "source " .. i)
     end
 end)
@@ -345,4 +351,40 @@ test("Preview: with Maximum rows 5 the local player is pinned into the last slot
     local group = inst.NS.Aggregator.TestGroup()
     assertTrue(group[#group].isPlayer, "the test group's local player is not its last member")
     inst.NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- A pet in test mode (test-sim 2026-12-09, TS-9)
+-- ---------------------------------------------------------------------------
+
+test("Preview: Merge pets folds the test pet into its Hunter", function()
+    -- Test mode drew no pet, so Merge pets changed nothing on a test grid. The protagonist
+    -- Hunter's pet (Sim.Sample's `pet`) is now its own source, owned through the test roster.
+    -- red under: a test column with no pet source.
+    local inst = loaded()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    local hunter = NS.Aggregator.TestGroup()[1]
+    assertEqual(hunter.classFilename, "HUNTER", "the premise: the first protagonist is the Hunter")
+    local window = makeWindow{ columns = { "DamageDone" }, sortMode = "value", sortColumn = "DamageDone" }
+
+    NS.SetByPath("data.mergePets", false)
+    local split = NS.Aggregator.Build(window)
+    local pet, owner
+    for _, row in ipairs(split) do
+        if row.isPet then pet = row end
+        if row.guid == hunter.guid then owner = row end
+    end
+    assertTrue(pet ~= nil, "no pet row with Merge pets off")
+    assertEqual(pet.ownerGuid, hunter.guid, "the pet row is not the Hunter's")
+    assertTrue(pet.values.DamageDone.total > 0, "the pet dealt nothing")
+
+    NS.SetByPath("data.mergePets", true)
+    local merged = NS.Aggregator.Build(window)
+    for _, row in ipairs(merged) do assertTrue(not row.isPet, "a pet row with Merge pets on") end
+    local folded
+    for _, row in ipairs(merged) do if row.guid == hunter.guid then folded = row end end
+    assertEqual(folded.values.DamageDone.total, owner.values.DamageDone.total + pet.values.DamageDone.total,
+        "the Hunter's merged cell is not its own plus its pet's")
+    NS.State.SetTestMode(false)
 end)

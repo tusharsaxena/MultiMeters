@@ -354,7 +354,10 @@ local function cacheTestModeGroup()
 
     local group, byGuid = A.TestGroup(), {}
     for _, entry in ipairs(group) do byGuid[entry.guid] = entry end
-    cache.group, cache.byGuid, cache.pets = group, byGuid, {}
+    -- The test pet (modules/Aggregator_Preview.lua, TS-9) is owned here as a live
+    -- one is, so Merge pets treats it the same way.
+    local pets = A.TestPets and A.TestPets() or {}
+    cache.group, cache.byGuid, cache.pets = group, byGuid, pets
     return true, group
 end
 

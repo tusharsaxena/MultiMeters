@@ -43,7 +43,10 @@ test("Sample names: test mode's last five are the library's crowd, each a class 
     for _ in pairs(classes) do n = n + 1 end
     assertEqual(n, 10, "ten rows, ten classes")
     for _, src in ipairs(inst.NS.Aggregator.TestColumn(1, "DamageDone").sources) do
-        assertTrue(src.specIconID ~= nil, src.name .. " (" .. src.classFilename .. ") has a spec icon")
+        -- The Hunter's pet (TS-9) is a pet source, with no class and no spec icon, as a live one is.
+        if not src.guid:match("^Pet%-") then
+            assertTrue(src.specIconID ~= nil, src.name .. " (" .. src.classFilename .. ") has a spec icon")
+        end
     end
 end)
 

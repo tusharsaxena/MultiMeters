@@ -1266,7 +1266,7 @@ Total.
 - Certain: another player's Deaths tooltip shows no correlated death mid-fight
 - Certain: the pass counts every row whose cells wait for the end of combat
 
-### test_aggregator_preview.lua (16)
+### test_aggregator_preview.lua (17)
 
 - Test mode substitutes the DATA, and the render path stays one path
 - A test row's tooltip finds a breakdown, because it goes to the provider
@@ -1284,6 +1284,7 @@ Total.
 - Preview: under test mode a damage dealer's Targets section lists the enemies
 - Preview: a test death reads under an hour ago
 - Preview: with Maximum rows 5 the local player is pinned into the last slot
+- Preview: Merge pets folds the test pet into its Hunter
 
 ### test_aggregator_sort.lua (20)
 
@@ -3181,7 +3182,7 @@ Total.
 | test_aggregator.lua | 70 |
 | test_aggregator_identity.lua | 32 |
 | test_aggregator_certain.lua | 13 |
-| test_aggregator_preview.lua | 16 |
+| test_aggregator_preview.lua | 17 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
@@ -3256,4 +3257,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2738** |
+| **Total** | **2739** |

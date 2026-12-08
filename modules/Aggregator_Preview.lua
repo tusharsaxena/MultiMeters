@@ -106,7 +106,7 @@ local function previewMembers()
     if people then
         for _, row in ipairs(people) do
             members[#members + 1] = { name = row.name, class = row.classFile, role = row.role,
-                spec = SPEC_ICON[row.classFile] }
+                spec = SPEC_ICON[row.classFile], pet = row.pet }
         end
         return members
     end
@@ -122,6 +122,21 @@ local PREVIEW_MEMBERS = previewMembers()
 -- rows below the grid's ten shows Always show yourself pinning it into the last
 -- slot. As row 3 it took a cap below 3 to see the pin in test mode at all.
 local LOCAL_INDEX = #PREVIEW_MEMBERS
+
+-- THE PET (test-sim 2026-12-09, TS-9). The first member the library gives a pet
+-- (the protagonist Hunter's, `Sample("retail")`'s `pet`) brings it as its own
+-- Damage Done source, owned through the test roster (Aggregator.TestPets, read
+-- by modules/Roster.lua), so Merge pets folds it into its owner or draws it as
+-- its own row exactly as it does live. Without the library there is no pet
+-- name, so there is no pet.
+local PET_SHARE = 0.25
+local PET_INDEX
+for index, member in ipairs(PREVIEW_MEMBERS) do
+    if member.pet and not PET_INDEX then PET_INDEX = index end
+end
+
+local function memberGuid(index) return string.format("Player-9999-TEST%04d", index) end
+local function petGuid(index) return string.format("Pet-0-9999-TEST%04d", index) end
 
 -- HOW MUCH OF EACH STAT A ROLE ACTUALLY PRODUCES.
 --
@@ -255,6 +270,13 @@ local function enemyDetail(creatureID)
     return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
 end
 
+--- The test roster's pets, in the shape modules/Roster.lua's live pet map has.
+--- @return table  { [petGuid] = ownerGuid }
+function Aggregator.TestPets()
+    if not PET_INDEX then return {} end
+    return { [petGuid(PET_INDEX)] = memberGuid(PET_INDEX) }
+end
+
 --- The test GROUP, in exactly the shape modules/Roster.lua builds.
 ---
 --- The unit API is a data source too, and mocking only the meter would have left
@@ -340,6 +362,16 @@ function Aggregator.TestColumn(a, b, c)
                 totalAmount     = total,
                 amountPerSecond = math.floor(total / 300),
             }
+            if index == PET_INDEX and statKey == "DamageDone" then
+                local petTotal = math.floor(total * PET_SHARE)
+                column.sources[#column.sources + 1] = {
+                    guid            = petGuid(index),
+                    name            = member.pet,
+                    isLocalPlayer   = false,
+                    totalAmount     = petTotal,
+                    amountPerSecond = math.floor(petTotal / 300),
+                }
+            end
         end
     end
 
@@ -441,10 +473,14 @@ function Aggregator.TestSourceDetail(a, b, c, d)
     if type(guid) ~= "string" then return nil end
 
     local index = tonumber(guid:match("^Player%-9999%-TEST(%d+)$"))
+    local share = 1
+    if index == nil then
+        index, share = tonumber(guid:match("^Pet%-0%-9999%-TEST(%d+)$")), PET_SHARE
+    end
     if index == nil then return nil end
 
     local top = PREVIEW_SCALE[statKey or ""] or 8
-    local scaled = math.floor(top * (1 - (index - 1) * 0.085))
+    local scaled = math.floor(top * (1 - (index - 1) * 0.085) * share)
     if scaled < 1 then scaled = 1 end
 
     local spells, total = {}, 0
