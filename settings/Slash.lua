@@ -83,8 +83,8 @@ local doEnabled
 -- strings and nothing else, and docs/slash-dispatch.md documents them — a sub-verb
 -- missing here is a sub-verb nobody can discover (slash-commands-§4).
 NS.COMMANDS = {
-    { "help",     "Show this help",            function() cli:PrintHelp() end },
-    { "config",   "Open the settings panel",   function() if NS.OpenOptionsPanel then NS.OpenOptionsPanel() end end },
+    { "help",     L["Show this help"],            function() cli:PrintHelp() end },
+    { "config",   L["Open the settings panel"],   function() if NS.OpenOptionsPanel then NS.OpenOptionsPanel() end end },
     -- THE SKIN VERB (LibKa0s v1.82.0, O.SkinVerb; ruling D-16), reserved in every skinned Ka0s
     -- addon and placed right after `config`. Its help is the library's VERB_HELP, one wording for
     -- every host. A feature verb, not one of the library's LIVE_VERBS, so the dispatcher refuses it
@@ -95,23 +95,23 @@ NS.COMMANDS = {
     -- surfaces can never show the player different answers and one onChange runs whichever
     -- was used. They hold NO state of their own -- no second key, no session flag, no
     -- `NS.enabled` local -- and `/mm set enabled true|false` is the same write by its long name.
-    { "enable",   "Turn the addon on",         function() doEnabled(true) end },
-    { "disable",  "Turn the addon off without unloading it",  function() doEnabled(false) end },
-    { "list",     "List every setting",        function() cli:CliList() end },
-    { "get",      "Read one setting: /mm get <path>",      function(a) cli:CliGet(a) end },
-    { "set",      "Write one setting: /mm set <path> <value>", function(a) cli:CliSet(a) end },
-    { "reset",    "Reset one setting: /mm reset <path>",   function(a) cli:CliReset(a) end },
-    { "resetall", "Reset all settings (asks first; deletes extra windows)", function() doResetAll() end },
-    { "debug",    "Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording",
+    { "enable",   L["Turn the addon on"],         function() doEnabled(true) end },
+    { "disable",  L["Turn the addon off without unloading it"],  function() doEnabled(false) end },
+    { "list",     L["List every setting"],        function() cli:CliList() end },
+    { "get",      L["Read one setting: /mm get <path>"],      function(a) cli:CliGet(a) end },
+    { "set",      L["Write one setting: /mm set <path> <value>"], function(a) cli:CliSet(a) end },
+    { "reset",    L["Reset one setting: /mm reset <path>"],   function(a) cli:CliReset(a) end },
+    { "resetall", L["Reset all settings (asks first; deletes extra windows)"], function() doResetAll() end },
+    { "debug",    L["Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording"],
                                                                      function(a) doDebug(a) end },
     -- debug-logging-§14: the diagnostics report, the same one `/mm debug diagnostics`
     -- runs. Reserved in every addon (slash-commands-§2), live while disabled, and the
     -- only other name the report has: `diag` was this report's old debug word and is
     -- retired, with no alias and no hint.
-    { "diagnostics", "Write the diagnostics report to the debug console",
+    { "diagnostics", L["Write the diagnostics report to the debug console"],
                                                                      function() doDiagnostics() end },
-    { "perf",     "Performance capture; try /mm perf help", function(a) doPerf(a) end },
-    { "version",  "Print the addon version",   function() cli:CliVersion() end },
+    { "perf",     L["Performance capture; try /mm perf help"], function(a) doPerf(a) end },
+    { "version",  L["Print the addon version"],   function() cli:CliVersion() end },
     -- THE PROBE VERB (slash-commands-§2, standard v2.127.0): reserved collection-wide as the
     -- top-level name of an in-game client check, registered here because this addon ships three
     -- (owner ruling on audit MM-A-37). `/mm debug recap|identity|feign` stay as aliases into the
@@ -130,19 +130,19 @@ NS.COMMANDS = {
     { "profile",  L["List profiles, or switch to one: profile <name>"],
                                                                      function(a) cli:CliProfile(a) end },
 
-    { "lock",     "Lock or unlock all windows for dragging",         function(a) doLock(a) end },
-    { "test",     "Toggle test mode \226\128\148 placeholder rows for positioning",
+    { "lock",     L["Lock or unlock all windows for dragging"],         function(a) doLock(a) end },
+    { "test",     L["Toggle test mode \226\128\148 placeholder rows for positioning"],
                                                                      function(a) doTest(a) end },
-    { "toggle",   "Show or hide a window by name, or all windows",   function(a) doToggle(a) end },
-    { "window",   "Window management \226\128\148 list, new, delete, copy",
+    { "toggle",   L["Show or hide a window by name, or all windows"],   function(a) doToggle(a) end },
+    { "window",   L["Window management \226\128\148 list, new, delete, copy"],
                                                                      function(a) doWindow(a) end },
-    { "reset-positions", "Move every window back to the center of the screen",
+    { "reset-positions", L["Move every window back to the center of the screen"],
                                                                      function(a) doResetPositions(a) end },
-    { "export",   "Export a window's segment \226\128\148 /mm export [window]",
+    { "export",   L["Export a window's segment \226\128\148 /mm export [window]"],
                                                                      function(a) doExport(a) end },
     -- The simulator (MultiMeters#60, modules/Sim.lua): a FEATURE verb, so refused while disabled
     -- (not in `liveVerbs`). No launcher entry and no binding; LibKa0s-Sim-1.0 owns its grammar.
-    { "sim",      "Simulator \226\128\148 a scripted fight through the real meter; try /mm sim",
+    { "sim",      L["Simulator \226\128\148 a scripted fight through the real meter; try /mm sim"],
                                                                      function(a) NS.Sim:RunVerb(a) end },
 }
 

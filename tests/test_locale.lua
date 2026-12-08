@@ -124,6 +124,34 @@ test("Locale: every stat label and short label in the catalog is declared", func
     end
 end)
 
+test("Locale: every slash verb's help text goes through NS.L and is declared", function()
+    -- localization-§1 names slash help among the strings an addon in the Routed state routes, and
+    -- the help index and the settings landing page both read these descriptions. The fallback
+    -- hides a bare literal (it renders the same English), so the source is what is checked.
+    -- red under: a NS.COMMANDS row whose description is a bare string, or an L[...] key the locale
+    -- file does not declare.
+    local fh = assert(io.open(ROOT .. "/settings/Slash.lua", "r"))
+    local src = fh:read("*a"):gsub("\r\n", "\n")
+    fh:close()
+    local block = src:match("\nNS%.COMMANDS = {\n(.-)\n}\n")
+    assertTrue(block ~= nil, "settings/Slash.lua carries no NS.COMMANDS block")
+    local declared = {}
+    for key in localeSource():gmatch('L%["([^"]+)"%]%s*=') do declared[key] = true end
+    local rows, bare, undeclared = 0, {}, {}
+    for line in (block .. "\n"):gmatch("([^\n]*)\n") do
+        local verb, rest = line:match('^%s*{%s*"([^"]+)",%s*(.*)$')
+        if verb then
+            rows = rows + 1
+            local key = rest:match('^L%["([^"]+)"%]')
+            if not key then bare[#bare + 1] = verb
+            elseif not declared[key] then undeclared[#undeclared + 1] = verb end
+        end
+    end
+    assertTrue(rows >= 20, "the NS.COMMANDS scan found only " .. rows .. " rows: the pattern drifted")
+    assertEqual(table.concat(bare, ", "), "", "slash verbs whose description bypasses NS.L")
+    assertEqual(table.concat(undeclared, ", "), "", "slash descriptions with no locale entry")
+end)
+
 test("Locale: keys are the English strings, not opaque identifiers", function()
     -- What keeps a call site stable across every locale: translators copy this
     -- file, change the right-hand sides, and rename it. An identifier-shaped key

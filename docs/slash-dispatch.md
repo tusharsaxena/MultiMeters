@@ -205,6 +205,10 @@ Every refusal is one line in chat and changes nothing.
 Every line goes through `NS.L`, except the profile verb's, which are LibKa0s-Slash-1.0's `PROFILE_*`
 strings and reach a translation through the library's own `L` override.
 
+So does every verb's description in `NS.COMMANDS`, which the help index and the settings landing
+page read (`localization-§1`); `tests/test_locale.lua` fails on a row whose description is a bare
+literal or a key `locales/enUS.lua` does not declare.
+
 ## Related
 
 - [disabled-state.md](disabled-state.md) — the teardown the disabled gate sits on

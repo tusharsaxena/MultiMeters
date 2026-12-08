@@ -243,7 +243,7 @@ Total.
 - State: WipeCache on a cache that was never created is a no-op, not an error
 - State: loading core/State.lua creates no frame and registers no game event
 
-### test_locale.lua (11)
+### test_locale.lua (12)
 
 - Locale: a missing key returns the key itself
 - Locale: the fallback never returns nil, for any key shape
@@ -252,6 +252,7 @@ Total.
 - Locale: no key is declared twice
 - Locale: every translated value carries the same format specifiers as its key
 - Locale: every stat label and short label in the catalog is declared
+- Locale: every slash verb's help text goes through NS.L and is declared
 - Locale: keys are the English strings, not opaque identifiers
 - Locale: NS.L is never handed to a LibKa0s descriptor as its `L`
 - Locale: the locale file registers no second table over NS.L
@@ -3116,7 +3117,7 @@ Total.
 | test_secrets.lua | 42 |
 | test_compat.lua | 45 |
 | test_state.lua | 17 |
-| test_locale.lua | 11 |
+| test_locale.lua | 12 |
 | test_database.lua | 28 |
 | test_database_migrations.lua | 51 |
 | test_migrations.lua | 17 |
@@ -3229,4 +3230,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2711** |
+| **Total** | **2712** |

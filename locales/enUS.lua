@@ -1126,6 +1126,35 @@ L["export is unavailable \226\128\148 modules/Export.lua did not load."] =
 L["export is not available right now."] = "export is not available right now."
 L["there is no window to export."] = "there is no window to export."
 
+-- Every other verb's COMMANDS description (settings/Slash.lua's NS.COMMANDS): the help index and
+-- the settings landing page read these (localization-§1, slash help). `skin`, `profile` and `probe`
+-- carry their own blocks; `config`, `version` and `resetall` share keys declared under Slash
+-- Commands above.
+L["Show this help"] = "Show this help"
+L["Turn the addon on"] = "Turn the addon on"
+L["Turn the addon off without unloading it"] = "Turn the addon off without unloading it"
+L["List every setting"] = "List every setting"
+L["Read one setting: /mm get <path>"] = "Read one setting: /mm get <path>"
+L["Write one setting: /mm set <path> <value>"] = "Write one setting: /mm set <path> <value>"
+L["Reset one setting: /mm reset <path>"] = "Reset one setting: /mm reset <path>"
+L["Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording"] =
+    "Console; 'on'/'off' set logging, 'diagnostics' the diagnostics report, 'tooltip' toggles the noisy tooltip channel, 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' the feign recording"
+L["Write the diagnostics report to the debug console"] =
+    "Write the diagnostics report to the debug console"
+L["Performance capture; try /mm perf help"] = "Performance capture; try /mm perf help"
+L["Lock or unlock all windows for dragging"] = "Lock or unlock all windows for dragging"
+L["Toggle test mode \226\128\148 placeholder rows for positioning"] =
+    "Toggle test mode \226\128\148 placeholder rows for positioning"
+L["Show or hide a window by name, or all windows"] = "Show or hide a window by name, or all windows"
+L["Window management \226\128\148 list, new, delete, copy"] =
+    "Window management \226\128\148 list, new, delete, copy"
+L["Move every window back to the center of the screen"] =
+    "Move every window back to the center of the screen"
+L["Export a window's segment \226\128\148 /mm export [window]"] =
+    "Export a window's segment \226\128\148 /mm export [window]"
+L["Simulator \226\128\148 a scripted fight through the real meter; try /mm sim"] =
+    "Simulator \226\128\148 a scripted fight through the real meter; try /mm sim"
+
 -- The `profile` verb's COMMANDS description (settings/Slash.lua). Its output lines are
 -- LibKa0s-Slash-1.0's own `PROFILE_*` strings, not keys here.
 L["List profiles, or switch to one: profile <name>"] =
