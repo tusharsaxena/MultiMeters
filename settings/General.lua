@@ -51,12 +51,6 @@ local L = NS.L
 
 local PAGE = "general"
 
--- The gap between the swatch grid and the sentence explaining it. A paragraph
--- flush against the thing it describes reads as part of it; settings/Columns.lua
--- asks for the same measurement, for the same reason, and both take it from
--- LibKa0s' own section spacing rather than inventing a second opinion about what
--- a gap is.
-local NOTE_GAP = 10
 
 local H = NS.Helpers or {}
 
@@ -235,8 +229,9 @@ local function Build(mainCategory)
     -- them apart rather than answering a mode -- and a note that said "only when
     -- Per-statistic is set" without it would be wrong.
     local function afterStatColors(c)
-        local scroll = H.EnsureScroll and H.EnsureScroll(c)
-        if scroll and H.AddSpacer then H.AddSpacer(scroll, NOTE_GAP) end
+        -- No spacer of this page's own above it: the last swatch row already ends in the flow
+        -- engine's row gap (ROW_VSPACER), so the note sits one row gap under the grid, as a
+        -- schema row's line would (LibKa0s#127; a host 10 here doubled it to 18).
         H.TextRow(c, L["These colors are worn wherever an element's color mode is set to Per-statistic \226\128\148 a cell's bar and its background (Windows > Bars > Bar), the numbers on it (Windows > Bars > Text), and the column header strip (Windows > Columns > Column header). The name tooltip's all-statistics list always uses them, whatever those modes say."])
         if H.Relayout then H.Relayout(c) end
     end

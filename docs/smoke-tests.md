@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-60 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass |
+| PANEL-1 to PANEL-61 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
@@ -665,6 +665,13 @@ right. Open the panel with `/mm config`.
   skin's Scope **Ignore settings panel** ticked → the line keeps the stock tooltip color. Fail: a
   tooltip at a corner of the glyph, a second line, a tooltip left pinned after leaving, the handle's
   tooltip closed, or a Lua error. Result:
+- **PANEL-61. A note sits one row gap from what it describes (RV-MultiMeters, LibKa0s#127, v1.129.0).**
+  Settings → Windows → Columns, the Columns tab → the explanatory line ("Every statistic this build
+  offers...") sits one row gap (8 px, the gap between two schema rows) above the first block, a little
+  tighter than before (10). Settings → General → Statistic colors → the note under the swatches ("These
+  colors are worn wherever...") sits the same one row gap under the last swatch row, where it sat about
+  twice that (18). Fail: either line flush on what it describes, a visibly larger gap than between two
+  rows, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2358,3 +2365,6 @@ amendment, passed the same day and is recorded in `docs/2026-11-23-R2_RESTORE_AN
 Owed: PANEL-60 (RV124A-MM, the Columns glyph tooltip through LibKa0s-Tooltip-1.0 minor 2's
 `ShowLines` and `HideFor`; Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`), with an empty
 `Result:`.
+
+Owed: PANEL-61 (RV-MultiMeters, the Columns explanatory line and the Statistic colors note at one row gap,
+LibKa0s#127; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`), with an empty `Result:`.

@@ -2618,7 +2618,7 @@ Total.
 - Options: every media row asks for a Ka0sMedia_* picker, the two broadcast rows included
 - Options: AceGUI-3.0-SharedMediaWidgets is gone from the load and the disk
 
-### test_options_tabs.lua (15)
+### test_options_tabs.lua (16)
 
 - Panel: every tabbed page opens on its first tab and draws a strip
 - Panel: Profiles draws no strip
@@ -2626,6 +2626,7 @@ Total.
 - Panel: the Master controls tab draws four pairs, Test mode beside Minimap button, then Sim mode
 - Panel: the Master controls tab closes with the composer's two reset buttons
 - Panel: the Statistic colors tab says where its colors are actually worn
+- Panel: the Statistic colors note sits a row gap under the swatches, the library's and only one (LibKa0s#127)
 - Panel: every Windows entry sits under the Active window band, and General has no second picker
 - Panel: choosing a window in the banner retargets every page and keeps the tab
 - Panel: Reset all settings' tooltip says it is the same act as Profiles -> Reset Profile
@@ -2939,7 +2940,7 @@ Total.
 - Blocks: the release is announced on the debug log, with the count
 - Blocks: the returned list and the list parked on the ctx are two tables, same contents
 
-### test_columns.lua (14)
+### test_columns.lua (15)
 
 - Columns: the page draws one block per statistic in the catalog
 - Columns: the blocks are in the STORED order, ticked ones first
@@ -2955,6 +2956,7 @@ Total.
 - Columns: the page draws two tabs, Columns then Column header
 - Columns: the Column header tab renders exactly its group's rows, Text then Background, with no group heading
 - Columns: leaving the Columns tab mid-drag cancels the reorder BEFORE the scroll clear
+- Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
 ### test_windows_rail.lua (16)
 
@@ -3201,7 +3203,7 @@ Total.
 | test_disabled.lua | 31 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 37 |
-| test_options_tabs.lua | 15 |
+| test_options_tabs.lua | 16 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 6 |
@@ -3220,7 +3222,7 @@ Total.
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
 | test_columnblocks.lua | 42 |
-| test_columns.lua | 14 |
+| test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
 | test_degraded.lua | 38 |
 | test_surface_parity.lua | 5 |
@@ -3232,4 +3234,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2714** |
+| **Total** | **2716** |

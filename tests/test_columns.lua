@@ -403,3 +403,23 @@ function()
     assertEqual(order[2], "clear", "no scroll clear followed the cancel: " .. table.concat(order, ","))
     assertTrue(ctx.mmReorder == nil, "the reorder controller survived the switch")
 end)
+
+test("Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)",
+function()
+    -- The line is a host-drawn note over a host-drawn list, so it gets the gap a schema row gets
+    -- after its line (O.TextRow's gapBelow) and no number of this page's own.
+    -- red under: dropping the gap, so the line sits flush on the first block, or a host spacer of
+    -- another height in its place.
+    local inst, ctx = openPage()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    local kids = ctx.scroll and ctx.scroll.children or {}
+    assertEqual(#T.flushNotes(ctx.scroll, nil, lib.__isSpacer), 0, "a note on the block editor sits flush")
+    local intro = inst.NS.L["Every statistic this build offers. Ticked ones are the columns this window shows, left to right, top to bottom. Drag a block by its handle to reorder them. Columns can only be changed out of combat."]
+    local at
+    for i, w in ipairs(kids) do if w.text == intro then at = i end end
+    assertTrue(at ~= nil, "the block editor drew no explanatory line")
+    local gap = kids[at + 1]
+    assertTrue(gap ~= nil and lib.__isSpacer(gap), "no library spacer under the explanatory line")
+    assertEqual(gap.height, lib.LAYOUT.ROW_VSPACER, "the gap under the line is not a schema row's")
+    assertTrue(not (kids[at + 2] and lib.__isSpacer(kids[at + 2])), "the gap under the line is doubled")
+end)
