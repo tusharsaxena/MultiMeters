@@ -230,3 +230,39 @@ test("Sim checkbox: the sim window's own show and hide refresh an open page (R7-
 
     H.RefreshScalars = real
 end)
+
+test("Sim checkbox: exactly one page refresh per show and per hide of the sim window", function()
+    -- red under: a second notification path left beside the first (a host wrapper or frame hook
+    -- kept next to the library's onShown), which refreshes twice; or none at all.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local refreshes = 0
+    local H = NS.Helpers
+    local real = H.RefreshScalars
+    H.RefreshScalars = function(...) refreshes = refreshes + 1; return real(...) end
+
+    NS.Sim:RunVerb("")
+    assertEqual(refreshes, 1, "opening the sim window")
+    local frame = panelFrame(inst)
+    assertTrue(frame ~= nil, "no MultiMetersSimPanel frame")
+    frame:Hide()
+    assertEqual(refreshes, 2, "the window's own hide")
+    frame:Show()
+    assertEqual(refreshes, 3, "the window's own show")
+    NS.Sim:HidePanel()
+    assertEqual(refreshes, 4, "HidePanel")
+    NS.Sim:ShowPanel()
+    assertEqual(refreshes, 5, "a second ShowPanel")
+
+    H.RefreshScalars = real
+end)
+
+test("Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)",
+function()
+    -- red under: wrapping the instance's ShowPanel to find the frame by its global name, the
+    -- workaround LibKa0s-Sim-1.0 minor 7's panel.onShown retires.
+    local inst = T.load{ enable = true }
+    local info = debug.getinfo(inst.NS.Sim.ShowPanel, "S")
+    assertTrue(info.source:find("SimPanel.lua", 1, true) ~= nil,
+        "NS.Sim.ShowPanel is not the library's own: " .. tostring(info.source))
+end)

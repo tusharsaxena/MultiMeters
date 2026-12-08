@@ -749,7 +749,7 @@ Total.
 - Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10 s) (R4-MM1)
 - Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 ticks (R4-MM1)
 
-### test_sim_checkbox.lua (10)
+### test_sim_checkbox.lua (12)
 
 - Sim checkbox: Master controls carries a composed, session-only Sim mode row after Test mode
 - Sim checkbox: the hooks are one NS pair, the launcher's own
@@ -761,6 +761,8 @@ Total.
 - Sim checkbox: a sim running with its window hidden reads ticked; unticking stops it (R7-SIM)
 - Sim checkbox: unticking a running sim with its window open stops it and closes the window (R7-SIM)
 - Sim checkbox: the sim window's own show and hide refresh an open page (R7-SIM)
+- Sim checkbox: exactly one page refresh per show and per hide of the sim window
+- Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)
 
 ### test_sim_start_panel.lua (8)
 
@@ -3141,7 +3143,7 @@ Total.
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 13 |
-| test_sim_checkbox.lua | 10 |
+| test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
 | test_launchersetup.lua | 57 |
@@ -3234,4 +3236,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2716** |
+| **Total** | **2718** |
