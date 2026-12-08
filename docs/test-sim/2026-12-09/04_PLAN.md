@@ -86,7 +86,7 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-1 | Open | |
+| TS-1 | Done |  |
 | TS-2 | Open | |
 | TS-3 | Open | |
 | TS-4 | Open | |

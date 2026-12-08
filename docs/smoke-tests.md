@@ -26,7 +26,7 @@ secret-value rules the checks refer to.
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-35 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat |
 | TIP-1 to TIP-41 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets |
-| EXPORT-1 to EXPORT-58 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export` |
+| EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1577,6 +1577,13 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Obsidian → the same. Fail: a gear on the modal or the copy window, a meter window without its gear,
   or a Lua error.
   Result:
+- **EXPORT-59. An export in test mode reaches nobody (TS-1, test-sim 2026-12-09;
+  events-frames-taint-§11).** In a party, `/mm test`, open the Export modal, Channel **Party**, Print to
+  Chat → each line prints in your own chat as `[test] PARTY: …`, and nobody in the group sees anything
+  (ask them, or check a second account). Channel **Whisper** with a name → `[test] WHISPER -> <name>: …`
+  lines, and the whisper never arrives. `/mm test` off, Print to Chat on Party → the lines reach the group
+  again. Fail: a line that reached anyone in test mode, a missing `[test]` prefix, or a Lua error.
+  Result:
 
 ## COMBAT
 
@@ -2412,3 +2419,6 @@ LibKa0s#127; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`), with an
 Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names and unit labels, and
 the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
+
+Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, with an
+empty `Result:`.

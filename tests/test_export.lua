@@ -1406,3 +1406,28 @@ test("Export: a cancel with nothing queued says nothing", function()
     NS.Export.CancelSend()
     assertEqual(countLines(NS, "canceled the queued rest"), 0)
 end)
+
+test("Export: under test mode a channel send prints and never calls the sender", function()
+    -- events-frames-taint-§11: under test mode an export prints instead of sending, and the
+    -- sender is never called. A test grid's rows are invented, and a Party or Raid export would
+    -- post ten sample names and made-up numbers as the player (test-sim 2026-12-09, TS-1).
+    -- red under: an Export.Send with no test-mode branch, which resolves the sender and sends.
+    local inst = T.load()
+    local NS = inst.NS
+    local sends = 0
+    inst.mocks.C_ChatInfo = { SendChatMessage = function() sends = sends + 1 end }
+    inst.mocks.SendChatMessage = function() sends = sends + 1 end
+    NS.State.testMode = true
+    local before = #inst.mocks.__chat
+    assertTrue(NS.Export.Send({ "one", "two" }, "RAID"))
+    inst.mocks.__fireTimers()
+    assertEqual(sends, 0, "the sender was called under test mode")
+    local chat = inst.mocks.__chat
+    assertEqual(#chat - before, 2, "one printed line per export line")
+    assertTrue(tostring(chat[before + 1]):find("[test] RAID: one", 1, true) ~= nil, tostring(chat[before + 1]))
+    assertTrue(tostring(chat[before + 2]):find("[test] RAID: two", 1, true) ~= nil, tostring(chat[before + 2]))
+    NS.State.testMode = false
+    assertTrue(NS.Export.Send({ "three" }, "PARTY"))
+    inst.mocks.__fireTimers()
+    assertEqual(sends, 1, "with test mode off the send goes out again")
+end)

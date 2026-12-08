@@ -2016,7 +2016,7 @@ Total.
 - BuildRows on every refresh while drilled in logs its rows line once, not once per pass
 - BuildRows' rows line names the stat and the count, and the deaths branch says so
 
-### test_export.lua (94)
+### test_export.lua (95)
 
 - Export is a plain table on NS, not an AceAddon module
 - Export.Available says yes out of combat, with nothing to explain
@@ -2112,6 +2112,7 @@ Total.
 - Export: a staggered dump that finishes traces its flush, once
 - Export: a one-line dump claims no queued tail
 - Export: a cancel with nothing queued says nothing
+- Export: under test mode a channel send prints and never calls the sender
 
 ### test_export_modal.lua (33)
 
@@ -3194,7 +3195,7 @@ Total.
 | test_tooltip_deaths.lua | 60 |
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 59 |
-| test_export.lua | 94 |
+| test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 44 |
@@ -3244,4 +3245,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2726** |
+| **Total** | **2727** |
