@@ -356,30 +356,68 @@ function()
     -- handler whether or not its registration is still there, and is what proves
     -- a survivor WOULD have been caught rather than that the harness went quiet.
     --
-    -- PLAYER_REGEN_DISABLED is named explicitly because the collection's live
-    -- example of this failure is an addon that writes `locked = true` and prints a
-    -- line to chat on entering combat WHILE DISABLED -- and the player's evidence
-    -- that the addon is off is the absence of exactly that line.
+    -- EACH FIRE IS SHOWN TO HAVE REACHED A HANDLER (slash-commands-§7 step 6), per
+    -- event: a fire that reached nothing proves nothing, and the count is what
+    -- tells the two apart. A bus message is fired through the bus itself -- the
+    -- live receiver set, which is what a SURVIVOR would still be in -- and the
+    -- kit cannot reach a receiver once its registration is gone. So the callable
+    -- each receiver registered for each message is taken from the bus registry
+    -- BEFORE the switch and called by hand afterwards, to prove the fire had a
+    -- handler to reach. That call comes AFTER the three zeros are measured: it
+    -- bypasses the stood-down bus by construction, and a receiver whose job is
+    -- a write (Roster's METER_RESET forget) writes when called directly, which
+    -- says nothing about whether the stood-down addon can be made to do it.
     --
-    -- red under: giving any handler an early return instead of unregistering it,
-    --            which is the draw gate and would leave the handler reachable.
+    -- PLAYER_REGEN_DISABLED is asserted among the fired events because the
+    -- collection's live example of this failure is an addon that writes
+    -- `locked = true` and prints a line to chat on entering combat WHILE DISABLED
+    -- -- and the player's evidence that the addon is off is the absence of
+    -- exactly that line.
+    --
+    -- red under: a handler reached unconditionally that writes a SavedVariables key
+    --            or prints on any fired event -- `frame.locked = true` plus a chat
+    --            line on PLAYER_REGEN_DISABLED -- or a bus receiver that survives
+    --            the stand-down and writes a key when its message arrives; and
+    --            under any event or message whose fire reaches no handler at all.
     local inst, NS = scene()
     local events = eventNames(inst)
     assertTrue(#events > 10, "only " .. #events .. " events at baseline")
+    local fired = {}
+    for _, event in ipairs(events) do fired[event] = true end
+    assertTrue(fired.PLAYER_REGEN_DISABLED, "PLAYER_REGEN_DISABLED is not among the fired events")
 
-    local targets = {}
-    for _, r in ipairs(inst.mocks.__registrations()) do targets[r.target] = true end
+    local targets, isMessage = {}, {}
+    for _, r in ipairs(inst.mocks.__registrations()) do
+        targets[r.target] = true
+        if r.kind == "message" then isMessage[r.event] = true end
+    end
+    -- Every receiver each message has, as the callable the bus would have called.
+    local receivers = {}
+    for message, list in pairs(inst.mocks.__msgRegistry) do
+        local fns = {}
+        for _, fn in pairs(list) do fns[#fns + 1] = fn end
+        receivers[message] = fns
+    end
 
     assertTrue(NS.SetByPath("enabled", false))
 
     inst.mocks.__resetSvWrites()
     local chatN = #inst.mocks.__chat
 
+    local reach = {}
     for _, event in ipairs(events) do
-        inst.mocks.__fire(event, "player")
-        for target in pairs(targets) do
-            inst.mocks.__fireUnconditional(target, event, "player")
+        local n = inst.mocks.__fire(event, "player")
+        if isMessage[event] then
+            for _, fn in pairs(inst.mocks.__msgRegistry[event] or {}) do
+                fn(event, "player")
+                n = n + 1
+            end
+        else
+            for target in pairs(targets) do
+                n = n + inst.mocks.__fireUnconditional(target, event, "player")
+            end
         end
+        reach[event] = n
     end
     inst.mocks.__fireTimers()
 
@@ -391,6 +429,19 @@ function()
     local printed = chatSince(inst, chatN)
     assertEqual(#printed, 0, "said: " .. table.concat(printed, " / "))
     assertEqual(#shownFrames(inst), 0, "an event re-showed a frame")
+
+    -- The reach proof for the bus half, by hand, now that the zeros are taken.
+    local unreached = {}
+    for _, event in ipairs(events) do
+        if isMessage[event] then
+            for _, fn in ipairs(receivers[event] or {}) do
+                fn(event, "player")
+                reach[event] = reach[event] + 1
+            end
+        end
+        if reach[event] < 1 then unreached[#unreached + 1] = event end
+    end
+    assertEqual(#unreached, 0, "reached no handler: " .. table.concat(unreached, ", "))
 end)
 
 -- ---------------------------------------------------------------------------
