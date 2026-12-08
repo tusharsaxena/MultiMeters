@@ -72,8 +72,13 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
   Neither clock is drawn from the seeded generator, so the people and numbers do not move.
 - **TS-8: the local player becomes row 10, the last.** With *Maximum rows* below 10 the pin draws; at the
   default it is the last row as before. STATE-12 (unsigned) names the marked row.
-- **TS-10: every Mockrealm person in the test grid carries `fullName` as the source name,** so the realm
-  strip runs on the same rows the live client's cross-realm names would reach.
+- **TS-10: a person from another realm than the local player is named `Name-Realm`, in the roster and
+  the column both.** The fix list named the source name only, but a row takes its name from the roster
+  first (`modules/Aggregator.lua`'s `newRow`), so a source-only change never reached the grid. The live
+  grid's names keep the realm where the CSV shows it (EXPORT-31, signed off), so the test roster carries
+  it too. Cross-realm is decided against the local player's own library realm (the last row,
+  *Sampleiron*), with no realm literal in addon code (the sample-name scan). Three cases that compared
+  bare names now compare the person before the realm.
 - **TS-13 answers an empty stored list under test mode,** so the picker offers Current and Overall only.
 - **Commits.** This plan first, then one commit per fix (TS-14, TS-15 and TS-17 with the docs pass), each
   updating the ledger.
@@ -98,8 +103,8 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
 | TS-6 | Done | a7e1e19 |
 | TS-7 | Done | 55a30b9 |
 | TS-8 | Done | 2c793df |
-| TS-9 | Done |  |
-| TS-10 | Open | |
+| TS-9 | Done | 40e29e4 |
+| TS-10 | Done |  |
 | TS-13 | Open | |
 | TS-14 | Open | |
 | TS-15 | Open | |

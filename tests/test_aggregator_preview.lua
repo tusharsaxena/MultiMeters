@@ -216,7 +216,9 @@ test("Preview: test mode's first five are LibKa0s-Sim's shared sample characters
     local shared = Sim.Sample("retail")
     local group = inst.NS.Aggregator.TestGroup()
     for i, row in ipairs(shared) do
-        assertEqual(group[i].name, row.name, "member " .. i .. "'s name")
+        -- A cross-realm row carries the library's fullName (TS-10); the person is the same.
+        assertTrue(group[i].name == row.name or group[i].name == row.fullName, "member " .. i .. "'s name: "
+            .. group[i].name)
         assertEqual(group[i].classFilename, row.classFile, "member " .. i .. "'s class")
         assertEqual(group[i].role, row.role, "member " .. i .. "'s role")
     end
@@ -228,11 +230,14 @@ test("Preview: every test-mode name follows the sample convention", function()
     assertEqual(#group, 10, "ten rows, so a column can be laid out against a full grid")
     local seen = {}
     for _, m in ipairs(group) do
-        assertTrue(m.name:match("^Sample%l*$") or m.name:match("^Mock%l*$"),
-            "starts Sample or Mock, one word: " .. m.name)
-        assertTrue(#m.name >= 2 and #m.name <= 12, "2 to 12 letters: " .. m.name)
-        assertTrue(not seen[m.name], "names are unique: " .. m.name)
-        seen[m.name] = true
+        -- A cross-realm row is `Name-Realm` (TS-10), its realm the library's own sample realm.
+        local name, realm = m.name:match("^([^-]+)%-?(.*)$")
+        assertTrue(name:match("^Sample%l*$") or name:match("^Mock%l*$"),
+            "starts Sample or Mock, one word: " .. name)
+        assertTrue(#name >= 2 and #name <= 12, "2 to 12 letters: " .. name)
+        assertTrue(realm == "" or realm:match("^Sample%l*$") or realm:match("^Mock%l*$"), "a sample realm: " .. m.name)
+        assertTrue(not seen[name], "names are unique: " .. name)
+        seen[name] = true
     end
 end)
 
@@ -386,5 +391,31 @@ test("Preview: Merge pets folds the test pet into its Hunter", function()
     for _, row in ipairs(merged) do if row.guid == hunter.guid then folded = row end end
     assertEqual(folded.values.DamageDone.total, owner.values.DamageDone.total + pet.values.DamageDone.total,
         "the Hunter's merged cell is not its own plus its pet's")
+    NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- A cross-realm row (test-sim 2026-12-09, TS-10)
+-- ---------------------------------------------------------------------------
+
+test("Preview: a Mockrealm row reaches the grid with its realm and draws without it", function()
+    -- The live meter names a cross-realm player "Name-Realm" and the name cell strips the realm.
+    -- Test mode drew every bare `name`, so the strip never ran on a test grid.
+    -- red under: a TestColumn that answers the bare `name` for a Mockrealm person.
+    local inst = loaded()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    local rows = NS.Aggregator.Build(makeWindow{ columns = { "DamageDone" } })
+    local cross
+    for _, row in ipairs(rows) do
+        if not row.isPet and tostring(row.name):find("-Mockrealm", 1, true) then cross = row end
+    end
+    assertTrue(cross ~= nil, "no test row carries a Mockrealm name")
+    local window = NS.Window.New(NS.Database.GetWindows()[1])
+    local cell = NS.Row.New(window)
+    cell:ApplyLayout(window.layout)
+    cell:Update(cross, 1)
+    assertEqual(cell.nameCell.left:GetText(), (tostring(cross.name):match("^([^-]+)")),
+        "the name cell did not strip the realm")
     NS.State.SetTestMode(false)
 end)

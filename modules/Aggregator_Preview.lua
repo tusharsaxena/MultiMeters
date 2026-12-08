@@ -104,8 +104,15 @@ local function previewMembers()
     local members = {}
     local people = libraryPeople()
     if people then
+        -- THE CROSS-REALM ROWS (test-sim 2026-12-09, TS-10). The local player is the
+        -- last row (LOCAL_INDEX below), and every person whose library realm differs
+        -- from theirs is from another realm: named `Name-Realm` (the library's
+        -- `fullName`), as a live grid names a player from another realm, so the name
+        -- cell's realm strip and the CSV's kept realm both run on a test grid.
+        local home = people[#people].realm
         for _, row in ipairs(people) do
-            members[#members + 1] = { name = row.name, class = row.classFile, role = row.role,
+            local name = (row.realm ~= home and row.fullName) or row.name
+            members[#members + 1] = { name = name, class = row.classFile, role = row.role,
                 spec = SPEC_ICON[row.classFile], pet = row.pet }
         end
         return members
