@@ -10,8 +10,11 @@ made it load-bearing is `core/EnvSetup.lua`'s now — but it costs nothing and i
 *is* load-bearing is the line after it: `core/SimSetup.lua`, the simulator seam below, loads straight
 after this file, and the two move together.
 
-**Forty-seven shims**, counted the way `documentation-§3` counts them: entry points published on
-this addon's own `Compat` table, over this file alone. The threshold is three. This addon's
+**Thirty-nine shims**, counted the way `documentation-§3` counts them: `function Compat.<name>`
+entry points published on this addon's own `Compat` table, over this file alone
+(`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` returns 39). The eight
+entry points bound to `LibKa0s-Compat-1.0` (the spell, specialization and identity rows below) are
+the library's shims and are not counted, per that section. The threshold is three. This addon's
 "might not exist" surface is unusually large because `C_DamageMeter` — its entire data source — is
 new in 12.0, so a client one patch behind has none of it and a PTR build can carry the namespace
 without one of its members.

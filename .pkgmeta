@@ -13,12 +13,11 @@ ignore:
   - "*.bak"
   # Agent tooling, and both untracked — .gitignore names .claude's only file at
   # :9, and `git ls-files` returns nothing for either directory — so no packager
-  # clone has ever carried them and neither line changes a downloaded byte. They
-  # are listed because packaging.md:28 MUSTs every root dot-entry present in the
-  # repo be named or justified, tracked or not: the check is about an enumeration
-  # going stale, not about a package growing.
-  - .claude        # untracked; listed under packaging.md:28
-  - .superpowers   # untracked; listed under packaging.md:28
+  # clone has ever carried them and neither line changes a downloaded byte. Under
+  # packaging, an untracked, git-ignored agent-tooling directory owes no line, so
+  # both are optional; they are kept as a harmless belt-and-braces enumeration.
+  - .claude        # untracked and ignored; optional under packaging
+  - .superpowers   # untracked and ignored; optional under packaging
   # Tracked, and the only entries added here that change a download. CLAUDE.md
   # and DEPENDENCIES.md are developer documentation; README.md and LICENSE stay,
   # because players do read those. media/screenshots is here as of the 1.0.0

@@ -4,7 +4,8 @@ The 12.0 (Midnight) client behaviors this addon works around, and the secret-val
 them. `docs/ARCHITECTURE.md` → `## Taint notes` states the constraint and the three design rules it
 forces; this page is the detail behind them and the place a new workaround is written down.
 
-It is required in every addon (`documentation-§3`, Tier 2, from v2.102.0). This addon carries
+It is required because the roster's **Clients** value for this addon includes Retail (`documentation-§3`,
+Tier 2, client-quirks-§1, since v2.117.0). This addon carries
 several — a probed event, an event registered against a namespace that may not be there, a settle pass over client state that lags its own event, and a whole data
 path arranged around values that are secret while a restriction is active. What it does NOT carry is
 a second copy of the shims `LibKa0s` supplies; those are the library's to document.
