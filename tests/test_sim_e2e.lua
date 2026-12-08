@@ -52,7 +52,7 @@ local function grid(ns, which, sessionID)
     local out = { reason = result.reason, ddTotal = result.columnTotals and result.columnTotals.DamageDone,
         rows = {} }
     for i, row in ipairs(result) do
-        out.rows[i] = { guid = row.guid, isPet = row.isPet and true or false, dd = cell(row, "DamageDone"),
+        out.rows[i] = { guid = row.guid, name = row.name, isPet = row.isPet and true or false, dd = cell(row, "DamageDone"),
             dt = cell(row, "DamageTaken"), deaths = cell(row, "Deaths"), recapID = row.deathRecapID,
             isPlayer = row.isLocalPlayer and true or false, owner = row.ownerGuid }
     end
@@ -393,13 +393,28 @@ CHECK.zone = function(obs, tag)
     assertEqual(obs[2].context, "dungeon")
     assertTrue(obs[2].shown, tag .. ": the window is hidden in Magisters' Terrace")
     assertEqual(#obs[3].sessions, 1)
-    assertEqual(obs[4].context, "world", tag .. ": context at Harandar")
-    assertFalse(obs[4].shown, tag .. ": the window set to hide in the world still shows at Harandar")
-    assertEqual(obs[5].context, "dungeon", tag .. ": context in Windrunner Spire")
-    assertTrue(obs[5].shown, tag .. ": the window did not come back in Windrunner Spire")
-    local last = obs[6]
+    -- A mate leaves after the first fight (TS-16): the group is four, and Overall still names the
+    -- departed mate's row from that fight after the second.
+    -- red under: no leave step in `zone`.
+    assertEqual(#obs[4].roster, 4, tag .. ": a mate left the group")
+    local gone
+    for _, guid in ipairs(obs[3].roster) do
+        local still = false
+        for _, g in ipairs(obs[4].roster) do if g == guid then still = true end end
+        if not still then gone = guid end
+    end
+    assertTrue(gone ~= nil, tag .. ": nobody left")
+    assertEqual(obs[5].context, "world", tag .. ": context at Harandar")
+    assertFalse(obs[5].shown, tag .. ": the window set to hide in the world still shows at Harandar")
+    assertEqual(obs[6].context, "dungeon", tag .. ": context in Windrunner Spire")
+    assertTrue(obs[6].shown, tag .. ": the window did not come back in Windrunner Spire")
+    local last = obs[7]
     assertEqual(#last.sessions, 2, tag .. ": two segments")
     assertTrue(last.sessions[1].id ~= last.sessions[2].id, tag .. ": the segments share an id")
+    local kept = rowOf(last.overall, gone)
+    assertTrue(kept ~= nil and kept.dd > 0, tag .. ": Overall dropped the departed mate's row")
+    assertEqual(kept.name, last.world.known[gone].name, tag .. ": the departed mate's Overall row lost its name")
+    assertTrue(rowOf(last.bySegment[last.sessions[1].id], gone) == nil, tag .. ": the departed mate fought the second pull")
 end
 
 -- The contexts scenario (test-sim 2026-12-09, TS-7): one zone step per visibility context, solo

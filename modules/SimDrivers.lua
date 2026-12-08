@@ -54,6 +54,15 @@ function D.Disband()
     fire("GROUP_ROSTER_UPDATE")
 end
 
+--- One mate leaves: the group's last member goes, the rest stay (test-sim 2026-12-09, TS-16).
+--- The segments keep what that mate did, as the client's do.
+function D.Leave()
+    local w = world()
+    if not w or w.group.size <= 1 then return end
+    World.SetGroup(w, w.group.size - 1, w.group.inRaid)
+    fire("GROUP_ROSTER_UPDATE")
+end
+
 --- Zone into `key` (SimWorld's ZONES). The client's order: the loading screen's
 --- PLAYER_ENTERING_WORLD (neither a login nor a reload), then ZONE_CHANGED_NEW_AREA.
 function D.Zone(key)

@@ -2042,8 +2042,10 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   segment. Result: pass (owner-marked 2026-10-23)
 - **SIM-8. The zone scenario (SM-MM-32).** `/mm sim start zone` → a window set to hide outside
   instances hides during the *Leave to Harandar (open world)* step and returns in Windrunner Spire.
-  (Amended by TS-3, test-sim 2026-12-09: the zones are now the current season's, so the 2026-10-23 pass
-  is cleared.) Result:
+  Before the hop, the *A mate leaves the group* step drops one mate: Current after the second Trash has
+  four member rows, and Overall still shows the departed mate's named row from the first. (Amended by
+  TS-3 and TS-16, test-sim 2026-12-09: the zones are now the current season's and a mate leaves, so the
+  2026-10-23 pass is cleared.) Result:
 - **SIM-9. An export during a simulation (SM-MM-33).** Mid-simulation, Export to Raid → `[sim]` lines
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
@@ -2475,4 +2477,4 @@ empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what
 
 Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
 TIP-44, SIM-19, GRID-36 to GRID-38 and WIN-61, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
-season's, with their passes cleared.
+season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.

@@ -88,6 +88,13 @@ local function zone(key)
     } }
 end
 
+local function leave()
+    return { kind = "leave", label = L["A mate leaves the group"], tip = {
+        { FIRES, "GROUP_ROSTER_UPDATE" },
+        { HOLDS, L["one member fewer; the segments keep what they did"] },
+    } }
+end
+
 local function deathsOf(fight)
     local n = 0
     for _, death in ipairs(fight.deaths or {}) do
@@ -128,6 +135,10 @@ local PLAY = {
         return World.ZONES[step.zone][3]
     end,
     fight = function(step, session) return D.Fight(step.fight, session) end,
+    leave = function()
+        D.Leave()
+        return L["%d members"]:format(Host.world and Host.world.group.size or 1)
+    end,
     reset = function()
         D.Reset()
         return L["segments cleared"]
@@ -161,8 +172,9 @@ local DEFS = {
             zone("enclave"), zone("daggerspine") }
     end },
     zone = { label = L["Zone change between segments (5)"], timeline = function()
-        return { form(5), zone("magisters"), fight(FIGHTS.zoneTrash), zone("harandar"), zone("windrunner"),
-            fight(FIGHTS.zoneTrash) }
+        -- A mate leaves after the first fight (TS-16), so Overall shows a departed member's row.
+        return { form(5), zone("magisters"), fight(FIGHTS.zoneTrash), leave(), zone("harandar"),
+            zone("windrunner"), fight(FIGHTS.zoneTrash) }
     end },
 }
 
