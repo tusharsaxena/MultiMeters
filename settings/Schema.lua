@@ -169,7 +169,7 @@ NS.Schema = {
     -- player owns is geometry, the backdrop and the LSM border.
     --
     -- FOUR TABS: what the window IS and where it may sit (Size and position, with
-    -- its Geometry and Placement subsections), then the four "set every surface
+    -- its Size, Position and Layer subsections), then the four "set every surface
     -- at once" meta rows (Quick style), what is drawn behind and around it
     -- (Background and border), and last the grid it draws (Rows). The title bar
     -- itself moved to the Header page, first in its own "Title bar" tab -- it is
@@ -184,26 +184,30 @@ NS.Schema = {
     -- font" would look, and second is still one click from opening the entry.
 
     -- ── Size and position ──────────────────────────────────────────
-    -- TWO SUBSECTIONS (options-ui-§7): Geometry -- how big the window is and how
-    -- it is drawn, Scale beside Opacity the way Master scale sits beside Master
-    -- opacity on the General page -- then Placement: whether it may be dragged,
-    -- whether it may leave the screen, and the layer it draws in.
+    -- THREE SUBSECTIONS, under options-ui-§16's own Size and position names (the
+    -- 2026-12-09 settings rework, C-10): Size -- how big the window is and how it
+    -- is drawn, Scale beside Opacity the way Master scale sits beside Master
+    -- opacity on the General page -- then Position: whether it may be dragged and
+    -- whether it may leave the screen -- then Layer: the strata it draws in. Layer
+    -- is one row and stays its own heading: options-ui-§16 names it for Frame
+    -- strata, and that specific clause is read over options-ui-§7's general
+    -- one-row merge (the rework's approval; the conflict is filed upstream).
     {
         path = "window.frame.width", type = "number", default = 694,
         min = 160, max = 1400, step = 10, fmt = "%d px",
-        page = "frame", group = L["Size and position"], subgroup = L["Geometry"],
-        label = L["Width"], desc = L["Window width in pixels."],
+        page = "frame", group = L["Size and position"], subgroup = L["Size"],
+        label = L["Width (px)"], desc = L["Window width in pixels."],
     },
     {
         path = "window.frame.height", type = "number", default = 228,
         min = 60, max = 900, step = 10, fmt = "%d px",
-        page = "frame", group = L["Size and position"], subgroup = L["Geometry"],
-        label = L["Height"], desc = L["Window height in pixels."],
+        page = "frame", group = L["Size and position"], subgroup = L["Size"],
+        label = L["Height (px)"], desc = L["Window height in pixels."],
     },
     {
         path = "window.frame.scale", type = "number", default = 1.0,
         min = 0.5, max = 2.0, step = 0.05, fmt = "%.2fx",
-        page = "frame", group = L["Size and position"], subgroup = L["Geometry"],
+        page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window scale"],
         desc = L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."],
         validate = isNumberIn(0.5, 2.0),
@@ -211,7 +215,7 @@ NS.Schema = {
     {
         path = "window.frame.alpha", type = "number", default = 1.0,
         min = 0, max = 1, step = 0.01, isPercent = true,
-        page = "frame", group = L["Size and position"], subgroup = L["Geometry"],
+        page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window opacity"],
         desc = L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."],
         validate = isNumberIn(0, 1),
@@ -219,8 +223,8 @@ NS.Schema = {
     {
         path = "window.frame.padding", type = "number", default = 6,
         min = 0, max = 32, step = 1, fmt = "%d px",
-        page = "frame", group = L["Size and position"], subgroup = L["Geometry"],
-        label = L["Padding"], desc = L["Gap in pixels between the window edge and the rows inside it."],
+        page = "frame", group = L["Size and position"], subgroup = L["Size"],
+        label = L["Padding (px)"], desc = L["Gap in pixels between the window edge and the rows inside it."],
     },
     -- Locking governs movement only -- dragging and resizing, on or off. It does
     -- not touch test mode (modules/WindowManager.lua's SetLocked); a player who
@@ -239,19 +243,19 @@ NS.Schema = {
     -- modules/WindowManager.lua, which owns re-anchoring a live frame.
     {
         path = "window.frame.locked", type = "bool", default = false,
-        page = "frame", group = L["Size and position"], subgroup = L["Placement"],
+        page = "frame", group = L["Size and position"], subgroup = L["Position"],
         label = L["Lock window"],
         desc = L["When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."],
     },
     {
         path = "window.frame.clampToScreen", type = "bool", default = true,
-        page = "frame", group = L["Size and position"], subgroup = L["Placement"],
+        page = "frame", group = L["Size and position"], subgroup = L["Position"],
         label = L["Keep on screen"], desc = L["Prevent the window from being dragged off the edge of the screen."],
     },
     {
         path = "window.frame.strata", type = "string", default = Const.LAYERS.STRATA.HUD,
         values = STRATA_VALUES, sorting = STRATA_SORT,
-        page = "frame", group = L["Size and position"], subgroup = L["Placement"],
+        page = "frame", group = L["Size and position"], subgroup = L["Layer"],
         startsLine = true,
         label = L["Frame strata"], desc = STRATA_TIP,
     },
@@ -377,13 +381,13 @@ NS.Schema = {
         path = "window.rows.height", type = "number", default = 16,
         min = 8, max = 40, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row height"], desc = L["Height of one row in pixels."],
+        label = L["Row height (px)"], desc = L["Height of one row in pixels."],
     },
     {
         path = "window.rows.spacing", type = "number", default = 1,
         min = 0, max = 10, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row spacing"], desc = L["Gap in pixels between adjacent rows."],
+        label = L["Row spacing (px)"], desc = L["Gap in pixels between adjacent rows."],
     },
     {
         path = "window.rows.maxRows", type = "number", default = 0,
@@ -426,11 +430,6 @@ NS.Schema = {
         desc = L["Mark your own row in a skin that draws a marker, even with Highlight yourself off. Ka0s Default draws none."],
     },
     {
-        path = "window.rows.mouseoverHighlight", type = "bool", default = true,
-        page = "frame", group = L["Rows"], subgroup = L["Highlighting"],
-        label = L["Highlight on mouseover"], desc = L["Brighten the row under the cursor."],
-    },
-    {
         -- FROM THE ROWS PAGE, into the group that owns the other thing drawn
         -- behind a row. It is a ROW-level fact (modules/Row.lua's RowProto:Update
         -- draws it, not the cells), and its PATH says so -- but a player choosing
@@ -445,6 +444,14 @@ NS.Schema = {
         page = "frame", group = L["Rows"], subgroup = L["Highlighting"],
         label = L["Use the skin's row stripe"],
         desc = L["Shade every other row in a skin that draws a stripe, even with Alternating background off. Ka0s Default draws none."],
+    },
+    -- LAST, after both skin pairs (the 2026-12-09 settings rework, C-6): declared between
+    -- the two pairs it pushed Use the skin's row stripe onto a line of its own, away from
+    -- the Alternating background it goes with.
+    {
+        path = "window.rows.mouseoverHighlight", type = "bool", default = true,
+        page = "frame", group = L["Rows"], subgroup = L["Highlighting"],
+        label = L["Highlight on mouseover"], desc = L["Brighten the row under the cursor."],
     },
 
     -- ── Header ────────────────────────────────────────────────────
@@ -468,8 +475,9 @@ NS.Schema = {
     -- title and the restricted notice.
     --
     -- THREE TABS: the title bar's own shape (Title bar), the face drawn on it
-    -- (Title text), then the icon strip it carries (Controls): which buttons are
-    -- shown and how they are drawn, one tab since item 020 (MUL-L08) merged
+    -- (Text, options-ui-§16's name for a tab styling a surface's text; it was
+    -- "Title text" until the 2026-12-09 settings rework, C-3), then the icon
+    -- strip it carries (Controls): which buttons are shown and how they are drawn, one tab since item 020 (MUL-L08) merged
     -- Controls and Button style -- choosing and styling the buttons is one task.
     -- The column-header strip that used to sit here as a third group moved to the
     -- Columns page it labels -- see the note there.
@@ -494,7 +502,7 @@ NS.Schema = {
         path = "window.header.height", type = "number", default = 26,
         min = 8, max = 48, step = 1, fmt = "%d px",
         page = "header", group = L["Title bar"], subgroup = L["Layout"],
-        label = L["Title bar height"], desc = L["Height of the title bar in pixels."],
+        label = L["Title bar height (px)"], desc = L["Height of the title bar in pixels."],
     },
     -- THE ONE SWATCH IN THIS ADDON WITH NO COLOR MODE BESIDE IT, and the absence
     -- is argued rather than overlooked -- see the note on the column-header strip's
@@ -521,7 +529,7 @@ NS.Schema = {
     -- NO DIVIDER ROWS (R4-SEP, the owner's 2026-11-03 sign-off): no Ka0s window draws a line
     -- under its title, so Show divider, its thickness, color and color mode are gone, and the
     -- v25 -> v26 migration prunes what a profile stored for them.
-    -- ── Title text ──────────────────────────────────────────────
+    -- ── Text (was Title text) ────────────────────────────────────
     -- TWO MODES, NOT THREE, and the half that is missing is the interesting half.
     --
     -- NO `stat`. Per-statistic could only ever paint this the SORT column's
@@ -550,7 +558,7 @@ NS.Schema = {
     {
         path = "window.header.align", type = "string", default = "LEFT",
         values = ALIGN_VALUES, sorting = ALIGN_SORT,
-        page = "header", group = L["Title text"],
+        page = "header", group = L["Text"],
         disabledIf = "window.header.alignFromSkin",
         startsLine = true,
         label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit horizontally."],
@@ -558,7 +566,7 @@ NS.Schema = {
     -- Its "Use the skin's ..." companion (cause L9): `title.align` while on.
     {
         path = "window.header.alignFromSkin", type = "bool", default = false,
-        page = "header", group = L["Title text"],
+        page = "header", group = L["Text"],
         label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."],
     },
     -- ── The meter's controls (issue #6) ────────────────────────────────────
@@ -703,14 +711,17 @@ NS.Schema = {
         onChange = dropFrozenOrder,
         label = L["Sort ascending"], desc = L["Put the smallest numbers at the top. Clicking the sort column's header again flips it."],
     },
-    -- ── Controls: Size, Color, Opacity ────────────────────────────────
+    -- ── Controls: Color, Size and opacity ─────────────────────────────
     -- How every one of the eight controls above is drawn, not what any one of
     -- them does. They were a tab of their own ("Button style") until item 020
-    -- merged it into Controls (MUL-L08): THREE MORE SUBSECTION HEADINGS
-    -- (options-ui-§7) after "Shown" -- how big the icons are, what colors them,
-    -- and how they fade. "Reveal controls on hover" leads Opacity rather than
-    -- sitting with the size (MUL-L28): it is the switch between the two
-    -- opacities below it, not a fact about the icon.
+    -- merged it into Controls (MUL-L08): TWO MORE SUBSECTION HEADINGS
+    -- (options-ui-§7) after "Shown" -- what colors them, then how big they are
+    -- and how they fade. Size was a heading of its own over Control size alone
+    -- until the 2026-12-09 settings rework (C-5): a one-row subsection SHOULD
+    -- merge (options-ui-§7), so it joined Opacity, after the Color block.
+    -- "Reveal controls on hover" opens its own line under the size rather than
+    -- sharing one with it (MUL-L28): it is the switch between the two opacities
+    -- below it, not a fact about the icon.
     --
     -- THE PAIRING CHANGED, and it is options-ui-§17 that changed it. It used to
     -- read ACROSS -- rest beside hover, down three lines of mode, color, opacity
@@ -719,12 +730,6 @@ NS.Schema = {
     -- one line of its own (swatch, then mode) and rest against hover is read down
     -- the two lines rather than across one. The opacity pair is unaffected and
     -- still reads across, which is what it always did.
-    {
-        path = "window.frame.controlSize", type = "number", default = 18,
-        min = 10, max = 32, step = 1,
-        page = "header", group = L["Controls"], subgroup = L["Size"],
-        label = L["Control size"], desc = L["How large each header control is drawn, in pixels."],
-    },
     -- Two modes rather than one, because rest and hover are two independent answers: a player who
     -- wants their class color under the pointer has not asked for the whole strip in it at rest,
     -- and a shared mode would make hover and rest the same color for anyone who chose class --
@@ -778,15 +783,22 @@ NS.Schema = {
     -- slider makes that a two-visit job. See modules/HeaderControls.lua's
     -- stripAlphas.
     {
+        path = "window.frame.controlSize", type = "number", default = 18,
+        min = 10, max = 32, step = 1,
+        page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
+        startsLine = true,
+        label = L["Control size (px)"], desc = L["How large each header control is drawn, in pixels."],
+    },
+    {
         path = "window.frame.hoverReveal", type = "bool", default = false,
-        page = "header", group = L["Controls"], subgroup = L["Opacity"],
+        page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
         label = L["Reveal controls on hover"], desc = L["Fade every control except the one under the pointer. Off keeps them all visible."],
     },
     {
         path = "window.frame.controlAlpha", type = "number", default = 0.25,
         min = 0, max = 1, step = 0.01, isPercent = true,
-        page = "header", group = L["Controls"], subgroup = L["Opacity"],
+        page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
         label = L["Control opacity"],
         desc = L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."],
@@ -795,7 +807,7 @@ NS.Schema = {
     {
         path = "window.frame.controlHoverAlpha", type = "number", default = 1.0,
         min = 0, max = 1, step = 0.01, isPercent = true,
-        page = "header", group = L["Controls"], subgroup = L["Opacity"],
+        page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         label = L["Control hover opacity"],
         desc = L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."],
         validate = isNumberIn(0, 1),
@@ -850,7 +862,7 @@ NS.Schema = {
         values = NUMFMT_VALUES, sorting = NUMFMT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
         label = L["Number format"],
-        desc = L["How large numbers are written. The three abbreviated forms differ only in how many decimal places they keep; Full writes every digit. There is no thousands-separated form -- separating digits means reading them, and a meter value cannot be read while a pull is running."],
+        desc = L["How large numbers are written. The three abbreviated forms differ only in how many decimal places they keep; Full writes every digit. There is no thousands-separated form -- separating digits means reading them, and a meter value cannot be read while a pull is running. The tooltip's numbers use it too."],
     },
     {
         -- 15 rather than WoW's 12-character player-name limit: a group meter also
@@ -862,12 +874,12 @@ NS.Schema = {
         path = "window.text.maxNameLength", type = "number", default = 15,
         min = 0, max = 40, step = 1, fmt = "%d",
         page = "bars", group = L["Text"], subgroup = L["Content"],
-        label = L["Maximum name length"],
+        label = L["Maximum name length (characters)"],
         desc = L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."],
     },
-    -- ── Text > Style ──────────────────────────────────────────────
+    -- ── Text > Font (was Style) ───────────────────────────────────
     -- options-ui-§16's font block, composed -- see BARS_TEXT_ROWS above. Text
-    -- opacity is this addon's own and is appended after the mandated six.
+    -- opacity is this addon's own and is appended after the block's companions.
     block(BARS_TEXT_ROWS),
     -- ── Icons ────────────────────────────────────────────────────
     -- classFilename and specIconID are NeverSecret, so these render correctly even
@@ -893,7 +905,7 @@ NS.Schema = {
         path = "window.icons.size", type = "number", default = 14,
         min = 8, max = 32, step = 1, fmt = "%d px",
         page = "bars", group = L["Icons"],
-        label = L["Icon size"], desc = L["Size of the row icons in pixels."],
+        label = L["Icon size (px)"], desc = L["Size of the row icons in pixels."],
     },
 
     -- ── Tooltip ────────────────────────────────────────────────────
@@ -929,7 +941,7 @@ NS.Schema = {
         path = "window.tooltip.offsetX", type = "number", default = 0,
         min = -400, max = 400, step = 1, fmt = "%d px",
         page = "tooltip", group = L["General"],
-        label = L["X offset"],
+        label = L["X offset (px)"],
         desc = L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."],
         validate = isNumberIn(-400, 400),
     },
@@ -937,7 +949,7 @@ NS.Schema = {
         path = "window.tooltip.offsetY", type = "number", default = 0,
         min = -400, max = 400, step = 1, fmt = "%d px",
         page = "tooltip", group = L["General"],
-        label = L["Y offset"],
+        label = L["Y offset (px)"],
         desc = L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."],
         validate = isNumberIn(-400, 400),
     },
@@ -952,8 +964,8 @@ NS.Schema = {
     },
     -- ── Contents ──────────────────────────────────────────────
     -- SECOND, after General (item 020, MUL-L13): what the tooltip shows comes
-    -- before how it looks. THREE TOOLTIPS, so three subsection headings
-    -- (options-ui-§7): the cell's breakdown, the Deaths list, and the name.
+    -- before how it looks. TWO SUBSECTION HEADINGS (options-ui-§7): the breakdowns
+    -- -- the cell's, then the name's on its own line -- and the Deaths list.
     {
         path = "window.tooltip.showSpells", type = "bool", default = true,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
@@ -967,7 +979,7 @@ NS.Schema = {
         path = "window.tooltip.maxSpells", type = "number", default = 10,
         min = 0, max = 30, step = 1,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
-        label = L["Maximum spells"],
+        label = L["Maximum spells (0 = all)"],
         desc = L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."],
         validate = isNumberIn(0, 30),
     },
@@ -988,6 +1000,16 @@ NS.Schema = {
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
         label = L["Maximum targets"], desc = L["How many enemies to list before stopping."],
         validate = isNumberIn(1, 10),
+    },
+    -- THE NAME TOOLTIP, last under Breakdown on its own line. It had a one-row "Player
+    -- name" heading until the 2026-12-09 settings rework (C-5b): the label already says
+    -- "on name hover", and a one-row subsection SHOULD merge (options-ui-§7).
+    {
+        path = "window.tooltip.showAllStatsOnName", type = "bool", default = true,
+        page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
+        startsLine = true,
+        label = L["Show all statistics on name hover"],
+        desc = L["Hovering a player's name shows every enabled statistic for that player at once."],
     },
     -- DEATH TIMESTAMPS, moved here from Bars > Text content (item 020, MUL-L09): no
     -- cell reads it -- the Deaths tooltip (modules/Tooltip_Builders.lua) and the
@@ -1038,12 +1060,6 @@ NS.Schema = {
         page = "tooltip", group = L["Contents"], subgroup = L["Deaths"],
         label = L["Name the killing spell"],
         desc = L["Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off."],
-    },
-    {
-        path = "window.tooltip.showAllStatsOnName", type = "bool", default = true,
-        page = "tooltip", group = L["Contents"], subgroup = L["Player name"],
-        label = L["Show all statistics on name hover"],
-        desc = L["Hovering a player's name shows every enabled statistic for that player at once."],
     },
     -- ── Bar: Fill, Background, Border ──────────────────────────────────
     -- Tooltip bars are configured SEPARATELY from the grid's, rather than

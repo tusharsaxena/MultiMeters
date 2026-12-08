@@ -723,7 +723,7 @@ column labels too. Two strips, two settings, two rectangles.
 
 `show`, `height` and `bgColor` are edited under Windows > Header's **Title bar** tab — the strip's
 own shape; `font`, `size`, `outline`, `shadow`, `color` and, since item 020, `align` (*Text
-alignment*, a property of the text) are the **Title text** tab — the face drawn on it. The two used to be one group ("Header text" and "Header background" before that, which put
+alignment*, a property of the text) are the **Text** tab (*Title text* until the 2026-12-09 settings rework) — the face drawn on it. The two used to be one group ("Header text" and "Header background" before that, which put
 `align` and `height` — both properties of the text — under a heading that said background); splitting
 shape from face is what makes each tab's rows a single answerable question rather than a mix of two.
 

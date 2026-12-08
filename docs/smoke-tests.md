@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-61 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps |
+| PANEL-1 to PANEL-62 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
@@ -124,7 +124,7 @@ secret-value rules the checks refer to.
   windows, tooltips and export behave exactly as they did. Result: pass (owner-marked 2026-10-23)
 - **INSTALL-12. Upgrade from v16 (the header matched to DPS Race).** On a build from before v17
   (`schemaVersion` 16), with two windows, leave the first window's header as shipped and on the second
-  set Header → Title text → Font outline *Thick outline* and Control size 20; log out, update and log
+  set Header → Text → Font outline *Thick outline* and Control size 20; log out, update and log
   in → the first window's title is unoutlined with a drop shadow, its controls are gray at full
   strength in 18px slots (WIN-49 to WIN-51); the second keeps *Thick outline* and size 20;
   `/dump MultiMetersDB.global.schemaVersion` prints `21`. A first window still outlined, white or
@@ -149,7 +149,7 @@ secret-value rules the checks refer to.
   skinning rollout (`schemaVersion` 19), with two windows, leave the first window as shipped and on
   the second pick Bars → Bar → Bar texture *Blizzard* and Columns → Column header → Font *Morpheus*;
   log out, update and log in → `/dump MultiMetersDB.global.schemaVersion` prints `21`, and on BOTH
-  windows every "Use the skin's ..." companion is ticked (Header → Title text, Bars → Text, Columns →
+  windows every "Use the skin's ..." companion is ticked (Header → Text, Bars → Text, Columns →
   Column header and Tooltip → Text: *Use the skin's font*; Bars → Bar and Tooltip → Bar: *Use the
   skin's texture* and *Use the skin's border*), each picker beside it grayed out and showing the
   skin's value (*Ka0s Oxanium SemiBold*, the *Ka0s Default* bar), while the stored picks are kept
@@ -167,7 +167,7 @@ secret-value rules the checks refer to.
   the second set Frame → Background and border → Background color mode *Class color* with a red
   Background color, and Header → Controls → Control color mode *Custom color*; log out, update and log
   in → `/dump MultiMetersDB.global.schemaVersion` prints `21`, and on BOTH windows Frame → Background
-  and border shows Background color mode and Border color mode on **Skin**, Header → Title text shows
+  and border shows Background color mode and Border color mode on **Skin**, Header → Text shows
   Font color mode on **Skin**, Header → Title bar shows **Use the skin's background** ticked, and
   Header → Controls shows Control color mode and Control hover color mode on **Skin**. Both windows
   wear Ka0s Default's window look (SKIN-1). The second window's swatches still hold the red
@@ -178,7 +178,7 @@ secret-value rules the checks refer to.
   before the skin fonts run (`schemaVersion` 21), with two windows, leave the first window's fonts as
   shipped and on the second set Bars → Text → Font outline *Thick outline* and Columns → Column
   header → Text → Font outline *None*; log out, update and log in → `/dump
-  MultiMetersDB.global.schemaVersion` prints `22`. On the first window Header → Title text, Bars →
+  MultiMetersDB.global.schemaVersion` prints `22`. On the first window Header → Text, Bars →
   Text, Columns → Column header → Text and Tooltip → Text each show Font outline **From skin**, as
   does Frame → Quick style → Font outline (all surfaces), and its text is outlined (the Skin tab's
   Font outline is *HUD text only*). The second keeps *Thick outline* on its cells and *None* on its column
@@ -392,7 +392,7 @@ right. Open the panel with `/mm config`.
   scale** to 0.5 → the window draws at 0.4; back to 1.0 → every window is exactly the size it was set
   to. **Master alpha** behaves the same way over each window's opacity. Result: pass (owner-marked 2026-10-10)
 - **PANEL-17. Behavior is addon-wide.** With two windows, change General → Behavior → **Merge pets
-  into their owner** and **Refresh interval** → every window follows, not only the selected one.
+  into their owner** and **Refresh interval (seconds)** → every window follows, not only the selected one.
   Result: pass (owner-marked 2026-10-10)
 - **PANEL-18. The Minimap button toggle.** Untick General → **Minimap button** → the button leaves
   the minimap immediately; tick it → it returns at the angle it was dragged to, and
@@ -407,10 +407,10 @@ right. Open the panel with `/mm config`.
   style color mode Per-statistic, the Columns header text and background modes, and the Damage line of
   a name tooltip (which wears the palette always). General's **Defaults** → the shipped colors return.
   Result: pass (owner-marked 2026-10-10)
-- **PANEL-20. The five text controls, four surfaces.** Bars → Text style, Header → Title text, Columns
+- **PANEL-20. The five text controls, four surfaces.** Bars → Text → Font, Header → Text, Columns
   → Header text and Tooltip → Text each carry a font picker, font outline, text shadow, text color and
   a **Text color mode**: Class / Per-statistic / Custom on Bars, Columns and Tooltip; Class / Custom
-  only on Header → Title text (no Per-statistic, as in WIN-20). Walk each mode the surface offers on
+  only on Header → Text (no Per-statistic, as in WIN-20). Walk each mode the surface offers on
   each page → only that surface changes (the cells; the title and session line; the "Player | Damage
   | Healing" strip; a hovered tooltip). Per-statistic means: each cell its own column's color, the
   tooltip the hovered column's, and each column label its own column's. Columns → Header background
@@ -420,26 +420,26 @@ right. Open the panel with `/mm config`.
   wrong surface means two groups share a key. Result: pass (owner-marked 2026-10-10)
 - **PANEL-21. Class color on each surface.** Set Text color mode to Class on each page → Bars → Text
   style colors each row by its own class (a mixed grid is multi-colored); Tooltip → Text takes the
-  hovered player's class (hover two classes); Header → Title text and Columns → Header text take your
-  own class. With Bars → Text style → **Text opacity** at 50% and mode Class → the text stays
+  hovered player's class (hover two classes); Header → Text and Columns → Header text take your
+  own class. With Bars → Text → Font → **Text opacity** at 50% and mode Class → the text stays
   half-transparent. Result: pass (owner-marked 2026-10-10)
 - **PANEL-22. The four meta rows.** Frame → General carries Color mode, Bar texture, Font and Font
   outline, each marked *(all surfaces)*. Set **Color mode (all surfaces)** to Per-statistic → the six
   surface dropdowns follow (Bars → Bar, Bars → Background, Columns → Header text, Columns → Header
-  background, Tooltip → Bar, Tooltip → Bar background); the three text modes (Bars → Text style,
-  Tooltip → Text, Header → Title text) do not move. Set one of the six back to Custom → only that one
+  background, Tooltip → Bar, Tooltip → Bar background); the three text modes (Bars → Text → Font,
+  Tooltip → Text, Header → Text) do not move. Set one of the six back to Custom → only that one
   changes. The bar texture reaches the grid and the tooltip; the font and outline reach the cells,
   both header strips and the tooltip (with each surface's *Use the skin's ...* unticked: while it is
   ticked the surface draws the skin's and the broadcast pick waits behind it). The tab also holds
   **Use the skin's texture (all surfaces)** and **Use the skin's font (all surfaces)**: untick the font
-  one → the four surfaces' *Use the skin's font* untick together (Header → Title text, Bars → Text,
+  one → the four surfaces' *Use the skin's font* untick together (Header → Text, Bars → Text,
   Columns → Column header, Tooltip → Text); tick it → all four tick. The texture one does the same for
   Bars → Bar and Tooltip → Bar's *Use the skin's texture*. (Amended by MM-05, 2026-10-29, the skinning rollout: the two companion broadcasts
   and the companions over the pickers.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-23. Media pickers see late-registered media.** Load a media pack that registers fonts,
   borders and bar textures (SharedMedia_MyMedia or similar), then open all eleven pickers: Frame →
   General's Font and Bar texture, Frame → Border style, Bars → Texture and Border style, Tooltip → Bar
-  texture and Bar border style, and the font picker on Bars → Text style, Header → Title text, Columns
+  texture and Bar border style, and the font picker on Bars → Text → Font, Header → Text, Columns
   → Header text and Tooltip → Text → each list holds a name that could only have come from the pack. A
   plausible-looking stock list is not a pass: nine of these rows are built by LibKa0s-Options' schema
   composers, and a composer holding a list built before the pack registered fails silently. In each
@@ -595,7 +595,9 @@ right. Open the panel with `/mm config`.
   Bar text and death timestamps, Icons, Tooltip, Visibility, Column list, Sort and segment; copying
   *Frame and header buttons* from a window with different header buttons copies the buttons. Hover
   the page's Defaults → "Restore every tab of the entry selected on the left, for the window in the
-  band, to its defaults." then the Columns and General clauses. Result: pass (owner-marked 2026-10-24)
+  band, to its defaults." then the Columns and General clauses. (Amended by the 2026-12-09 settings
+  rework: the tooltip now ends "The General page's Defaults also unlocks every window.", and Settings
+  to copy is unchanged; PANEL-62 checks the new sentence.) Result: pass (owner-marked 2026-10-24)
 - **PANEL-53. Frame (item 020).** The strip reads Size and position, Quick style, Background and
   border, Rows, and the entry opens on Size and position: a *Geometry* heading (Width | Height,
   **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock window | Keep on
@@ -605,7 +607,9 @@ right. Open the panel with `/mm config`.
   the skin's texture and Use the skin's font (amended by MM-05, 2026-10-29). Rows has *Grid* (Row height |
   Row spacing, Maximum rows | Growth direction, Always show yourself) and *Highlighting* (Highlight
   yourself, Use the skin's row marker | Highlight on mouseover, Alternating background, whose tooltip
-  points to Windows > Bars > Bar, Use the skin's row stripe). Result: pass (owner-marked 2026-10-30)
+  points to Windows > Bars > Bar, Use the skin's row stripe). (Superseded in part by PANEL-62, the
+  2026-12-09 settings rework: Size and position's headings are *Size*, *Position* and *Layer*, and
+  Highlight on mouseover is last under *Highlighting*.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-54. Header (item 020).** The strip reads Title bar, Title text, Controls. Title bar → *Layout*
   shows Show title bar | **Title bar height**, and *Background* shows **Title bar background**, then
   **Use the skin's background** on its own line, ticked (the swatch is not grayed). Title
@@ -617,7 +621,7 @@ right. Open the panel with `/mm config`.
   *Size* (Control size), *Color* (the two color pairs), *Opacity* (Reveal controls on hover alone, then
   Control opacity | Control hover opacity). Every control still does what it did. (Amended by MM-05, 2026-10-29, the skinning rollout: the
   companion under Title text.) (Amended by MM-A1, 2026-10-29, the skinning rollout: the title bar's companion; every color mode on the tab opens
-  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) Result: Passed (owner, 2026-11-02)
+  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: the strip reads Title bar, **Text**, Controls, and Controls ends on one *Size and opacity* heading after *Color*.) Result: Passed (owner, 2026-11-02)
 - **PANEL-55. Bars (item 020).** The strip reads Bar, Text, Icons. Bar → *Fill* (the bar rows with
   **Use the skin's texture** after them, fill direction, Animate bar fills), *Background* (the three
   bar background rows) and *Border* (**Show border** leads, then style, thickness, color and its mode,
@@ -626,7 +630,8 @@ right. Open the panel with `/mm config`.
   with Font color / Font color mode / Font flags / Font shadow and **Use the skin's font**, then Text
   opacity). Hover Bar color mode, Bar background color mode and Font color mode → each ends
   "Per-statistic colors are set on the General page > Statistic colors.". (Amended by MM-05, 2026-10-29, the skinning rollout: the three
-  companions.) Result: pass (owner-marked 2026-10-30)
+  companions.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: Text's second heading
+  is *Font*, its three *Use the skin's ...* rows sit together and Text opacity is last.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-56. Tooltip (item 020).** The strip reads General, Contents, Bar, Text. General shows **X
   offset** | **Y offset**. Contents → *Breakdown* (spells and targets), *Deaths* (**Death
   timestamps** alone on its line, then Name the killer | **Name the killing spell**) and *Player name*
@@ -635,14 +640,19 @@ right. Open the panel with `/mm config`.
   *Fill* (with **Use the skin's texture** and **Line spacing**), *Background* (Background color,
   Background color mode, Background opacity) and *Border* (Border style, Border thickness, Border
   color, Border color mode, **Use the skin's border**). Text → the canonical font labels and **Use the
-  skin's font**. (Amended by MM-05, 2026-10-29, the skinning rollout: the three companions.) Result: pass (owner-marked 2026-10-30)
+  skin's font**. (Amended by MM-05, 2026-10-29, the skinning rollout: the three companions.)
+  (Superseded in part by PANEL-62, the 2026-12-09 settings rework: Contents has no *Player name*
+  heading, its row closes *Breakdown*, and Bar → *Background* reads Background color | Background
+  color mode, Use the skin's color | Background opacity.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-57. Visibility and Columns (item 020).** Visibility shows one tab, **Rules**, with *Show in*
   (the seven contexts), *Hide when* (the eight hide rules) and *Combat* (the two combat rules); every
   rule still hides and shows the window as before. Columns' strip reads Columns, **Column header**;
   Column header shows a *Text* heading over the font rows (with **Use the skin's font**, amended by
   MM-05, 2026-10-29) and a *Background* heading over the background pair, with no heading repeating
   the tab name. Leaving the Columns tab mid-drag still
-  leaves no handle behind (PANEL-42). Result: pass (owner-marked 2026-10-30)
+  leaves no handle behind (PANEL-42). (Superseded in part by PANEL-62, the 2026-12-09 settings rework:
+  Columns' strip reads **Column list**, Column header, and Column header's first heading is *Font*.)
+  Result: pass (owner-marked 2026-10-30)
 - **PANEL-58. The font and border pickers are the skinned `Ka0sMedia_*` rows (M3-MEDIA, 2026-11-01).**
   Pick any skin other than Ka0s Default. Open Frame → Quick style → **Font (all surfaces)** → the closed
   row shows the chosen face, the pull-out wears the skin and every entry draws in its own face, on the
@@ -666,12 +676,42 @@ right. Open the panel with `/mm config`.
   tooltip at a corner of the glyph, a second line, a tooltip left pinned after leaving, the handle's
   tooltip closed, or a Lua error. Result:
 - **PANEL-61. A note sits one row gap from what it describes (RV-MultiMeters, LibKa0s#127, v1.129.0).**
-  Settings → Windows → Columns, the Columns tab → the explanatory line ("Every statistic this build
+  Settings → Windows → Columns, the Column list tab → the explanatory line ("Every statistic this build
   offers...") sits one row gap (8 px, the gap between two schema rows) above the first block, a little
   tighter than before (10). Settings → General → Statistic colors → the note under the swatches ("These
   colors are worn wherever...") sits the same one row gap under the last swatch row, where it sat about
   twice that (18). Fail: either line flush on what it describes, a visibly larger gap than between two
   rows, or a Lua error. Result:
+- **PANEL-62. The 2026-12-09 settings rework (docs/settings-rework/2026-12-09/).** On a fresh profile:
+  General → Behavior shows a *Meter data* heading over Merge pets into their owner | **Refresh interval
+  (seconds)**, then *Simulator* over Simulation step delay (seconds); nothing on the tab is unheaded.
+  Hover General's **Defaults** → "Restore Master controls, Behavior, Statistic colors and Skin to their
+  shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept.
+  Key bindings are not changed.". Lock every window, turn Test mode on, untick Minimap button, press
+  General's Defaults → every window is unlocked, Test mode is off and the minimap button stays hidden;
+  repeat with `/mm sim start dungeon` running → the simulation ends. Hover the Windows page's
+  **Defaults** → it ends "The General page's Defaults also unlocks every window.". Windows → Frame →
+  Size and position: *Size* (**Width (px)** | **Height (px)**, Window scale | Window opacity, **Padding
+  (px)**), *Position* (Lock window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
+  (**Row height (px)** | **Row spacing (px)**, ...) and *Highlighting* (Highlight yourself | Use the
+  skin's row marker, Alternating background | Use the skin's row stripe, Highlight on mouseover). Header
+  → the strip reads Title bar, **Text**, Controls; Title bar shows **Title bar height (px)**; Controls →
+  *Shown*, *Color*, then *Size and opacity* (**Control size (px)** alone, Reveal controls on hover alone,
+  Control opacity | Control hover opacity); no *Size* or *Opacity* heading of its own. Bars → Text →
+  *Content* (hover **Number format** → it ends "The tooltip's numbers use it too."; **Maximum name length
+  (characters)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
+  Use the skin's font | Use the skin's color, Use the skin's shadow | Text opacity); Bars → Icons shows
+  **Icon size (px)**; Bars → Bar → Border and Frame → Background and border → Border show **Border
+  thickness (px)**. Tooltip → General shows **X offset (px)** | **Y offset (px)**; Contents → *Breakdown*
+  (Show spell breakdown | **Maximum spells (0 = all)**, Show targets | Maximum targets, then Show all
+  statistics on name hover alone) and *Deaths*, no *Player name* heading; Bar → *Fill* ends with **Line
+  spacing (px)**, *Background* reads Background color | Background color mode, Use the skin's color |
+  Background opacity, *Border* shows **Border thickness (px)**. Columns → the strip reads **Column list**,
+  Column header (the breadcrumb no longer says Columns > Columns), and Column header's headings are
+  *Font* and *Background*. Every setting keeps the value it had before the update. Fail: a heading or
+  label still in its old words, a row on another tab, a value reset by the update, or a Lua error.
+  Older checks in this file that name a renamed tab or heading (Header → Title text, Bars → Text
+  style, Columns' Columns tab) mean the one this check names. Result:
 
 ## PROFILE
 
@@ -812,7 +852,7 @@ right. Open the panel with `/mm config`.
   any combination hidden → the title stays clear of the strip. Result: pass (owner-marked 2026-10-10)
 - **WIN-5. The strip is centered.** The strip, the window name and the session line sit on one line,
   centered in the title bar, with equal gaps above the row and below it to the bar's bottom (no divider since R4-SEP). Change Header
-  → Title bar → **Header height**, Header → Title text → **Font size** and Header → Button style →
+  → Title bar → **Header height**, Header → Text → **Font size** and Header → Button style →
   **Control size** → all three stay on the shared line. Result: pass (owner-marked 2026-10-10)
 - **WIN-6. Exactly one control reveals.** Sweep the pointer along the strip, on an unlocked and on a
   locked window → only the control under the pointer comes to full alpha and turns gold, following
@@ -863,7 +903,7 @@ right. Open the panel with `/mm config`.
   Background color to something else → two distinct bands, the second starting where the first ends.
   Tick **Use the skin's background** → the title bar takes the skin's band and the swatch keeps its
   color. (Amended by MM-A1, 2026-10-29, the skinning rollout: the companion ships ticked.) Result: pass (owner-marked 2026-10-30)
-- **WIN-20. The window name takes the header's color.** Header → Title text → set **Font color mode**
+- **WIN-20. The window name takes the header's color.** Header → Text → set **Font color mode**
   to *Custom color* and change **Font color** → the window name follows it, with its font, size,
   outline and shadow; set the mode to Class color → the title takes your class, the same as the
   session line beside it; to *Skin* → the skin's title color. With a low swatch opacity, switching
@@ -957,13 +997,13 @@ right. Open the panel with `/mm config`.
 - **WIN-48. The title word while minimized (SM-MM-02).** Minimize a window in test mode → the title
   shows the red TEST MODE; expand → the word goes and the strip returns. Result: pass (owner-marked 2026-10-23)
 - **WIN-49. The title matches DPS Race's (2026-10-24).** On a profile that never changed Header →
-  Title text (a window that existed before the update included: the v17 step moves it, INSTALL-12),
+  Text (a window that existed before the update included: the v17 step moves it, INSTALL-12),
   open a Multi Meters window beside Ka0s DPS Race's HUD → *Multi Meters #1* and the
   session line (*Overall*) read at the same size and weight as *DPS Race*: unoutlined 12px Friz
-  Quadrata with a soft drop shadow, gold, once Header → Title text → **Use the skin's font** is
-  unticked (it ships ticked, and the title then draws the skin's face, SKIN-1). Header → Title text
+  Quadrata with a soft drop shadow, gold, once Header → Text → **Use the skin's font** is
+  unticked (it ships ticked, and the title then draws the skin's face, SKIN-1). Header → Text
   shows Font outline *None* and Text shadow ticked. (Amended by MM-05, 2026-10-29, the skinning rollout: since the v20 reset the title follows
-  the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Title text → Font outline *None*; Header → Title text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
+  the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Text → Font outline *None*; Header → Text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
 - **WIN-50. The controls match DPS Race's color (2026-10-24).** Same profile, pointer away from the
   window → every header control is the light gray DPS Race's controls rest in, at full strength (none
   faded); point at one → only it turns gold, and back to gray on leaving. Header → Button style shows
@@ -1115,7 +1155,7 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   reading `9 | 3` fails); **Absolute value**: the total on every column; **Per second value**: a figure
   on Damage and Healing and nothing on the other four; **Percent**: the share. Left None with Right set
   → the figure stays on the right. Result: pass (owner-marked 2026-10-10)
-- **GRID-3. Text opacity fades only the text.** Bars → Text style → **Text opacity** 10% → names and
+- **GRID-3. Text opacity fades only the text.** Bars → Text → Font → **Text opacity** 10% → names and
   numbers go faint while bars, backgrounds, borders and class icons keep their brightness. Bars → Bar →
   **Bar opacity** dims everything; both at 50% leaves the text at 25%. Result: pass (owner-marked 2026-10-10)
 - **GRID-4. Every column is a bar.** Every column draws a bar (no numbers-only column), and the columns
@@ -2229,7 +2269,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   `/reload` → still Off. `/mm set skin.outline all` applies at once; `/mm set skin.outline thick` is
   refused. Tick **Ignore fonts** → the Font outline dropdown grays out. Switch to another profile →
   that profile's own outline applies. Result: Owner reported pass, 2026-10-31
-- **SKIN-26. Font flags From skin (MM-01; ruling D-07).** On a new window, Header → Title text, Bars →
+- **SKIN-26. Font flags From skin (MM-01; ruling D-07).** On a new window, Header → Text, Bars →
   Text, Columns → Column header → Text and Tooltip → Text each carry Font size, Font color with its
   color mode (Class color among them), Font outline and Text shadow, and each Font outline reads
   **From skin**, first in its list. With the Skin tab's Font outline on *Off*, set Bars → Text → Font
@@ -2256,7 +2296,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
 - **SKIN-35. The segment picker (A2).** Out of combat click the segment control under two skins → the menu wears the skin, opens under the title `Segment` with a divider above Current and Overall, and marks the window's own entry; a pick pins it and Current clears the pin. Pull a target and click it mid-pull → the client's menu opens and works, with no Lua error. Hide the window with the menu open (`/mm hide` or a visibility rule) → the menu goes too. Fail: an error, or an orphaned menu. Result: Passed (owner, 2026-11-02)
 - **SKIN-36. The small misses (L4, L6, L8).** With **Ignore settings panel** unticked, Columns → each block's tick and cross are Ka0s marks, green and red in the skin's own good and bad colors, and its label wears the skin's body face, and a block dragged carries the same mark in the same color; ticked → the client's art and GameFontNormal again, on the dragged copy too. Under a skin that tints the grip, the window's resize grip takes the tint. A sort arrow takes the skin's arrow color while its label follows the skin. The meter-unavailable notice follows Font outline. A death recap's time and caster columns take the tooltip's text color. Fail: any of those stock with the Scope cleared. Result: Passed (owner, 2026-11-02)
 - **SKIN-37. Title bars (L9).** Under each skin → the title sits where the skin puts it, with no overlap of the fight name on a window at its minimum width; untick **Use the skin's alignment** → Text alignment decides. The Export modal's title band is as tall as the debug console's. Fail: a title under the session line, or a band of another height. Result: Passed (owner, 2026-11-02)
-- **SKIN-38. The title's face (L8).** Under Azeroth and WoW Midnight the title and fight name wear the skin's bold title face, and the cells its HUD face. Untick Header → Title text → **Use the skin's font** → the picked face. Tick **Ignore fonts** on the Skin tab → the picked face under any skin. Fail: the HUD face on the title, or a skin's face under Ignore fonts. Result: Passed (owner, 2026-11-02)
+- **SKIN-38. The title's face (L8).** Under Azeroth and WoW Midnight the title and fight name wear the skin's bold title face, and the cells its HUD face. Untick Header → Text → **Use the skin's font** → the picked face. Tick **Ignore fonts** on the Skin tab → the picked face under any skin. Fail: the HUD face on the title, or a skin's face under Ignore fonts. Result: Passed (owner, 2026-11-02)
 - **SKIN-40. A skin's border style (owner's ruling, 2026-11-01).** Tick Bars → Border → Show border, pick a Border style and thickness 3, keep **Use the skin's border** ticked. Under Ka0s Default and Obsidian (None) → your style and thickness draw, the rows stay live. Under Azeroth, High Contrast, WoW Default and WoW Midnight (a real style) → the skin's style and thickness draw, the rows gray with Show border, and with Show border unticked first the cells still wear that edge. (Amended by SF-MM-2, 2026-11-02: Show border alone decides, so with it unticked no skin draws a cell edge; the sentence above about a real style under Show border off no longer holds.) Each skin's bar background, bar border and icon border are its own, Ka0s Default's as they were. Tooltip → Bar → Border the same, it having no Show toggle. Fail: a real style lost to Show border, or None hiding your border. Result: Passed (owner, 2026-11-02)
 - **SKIN-41. The smoke feedback of 2026-11-02 (SF-MM-1 to SF-MM-5).** (1) A new window's title sits LEFT under every skin; tick **Use the skin's alignment** and it follows the skin. (2) With Show border unticked (the default) no skin draws a cell edge; the window, header, tooltip and icon borders stay. (3) A new profile's Bar background opacity reads 15%, and switching skins leaves it at 15%. (4) Drag the window's resize grip narrower and wider → the bars never draw past the window's edge during the drag. (5) The header's export button is the chat-text glyph. Fail: any of the five. Result: Passed (owner, 2026-11-02)
 - **SKIN-42. A stored window left-aligns (SF-FIX, not run).** On an account that kept titles centered by the skin, log in: every existing window's title sits LEFT; ticking **Use the skin's alignment** still follows the skin. Show border off draws no cell outline in any skin. Result: Passed (owner, 2026-11-02)
@@ -2368,3 +2408,7 @@ Owed: PANEL-60 (RV124A-MM, the Columns glyph tooltip through LibKa0s-Tooltip-1.0
 
 Owed: PANEL-61 (RV-MultiMeters, the Columns explanatory line and the Statistic colors note at one row gap,
 LibKa0s#127; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`), with an empty `Result:`.
+
+Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names and unit labels, and
+the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
+empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.

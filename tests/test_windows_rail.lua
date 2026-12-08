@@ -228,7 +228,7 @@ test("Windows rail: a rail click draws that entry's own strip under the same ban
     assertEqual(P.tabLabels(), groupsOf(P.NS, "bars"))
     assertEqual(ctx.__bannerWidget.labelText, L["Active window"], "the band is drawn with the entry")
     P.rail("columns")
-    assertEqual(P.tabLabels(), table.concat({ L["Columns"], L["Column header"] }, "|"))
+    assertEqual(P.tabLabels(), table.concat({ L["Column list"], L["Column header"] }, "|"))
 end)
 
 test("Windows rail: each entry keeps its own tab, including one chosen by the library's own strip click", function()
@@ -366,7 +366,7 @@ test("Windows rail: the page offers one Defaults button whose tooltip fits every
     local ctx = P.show()
     assertTrue(ctx.panel.wantsDefaultsButton, "the Windows page offers Defaults since #55")
     assertEqual(ctx.panel.defaultsTooltip,
-        P.L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept."])
+        P.L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept. The General page's Defaults also unlocks every window."])
 end)
 
 -- ── deep links, SelectTab (NR-MM-03) ────────────────────────────────────────────────────────

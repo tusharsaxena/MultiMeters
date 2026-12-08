@@ -567,11 +567,12 @@ end
 
 -- The row itself. `hidden` keeps it off the panel (NS.SchemaForPage); it has NO
 -- `default`, so no reset reaches it -- the Columns page's Defaults button writes
--- the shipped array itself (settings/Columns.lua), inside the page's bracket.
+-- the shipped array itself (settings/Columns.lua), inside the page's bracket. Its group is the
+-- block editor's tab, "Column list" (the 2026-12-09 settings rework, C-4).
 local COLUMNS_ROW = {
     path      = COLUMNS_PATH,
     page      = "columns",
-    group     = L["Columns"],
+    group     = L["Column list"],
     label     = L["Columns"],
     hidden    = true,
     validate  = isColumnList,

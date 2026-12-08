@@ -2393,13 +2393,19 @@ Total.
 - Settings pin: the schema holds exactly the pinned rows, keys and defaults unchanged
 - Settings pin: the row count is the pinned count
 
-### test_settings_layout.lua (5)
+### test_settings_layout.lua (11)
 
-- Layout: Frame's Size and position holds Geometry, then Placement with the lock, the clamp and the strata
+- Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
 - Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
 - Layout: the composed font blocks wear options-ui-§16's canonical labels
 - Layout: the relabels of the pass
 - Layout: every color mode that offers Per-statistic says where that palette is edited
+- Rework: General's strip, and Behavior heads its two data rows Meter data over Simulator
+- Rework: Frame's strip, Size and position under Size, Position and Layer, and Rows' companions beside their switches
+- Rework: Header's strip reads Title bar, Text, Controls, and Controls ends on one Size and opacity heading
+- Rework: Bars' strip, and Text > Font keeps the three skin companions together, Text opacity last
+- Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
+- Rework: Columns' Column header tab heads its font block Font
 
 ### test_slash.lua (52)
 
@@ -2621,7 +2627,7 @@ Total.
 - Options: every media row asks for a Ka0sMedia_* picker, the two broadcast rows included
 - Options: AceGUI-3.0-SharedMediaWidgets is gone from the load and the disk
 
-### test_options_tabs.lua (16)
+### test_options_tabs.lua (17)
 
 - Panel: every tabbed page opens on its first tab and draws a strip
 - Panel: Profiles draws no strip
@@ -2639,6 +2645,7 @@ Total.
 - Keybindings: a key bound through the tab is the client's, and a key set elsewhere shows in the tab
 - Keybindings: the tab refuses to bind a key in combat
 - Keybindings: the General page's Defaults tooltip ends with the library's keys-unchanged sentence
+- Defaults: the General page's tooltip names what the press does beyond the page, and the press does it
 
 ### test_skinsetup.lua (24)
 
@@ -2956,9 +2963,9 @@ Total.
 - Columns: a refused write is REPORTED and the page is not repainted
 - Columns: an accepted write IS repainted
 - Columns: the stored array is never the page's own working copy
-- Columns: the page draws two tabs, Columns then Column header
-- Columns: the Column header tab renders exactly its group's rows, Text then Background, with no group heading
-- Columns: leaving the Columns tab mid-drag cancels the reorder BEFORE the scroll clear
+- Columns: the page draws two tabs, Column list then Column header
+- Columns: the Column header tab renders exactly its group's rows, Font then Background, with no group heading
+- Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear
 - Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
 ### test_windows_rail.lua (16)
@@ -3197,7 +3204,7 @@ Total.
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
-| test_settings_layout.lua | 5 |
+| test_settings_layout.lua | 11 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3206,7 +3213,7 @@ Total.
 | test_disabled.lua | 32 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 37 |
-| test_options_tabs.lua | 16 |
+| test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 6 |
@@ -3237,4 +3244,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2719** |
+| **Total** | **2726** |

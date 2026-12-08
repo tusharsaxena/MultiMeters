@@ -190,10 +190,17 @@ local function Build(mainCategory)
     -- The Defaults tooltip ENDS with the library's O.KEYBINDS_UNCHANGED (options-ui-§20): a page
     -- with a Keybindings tab beside its Defaults button says, before the click, that keys are not
     -- a setting it restores.
+    --
+    -- IT NAMES WHAT THE PRESS DOES BEYOND THIS PAGE (the 2026-12-09 settings rework, C-2;
+    -- options-ui-§13, options-ui-§14). Lock frame's default is unticked and its `set` writes
+    -- every window's own Lock window (Windows > Frame), so the press unlocks every window; Test
+    -- mode and Sim mode are Master-controls rows and end with it; the minimap row is the
+    -- applyDefault veto's (settings/OptionsSetup.lua). tests/test_options_tabs.lua measures
+    -- each of those effects against these words. The Windows page's tooltip names the unlock too.
     local ctx = H.CreatePanel("MultiMetersGeneralPanel", L["General"], {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore the settings on this page to their shipped values."] .. " "
+        defaultsTooltip = L["Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] .. " "
             .. (H.KEYBINDS_UNCHANGED or ""),
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

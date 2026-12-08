@@ -53,9 +53,10 @@ L["Toggle meter windows"] = "Toggle meter windows"
 L["Shows or hides every meter window, as /mm toggle does."] =
     "Shows or hides every meter window, as /mm toggle does."
 -- The General page's Defaults tooltip; settings/General.lua appends the library's "Key bindings are
--- not changed." (options-ui-§20).
-L["Restore the settings on this page to their shipped values."] =
-    "Restore the settings on this page to their shipped values."
+-- not changed." (options-ui-§20). It names what the press does beyond the page (the 2026-12-09
+-- settings rework, C-2): Lock frame unlocks every window, and the minimap row is vetoed.
+L["Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] =
+    "Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."
 L["A multi-column group meter: one row per player, one column per statistic."] =
     "A multi-column group meter: one row per player, one column per statistic."
 L["Multi Meters"] = "Multi Meters"
@@ -138,6 +139,10 @@ L["Statistic colors"] = "Statistic colors"
 -- they are subsection headings on Bars > Bar and Tooltip > Bar.
 L["Layout"] = "Layout"
 L["Color"] = "Color"
+-- General > Behavior's two data rows (the 2026-12-09 settings rework, C-1), and Header >
+-- Controls' merged size-and-fade heading (C-5).
+L["Meter data"] = "Meter data"
+L["Size and opacity"] = "Size and opacity"
 L["Icon"] = "Icon"
 L["All surfaces"] = "All surfaces"
 L["These colors are worn wherever an element's color mode is set to Per-statistic \226\128\148 a cell's bar and its background (Windows > Bars > Bar), the numbers on it (Windows > Bars > Text), and the column header strip (Windows > Columns > Column header). The name tooltip's all-statistics list always uses them, whatever those modes say."] =
@@ -180,8 +185,8 @@ L["The last window cannot be deleted."] = "The last window cannot be deleted."
 L["Source window"] = "Source window"
 L["General has no settings to restore. The window's name is kept."] =
     "General has no settings to restore. The window's name is kept."
-L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept."] =
-    "Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept."
+L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept. The General page's Defaults also unlocks every window."] =
+    "Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept. The General page's Defaults also unlocks every window."
 -- The Windows page's rail (MultiMeters#55): one tooltip per entry.
 L["Rename, duplicate or delete this window, and copy settings from another window. New window is beside the picker above."] =
     "Rename, duplicate or delete this window, and copy settings from another window. New window is beside the picker above."
@@ -203,17 +208,18 @@ L["Copied %s from '%s'."] = "Copied %s from '%s'."
 -- ---------------------------------------------------------------------------
 
 L["Size and position"] = "Size and position"
-L["Geometry"] = "Geometry"
-L["Placement"] = "Placement"
+-- Size and position's three headings, options-ui-§16's own names (the 2026-12-09 settings
+-- rework, C-10; Geometry and Placement before it). Size is declared on the Header page below.
+L["Position"] = "Position"
+L["Layer"] = "Layer"
 L["Quick style"] = "Quick style"
-L["Width"] = "Width"
+L["Width (px)"] = "Width (px)"
 L["Window width in pixels."] = "Window width in pixels."
-L["Height"] = "Height"
+L["Height (px)"] = "Height (px)"
 L["Window height in pixels."] = "Window height in pixels."
 L["Window scale"] = "Window scale"
 L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."] =
     "Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."
-L["Opacity"] = "Opacity"
 L["Window opacity"] = "Window opacity"
 L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."] = "Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."
 L["Frame strata"] = "Frame strata"
@@ -229,7 +235,7 @@ L["Color drawn behind the rows. Not read while the mode beside it is Skin."] =
 L["Border style"] = "Border style"
 L["LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."] =
     "LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."
-L["Border thickness"] = "Border thickness"
+L["Border thickness (px)"] = "Border thickness (px)"
 L["Border edge size in pixels."] = "Border edge size in pixels."
 L["Border edge size in pixels. Read only under Class or Custom color."] =
     "Border edge size in pixels. Read only under Class or Custom color."
@@ -237,7 +243,7 @@ L["Border color"] = "Border color"
 L["Color of the window border. Not read while the mode beside it is Skin."] =
     "Color of the window border. Not read while the mode beside it is Skin."
 L["Background and border"] = "Background and border"
-L["Padding"] = "Padding"
+L["Padding (px)"] = "Padding (px)"
 L["Gap in pixels between the window edge and the rows inside it."] =
     "Gap in pixels between the window edge and the rows inside it."
 L["Lock window"] = "Lock window"
@@ -303,7 +309,7 @@ L["How faint a control NOT under the pointer is drawn, while Reveal controls on 
 L["Control hover opacity"] = "Control hover opacity"
 L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."] =
     "How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."
-L["Control size"] = "Control size"
+L["Control size (px)"] = "Control size (px)"
 L["How large each header control is drawn, in pixels."] = "How large each header control is drawn, in pixels."
 L["Show resize grip"] = "Show resize grip"
 L["Draw a drag handle in the bottom-right corner for resizing."] =
@@ -317,7 +323,6 @@ L["Move the window selected on the Windows page back to the center of the screen
 -- ---------------------------------------------------------------------------
 
 L["Title bar"] = "Title bar"
-L["Title text"] = "Title text"
 L["Font for the window's title and the fight name beside it."] =
     "Font for the window's title and the fight name beside it."
 L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."] =
@@ -353,8 +358,8 @@ L["What colors the tooltip's text. Class is the class of the player you are hove
     "What colors the tooltip's text. Class is the class of the player you are hovering; Per-statistic is the color of the column the grid is sorted by."
 
 -- TWO tabs for the title bar now: "Title bar" for whether it shows, its height
--- and its background, and "Title text" for the face drawn on it and its
--- alignment. The column-label strip below it moved to its own page (the
+-- and its background, and "Text" ("Title text" until the 2026-12-09 settings
+-- rework) for the face drawn on it and its alignment. The column-label strip below it moved to its own page (the
 -- Columns page it labels), and the meter's own controls (close, minimize,
 -- segment picker...) and how they are drawn share one Controls tab.
 L["Color mode (all surfaces)"] = "Color mode (all surfaces)"
@@ -374,7 +379,7 @@ L["Set the font outline for the cell text, both header strips and the tooltip at
 -- The header's own Title box and its three "show this too" checkboxes are gone
 -- with the strings that labeled them: each said something already on screen.
 -- The header draws the window's name now.
-L["Title bar height"] = "Title bar height"
+L["Title bar height (px)"] = "Title bar height (px)"
 L["Height of the title bar in pixels."] = "Height of the title bar in pixels."
 L["Title bar background"] = "Title bar background"
 L["Use the skin's background"] = "Use the skin's background"
@@ -392,9 +397,9 @@ L["Where the window's title and the fight name beside it sit horizontally."] = "
 L["Maximum rows"] = "Maximum rows"
 L["Largest number of rows to draw. Set to 0 to draw as many as the window has room for."] =
     "Largest number of rows to draw. Set to 0 to draw as many as the window has room for."
-L["Row height"] = "Row height"
+L["Row height (px)"] = "Row height (px)"
 L["Height of one row in pixels."] = "Height of one row in pixels."
-L["Row spacing"] = "Row spacing"
+L["Row spacing (px)"] = "Row spacing (px)"
 L["Gap in pixels between adjacent rows."] = "Gap in pixels between adjacent rows."
 L["Growth direction"] = "Growth direction"
 L["Whether rows stack downward from the header or upward from the bottom."] =
@@ -480,10 +485,9 @@ L["Abbreviated (12.4M)"] = "Abbreviated (12.4M)"
 L["Abbreviated, no decimals (12M)"] = "Abbreviated, no decimals (12M)"
 L["Abbreviated, two decimals (12.40M)"] = "Abbreviated, two decimals (12.40M)"
 L["Full (12400000)"] = "Full (12400000)"
-L["Maximum name length"] = "Maximum name length"
+L["Maximum name length (characters)"] = "Maximum name length (characters)"
 L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."] =
     "Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."
-L["Style"] = "Style"
 L["Font"] = "Font"
 L["Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."] =
     "Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."
@@ -508,7 +512,7 @@ L["Opacity of the numbers and names."] = "Opacity of the numbers and names."
 L["Show icon"] = "Show icon"
 L["Show one icon beside each player's name: their specialization where it is known, and their class where it is not."] =
     "Show one icon beside each player's name: their specialization where it is known, and their class where it is not."
-L["Icon size"] = "Icon size"
+L["Icon size (px)"] = "Icon size (px)"
 L["Size of the row icons in pixels."] = "Size of the row icons in pixels."
 L["Icon position"] = "Icon position"
 L["Which side of the player's name the icons sit on."] =
@@ -542,17 +546,16 @@ L["Beside the window"] = "Beside the window"
 L["Beside, prefer left"] = "Beside, prefer left"
 L["Contents"] = "Contents"
 L["Breakdown"] = "Breakdown"
-L["Player name"] = "Player name"
 L["Show spell breakdown"] = "Show spell breakdown"
 L["List the individual spells behind a cell's number when you hover it."] =
     "List the individual spells behind a cell's number when you hover it."
-L["X offset"] = "X offset"
+L["X offset (px)"] = "X offset (px)"
 L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."] =
     "Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."
-L["Y offset"] = "Y offset"
+L["Y offset (px)"] = "Y offset (px)"
 L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."] =
     "Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."
-L["Maximum spells"] = "Maximum spells"
+L["Maximum spells (0 = all)"] = "Maximum spells (0 = all)"
 L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."] =
     "How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."
 L["Show all statistics on name hover"] = "Show all statistics on name hover"
@@ -564,7 +567,7 @@ L["Suppress tooltips while you are in combat so nothing sits under your cursor m
 
 L["LibSharedMedia statusbar texture drawn behind each spell line."] =
     "LibSharedMedia statusbar texture drawn behind each spell line."
-L["Line spacing"] = "Line spacing"
+L["Line spacing (px)"] = "Line spacing (px)"
 L["Gap in pixels between one tooltip line and the next."] =
     "Gap in pixels between one tooltip line and the next."
 L["LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."] =
@@ -737,7 +740,7 @@ L["Put the smallest numbers at the top. Off means largest first, which is what a
     "Put the smallest numbers at the top. Off means largest first, which is what a meter is usually read for."
 L["Which column's numbers decide the row order."] =
     "Which column's numbers decide the row order."
-L["Refresh interval"] = "Refresh interval"
+L["Refresh interval (seconds)"] = "Refresh interval (seconds)"
 L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."] =
     "Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."
 -- The simulator's pace (R3-SIM-MM): the General page's Behavior tab, under its own heading.

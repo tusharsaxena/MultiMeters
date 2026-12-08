@@ -9,6 +9,7 @@
 local T = _G.MULTIMETERS_TEST
 local test = T.test
 local assertEqual, assertTrue, assertFalse = T.assertEqual, T.assertTrue, T.assertFalse
+local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
 
 -- The canvas frame name each page builds under. It dates from the years
 -- `ctx.pageKey` was unset (see the `carries its page key` case in tests/test_options_panel.lua), when
@@ -70,7 +71,7 @@ local TABBED = {
     bars       = "Bar",
     tooltip    = "General",
     visibility = "Rules",
-    columns    = "Columns",
+    columns    = "Column list",   -- the block editor's tab, renamed from Columns (2026-12-09 rework, C-4)
 }
 
 -- The pages whose strip is ONE tab (options-ui-§13: a page with one section draws a one-tab
@@ -537,4 +538,48 @@ test("Keybindings: the General page's Defaults tooltip ends with the library's k
     local tail = inst.NS.Helpers.KEYBINDS_UNCHANGED
     assertEqual(tail, "Key bindings are not changed.")
     assertEqual(tip:sub(-#tail), tail)
+end)
+
+test("Defaults: the General page's tooltip names what the press does beyond the page, and the press does it", function()
+    -- The 2026-12-09 settings rework (C-2, amendment 5): the words are measured against the act,
+    -- headlessly, so they cannot drift apart again. Lock frame's default (unticked) writes every
+    -- window's own Lock window; Test mode and Sim mode are Master-controls rows and end; the
+    -- minimap row is the applyDefault veto's and keeps its state (options-ui-§13, options-ui-§14).
+    -- red under: the old "Restore the settings on this page" sentence, or a tooltip that names
+    -- an effect the press does not have (the minimap veto removed, Lock frame stored in the
+    -- profile rather than bound to WindowManager:SetLocked).
+    local inst = T.load()
+    local NS = inst.NS
+    local tip = panelFor(inst, "general").panel.defaultsTooltip
+    for _, words in ipairs({ "Master controls, Behavior, Statistic colors and Skin",
+                             "unlocks every window", "ends Test mode and Sim mode",
+                             "Minimap button is kept." }) do
+        assertTrue(tip:find(words, 1, true) ~= nil, "the tooltip does not say: " .. words)
+    end
+    local windowsTip = panelFor(inst, "windows").panel.defaultsTooltip
+    assertTrue(windowsTip:find("The General page's Defaults also unlocks every window.", 1, true) ~= nil,
+        "the Windows page's tooltip does not name the row General's Defaults writes there")
+
+    -- Every window locked, Test mode on, the minimap button hidden: one press.
+    assertTrue(NS.WindowManager:Create("Second"))
+    NS.WindowManager:SetLocked(true)
+    NS.State.SetTestMode(true)
+    assertTrue(NS.SetByPath("global.minimap.shown", false))
+    assertTrue(NS.State.testMode, "Test mode did not start")
+    NS.Helpers.RestoreDefaults("general", nil)
+    for _, w in ipairs(NS.Database.GetWindows()) do
+        assertEqual(w.frame.locked, false, "window " .. w.id .. " stayed locked")
+    end
+    assertFalse(NS.WindowManager:IsLocked(), "a window is still locked")
+    assertFalse(NS.State.testMode, "Test mode survived the press")
+    assertEqual(NS.GetSetting("global.minimap.shown"), false, "the press reached the minimap row")
+
+    -- A running simulation: the same press ends it.
+    local sim, done = S.testSession(inst)
+    assertTrue(sim:IsActive(), "the simulation did not start")
+    NS.Helpers.RestoreDefaults("general", nil)
+    local stillRunning = sim:IsActive()
+    done()
+    assertFalse(stillRunning, "Sim mode survived the press")
+    assertTrue(NS.SetByPath("global.minimap.shown", true))
 end)

@@ -289,8 +289,10 @@ local function renderBlockEditor(ctx)
     })
 end
 
--- Two tabs: the block editor (bespoke, not schema rows) and the column header strip's one schema
--- group, "Column header", with its Text and Background subsections (item 020, MUL-L16 -- it was
+-- Two tabs: the block editor (bespoke, not schema rows), labeled "Column list" -- it was "Columns",
+-- which made the breadcrumb read Columns > Columns, until the 2026-12-09 settings rework (C-4,
+-- options-ui-§13: a tab under a rail is named for what it holds) -- and the column header strip's
+-- one schema group, "Column header", with its Font and Background subsections (item 020, MUL-L16 -- it was
 -- two tabs, "Header text" and "Header background", whose names a Header rail entry next door made
 -- ambiguous). The strip is drawn
 -- directly with H.TabStrip and each schema tab renders its own filtered row list through
@@ -302,7 +304,7 @@ end
 -- before the clear (Helpers.RenderWindowPage cancels first). It needs a hook that runs before
 -- the clear, and it has none.
 -- tests/test_columns.lua pins the two tabs and the cancel-then-clear order.
-local TAB_COLUMNS = L["Columns"]
+local TAB_COLUMNS = L["Column list"]
 local TAB_COLUMN_HEADER = L["Column header"]
 
 --- The Columns entry's strip and body, drawn under the band and the rail by the
@@ -332,7 +334,7 @@ local function renderSection(ctx)
     ctx.activeTab = ctx.activeTab or TAB_COLUMNS
 
     -- `noHeadings` suppresses only the GROUP heading, which would repeat the tab just
-    -- clicked (options-ui-§7); the Text and Background SUBSECTION headings are drawn
+    -- clicked (options-ui-§7); the Font and Background SUBSECTION headings are drawn
     -- whatever it says (LibKa0s OptionsWidgets' subsection emitter).
     if ctx.activeTab == TAB_COLUMN_HEADER then
         H.RenderRows(ctx, rowsOfGroup(TAB_COLUMN_HEADER), nil, nil, { noHeadings = true })

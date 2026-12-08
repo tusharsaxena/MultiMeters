@@ -501,11 +501,14 @@ local function Build(mainCategory)
     -- the sense options-ui-§13 means on a railed page: the active entry's set, which
     -- is what that entry's own sub-page button restored -- for the active window only,
     -- because every row resolves against it. General's set is empty (the Windows page
-    -- had no button), and its Defaults says so rather than renaming the window.
+    -- had no button), and its Defaults says so rather than renaming the window. The
+    -- last sentence names the one row another page's Defaults writes here: the General
+    -- page's Lock frame unlocks every window's Lock window (options-ui-§14, the 2026-12-09
+    -- settings rework, C-2).
     local ctx = H.CreatePanel("MultiMetersWindowsPanel", L["Windows"], {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept."],
+        defaultsTooltip = L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept. The General page's Defaults also unlocks every window."],
     })
     ctx.panel.defaultsOnClick = function() H.RestoreActiveSection(ctx) end
 

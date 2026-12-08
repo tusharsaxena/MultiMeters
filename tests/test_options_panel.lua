@@ -668,7 +668,7 @@ test("Options: a widget's set() routes through NS.SetByPath", function()
     local before = #aceGUI(inst).__created
     ctx.__tabKids[1]:__fire("OnClick")
 
-    local slider = findWidget(widgetsSince(inst, before), "Slider", inst.NS.L["Width"])
+    local slider = findWidget(widgetsSince(inst, before), "Slider", inst.NS.L["Width (px)"])
     assertTrue(slider ~= nil, "the Frame page's Width slider was not rendered")
 
     local seen = {}
