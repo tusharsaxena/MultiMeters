@@ -652,8 +652,11 @@ end
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
 -- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- The retry rides a C_Timer.NewTimer handle so the stand-down can cancel it (slash-commands-§7: a
+-- timer left armed to wake up and find a flag is the shape that rule names, and this retry is its
+-- measured case); core/LifecycleSetup.lua's standDown calls NS.CancelSkinNoticeRetry.
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeRetry        -- the armed retry's handle, or nil
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -675,14 +678,21 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    if why == "combat" and not noticeRetry and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
+        noticeRetry = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
+            noticeRetry = nil
             NS.MaybeShowSkinNotice()
         end)
     end
     return frame, why
+end
+
+--- The stand-down's cancel for the combat retry above: nothing of it is left to wake.
+function NS.CancelSkinNoticeRetry()
+    if noticeRetry then
+        noticeRetry:Cancel()
+        noticeRetry = nil
+    end
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

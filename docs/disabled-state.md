@@ -34,13 +34,14 @@ second was written.
 |---|---|
 | `NS.Sim:Stop("standDown")` | **first**, a running simulation (`/mm sim`, MultiMeters#60, host contract H6), while every module its resync reaches is still up |
 | `NS.HideSkinPicker()` | the first-run skin picker, taken down **without** marking it seen (its pending preview put back, a combat-held start dropped), so it comes back on the next login the addon stands up for |
+| `NS.CancelSkinNoticeRetry()` | the one-time skin notice's combat retry, on its own `C_Timer.NewTimer` handle, canceled so it never wakes to write `db.global.skinNotice` from a disabled addon |
 | `NS:UnregisterAllEvents()` | all twenty-two game events — `core/MultiMeters.lua` is the only file that owns one |
 | `NS:CancelAllTimers()` + `NS.ResetStatePending()` | the player-state settle pass, and the flag that would otherwise never re-book one |
 | every AceAddon child's `UnregisterAllMessages()` | each module is its own AceEvent target, so the addon object's own call reaches none of them |
 | `NS.BusStandDown()` | every event and message registration on every bus target `NS.NewBusTarget` has made — windows, `Format`, `Targets`, the export modal, the Profiles page — through `LibKa0s-Bus-1.0`'s record, which keeps what it took down |
 | `WindowManager:Suspend()` | every window's OnUpdate, then one visibility pass so what is on screen acts on the decision now |
 | `Provider:Suspend()` | stops the addon ASKING the meter for anything |
-| `Export.CancelSend()` | a staggered chat dump already queued — `C_Timer.After` has no handle, so the generation is bumped instead |
+| `Export.CancelSend()` | a staggered chat dump already queued — each line's `C_Timer.NewTimer` handle is canceled (and the generation bumped), so nothing of it is left to wake |
 
 Hiding is enforced **at the source**: `NS.ShouldShow` reads the latch as step 0, above everything,
 so nothing — a combat transition, a target swap, a settings write — can re-show a window behind the

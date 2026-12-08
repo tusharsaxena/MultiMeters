@@ -91,9 +91,9 @@ local function standDownProvider()
     if provider and provider.Suspend then provider:Suspend() end
 end
 
--- 6. A staggered chat dump already queued. `C_Timer.After` has no handle to
---    cancel, so modules/Export.lua bumps a generation instead and the queued
---    callbacks return without sending -- which is the only cancel available.
+-- 6. A staggered chat dump already queued. Each queued line rides its own
+--    C_Timer.NewTimer handle, and modules/Export.lua cancels every one of them,
+--    so nothing of the dump is left to wake.
 local function standDownExport()
     local export = NS.Export
     if export and export.CancelSend then export.CancelSend() end
@@ -140,6 +140,8 @@ local function standDown()
     -- back on the next login the addon stands up for (core/SkinSetup.lua), and a held combat start
     -- is dropped with it.
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- The one-time skin notice's combat retry, on its own handle, is canceled with it.
+    if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
     standDownEvents()
     standDownModules()
 

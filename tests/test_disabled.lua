@@ -280,6 +280,53 @@ test("Disabled 4: no timer, ticker or OnUpdate is left armed", function()
     assertEqual(#inst.mocks.__timers(), 0, "something re-armed itself while disabled")
 end)
 
+test("Disabled 4b: the skin notice's combat retry is canceled by the stand-down", function()
+    -- The one-time notice asks again every few seconds while the player is in
+    -- combat. slash-commands-§7 names exactly that retry as the measured case of a
+    -- timer "armed to wake up and find a flag": left armed, it wakes after the
+    -- switch and, when another addon has claimed the notice, writes
+    -- db.global.skinNotice from a disabled addon.
+    -- red under: arming the retry on a handle-less C_Timer.After, or a stand-down
+    --            that does not cancel it.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertTrue(#inst.mocks.__timers() > 0, "the fixture needs the retry armed")
+    inst.mocks.__restricted = false
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+
+    assertTrue(NS.SetByPath("enabled", false))
+    inst.mocks.__resetSvWrites()
+    assertEqual(#inst.mocks.__timers(), 0, "the retry is still armed after the stand-down")
+    inst.mocks.__fireTimers()
+
+    local writes = inst.mocks.__svWrites()
+    local paths = {}
+    for i, w in ipairs(writes) do paths[i] = w.path end
+    assertEqual(#writes, 0, "wrote: " .. table.concat(paths, ", "))
+    lib.__noticeClaimed = nil
+end)
+
+test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake", function()
+    -- red under: queuing the tail on a handle-less C_Timer.After and canceling it
+    --            only by moving a generation: every callback still wakes.
+    local inst, NS = scene()
+    local sent = 0
+    inst.mocks.C_ChatInfo = { SendChatMessage = function() sent = sent + 1 end }
+    assertTrue(NS.Export.Send({ "one", "two", "three", "four" }, "RAID"))
+    assertEqual(sent, 1, "line 1 goes now, the rest are queued")
+    assertTrue(#inst.mocks.__timers() >= 3, "the fixture needs the tail queued")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "a queued export line is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "a canceled line still woke")
+    assertEqual(sent, 1, "a line went out after the stand-down")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 5. Nothing is on screen
 -- ---------------------------------------------------------------------------
