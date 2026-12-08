@@ -183,6 +183,21 @@ end
 --- `_G.MultiMeters` rebind to share — the namespace stays private
 --- (architecture-§1) — and no source file in this addon writes a global other
 --- than its two SavedVariables tables, which are cleared below.
+-- The store, in OnInitialize's order: InitDB, the profile's skin, the
+-- migrations, then the launcher. Split out of loadInstance below so that
+-- function stays under the collection's complexity limit.
+local function initStore(NS)
+    if NS.InitDB then NS:InitDB() end
+    -- The profile's skin, right after the store exists, as OnInitialize applies it
+    -- (core/SkinSetup.lua): the owner registered at file load and wore Ka0s Default until now.
+    if NS.ApplySkinChoice then NS.ApplySkinChoice() end
+    if NS.RunMigrations then NS:RunMigrations() end
+    -- AFTER the store exists, as OnInitialize does it: LibDBIcon keeps the button's position
+    -- in the table it is registered against, and a registration ahead of AceDB would hand it
+    -- one that is thrown away.
+    if NS.Launcher and NS.Launcher.Register then NS.Launcher:Register() end
+end
+
 local function loadInstance(opts)
     opts = opts or {}
     local mocks = mockmod.build()
@@ -218,17 +233,7 @@ local function loadInstance(opts)
     -- slash registration. It is spelled out here rather than called through
     -- OnInitialize so a suite can stop after any step — and so the standard's four
     -- lifecycle steps are visible in the runner rather than implied by one call.
-    if opts.initDB ~= false then
-        if NS.InitDB then NS:InitDB() end
-        -- The profile's skin, right after the store exists, as OnInitialize applies it
-        -- (core/SkinSetup.lua): the owner registered at file load and wore Ka0s Default until now.
-        if NS.ApplySkinChoice then NS.ApplySkinChoice() end
-        if NS.RunMigrations then NS:RunMigrations() end
-        -- AFTER the store exists, as OnInitialize does it: LibDBIcon keeps the button's position
-        -- in the table it is registered against, and a registration ahead of AceDB would hand it
-        -- one that is thrown away.
-        if NS.Launcher and NS.Launcher.Register then NS.Launcher:Register() end
-    end
+    if opts.initDB ~= false then initStore(NS) end
     if opts.options ~= false and NS.CreateOptionsPanel then
         NS.CreateOptionsPanel()
     end

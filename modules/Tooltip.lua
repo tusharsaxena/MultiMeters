@@ -602,29 +602,39 @@ end
 --- bottom cannot be checked without a height. No SetAnchorType for comparison
 --- tooltips, unlike the placer: a meter tooltip never shows an item comparison.
 ---
+--- UIParent's size in screen units, or nil when it cannot be read plainly.
+--- @return table|nil, number|nil, number|nil  UIParent, width, height
+local function screenRect()
+    local ui = _G.UIParent
+    if not (ui and ui.GetWidth and ui.GetHeight) then return nil end
+    local uiScale = ui.GetEffectiveScale and plainNumber(ui:GetEffectiveScale()) or 1
+    local sw, sh = plainNumber(ui:GetWidth()), plainNumber(ui:GetHeight())
+    if not (sw and sh) then return nil end
+    return ui, sw * uiScale, sh * uiScale
+end
+
+--- The side with more room; on a tie the player's preferred side wins.
+--- @return string  "left" or "right"
+local function pickSide(prefer, roomLeft, roomRight)
+    if prefer == "left" then
+        return (roomLeft >= roomRight) and "left" or "right"
+    end
+    return (roomRight >= roomLeft) and "right" or "left"
+end
+
 --- @return boolean  whether a point was written
 local function besideBlind(at, Tip, rect)
     local group = at.group
     if type(group) ~= "table" then return false end
-    local ui = _G.UIParent
-    if not (ui and ui.GetWidth and ui.GetHeight) then return false end
-    local uiScale = ui.GetEffectiveScale and plainNumber(ui:GetEffectiveScale()) or 1
-    local sw, sh = plainNumber(ui:GetWidth()), plainNumber(ui:GetHeight())
-    if not (sw and sh) then return false end
-    sw, sh = sw * uiScale, sh * uiScale
+    local ui, sw, sh = screenRect()
+    if not ui then return false end
 
     local gl, _, gr = rect(group)
     local _, _, _, et = rect(at.element)
     if not (gl and gr and et) then return false end
 
     local gap = tipGap(Tip)
-    local roomLeft, roomRight = gl, sw - gr
-    local side
-    if at.prefer == "left" then
-        side = (roomLeft >= roomRight) and "left" or "right"
-    else
-        side = (roomRight >= roomLeft) and "right" or "left"
-    end
+    local side = pickSide(at.prefer, gl, sw - gr)
     local top = et > sh and sh or et
     local s = tipScale(at)
     return pcall(function()

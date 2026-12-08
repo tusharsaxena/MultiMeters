@@ -348,6 +348,42 @@ end)
 -- 6. Fire everything anyway
 -- ---------------------------------------------------------------------------
 
+--- Every receiver each bus message has, as the callable the bus would call.
+local function busReceivers(inst)
+    local out = {}
+    for message, list in pairs(inst.mocks.__msgRegistry) do
+        local fns = {}
+        for _, fn in pairs(list) do fns[#fns + 1] = fn end
+        out[message] = fns
+    end
+    return out
+end
+
+--- Call each callable in `fns` (an array, or a bus registry's map) with the
+--- event; answers how many it called.
+local function callEach(fns, event)
+    local n = 0
+    for _, fn in pairs(fns or {}) do
+        fn(event, "player")
+        n = n + 1
+    end
+    return n
+end
+
+--- Fire one event at the live set, and then at whatever a survivor would be: the
+--- live bus receivers for a message, every target unconditionally for a game
+--- event. Answers how many handlers it reached.
+local function fireAnyway(inst, event, isMessage, targets)
+    local n = inst.mocks.__fire(event, "player")
+    if isMessage then
+        return n + callEach(inst.mocks.__msgRegistry[event], event)
+    end
+    for target in pairs(targets) do
+        n = n + inst.mocks.__fireUnconditional(target, event, "player")
+    end
+    return n
+end
+
 test("Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing",
 function()
     -- The client will not fire these, because nothing is registered -- but a
@@ -391,13 +427,7 @@ function()
         targets[r.target] = true
         if r.kind == "message" then isMessage[r.event] = true end
     end
-    -- Every receiver each message has, as the callable the bus would have called.
-    local receivers = {}
-    for message, list in pairs(inst.mocks.__msgRegistry) do
-        local fns = {}
-        for _, fn in pairs(list) do fns[#fns + 1] = fn end
-        receivers[message] = fns
-    end
+    local receivers = busReceivers(inst)
 
     assertTrue(NS.SetByPath("enabled", false))
 
@@ -406,18 +436,7 @@ function()
 
     local reach = {}
     for _, event in ipairs(events) do
-        local n = inst.mocks.__fire(event, "player")
-        if isMessage[event] then
-            for _, fn in pairs(inst.mocks.__msgRegistry[event] or {}) do
-                fn(event, "player")
-                n = n + 1
-            end
-        else
-            for target in pairs(targets) do
-                n = n + inst.mocks.__fireUnconditional(target, event, "player")
-            end
-        end
-        reach[event] = n
+        reach[event] = fireAnyway(inst, event, isMessage[event], targets)
     end
     inst.mocks.__fireTimers()
 
@@ -433,13 +452,8 @@ function()
     -- The reach proof for the bus half, by hand, now that the zeros are taken.
     local unreached = {}
     for _, event in ipairs(events) do
-        if isMessage[event] then
-            for _, fn in ipairs(receivers[event] or {}) do
-                fn(event, "player")
-                reach[event] = reach[event] + 1
-            end
-        end
-        if reach[event] < 1 then unreached[#unreached + 1] = event end
+        local n = reach[event] + callEach(receivers[event], event)
+        if n < 1 then unreached[#unreached + 1] = event end
     end
     assertEqual(#unreached, 0, "reached no handler: " .. table.concat(unreached, ", "))
 end)

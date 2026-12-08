@@ -286,38 +286,48 @@ local ROLE_COLORS = {
 -- docs/texture-paths.md's "Hard-coded texture paths" census.
 local CLASS_TEXTURE = [[Interface\TargetingFrame\UI-Classes-Circles]]
 
+-- One reader per `bars.colorMode`, built once at load: each answers r, g, b, or
+-- nothing when it has no color to give, and barColor falls back to the neutral.
+local function classModeColor(_, entry) return ClassRGB(entry.classFilename) end
+
+local function roleModeColor(_, entry)
+    local c = ROLE_COLORS[entry.role or ""]
+    if c then return c[1], c[2], c[3] end
+end
+
+local function statModeColor(_, _, statKey) return StatColor(statKey) end
+
+local function customModeColor(bars, _, _, looks)
+    -- The skin's bar fill while the companion is on (R-2, SD-SK-MM.2), out of the window's
+    -- cached looks; nil looks, degraded, leave the swatch.
+    local fill = bars.customColorFromSkin == true and looks and looks.barFill
+    if fill then return fill[1], fill[2], fill[3] end
+    -- `bars.customColor` is the setting; the literal is the LAST-RESORT
+    -- fallback for a profile written before the key existed, not the color
+    -- this mode renders. Its authoritative default lives beside every other
+    -- one in defaults/Profile.lua.
+    --
+    -- Three returns, not RGBA's four: every caller destructures three, and
+    -- letting the alpha leak out of one branch and not the other three is
+    -- how a fourth value ends up silently passed to SetStatusBarColor.
+    local r, g, b = RGBA(bars.customColor, 0.35, 0.55, 0.85, 1)
+    return r, g, b
+end
+
+local COLOR_MODES = {
+    class = classModeColor, role = roleModeColor, stat = statModeColor, custom = customModeColor,
+}
+
 --- The bar color for one cell, per the window's `bars.colorMode`.
 ---
 --- `classFilename` is NeverSecret, which is what makes "class" the default and
 --- what makes it keep working at the height of a pull when every number on the
 --- row is opaque (design §4).
 local function barColor(bars, entry, statKey, looks)
-    local mode = bars and bars.colorMode or "class"
-
-    if mode == "class" then
-        local r, g, b = ClassRGB(entry.classFilename)
+    local read = COLOR_MODES[bars and bars.colorMode or "class"]
+    if read then
+        local r, g, b = read(bars, entry, statKey, looks)
         if r then return r, g, b end
-    elseif mode == "role" then
-        local c = ROLE_COLORS[entry.role or ""]
-        if c then return c[1], c[2], c[3] end
-    elseif mode == "stat" then
-        local r, g, b = StatColor(statKey)
-        if r then return r, g, b end
-    elseif mode == "custom" then
-        -- The skin's bar fill while the companion is on (R-2, SD-SK-MM.2), out of the window's
-        -- cached looks; nil looks, degraded, leave the swatch.
-        local fill = bars.customColorFromSkin == true and looks and looks.barFill
-        if fill then return fill[1], fill[2], fill[3] end
-        -- `bars.customColor` is the setting; the literal is the LAST-RESORT
-        -- fallback for a profile written before the key existed, not the color
-        -- this mode renders. Its authoritative default lives beside every other
-        -- one in defaults/Profile.lua.
-        --
-        -- Three returns, not RGBA's four: every caller destructures three, and
-        -- letting the alpha leak out of one branch and not the other three is
-        -- how a fourth value ends up silently passed to SetStatusBarColor.
-        local r, g, b = RGBA(bars.customColor, 0.35, 0.55, 0.85, 1)
-        return r, g, b
     end
 
     -- Every mode falls back to the same neutral rather than to its own, so an
