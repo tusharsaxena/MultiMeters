@@ -280,7 +280,7 @@ If the new API returns anything a meter produced, it is a passthrough and nothin
 
 ## See also
 
-- [ARCHITECTURE.md → Taint notes](./ARCHITECTURE.md#taint-notes) — the secret-value operation lists and rules R1/R3.
+- [taint.md](./taint.md) — the secret-value operation lists and rules R1/R3 (summarized in [ARCHITECTURE.md → Taint notes](./ARCHITECTURE.md#taint-notes)).
 - [data-flow.md](./data-flow.md) — `C_DamageMeter` → pixel, and the secret rules at every hop.
 - [module-map.md](./module-map.md) — where `core/Compat.lua` sits, and who calls it.
 - [scope.md](./scope.md) — why scoring cannot be computed in combat at all.

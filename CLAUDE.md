@@ -52,7 +52,7 @@ Start here, then read the docs:
 - Topic detail in `docs/` as needed (`scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`,
   `data-flow.md`, `compat-layer.md`, `midnight-quirks.md`, `common-tasks.md`, `smoke-tests.md`,
   `slash-dispatch.md`, `message-bus.md`, `profiles.md`, `debug.md`, `disabled-state.md`,
-  `performance.md`, `texture-paths.md`).
+  `performance.md`, `texture-paths.md`, `taint.md`, `skins.md`, `tooltip-placement.md`).
 
 Green gate before every commit: `lua tests/run.lua` and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and

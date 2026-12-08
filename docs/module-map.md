@@ -458,7 +458,11 @@ draws) come from `core/LauncherSetup.lua` at load.
       `NS.ApplySkin` and `NS.Print` at call time.
    8. `PerfSetup.lua` — after `Namespace` (a nil `version` stamps every capture record `v?`) and
       **before every `modules/` file that takes `local Perf = NS.Perf` at load**.
-   9. `DebugLogSetup.lua` — after `Constants`, `State` and `CoreSetup`.
+   9. `DebugLogSetup.lua` — after `Constants`, `State` and `CoreSetup`. `LauncherSetup.lua` follows
+      it, **after `Constants.lua`** (load-bearing): its descriptor reads `LOGO_128` at *file scope*,
+      and `LibKa0s-Launcher-1.0` raises on a launcher with no icon (`launcher-§4`, anti-pattern #82).
+      Everything else it names (`NS.db`, `NS.WindowManager`, `NS.OpenOptionsPanel`) is resolved at
+      *call* time, and `Register()` runs from `OnInitialize` after `InitDB`.
    10. `MediaSetup.lua` — **before `Constants.lua`**, which resolves `FONT_MONO` from `NS.MediaFont`,
       and therefore before `defaults/Profile.lua` names the font at load. This is one of the few
       TOC positions in `core/` that is load-bearing rather than conventional.
@@ -629,7 +633,7 @@ roll-call, and it used to sit in `docs/ARCHITECTURE.md` → `## Overview`.
 Chrome comes from LibKa0s-Core-1.0's shared `SKIN` / `ApplySkin`, never a private lookalike, so the
 meter window, the debug console and the perf step panel wear the same Ka0s edge as every sibling
 addon. Since the 2026-10-29 skinning rollout each of those surfaces also wears this addon's own
-skin, through `core/SkinSetup.lua` (ARCHITECTURE.md [Skins](ARCHITECTURE.md#skins)). Twelve LibKa0s majors are consumed — Core, Media, Perf, DebugLog, Env, Pool, Launcher, Slash, Options,
+skin, through `core/SkinSetup.lua` ([skins.md](skins.md)). Twelve LibKa0s majors are consumed — Core, Media, Perf, DebugLog, Env, Pool, Launcher, Slash, Options,
 Sim, Skin and Widgets. Eleven are reached through a seam file of their own (`core/CoreSetup.lua`,
 `core/MediaSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`, `core/EnvSetup.lua`, `core/SimSetup.lua`,
 `core/SkinSetup.lua`, `core/PoolSetup.lua`, `core/LauncherSetup.lua`, `settings/Slash.lua`,
