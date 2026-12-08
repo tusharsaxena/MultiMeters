@@ -486,9 +486,42 @@ local function spellsOf(m, statKey)
     return m.spells
 end
 
---- One source's spell breakdown, or nil for an enemy, a death row or a source the session lacks.
-function World.SourceDetail(w, which, statEnum, guid)
+--- An enemy's breakdown: one spell per member (or pet) who hit it, each naming its caster in
+--- combatSpellDetails.unitName as the client's does, which is what modules/Targets.lua reads to
+--- build a Targets section (test-sim 2026-12-09, TS-5). A member's damage in a segment is the
+--- damage that segment's one enemy took from them. The total is the enemy row's own, the last
+--- spell taking the flooring remainder, so the breakdown sums to the row it opened from.
+local function enemyDetail(w, segs, creatureID)
+    local mine, total = {}, 0
+    for _, seg in ipairs(segs) do
+        if seg.enemy.creatureID == creatureID then
+            mine[#mine + 1] = seg
+            total = total + floor(seg.enemy.total)
+        end
+    end
+    if #mine == 0 or total <= 0 then return nil end
+    local sums, order = sumBy(mine, "DamageDone")
+    local spells, left, duration = {}, total, durationOf(mine)
+    for i, guid in ipairs(order) do
+        local m = w.known[guid]
+        local amount = (i == #order) and left or math.min(left, floor(sums[guid]))
+        left = left - amount
+        spells[i] = { spellID = m.spells[1], totalAmount = amount,
+            amountPerSecond = duration > 0 and floor(amount / duration) or 0,
+            combatSpellDetails = { unitName = m.name } }
+    end
+    sortDescending(spells)
+    return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
+--- One source's spell breakdown, or nil for a death row or a source the session lacks. An enemy
+--- is asked for by creature id, with no GUID.
+function World.SourceDetail(w, which, statEnum, guid, creatureID)
     local statKey = statKeyOf(statEnum)
+    if statKey == "EnemyDamageTaken" then
+        local segs = creatureID ~= nil and segmentsFor(w, which)
+        return segs and enemyDetail(w, segs, creatureID) or nil
+    end
     local segs = statKey and BASE_RATE[statKey] and guid and w.known[guid] and segmentsFor(w, which)
     if not segs then return nil end
     local sums = sumBy(segs, statKey)
@@ -549,13 +582,13 @@ local ANSWERS = {
         if type(id) ~= "number" then return nil end
         return World.Session(w, id, statEnum)
     end,
-    GetCombatSessionSourceFromType = function(w, sessionType, statEnum, guid)
+    GetCombatSessionSourceFromType = function(w, sessionType, statEnum, guid, creatureID)
         local which = sessionWhich(sessionType)
-        return which and World.SourceDetail(w, which, statEnum, guid) or nil
+        return which and World.SourceDetail(w, which, statEnum, guid, creatureID) or nil
     end,
-    GetCombatSessionSourceFromID = function(w, id, statEnum, guid)
+    GetCombatSessionSourceFromID = function(w, id, statEnum, guid, creatureID)
         if type(id) ~= "number" then return nil end
-        return World.SourceDetail(w, id, statEnum, guid)
+        return World.SourceDetail(w, id, statEnum, guid, creatureID)
     end,
     GetAvailableCombatSessions = function(w) return World.AvailableSessions(w) end,
     GetSessionDurationSeconds = function(w, sessionType)

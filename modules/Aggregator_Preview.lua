@@ -176,6 +176,80 @@ local PREVIEW_SCALE = {
     Deaths               =       3,
 }
 
+-- THE ENEMIES, for the one column whose rows are not group members:
+-- EnemyDamageTaken, which modules/Targets.lua walks to build a damage dealer's
+-- Targets section (test-sim 2026-12-09, TS-5). Non-person data: Magisters'
+-- Terrace's own encounters (wago.tools JournalEncounter, 12.0.5.67823), the
+-- dungeon the simulator's `dungeon` scenario enters. The creature ids are
+-- invented, as the simulator's are; nothing resolves them. `share` is the part
+-- of each member's damage that enemy took, so the three sum to the member's
+-- Damage Done row.
+local PREVIEW_ENEMIES = {
+    { creatureID = 299101, name = "Arcanotron Custos", share = 0.5 },
+    { creatureID = 299102, name = "Seranel Sunlash",   share = 0.3 },
+    { creatureID = 299103, name = "Gemellus",          share = 0.2 },
+}
+
+--- One member's test total for one stat: the role-shaped falloff TestColumn draws.
+local function memberTotal(index, member, statKey, top)
+    local shape = ROLE_SHAPE[member.role] or ROLE_SHAPE.DAMAGER
+    local total = math.floor(top * (1 - (index - 1) * 0.085) * (shape[statKey] or 1))
+    if total < 0 then total = 0 end
+    return total
+end
+
+--- The EnemyDamageTaken column: one source per enemy, a creature id and no GUID,
+--- in the provider's shape.
+local function enemyColumn()
+    -- Summed in plain locals and only written to the rows: tests/test_compat.lua's
+    -- arithmetic scan reads every loaded file, and these numbers are all this file's own.
+    local top, sum, most = PREVIEW_SCALE.DamageDone, 0, 0
+    local column = { stat = "EnemyDamageTaken", sources = {} }
+    for _, enemy in ipairs(PREVIEW_ENEMIES) do
+        local total = 0
+        for index, member in ipairs(PREVIEW_MEMBERS) do
+            total = total + math.floor(memberTotal(index, member, "DamageDone", top) * enemy.share)
+        end
+        column.sources[#column.sources + 1] = {
+            creatureID        = enemy.creatureID,
+            name              = enemy.name,
+            totalAmount       = total,
+            amountPerSecond   = math.floor(total / 300),
+            classification    = "elite",
+            sourceDisplayType = NS.Constants.SOURCE_DISPLAY_TYPE and NS.Constants.SOURCE_DISPLAY_TYPE.Enemy,
+        }
+        sum = sum + total
+        if total > most then most = total end
+    end
+    column.totalAmount, column.maxAmount = sum, most
+    return column
+end
+
+--- One enemy's breakdown: one spell per member who hit it, each naming its
+--- caster in combatSpellDetails.unitName, as the live client's does.
+local function enemyDetail(creatureID)
+    local enemy
+    for _, e in ipairs(PREVIEW_ENEMIES) do
+        if e.creatureID == creatureID then enemy = e end
+    end
+    if not enemy then return nil end
+    local top, spells, total = PREVIEW_SCALE.DamageDone, {}, 0
+    for index, member in ipairs(PREVIEW_MEMBERS) do
+        local amount = math.floor(memberTotal(index, member, "DamageDone", top) * enemy.share)
+        if amount > 0 then
+            total = total + amount
+            spells[#spells + 1] = {
+                spellID            = PREVIEW_SPELLS[(index - 1) % #PREVIEW_SPELLS + 1].id,
+                totalAmount        = amount,
+                amountPerSecond    = math.floor(amount / 300),
+                combatSpellDetails = { unitName = member.name },
+            }
+        end
+    end
+    if #spells == 0 then return nil end
+    return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
 --- The test GROUP, in exactly the shape modules/Roster.lua builds.
 ---
 --- The unit API is a data source too, and mocking only the meter would have left
@@ -219,6 +293,7 @@ end
 function Aggregator.TestColumn(a, b, c)
     local statKey = b
     if a == Aggregator then statKey = c end
+    if statKey == "EnemyDamageTaken" then return enemyColumn() end
 
     local top = PREVIEW_SCALE[statKey or ""] or 8
     local column = { stat = statKey, maxAmount = top, totalAmount = top * 6, sources = {} }
@@ -333,10 +408,12 @@ end
 ---
 --- @param guid string|nil    a `Test-N` guid
 --- @param statKey string|nil
+--- @param creatureID number|nil  an enemy's, for EnemyDamageTaken
 --- @return table|nil  { combatSpells, maxAmount, totalAmount }
-function Aggregator.TestSourceDetail(a, b, c)
-    local guid, statKey = a, b
-    if a == Aggregator then guid, statKey = b, c end
+function Aggregator.TestSourceDetail(a, b, c, d)
+    local guid, statKey, creatureID = a, b, c
+    if a == Aggregator then guid, statKey, creatureID = b, c, d end
+    if statKey == "EnemyDamageTaken" then return enemyDetail(creatureID) end
     if type(guid) ~= "string" then return nil end
 
     local index = tonumber(guid:match("^Player%-9999%-TEST(%d+)$"))

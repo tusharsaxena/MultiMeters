@@ -277,3 +277,29 @@ test("Preview: a test recap names its spells as the client does", function()
     for _, e in ipairs(recap.events) do names[e.spellId] = e.spellName end
     assertEqual(names[348], "Immolate")
 end)
+
+-- ---------------------------------------------------------------------------
+-- The Targets section (test-sim 2026-12-09, TS-5)
+-- ---------------------------------------------------------------------------
+
+test("Preview: under test mode a damage dealer's Targets section lists the enemies", function()
+    -- modules/Targets.lua builds the section from the EnemyDamageTaken column: one source per
+    -- enemy, whose breakdown names each caster in combatSpellDetails.unitName. Test mode answered
+    -- the ten player rows there and spells with no caster, so the section never drew.
+    -- red under: a TestColumn that answers player rows for EnemyDamageTaken.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.testMode = true
+    NS.Targets.Invalidate()
+    local enemies = NS.Aggregator.TestColumn(1, "EnemyDamageTaken").sources
+    assertTrue(#enemies >= 3, "three enemies")
+    for _, e in ipairs(enemies) do
+        assertTrue(e.guid == nil and type(e.creatureID) == "number", "an enemy row carries a creature id and no GUID")
+        assertEqual(e.sourceDisplayType, NS.Constants.SOURCE_DISPLAY_TYPE.Enemy)
+    end
+    local dealer = NS.Aggregator.TestGroup()[1]
+    local list = NS.Targets.ForPlayer(makeWindow(), dealer.name)
+    assertTrue(type(list) == "table" and #list == #enemies, "the dealer's Targets section is empty")
+    for i = 2, #list do assertTrue(list[i - 1].total >= list[i].total, "not ordered biggest first") end
+    NS.State.testMode = false
+end)

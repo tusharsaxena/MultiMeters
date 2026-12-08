@@ -672,7 +672,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (17)
+### test_sim_world.lua (18)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -681,6 +681,7 @@ Total.
 - SimWorld: Session('current') is sorted descending with maxAmount first and the true total
 - SimWorld: pets deal a quarter of their owner's damage as their own row
 - SimWorld: enemies appear only in EnemyDamageTaken, with a creature id and no GUID
+- SimWorld: an enemy's breakdown names each member who hit it
 - SimWorld: Overall equals the sum of two segments
 - SimWorld: a session id the world does not hold answers nil
 - SimWorld: Die gives a Deaths row and a recap with events newest first
@@ -1262,7 +1263,7 @@ Total.
 - Certain: another player's Deaths tooltip shows no correlated death mid-fight
 - Certain: the pass counts every row whose cells wait for the end of combat
 
-### test_aggregator_preview.lua (13)
+### test_aggregator_preview.lua (14)
 
 - Test mode substitutes the DATA, and the render path stays one path
 - A test row's tooltip finds a breakdown, because it goes to the provider
@@ -1277,6 +1278,7 @@ Total.
 - Preview: the test column draws the same people as the test group
 - Preview: a breakdown spell carries the provider's fields and no others
 - Preview: a test recap names its spells as the client does
+- Preview: under test mode a damage dealer's Targets section lists the enemies
 
 ### test_aggregator_sort.lua (20)
 
@@ -3152,7 +3154,7 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 17 |
+| test_sim_world.lua | 18 |
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 14 |
@@ -3174,7 +3176,7 @@ Total.
 | test_aggregator.lua | 70 |
 | test_aggregator_identity.lua | 32 |
 | test_aggregator_certain.lua | 13 |
-| test_aggregator_preview.lua | 13 |
+| test_aggregator_preview.lua | 14 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
@@ -3249,4 +3251,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2731** |
+| **Total** | **2733** |

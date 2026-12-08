@@ -413,7 +413,7 @@ function Provider.GetSourceDetail(a, b, c, d, e, f)
     -- drill-down must not know which mode they are in.
     if NS.State and NS.State.testMode then
         local A = NS.Aggregator
-        if A and A.TestSourceDetail then return A.TestSourceDetail(guid, statKey) end
+        if A and A.TestSourceDetail then return A.TestSourceDetail(guid, statKey, creatureID) end
     end
 
     if suspended then return nil end

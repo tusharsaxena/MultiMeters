@@ -25,7 +25,7 @@ secret-value rules the checks refer to.
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-35 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat |
-| TIP-1 to TIP-42 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets, a test-mode death kept off Blizzard's recap |
+| TIP-1 to TIP-43 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
@@ -1417,6 +1417,13 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   test-mode death.* Click a death row in the drill-down → the same line, and no Blizzard death recap
   frame opens. `/mm test` off → a real death's row opens Blizzard's recap as before (TIP checks above).
   Fail: Blizzard's recap frame opening in test mode, an empty recap frame, or a Lua error. Result:
+- **TIP-43. The Targets section in test mode and in a simulation (TS-5, test-sim 2026-12-09).**
+  Windows → Tooltip → Contents → tick **Show targets**. `/mm test`, hover a placeholder damage dealer's Damage cell → the
+  tooltip carries a Targets section listing *Arcanotron Custos*, *Seranel Sunlash* and *Gemellus*,
+  biggest first. `/mm test` off, `/mm sim start dungeon`, and between the trash and the boss hover a
+  damage dealer's Damage cell → a Targets section naming the trash; after the boss → the boss joins it on
+  Overall. Untick **Show targets** → no section in either. Fail: no Targets section with the option on, a
+  section with it off, or a Lua error. Result:
 
 ## EXPORT
 
@@ -2429,6 +2436,6 @@ Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names 
 the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
-Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59 and TIP-42, each
-with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 and
+TIP-43, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
 season's, with their passes cleared.
