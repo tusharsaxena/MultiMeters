@@ -44,17 +44,21 @@ local World = assert(Host.World, "modules/SimScenario.lua loads after modules/Si
 Host.FIGHT_SECONDS = 10
 local TICKS = math.floor(Host.FIGHT_SECONDS / D.TICK + 0.5) + 1
 
-local SHADOWCROWN = { creatureID = 211290, name = "Speaker Shadowcrown" }
-local VEXIE = { creatureID = 225821, name = "Vexie and the Geargrinders" }
+-- Each boss is its own instance's first encounter (wago.tools JournalEncounter at 12.0.5.67823;
+-- docs/test-sim/2026-12-09/04_PLAN.md, TS-3), fought in that instance by every scenario below. The
+-- creature ids are INVENTED: they key the enemy's EnemyDamageTaken row and nothing resolves them,
+-- and the client's partial Creature table holds neither boss to check a real one against.
+local CUSTOS = { creatureID = 299001, name = "Arcanotron Custos" }
+local AVERZIAN = { creatureID = 299002, name = "Imperator Averzian" }
 
 local FIGHTS = {
     dungeonTrash = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true },
-    dungeonBoss = { name = SHADOWCROWN.name, enemy = SHADOWCROWN, ticks = TICKS, secondsPerTick = 9, ends = true,
+    dungeonBoss = { name = CUSTOS.name, enemy = CUSTOS, ticks = TICKS, secondsPerTick = 9, ends = true,
         deaths = { { tick = 15, role = "DAMAGER" } } },
-    raidBoss = { name = VEXIE.name, enemy = VEXIE, ticks = TICKS, secondsPerTick = 15, ends = true,
+    raidBoss = { name = AVERZIAN.name, enemy = AVERZIAN, ticks = TICKS, secondsPerTick = 15, ends = true,
         deaths = { { tick = 11, role = "DAMAGER" }, { tick = 16, role = "HEALER" } } },
     -- Everyone dies once by the last tick: a damage dealer, then a healer, then the rest together.
-    wipeBoss = { name = SHADOWCROWN.name .. " (wipe)", enemy = SHADOWCROWN, ticks = TICKS, secondsPerTick = 6,
+    wipeBoss = { name = CUSTOS.name .. " (wipe)", enemy = CUSTOS, ticks = TICKS, secondsPerTick = 6,
         ends = true, deaths = { { tick = 13, role = "DAMAGER" }, { tick = 16, role = "HEALER" },
             { tick = TICKS, all = true } } },
     wipeRepull = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true },
@@ -142,16 +146,16 @@ end
 
 local DEFS = {
     dungeon = { label = L["Dungeon: pull and boss (5)"], timeline = function()
-        return { form(5), zone("rookery"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss) }
+        return { form(5), zone("magisters"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss) }
     end },
     raid = { label = L["Raid boss (20)"], timeline = function()
-        return { form(20, true), zone("undermine"), fight(FIGHTS.raidBoss) }
+        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss) }
     end },
     wipe = { label = L["Wipe and reset (5)"], timeline = function()
-        return { form(5), zone("rookery"), fight(FIGHTS.wipeBoss), reset(), fight(FIGHTS.wipeRepull) }
+        return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), reset(), fight(FIGHTS.wipeRepull) }
     end },
     zone = { label = L["Zone change between segments (5)"], timeline = function()
-        return { form(5), zone("rookery"), fight(FIGHTS.zoneTrash), zone("dorn"), zone("priory"),
+        return { form(5), zone("magisters"), fight(FIGHTS.zoneTrash), zone("harandar"), zone("windrunner"),
             fight(FIGHTS.zoneTrash) }
     end },
 }

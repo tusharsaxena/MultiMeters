@@ -1995,16 +1995,19 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
 - **SIM-4. A stop leaves nothing behind (SM-MM-28).** Note each window's segment and pin, run a
   simulation, then `/mm sim stop` → the windows show the same segments and pins as before the start,
   and `/mm test` works again. Result: pass (owner-marked 2026-10-23)
-- **SIM-5. The dungeon scenario (SM-MM-29).** `/mm sim start dungeon` → the bars grow during each
-  fight, the segment dropdown lists Trash then Speaker Shadowcrown, and the boss death shows in the
-  Deaths column with a recap tooltip. Result: pass (owner-marked 2026-10-23)
+- **SIM-5. The dungeon scenario (SM-MM-29).** `/mm sim start dungeon` → the step panel enters
+  *Magisters' Terrace*, the bars grow during each fight, the segment dropdown lists Trash then Arcanotron
+  Custos, and the boss death shows in the Deaths column with a recap tooltip. (Amended by TS-3, test-sim
+  2026-12-09: the zone and boss are now the current season's, so the 2026-10-23 pass is cleared.) Result:
 - **SIM-6. The raid scenario (SM-MM-30).** `/mm sim start raid` → a 20-row grid, the pet's damage
   follows the Merge pets setting, and no duplicate player row. Result: pass (owner-marked 2026-10-23)
 - **SIM-7. The wipe scenario (SM-MM-31).** `/mm sim start wipe` → everyone dies, Reset meter data
   clears the segments (Blizzard's own meter untouched afterwards), and the re-pull starts a fresh
   segment. Result: pass (owner-marked 2026-10-23)
 - **SIM-8. The zone scenario (SM-MM-32).** `/mm sim start zone` → a window set to hide outside
-  instances hides during the Isle of Dorn step and returns in the second dungeon. Result: pass (owner-marked 2026-10-23)
+  instances hides during the *Leave to Harandar (open world)* step and returns in Windrunner Spire.
+  (Amended by TS-3, test-sim 2026-12-09: the zones are now the current season's, so the 2026-10-23 pass
+  is cleared.) Result:
 - **SIM-9. An export during a simulation (SM-MM-33).** Mid-simulation, Export to Raid → `[sim]` lines
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
@@ -2024,7 +2027,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   seconds pass between one step's row ticking and the next (a fight step still lasts its 10 s, SIM-14).
   Mid-run, set it to 1 → the step after next follows about a second later. The slider runs 0.5 to 10 in 0.5 steps and ships at 1. Result: not run
 - **SIM-14. Every fight step lasts about 10 s (R4-MM1).** With the step delay at its default 1 s,
-  `/mm sim start dungeon` → the step panel's rows read *Pull Trash (10 s)* and *Pull Speaker Shadowcrown
+  `/mm sim start dungeon` → the step panel's rows read *Pull Trash (10 s)* and *Pull Arcanotron Custos
   (10 s)*; each fight runs about 10 seconds before the next row ticks, the bars and numbers grow about
   twice a second throughout, and a damage dealer dies about two thirds of the way into the boss. Run
   `raid`, `wipe` and `zone` too → every *Pull ...* row reads *(10 s)* and plays for about 10 seconds (the
@@ -2427,4 +2430,5 @@ the General Defaults tooltip measured against the press; `docs/settings-rework/2
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
 Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59 and TIP-42, each
-with an empty `Result:`.
+with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+season's, with their passes cleared.

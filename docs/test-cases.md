@@ -695,7 +695,7 @@ Total.
 ### test_sim_drivers.lua (9)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
-- SimDrivers: Zone('rookery') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
+- SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
 - SimDrivers: Pull puts the player in combat, and test mode cannot start
 - SimDrivers: Fight books its ticks, grows the totals and ends with one session event per stat
 - SimDrivers: EndFight sends the stats' session events in catalog order, after REGEN
@@ -733,7 +733,7 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (13)
+### test_sim_e2e.lua (14)
 
 - Sim e2e: SimScenario lists the four #60 scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
@@ -745,6 +745,7 @@ Total.
 - Sim e2e: zone by step
 - Sim e2e: zone by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
+- Sim e2e: every zone and fight names current content, and a boss is fought in its own instance
 - Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)
 - Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10 s) (R4-MM1)
 - Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 ticks (R4-MM1)
@@ -3152,7 +3153,7 @@ Total.
 | test_sim_world.lua | 17 |
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 13 |
+| test_sim_e2e.lua | 14 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
@@ -3246,4 +3247,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2728** |
+| **Total** | **2729** |

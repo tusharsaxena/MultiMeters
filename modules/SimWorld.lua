@@ -44,11 +44,16 @@ local CLOCK_BASE = 1787380000
 World.SIM_ID_BASE = SIM_ID_BASE
 
 -- { inInstance, instanceType, name }
+--
+-- CURRENT CONTENT (preview-mode, *Kept current at every release*, Currency). The names are the
+-- season the TOC's ## Interface names, checked against wago.tools' Retail DB2 at 12.0.5.67823:
+-- JournalInstance 1300, 1299 and 1307 (Current Season) and UiMap 2413 (docs/test-sim/2026-12-09/
+-- 04_PLAN.md, TS-3). Re-check them when ## Interface moves to a new season.
 local ZONES = {
-    rookery   = { true,  "party", "The Rookery" },
-    priory    = { true,  "party", "Priory of the Sacred Flame" },
-    undermine = { true,  "raid",  "Liberation of Undermine" },
-    dorn      = { false, "none",  "Isle of Dorn" },
+    magisters  = { true,  "party", "Magisters' Terrace" },
+    windrunner = { true,  "party", "Windrunner Spire" },
+    voidspire  = { true,  "raid",  "The Voidspire" },
+    harandar   = { false, "none",  "Harandar" },
 }
 World.ZONES = ZONES
 
@@ -204,7 +209,7 @@ local VALID_ROLE = { TANK = true, HEALER = true, DAMAGER = true }
 function World.New(seed, player)
     player = player or {}
     local w = {
-        rng = newRng(seed), group = { inGroup = false, inRaid = false, size = 0 }, zone = ZONES.dorn,
+        rng = newRng(seed), group = { inGroup = false, inRaid = false, size = 0 }, zone = ZONES.harandar,
         combat = false, segments = {}, current = nil, recaps = {}, nextId = 1, pending = 0, known = {},
     }
     local class = CLASSES[player.classFilename] and player.classFilename or "WARRIOR"

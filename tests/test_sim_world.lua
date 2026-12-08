@@ -281,7 +281,7 @@ test("SimWorld: during a session every meter read answers from the world, never 
     local W = ns.SimHost.World
     local w = W.New(5, PLAYER)
     W.SetGroup(w, 5)
-    W.SetZone(w, "rookery")
+    W.SetZone(w, "magisters")
     W.OpenSegment(w, "Boss")
     W.Tick(w, 4)
     W.Die(w, w.members[2].guid)

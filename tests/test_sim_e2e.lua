@@ -301,7 +301,7 @@ CHECK.dungeon = function(obs, tag)
     assertEqual(trash.current.ddTotal, sum(trash.current.rows, "dd"), tag .. ": columnTotals.DamageDone")
     local boss = obs[4]
     assertEqual(#boss.sessions, 2, tag .. ": segments after the boss")
-    assertEqual(boss.sessions[1].name, "Speaker Shadowcrown", tag .. ": newest first")
+    assertEqual(boss.sessions[1].name, "Arcanotron Custos", tag .. ": newest first")
     assertEqual(boss.sessions[2].name, "Trash")
     local a, b = boss.bySegment[boss.sessions[1].id], boss.bySegment[boss.sessions[2].id]
     assertEqual(boss.overall.ddTotal, a.ddTotal + b.ddTotal, tag .. ": Overall is the two segments' sum")
@@ -357,7 +357,7 @@ end
 CHECK.wipe = function(obs, tag)
     assertGroup(obs[1], 5, tag)
     local wipe = obs[3]
-    assertEqual(wipe.sessions[1].name, "Speaker Shadowcrown (wipe)")
+    assertEqual(wipe.sessions[1].name, "Arcanotron Custos (wipe)")
     assertEqual(#members(wipe.current), 5)
     for _, r in ipairs(members(wipe.current)) do
         assertEqual(r.deaths, 1, tag .. ": a member's Deaths after the wipe")
@@ -379,12 +379,12 @@ end
 CHECK.zone = function(obs, tag)
     assertGroup(obs[1], 5, tag)
     assertEqual(obs[2].context, "dungeon")
-    assertTrue(obs[2].shown, tag .. ": the window is hidden in The Rookery")
+    assertTrue(obs[2].shown, tag .. ": the window is hidden in Magisters' Terrace")
     assertEqual(#obs[3].sessions, 1)
-    assertEqual(obs[4].context, "world", tag .. ": context at the Isle of Dorn")
-    assertFalse(obs[4].shown, tag .. ": the window set to hide in the world still shows at the Isle of Dorn")
-    assertEqual(obs[5].context, "dungeon", tag .. ": context in the Priory")
-    assertTrue(obs[5].shown, tag .. ": the window did not come back in the Priory")
+    assertEqual(obs[4].context, "world", tag .. ": context at Harandar")
+    assertFalse(obs[4].shown, tag .. ": the window set to hide in the world still shows at Harandar")
+    assertEqual(obs[5].context, "dungeon", tag .. ": context in Windrunner Spire")
+    assertTrue(obs[5].shown, tag .. ": the window did not come back in Windrunner Spire")
     local last = obs[6]
     assertEqual(#last.sessions, 2, tag .. ": two segments")
     assertTrue(last.sessions[1].id ~= last.sessions[2].id, tag .. ": the segments share an id")
@@ -477,6 +477,48 @@ test("Sim e2e: the panel's rows are the step labels, and a step waits while the 
     ns.Sim:Stop()
 end)
 
+-- ── currency: the content the scenarios name ─────────────────────────────────────────────────
+--
+-- preview-mode, *Kept current at every release*, Currency: data naming game content matches the
+-- season the TOC's ## Interface names. The names below were checked against wago.tools' Retail DB2
+-- at 12.0.5.67823 (docs/test-sim/2026-12-09/04_PLAN.md, TS-3); a boss is fought in its own instance.
+
+local CURRENT_ZONES = {
+    magisters  = { true,  "party", "Magisters' Terrace" },
+    windrunner = { true,  "party", "Windrunner Spire" },
+    voidspire  = { true,  "raid",  "The Voidspire" },
+    harandar   = { false, "none",  "Harandar" },
+}
+local BOSS_HOME = { ["Arcanotron Custos"] = "magisters", ["Imperator Averzian"] = "voidspire" }
+
+test("Sim e2e: every zone and fight names current content, and a boss is fought in its own instance", function()
+    -- red under: the War Within zones and bosses (The Rookery, Speaker Shadowcrown and the rest).
+    local inst = T.load{ enable = true }
+    local Host = inst.NS.SimHost
+    for key, want in pairs(CURRENT_ZONES) do
+        local z = Host.World.ZONES[key]
+        assertTrue(z ~= nil, "no zone " .. key)
+        assertEqual(z[1], want[1], key .. ": inside")
+        assertEqual(z[2], want[2], key .. ": instance type")
+        assertEqual(z[3], want[3], key .. ": name")
+    end
+    local SC = Host.SCENARIOS
+    local bosses = 0
+    for _, name in ipairs(SC.names) do
+        local zone
+        for _, step in ipairs(SC.defs[name].timeline(SC.defs[name], {})) do
+            if step.kind == "zone" then zone = step.zone end
+            if step.kind == "fight" and step.fight.enemy then
+                local boss = step.fight.enemy.name
+                assertTrue(BOSS_HOME[boss] ~= nil, name .. ": " .. tostring(boss) .. " is not current content")
+                assertEqual(zone, BOSS_HOME[boss], name .. ": " .. boss .. " is fought outside its own instance")
+                bosses = bosses + 1
+            end
+        end
+    end
+    assertTrue(bosses >= 3, "the dungeon, raid and wipe bosses")
+end)
+
 -- ── R4-MM1: every fight step lasts about 10 s of wall time ────────────────────────────────────
 --
 -- Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4 (lead's call 7): every fight step in every
@@ -519,7 +561,7 @@ test("Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10
     local SC = inst.NS.SimHost.SCENARIOS
     local dungeon = SC.defs.dungeon.timeline(SC.defs.dungeon, {})
     assertEqual(dungeon[3].label, "Pull Trash (10 s)")
-    assertEqual(dungeon[4].label, "Pull Speaker Shadowcrown (10 s)")
+    assertEqual(dungeon[4].label, "Pull Arcanotron Custos (10 s)")
     local fights = 0
     for _, name in ipairs(NAMES) do
         for _, step in ipairs(SC.defs[name].timeline(SC.defs[name], {})) do
