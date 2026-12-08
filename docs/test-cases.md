@@ -1262,7 +1262,7 @@ Total.
 - Certain: another player's Deaths tooltip shows no correlated death mid-fight
 - Certain: the pass counts every row whose cells wait for the end of combat
 
-### test_aggregator_preview.lua (11)
+### test_aggregator_preview.lua (13)
 
 - Test mode substitutes the DATA, and the render path stays one path
 - A test row's tooltip finds a breakdown, because it goes to the provider
@@ -1275,6 +1275,8 @@ Total.
 - Preview: test mode's first five are LibKa0s-Sim's shared sample characters, in order
 - Preview: every test-mode name follows the sample convention
 - Preview: the test column draws the same people as the test group
+- Preview: a breakdown spell carries the provider's fields and no others
+- Preview: a test recap names its spells as the client does
 
 ### test_aggregator_sort.lua (20)
 
@@ -3172,7 +3174,7 @@ Total.
 | test_aggregator.lua | 70 |
 | test_aggregator_identity.lua | 32 |
 | test_aggregator_certain.lua | 13 |
-| test_aggregator_preview.lua | 11 |
+| test_aggregator_preview.lua | 13 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
@@ -3247,4 +3249,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2729** |
+| **Total** | **2731** |

@@ -88,8 +88,8 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
 |---|---|---|
 | TS-1 | Done | fd9b452 |
 | TS-2 | Done | 0afdab5 |
-| TS-3 | Done |  |
-| TS-4 | Open | |
+| TS-3 | Done | 17b87c4 |
+| TS-4 | Done |  |
 | TS-5 | Open | |
 | TS-6 | Open | |
 | TS-7 | Open | |

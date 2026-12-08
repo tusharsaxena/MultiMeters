@@ -138,21 +138,28 @@ local ROLE_SHAPE = {
                 Interrupts = 0.70, Dispels = 0.45, Deaths = 1.00 },
 }
 
--- Spell names for the test breakdown, so hovering a test row shows a tooltip
--- rather than "No data yet".
+-- The spells of the test breakdown and the test recap, so hovering a test row
+-- shows a tooltip rather than "No data yet".
 --
 -- The tooltip and the drill-down both go to modules/Provider.lua for a spell
 -- list, and the provider has nothing to say about a `Test-N` guid — correctly,
 -- because there is no such source. So test mode publishes its own, in the shape
 -- the provider would have returned, and Aggregator.TestSourceDetail is what the
 -- two consumers ask FIRST.
+--
+-- A BREAKDOWN SPELL IS ITS ID. The tooltip and the drill-down name and draw it
+-- through Compat.GetSpellInfo, as they do a live one, so the breakdown carries
+-- the id alone (preview-mode, Kept current, Fidelity; test-sim 2026-12-09, TS-4).
+-- The `name` is for the test RECAP, whose events carry the client's own spell
+-- name exactly as a live recap's do; each is the name wago.tools' SpellName
+-- gives at 12.0.5.67823.
 local PREVIEW_SPELLS = {
-    { id = 116858, name = "Chaos Bolt",   icon = 236291 },
-    { id = 348,    name = "Immolation",   icon = 135817 },
-    { id = 17962,  name = "Conflagrate",  icon = 135807 },
-    { id = 29722,  name = "Incinerate",   icon = 135789 },
-    { id = 5740,   name = "Rain of Fire", icon = 136186 },
-    { id = 6353,   name = "Soul Fire",    icon = 135808 },
+    { id = 116858, name = "Chaos Bolt"   },
+    { id = 348,    name = "Immolate"     },
+    { id = 17962,  name = "Conflagrate"  },
+    { id = 29722,  name = "Incinerate"   },
+    { id = 5740,   name = "Rain of Fire" },
+    { id = 6353,   name = "Soul Fire"    },
 }
 
 -- Per-stat magnitude, so the test grid looks like a meter rather than like ten
@@ -346,8 +353,6 @@ function Aggregator.TestSourceDetail(a, b, c)
         total = total + amount
         spells[i] = {
             spellID     = spell.id,
-            name        = spell.name,
-            spellIcon   = spell.icon,
             totalAmount = amount,
             -- THE RATE IS NOT OPTIONAL, and its absence is what a live capture
             -- caught: the preview breakdown drew bars with no numbers on them

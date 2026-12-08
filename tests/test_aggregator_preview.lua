@@ -244,3 +244,36 @@ test("Preview: the test column draws the same people as the test group", functio
         assertEqual(src.name, group[i].name, "source " .. i)
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- Fidelity (test-sim 2026-12-09, TS-4): no field the display stopped reading
+-- ---------------------------------------------------------------------------
+
+test("Preview: a breakdown spell carries the provider's fields and no others", function()
+    -- The tooltip and the drill-down name and draw a spell off its spellID through
+    -- Compat.GetSpellInfo; nothing reads a `name` or a `spellIcon` on a spell, and the live
+    -- provider's breakdown carries neither (preview-mode, Kept current, Fidelity).
+    -- red under: the fixture that wrote `name` and `spellIcon` on every spell.
+    local inst = T.load()
+    local allowed = { spellID = true, totalAmount = true, amountPerSecond = true }
+    for _, stat in ipairs({ "DamageDone", "AvoidableDamageTaken" }) do
+        local detail = inst.NS.Aggregator.TestSourceDetail("Player-9999-TEST0001", stat)
+        for i, spell in ipairs(detail.combatSpells) do
+            for key in pairs(spell) do
+                local ok = allowed[key] or (stat == "AvoidableDamageTaken" and (key == "isAvoidable" or key == "isDeadly"))
+                assertTrue(ok, ("%s spell %d carries %s, which no renderer reads"):format(stat, i, key))
+            end
+        end
+    end
+end)
+
+test("Preview: a test recap names its spells as the client does", function()
+    -- A live recap carries the client's own spell names; spell 348 is Immolate
+    -- (wago.tools SpellName, 12.0.5.67823).
+    -- red under: the `Immolation` literal.
+    local inst = T.load()
+    local recap = inst.NS.Aggregator.TestRecap(111)
+    local names = {}
+    for _, e in ipairs(recap.events) do names[e.spellId] = e.spellName end
+    assertEqual(names[348], "Immolate")
+end)
