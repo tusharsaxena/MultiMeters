@@ -20,8 +20,16 @@ Item RV-MultiMeters of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`
   362 sound files the copy brought back, and kept the 26 files of the 23 declared names. README credits
   unchanged (the shipped sets did not change).
 - **Dead stub mirrors:** none.
-- **Candidates and decisions:** `02_CANDIDATES.md`, `03_DECISIONS.md` and `04_EXECUTION_PLAN.md`, with the
-  adoption commits.
+- **Candidates and decisions:** `02_CANDIDATES.md`, `03_DECISIONS.md` and `04_EXECUTION_PLAN.md`.
+- **Adopted:** `O.SkinNoticeArm` for the skin notice's combat retry (`f11e8f2`, LIB-PCS-25); `TextRow`
+  `gapBelow` at the Columns explanatory line, and the host gap above the Statistic colors note dropped
+  (`35e4e97`, ISS-LK127, smoke PANEL-61 owed); the Sim panel's `onShown` in place of the ShowPanel wrapper
+  and frame hook (`78b038e`, LIB-ABT-13).
+- **Declined:** thirteen surfaces (B4 to B14, C1, C2 in `02_CANDIDATES.md`), each a row in the run register
+  Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/plan-data/declines/MultiMeters.md` for the
+  owner's `DECLINES.md` review; no GitHub issue (owner ruling).
+- **Skipped or unreached:** none.
+- **Gate at the last adoption:** luacheck 0/0 in 201 files; tests 2718 passed, 0 failed, 1 skipped.
 - **Gate at the re-vendor commit:** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 201 files;
   `ka0s-bounded lua tests/run.lua` 2712 passed, 0 failed, 1 skipped (2713 total), the count unchanged, so
   `docs/test-cases.md` and the README badge stay. No addon Lua file over the 1500-line cap (largest
