@@ -1027,11 +1027,13 @@ function Cell:SetValue(entry)
     -- A CELL CAN CARRY A CAPTION INSTEAD OF A FIGURE, and when it does the
     -- caption is the whole cell. A death row's Deaths cell holds the wall-clock
     -- time of the death; a second number beside it would read as two columns,
-    -- and the slot the profile happens to prefer — the shipped default is
-    -- `rate` — would otherwise print a figure where the time belongs.
+    -- and the slot the profile happens to prefer — the shipped left slot is
+    -- `smart`, the right `none` — would otherwise print a figure where the time
+    -- belongs.
     --
-    -- Applied AFTER the slot resolution and the fallback above, so a cell that
-    -- leaves this nil goes through the identical path it always has. `~= nil`
+    -- Applied AFTER the slot resolution above (there is no fallback between
+    -- slots), so a cell that leaves this nil goes through the identical path it
+    -- always has. `~= nil`
     -- and not `or`: `or` is a truth test spelled differently, and it would also
     -- fire on an empty string.
     if displayText ~= nil then
@@ -1242,9 +1244,14 @@ function RowProto:Update(entry, index)
         self.bg:Hide()
     end
     -- Both spellings of "this row is you" are honored: modules/Aggregator.lua
-    -- says `isPlayer`, modules/DrillDown.lua and the API's source rows say
-    -- `isLocalPlayer`. Reading both is one `or` here against a bug report about
-    -- a highlight that works in the grid and not in a breakdown.
+    -- builds rows carrying both `isPlayer` and `isLocalPlayer` (one plain
+    -- boolean, assigned together), and modules/DrillDown.lua's breakdown rows
+    -- carry a plain `isLocalPlayer = false`. Those are the only row shapes that
+    -- reach here. A RAW provider row is not one of them: its `isLocalPlayer` may
+    -- be a secret boolean, which this truth test would raise on, so it goes
+    -- through Secrets.PlainTruth before it reaches RowProto:Update. Reading both
+    -- spellings is one `or` here against a bug report about a highlight that
+    -- works in the grid and not in a breakdown.
     local isSelf = entry.isPlayer or entry.isLocalPlayer
     self.selfHighlight:SetShown((isSelf and selfEdgeOn(self.window, rows)) and true or false)
 
