@@ -1954,7 +1954,7 @@ Total.
 - Tooltip place: unreadable geometry attaches the tooltip above the row, never the cursor
 - Tooltip place: no meter tooltip is ever owned at a client anchor token
 
-### test_drilldown.lua (59)
+### test_drilldown.lua (60)
 
 - DrillDown.IsActive is a PLAIN BOOLEAN, in both directions
 - Enter captures PLAIN identity fields, never a reference to the row
@@ -1980,6 +1980,7 @@ Total.
 - A Deaths click falls through to the breakdown when the recap API is absent
 - A Deaths click with no recap id falls through too
 - A Deaths click prefers the Compat shim the moment one exists
+- DrillDown: under test mode a death row never opens Blizzard's recap
 - A click on something that is not a row does nothing
 - A meter reset leaves every drill-down
 - Deleting a window leaves the drill-down that belonged to it
@@ -3194,7 +3195,7 @@ Total.
 | test_tooltip_builders.lua | 23 |
 | test_tooltip_deaths.lua | 60 |
 | test_tooltip_place.lua | 13 |
-| test_drilldown.lua | 59 |
+| test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_menu_selected.lua | 3 |
@@ -3245,4 +3246,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2727** |
+| **Total** | **2728** |

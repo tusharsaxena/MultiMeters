@@ -25,7 +25,7 @@ secret-value rules the checks refer to.
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-35 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat |
-| TIP-1 to TIP-41 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets |
+| TIP-1 to TIP-42 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets, a test-mode death kept off Blizzard's recap |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
@@ -1411,6 +1411,12 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   placer then writes nothing and the addon places it beside the window without its size, on the side
   with more room (amended by AD-92-MM review fixes). Fail: a tooltip over the rows (above the hovered
   row), at the pointer, at a corner of the cell, or a Lua error. Result:
+- **TIP-42. A test-mode death never opens Blizzard's recap (TS-2, test-sim 2026-12-09).** `/mm test`,
+  click a placeholder member's Deaths cell → the drill-down opens on that member's deaths (or, where the
+  client cannot read recaps, its own breakdown), and chat prints *Blizzard’s death recap cannot open a
+  test-mode death.* Click a death row in the drill-down → the same line, and no Blizzard death recap
+  frame opens. `/mm test` off → a real death's row opens Blizzard's recap as before (TIP checks above).
+  Fail: Blizzard's recap frame opening in test mode, an empty recap frame, or a Lua error. Result:
 
 ## EXPORT
 
@@ -2420,5 +2426,5 @@ Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names 
 the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
-Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, with an
-empty `Result:`.
+Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59 and TIP-42, each
+with an empty `Result:`.

@@ -1184,6 +1184,9 @@ L["%s is unavailable: the LibKa0s library did not load."] =
 -- while a simulation runs; the second is what the degradation stub says when LibKa0s-Sim-1.0 is absent.
 L["Blizzard\226\128\153s death recap cannot open a simulated death."] =
     "Blizzard\226\128\153s death recap cannot open a simulated death."
+-- Test mode's sibling (modules/DrillDown.lua's openDeathRecap): a test death's recap id is invented.
+L["Blizzard\226\128\153s death recap cannot open a test-mode death."] =
+    "Blizzard\226\128\153s death recap cannot open a test-mode death."
 L["The simulator needs LibKa0s-Sim-1.0."] = "The simulator needs LibKa0s-Sim-1.0."
 -- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words.
 L["Not available during a performance capture."] = "Not available during a performance capture."
