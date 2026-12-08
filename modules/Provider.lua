@@ -810,6 +810,11 @@ end
 --- @return table
 function Provider.GetAvailableSessions(_)
     if suspended then return {} end
+    -- TEST MODE HOLDS NO STORED SEGMENT (test-sim 2026-12-09, TS-13). Its grid is
+    -- the same on every session, so the real client's fights would be picks that
+    -- pin a real segment and draw the test grid regardless. An empty list leaves
+    -- the picker Current and Overall, which is all test mode can show.
+    if NS.State and NS.State.testMode then return {} end
     return Compat.GetAvailableCombatSessions()
 end
 

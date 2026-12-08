@@ -419,3 +419,21 @@ test("Preview: a Mockrealm row reaches the grid with its realm and draws without
         "the name cell did not strip the realm")
     NS.State.SetTestMode(false)
 end)
+
+-- ---------------------------------------------------------------------------
+-- The segment picker (test-sim 2026-12-09, TS-13)
+-- ---------------------------------------------------------------------------
+
+test("Preview: test mode's segment list is empty, so the picker offers Current and Overall only", function()
+    -- The provider answered the real client's stored fights under test mode, and every pick drew
+    -- the same test grid while pinning a real segment.
+    -- red under: a GetAvailableSessions with no test-mode branch.
+    local inst = loaded()
+    local NS = inst.NS
+    inst.mocks.setAvailableSessions({ { sessionID = 7, name = "Real fight", durationSeconds = 30 } })
+    assertEqual(#NS.Provider.GetAvailableSessions(), 1, "the premise: the client holds a stored fight")
+    NS.State.SetTestMode(true)
+    assertEqual(#NS.Provider.GetAvailableSessions(), 0, "test mode listed the real client's fights")
+    NS.State.SetTestMode(false)
+    assertEqual(#NS.Provider.GetAvailableSessions(), 1, "the real list returns with test mode off")
+end)
