@@ -341,6 +341,18 @@ function Aggregator.TestColumn(a, b, c)
     return column
 end
 
+-- The largest recap id TestColumn can draw: `100 + index * 10 + n` with n
+-- under 10. The death clock counts back from it.
+local NEWEST_RECAP_ID = 100 + PREVIEW_SIZE * 10 + 9
+
+-- The anchor when test mode was turned on without SetTestMode (a case that sets
+-- the flag directly): read once, then kept, so one id keeps one timestamp.
+local fallbackAnchor
+local function clockAnchor()
+    if fallbackAnchor == nil then fallbackAnchor = (_G.time and _G.time()) or 0 end
+    return fallbackAnchor
+end
+
 --- The death recap behind one preview death, in the client's own shape.
 ---
 --- Test mode substitutes the DATA SOURCE and nothing else — that is the whole
@@ -363,7 +375,14 @@ function Aggregator.TestRecap(a, b)
     local maxHealth = 700000
     -- Wall-clock, spread so two deaths never share a timestamp: the drill-down
     -- labels its rows with these and identical labels would read as a bug.
-    local died = 1787380000 + recapID * 37
+    --
+    -- COUNTED BACK FROM NOW (test-sim 2026-12-09, TS-6). The anchor is the time
+    -- test mode started (core/State.lua's SetTestMode), so Death timestamps on
+    -- *ago* reads each death under an hour ago; the spacing, which is what a
+    -- sign-off compares, stays fixed: the newest id is the most recent death,
+    -- 30 s apart. A fixed epoch read every death a hundred thousand minutes ago.
+    local anchor = (NS.State and NS.State.testModeSince) or clockAnchor()
+    local died = anchor - (NEWEST_RECAP_ID - recapID) * 30
 
     local events, hp = {}, maxHealth
     for i = 1, #PREVIEW_SPELLS do

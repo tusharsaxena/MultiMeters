@@ -38,8 +38,11 @@ local sort = table.sort
 local SIM_ID_BASE = 1000000
 local GUID_FMT = "Player-9998-SIM%04d"
 local PET_GUID_FMT = "Pet-0-9998-SIM%04d"
--- Wall-clock base for recap timestamps: fixed, so a replay of one seed is identical.
-local CLOCK_BASE = 1787380000
+-- Recap timestamps are the WALL CLOCK at the death (World.Die reads time()), so Death timestamps
+-- on *ago* reads a simulated death seconds ago (test-sim 2026-12-09, TS-6). The clock is not drawn
+-- from the seeded generator, so a replay of one seed still gives the same people and numbers.
+-- A fixed epoch read every death a hundred thousand minutes ago.
+local function wallClock() return (_G.time and _G.time()) or 0 end
 
 World.SIM_ID_BASE = SIM_ID_BASE
 
@@ -316,15 +319,16 @@ function World.Tick(w, seconds)
     seg.enemy.total = seg.enemy.total + dealt
 end
 
---- The recap behind one death, in Aggregator.TestRecap's shape: events newest first.
-local function buildRecap(seg)
+--- The recap behind one death, in Aggregator.TestRecap's shape: events newest first, the newest
+--- at `now`.
+local function buildRecap(seg, now)
     local maxHealth, hp, events = 650000, 650000, {}
     for i, spell in ipairs(ENEMY_SPELLS) do
         local amount = floor(maxHealth * (0.34 - (i - 1) * 0.03))
         events[i] = {
             spellId = spell.id, spellName = spell.name, sourceName = seg.enemy.name, amount = amount,
             currentHP = hp, event = "SPELL_DAMAGE",
-            timestamp = CLOCK_BASE + seg.duration - (#ENEMY_SPELLS - i) * 1.5,
+            timestamp = now - (#ENEMY_SPELLS - i) * 1.5,
         }
         hp = hp - amount
         if hp < 0 then events[i].overkill, hp = -hp, 0 end
@@ -341,7 +345,7 @@ function World.Die(w, guid)
     local recapID = nextId(w)
     table.insert(seg.deaths, 1, { guid = guid, time = seg.duration, recapID = recapID })
     seg.dead[guid] = true
-    w.recaps[recapID] = buildRecap(seg)
+    w.recaps[recapID] = buildRecap(seg, wallClock())
     return recapID
 end
 

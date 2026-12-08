@@ -303,3 +303,26 @@ test("Preview: under test mode a damage dealer's Targets section lists the enemi
     for i = 2, #list do assertTrue(list[i - 1].total >= list[i].total, "not ordered biggest first") end
     NS.State.testMode = false
 end)
+
+-- ---------------------------------------------------------------------------
+-- The death clock (test-sim 2026-12-09, TS-6)
+-- ---------------------------------------------------------------------------
+
+test("Preview: a test death reads under an hour ago", function()
+    -- Death timestamps on *ago* counts from time(). Test recaps were stamped at a fixed
+    -- August 2026 epoch, so every test death read a hundred thousand minutes ago and more each day.
+    -- red under: the fixed 1787380000 epoch.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    for _, id in ipairs({ 111, 153, 203 }) do
+        local newest = NS.Aggregator.TestRecap(id).events[1]
+        local label = NS.Format.DeathTime(newest.timestamp, "ago")
+        local n, unit = tostring(label):match("^(%d+)([sm]) ago$")
+        assertTrue(n ~= nil, "recap " .. id .. " reads " .. tostring(label))
+        assertTrue(unit == "s" or tonumber(n) < 60, "recap " .. id .. " reads " .. label)
+    end
+    local a, b = NS.Aggregator.TestRecap(111), NS.Aggregator.TestRecap(111)
+    assertEqual(a.events[1].timestamp, b.events[1].timestamp, "one test-mode session stamps one id once")
+    NS.State.SetTestMode(false)
+end)

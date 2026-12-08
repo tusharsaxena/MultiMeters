@@ -104,6 +104,11 @@ function State.SetTestMode(enabled)
     local v = enabled and true or false
     if State.testMode == v then return end
     State.testMode = v
+    -- The wall clock test mode's death recaps count back from
+    -- (modules/Aggregator_Preview.lua's TestRecap): read once per start, so a
+    -- death reads minutes ago rather than months, and the same id keeps one
+    -- timestamp for the whole session.
+    if v then State.testModeSince = _G.time and _G.time() or nil end
     if NS.State.debug and NS.Debug then
         NS.Debug("Test", "%s", v and "on" or "off")
     end

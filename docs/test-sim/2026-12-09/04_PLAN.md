@@ -64,8 +64,12 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
   after the first fight and before the hop to the open world, one mate leaves (`GROUP_ROSTER_UPDATE`), and
   Overall after the last fight still carries that mate's named row from the first. SIM-8 (signed off)
   then changes text, so its Result is cleared; SIM-7 is untouched.
-- **TS-6 anchors both clocks at build time.** Test mode stamps recaps from `time()` read once per
-  test-mode start; the world from `time()` read once in `World.New`. The seeded numbers do not move.
+- **TS-6: test mode anchors at its start, the world at each death.** Test mode stamps recaps back from
+  `time()` read once per test-mode start (`State.testModeSince`, set by `State.SetTestMode`), 30 s apart
+  per id. The fix list anchored the world at `World.New`, but a simulated fight models minutes of combat
+  in ten wall seconds, so a death stamped from the build time would land minutes in the future and read
+  *0s ago* on a clock showing a time not yet reached. The world reads `time()` in `World.Die` instead.
+  Neither clock is drawn from the seeded generator, so the people and numbers do not move.
 - **TS-8: the local player becomes row 10, the last.** With *Maximum rows* below 10 the pin draws; at the
   default it is the last row as before. STATE-12 (unsigned) names the marked row.
 - **TS-10: every Mockrealm person in the test grid carries `fullName` as the source name,** so the realm
@@ -90,8 +94,8 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
 | TS-2 | Done | 0afdab5 |
 | TS-3 | Done | 17b87c4 |
 | TS-4 | Done | 759fea9 |
-| TS-5 | Done |  |
-| TS-6 | Open | |
+| TS-5 | Done | 37afd21 |
+| TS-6 | Done |  |
 | TS-7 | Open | |
 | TS-8 | Open | |
 | TS-9 | Open | |

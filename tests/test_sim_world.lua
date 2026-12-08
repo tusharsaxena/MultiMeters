@@ -223,6 +223,19 @@ test("SimWorld: Die gives a Deaths row and a recap with events newest first", fu
     assertEqual(amountOf(after), amountOf(before), "a dead member kept dealing damage")
 end)
 
+test("SimWorld: a simulated death reads under an hour ago", function()
+    -- The world stamped recaps at a fixed August 2026 epoch, so Death timestamps on *ago* read
+    -- every simulated death a hundred thousand minutes ago (TS-6).
+    -- red under: the fixed CLOCK_BASE.
+    local W = World()
+    local w = fought(5, 3)
+    local id = W.Die(w, w.members[2].guid)
+    local label = NS.Format.DeathTime(w.recaps[id].events[1].timestamp, "ago")
+    local n, unit = tostring(label):match("^(%d+)([sm]) ago$")
+    assertTrue(n ~= nil, "the death reads " .. tostring(label))
+    assertTrue(unit == "s" or tonumber(n) < 60, "the death reads " .. label)
+end)
+
 test("SimWorld: ResetSegments empties the list", function()
     local W = World()
     local w = fought(5, 2)
