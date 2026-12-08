@@ -148,7 +148,12 @@ nobody in the group, and the one thing it exists to hold is that test mode subst
 at `modules/Provider.lua`, and never the render path: a separate preview result table built by a
 separate function is what shipped once, and the two modes then diverged at every seam nobody thought
 to duplicate — the tooltip found no source, the drill-down opened on nothing, and every fix had to be
-applied twice.
+applied twice. Since the 2026-12-09 test and sim re-look (`docs/test-sim/2026-12-09/`) it also pins
+what the test data must reach: a breakdown spell carrying only what a renderer reads, the Targets
+section, a death clock counted back from now, the self pin under a cap, the Hunter's pet under Merge
+pets, a cross-realm row, and an empty segment list. `tests/test_sim_e2e.lua` plays every scenario,
+the `contexts` walk through the seven visibility contexts among them, stepped and auto-run, and pins
+that each zone and boss is the current season's.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

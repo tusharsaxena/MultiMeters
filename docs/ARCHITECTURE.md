@@ -342,7 +342,7 @@ kept on screen, so a tall tooltip off a row near the screen's bottom can run pas
 Every `.md` under `docs/` appears in exactly one of the four tables below (`documentation-§3`).
 **A store gets one row; its dated bundles get none.** `docs/automated-tests/` and
 `docs/perf-analysis/` register only their live docs; `docs/revendor/` and `docs/superpowers/` are
-frozen through and through and get one row apiece, as does `docs/settings-rework/`. `perf-analysis/README.md` sits in
+frozen through and through and get one row apiece, as do `docs/settings-rework/` and `docs/test-sim/`. `perf-analysis/README.md` sits in
 `### Conditional` rather than beside `automated-tests/README.md` because it is the one member of the
 verification group with a Tier 2 trigger. `docs/issues/` (issue screenshots) is gone: a closed
 issue's image links are pinned to the commit that last carried them (issue #1's to `dcb29ad`).
@@ -400,6 +400,7 @@ re-check re-runs the count rather than re-arguing the verdict. **Eight ship; thr
 | `superpowers/` | Tier 3 planning history, frozen — the approved design specs and build plans behind each feature, under `specs/` and `plans/`, dated and never revised after the fact. The `/mm sim` simulator's is `specs/2026-10-23-simulator-design.md` (MultiMeters#60) |
 | `revendor/` | Frozen — one dated bundle per LibKa0s re-vendor: the payload delta and what was adopted, declined or filed from it |
 | `settings-rework/` | One dated bundle per `/dev-copilot:wow-settings-rework` run: the row inventory, the proposal and its approval, frozen from approval on, and the execution plan whose ledger alone moves while the rework runs. `2026-12-09/` is the first |
+| `test-sim/` | One dated bundle per `/dev-copilot:wow-test-sim-mode-data` run: the inventory of test mode's and the simulator's data, the coverage matrix, the fix list, frozen from approval on, and the execution plan whose ledger alone moves while the fixes land. `2026-12-09/` is the first |
 | `audits/` | Frozen — one dated bundle per `/dev-copilot:wow-standards-audit` run: the state, the deviations and the evidence as they stood on that date |
 | `reviews/` | Frozen — one dated bundle per `/dev-copilot:review` run: the findings, the proposed changes and the plan as they stood on that date |
 

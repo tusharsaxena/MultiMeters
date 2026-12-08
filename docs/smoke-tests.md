@@ -30,7 +30,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-19 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd |
+| SIM-1 to SIM-20 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2116,6 +2116,13 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   window with every context ticked shows throughout. `/mm diagnostics` mid-run on the delve step → its
   `context:` line reads `resolved=delve`. Fail: the window shown in the arena or the delve, hidden
   elsewhere, a step that errors, or a Lua error. Result:
+- **SIM-20. Every sample spell resolves on the live client (TS-14, test-sim 2026-12-09).** The 52
+  spell ids test mode and the simulator draw were each found in wago.tools' `SpellName` at 12.0.5;
+  this reads them in game. `/mm test`, hover every member's Damage and Healing cells and one Avoidable
+  Damage cell, and drill into a Deaths cell → every spell line has a name and an icon. `/mm test` off,
+  `/mm sim start raid`, and after the boss hover every class's Damage and Healing cells, a pet's Damage
+  cell and a Damage Taken cell → the same. Fail: a `#<id>` caption, a question-mark icon or *Unknown
+  spell* anywhere, or a Lua error. Result:
 
 ## SKIN
 
@@ -2476,5 +2483,5 @@ the General Defaults tooltip measured against the press; `docs/settings-rework/2
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
 Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
-TIP-44, SIM-19, GRID-36 to GRID-38 and WIN-61, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+TIP-44, SIM-19, SIM-20, GRID-36 to GRID-38 and WIN-61, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
 season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.
