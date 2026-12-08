@@ -440,3 +440,80 @@ test("Slash: a Diagnostics too old to arm a trace reports off rather than promis
     assertTrue(text:find("feign trace ON", 1, true) == nil,
         "and must not print the armed line: " .. text)
 end)
+
+-- ---------------------------------------------------------------------------
+-- `/mm probe`: the top-level verb (slash-commands-§2, v2.127.0)
+-- ---------------------------------------------------------------------------
+--
+-- The standard reserves `probe` as a TOP-LEVEL verb for the in-game client check, with
+-- `/<slash> debug <word>` allowed to stay as an alias that dispatches to the same act. This
+-- addon's three probes (`recap`, `identity`, `feign`) were reachable only under `debug`; the
+-- owner's ruling on audit MM-A-37 adopts the verb and keeps the debug words as aliases.
+
+test("Slash: `probe` is a top-level verb whose help row names its three words", function()
+    local inst = T.load()
+    local entry = findVerb(inst.NS.COMMANDS, "probe")
+    assertTrue(entry ~= nil, "`probe` must be declared in NS.COMMANDS, not reached only through `debug`")
+    assertEqual(type(entry[3]), "function")
+    for _, word in ipairs({ "recap", "identity", "feign" }) do
+        assertTrue(entry[2]:find(word, 1, true) ~= nil,
+            "the help row must name `" .. word .. "`, got: " .. entry[2])
+    end
+end)
+
+test("Slash: `probe <word>` and `debug <word>` reach the same report, each its own", function()
+    -- red under: a probe row wired to a second copy of the report table, or one that
+    -- cross-wires two words.
+    local inst = T.load()
+    local calls = spyReports(inst)
+
+    say(inst, "probe recap")
+    assertEqual(calls.recap, 1, "`probe recap` runs the death-recap probe")
+    assertEqual(calls.identity + calls.diagnostics, 0, "and nothing else")
+    say(inst, "debug recap")
+    assertEqual(calls.recap, 2, "`debug recap` stays as the alias")
+
+    say(inst, "probe Identity")
+    assertEqual(calls.identity, 1, "`probe identity` runs the identity capture, case-folded")
+    say(inst, "debug identity")
+    assertEqual(calls.identity, 2, "`debug identity` stays as the alias")
+    assertEqual(calls.recap, 2, "and neither crossed into the other")
+end)
+
+test("Slash: `probe feign on|off` arms and disarms, and bare `probe feign` prints", function()
+    local inst = T.load()
+    local D = inst.NS.Diagnostics
+    D.ArmFeignTrace(false)
+    say(inst, "probe feign on")
+    assertTrue(D.IsFeignTraceArmed(), "`probe feign on` arms the recording")
+    say(inst, "probe feign off")
+    assertFalse(D.IsFeignTraceArmed(), "`probe feign off` stops it")
+    local text = joined(sayAndLog(inst, "probe feign"))
+    assertTrue(text:find("feign trace", 1, true) ~= nil, "bare `probe feign` prints the recording: " .. text)
+end)
+
+test("Slash: a bare or unknown `probe` word prints the usage, runs nothing, moves no window", function()
+    -- red under: an unknown probe word falling through to the debug console toggle.
+    local inst = T.load()
+    local calls = spyReports(inst)
+    local D = inst.NS.DebugLog
+    local shownBefore = D:IsShown()
+    for _, command in ipairs({ "probe", "probe wibble" }) do
+        local text = joined(say(inst, command))
+        assertTrue(text:find("/mm probe recap", 1, true) ~= nil,
+            "`/mm " .. command .. "` names the probe words: " .. text)
+    end
+    assertEqual(calls.recap + calls.identity + calls.diagnostics, 0, "no report ran")
+    assertEqual(D:IsShown(), shownBefore, "the console window did not move")
+end)
+
+test("Slash: `probe` answers while the addon is disabled, as its `debug` aliases do", function()
+    local inst = T.load{ enable = true }
+    local calls = spyReports(inst)
+    say(inst, "disable")
+    local refusal = inst.NS.Slash:DisabledLine()
+    for _, line in ipairs(say(inst, "probe recap")) do
+        assertTrue(line:find(refusal, 1, true) == nil, "`/mm probe recap` was refused: " .. line)
+    end
+    assertEqual(calls.recap, 1, "`probe recap` ran while disabled")
+end)

@@ -92,8 +92,9 @@ end
 
 test("Slash profile: the verb follows the thirteen reserved ones, with its localized description",
 function()
-    -- A host verb (not among slash-commands-§2's reserved sub-verbs), so it goes AFTER `version`, next to the
-    -- settings verbs rather than among the window verbs. Its description is a locale key, so the
+    -- A host verb (not among slash-commands-§2's reserved sub-verbs), so it goes AFTER the reserved
+    -- block (`version`, then the reserved `probe`), next to the settings verbs rather than among the
+    -- window verbs. Its description is a locale key, so the
     -- help index and the landing page both read one string a translation can reach.
     --
     -- enUS answers the key itself, so the row read off the shared instance cannot tell `L[...]`
@@ -104,7 +105,8 @@ function()
     local NSi = T.NS
     local names = {}
     for i, entry in ipairs(NSi.COMMANDS) do names[entry[1]] = i end
-    assertEqual(names.profile, names.version + 1, "`profile` should sit right after `version`")
+    assertEqual(names.probe, names.version + 1, "the reserved `probe` should sit right after `version`")
+    assertEqual(names.profile, names.probe + 1, "`profile` should sit right after the reserved block")
     assertEqual(NSi.COMMANDS[names.profile][2], DESCRIPTION)
     assertEqual(rawget(NSi.L, DESCRIPTION), DESCRIPTION, "locales/enUS.lua carries no key for it")
 

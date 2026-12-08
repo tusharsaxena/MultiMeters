@@ -34,10 +34,12 @@ local RESERVED = {
     "get", "set", "list", "reset", "resetall",
 }
 
--- The host verbs that stay live on top of the reserved set: `profile` alone (LibKa0s-Slash minor
--- 17). The host passes lib.LIVE_VERBS plus this, because a profile switch can flip `enabled` and a
--- player who turned the addon off in one profile must be able to reach one where it is on.
-local HOST_LIVE = { "profile" }
+-- The host verbs that stay live on top of the reserved set: `profile` (LibKa0s-Slash minor 17),
+-- because a profile switch can flip `enabled` and a player who turned the addon off in one profile
+-- must be able to reach one where it is on; and `probe` (slash-commands-§2, v2.127.0), a diagnostic
+-- whose `debug` aliases the library's list already keeps live. The host passes lib.LIVE_VERBS plus
+-- these two.
+local HOST_LIVE = { "profile", "probe" }
 
 --- One registration, as a string a diff can be read from. Keyed by TARGET as well
 --- as by name because "the addon registers UNIT_SPELLCAST_SUCCEEDED" and "the

@@ -2453,7 +2453,7 @@ Total.
 - Slash: `sim` is listed, and a bare `/mm sim` prints the simulator's status
 - Slash: `sim` is a feature verb, refused while disabled
 
-### test_slash_diagnostics.lua (20)
+### test_slash_diagnostics.lua (25)
 
 - Slash: `perf` is declared in NS.COMMANDS and routed to NS.Perf.OnCommand
 - Slash: the library did not register `perf` behind the addon's back
@@ -2475,6 +2475,11 @@ Total.
 - Slash: a word the ladder does not know toggles the console, as a bare `debug` does
 - Slash: with core/Diagnostics.lua absent the debug verbs go quiet, not through
 - Slash: a Diagnostics too old to arm a trace reports off rather than promising one
+- Slash: `probe` is a top-level verb whose help row names its three words
+- Slash: `probe <word>` and `debug <word>` reach the same report, each its own
+- Slash: `probe feign on|off` arms and disarms, and bare `probe feign` prints
+- Slash: a bare or unknown `probe` word prints the usage, runs nothing, moves no window
+- Slash: `probe` answers while the addon is disabled, as its `debug` aliases do
 
 ### test_reports.lua (17)
 
@@ -3186,7 +3191,7 @@ Total.
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 5 |
 | test_slash.lua | 52 |
-| test_slash_diagnostics.lua | 20 |
+| test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
@@ -3224,4 +3229,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2706** |
+| **Total** | **2711** |

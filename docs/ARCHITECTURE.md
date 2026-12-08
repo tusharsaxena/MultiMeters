@@ -154,12 +154,12 @@ also the one sanctioned second sender of `ENTERING_WORLD`, `METER_SESSION` and `
 ## Slash commands
 
 `/mm` and `/multimeters` dispatch `NS.COMMANDS` (`settings/Slash.lua`) through LibKa0s-Slash-1.0:
-**22 verbs**, the thirteen reserved ones and the reserved `skin` (LibKa0s v1.82.0), then this addon's eight, plus the `window` sub-tree. The eighth
+**23 verbs**, the thirteen reserved ones, the reserved `skin` (LibKa0s v1.82.0) and the reserved `probe` (`slash-commands-§2`, v2.127.0), then this addon's eight, plus the `window` sub-tree. The eighth
 is `sim`, the simulator (MultiMeters#60), whose whole grammar is LibKa0s-Sim-1.0's `RunVerb`. A bare `/mm`
 opens the settings panel. The verb table, the sub-tree, the `debug` words, the degraded behavior and
 every refusal line: **[slash-dispatch.md](slash-dispatch.md)**.
 
-The report verbs (`window list` and the three `debug` probes) write to the debug console through
+The report verbs (`window list` and the three probes, `/mm probe recap|identity|feign` with their `/mm debug` aliases) write to the debug console through
 LibKa0s-DebugLog-1.0's `D:Report`, ungated, with one chat pointer line; acknowledgments, refusals,
 usage, `list` and the help index stay in chat (`debug-logging-§15`, the owner's ruling of 2026-11-08,
 LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-console-with-one-chat-pointer).
@@ -167,7 +167,7 @@ LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-conso
 ### Disabled — total, and the slash surface is not
 
 `slash-commands-§7`. Disabled means the addon is not running, and the command surface stays: all
-thirteen live reserved verbs and the `profile` verb answer and only the eight feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's seven) refuse, on one line naming `/mm enable`.
+thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the eight feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's seven) refuse, on one line naming `/mm enable`.
 The gate and its live list: [slash-dispatch.md](slash-dispatch.md#disabled--total-and-the-slash-surface-is-not);
 the teardown: [disabled-state.md](disabled-state.md).
 
@@ -566,7 +566,7 @@ re-check re-runs the count rather than re-arguing the verdict. **All seven ship.
 | `midnight-quirks.md` | Present | **Four client-version workarounds of the addon's own** (isolated event registrations, `ADDON_RESTRICTION_STATE_CHANGED` against a namespace a client may lack, the settle pass, the secret-value model); the file is required in every addon from v2.102.0 and also carries the vendored client-quirks catalog. The detail moved here from [Taint notes](#taint-notes) rather than being copied. |
 | `forever-quirks.md` | Not applicable | Clients is `Retail`, by the owner's decision; the Forever catalog is carried only where Clients includes Forever (documentation-§3, forever-quirks-§1) |
 | `debug.md` | Present | **One diagnostics report, three probe verbs, the report verbs on `D:Report`, the `tooltip` session flag and the `NS.Debug` channels** (`debug-logging-§14`, `§15`). Written 2026-09-09, when the row's own re-check trigger fired. |
-| `slash-dispatch.md` | Present | **22 verbs in `NS.COMMANDS` (as measured on 2026-11-06) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
+| `slash-dispatch.md` | Present | **23 verbs in `NS.COMMANDS` (as measured on 2026-12-08) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
 | `message-bus.md` | Present | **15 distinct messages**, against more than ten; one catalog (`core/Constants.lua` `MSG`), one sender each. Moved out of the hub on 2026-09-24. |
 | `profiles.md` | Present | **User-visible profiles**: `settings/Profiles.lua` registers AceDBOptions-3.0's tree as a settings page. |
 

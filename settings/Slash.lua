@@ -70,7 +70,7 @@ Sl.Version = NS.Version
 -- these is assigned below the verb table that references it.
 local cli
 local doLock, doTest, doToggle, doWindow, doResetPositions, doExport, doDebug, doPerf, doResetAll
-local doDiagnostics
+local doDiagnostics, doProbe
 local doEnabled
 
 -- ---------------------------------------------------------------------
@@ -112,6 +112,13 @@ NS.COMMANDS = {
                                                                      function() doDiagnostics() end },
     { "perf",     "Performance capture; try /mm perf help", function(a) doPerf(a) end },
     { "version",  "Print the addon version",   function() cli:CliVersion() end },
+    -- THE PROBE VERB (slash-commands-§2, standard v2.127.0): reserved collection-wide as the
+    -- top-level name of an in-game client check, registered here because this addon ships three
+    -- (owner ruling on audit MM-A-37). `/mm debug recap|identity|feign` stay as aliases into the
+    -- SAME acts (DEBUG_REPORTS and doDebugFeign below). A diagnostic, not a feature verb, so it is
+    -- on `liveVerbs` beside its `debug` aliases, which the library's own list already keeps live.
+    { "probe",    L["Client probes: 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' arm the feign recording, 'feign' print it"],
+                                                                     function(a) doProbe(a) end },
 
     -- THE PROFILE VERB (LibKa0s-Slash minor 17). A host verb, not a reserved one, so it sits
     -- after the thirteen, beside the settings verbs it belongs with. The behavior is the
@@ -158,8 +165,8 @@ NS.COMMANDS = {
 --   * `isEnabled` is asked at DISPATCH TIME, never cached, so the command after
 --     `/mm enable` works.
 --   * the live set is `lib.LIVE_VERBS` -- the standard's THIRTEEN reserved verbs,
---     `diagnostics` added at Slash minor 16 -- WIDENED BY ONE HOST VERB, `profile`,
---     and never narrowed. The host passes `liveVerbs` built FROM the library's own
+--     `diagnostics` added at Slash minor 16 -- WIDENED BY TWO HOST VERBS, `profile`
+--     and `probe`, and never narrowed. The host passes `liveVerbs` built FROM the library's own
 --     list, so a reserved verb the library adds later is live here without an edit;
 --     a hand-copied list would be this addon deciding for itself which half of the
 --     standard to keep, and v2.57.0 reversed exactly such a narrowing after the
@@ -167,13 +174,15 @@ NS.COMMANDS = {
 --     panel he was trying to reach. `profile` is added because a profile switch can
 --     flip `enabled` (core/Database.lua's resyncEnabledHold): a player who turned
 --     the addon off in one profile must still be able to reach one where it is on.
+--     `probe` (slash-commands-§2) is added because it is a diagnostic whose `debug`
+--     aliases are already live, and the verb and its aliases must answer alike.
 --   * the refusal line is `cli:DisabledLine()`, built from `brandName` and the
 --     library's own format string. Eleven addons each wording it slightly
 --     differently is the drift the shared printer exists to end.
 --
 -- WHAT STILL ANSWERS WHILE DISABLED: `help`, `config`, `version`, `enable`,
 -- `disable`, `debug`, `diagnostics`, `perf`, `get`, `set`, `list`, `reset`,
--- `resetall`, the host's `profile`, and the BARE `/mm`, which opens the settings
+-- `resetall`, the host's `profile` and `probe`, and the BARE `/mm`, which opens the settings
 -- panel through the host's `config` verb. A player must be able to read and
 -- repair settings and reach the panel while the addon is off -- which is exactly when they are most likely to
 -- need to -- and `enable` above all, or the pair is one-way.
@@ -330,12 +339,13 @@ cli = SlashLib:New({
     brandName = L["Ka0s Multi Meters"],
 
     -- `liveVerbs`: the library's own thirteen reserved verbs, read from it, plus the
-    -- host's `profile`, and nothing else. See "The disabled gate" above. The stub
-    -- has no LIVE_VERBS and no gate, so there the list is `profile` alone and unread.
+    -- host's `profile` and `probe`, and nothing else. See "The disabled gate" above. The
+    -- stub has no LIVE_VERBS and no gate, so there the list is those two alone and unread.
     liveVerbs = (function()
         local live = {}
         for _, verb in ipairs(SlashLib.LIVE_VERBS or {}) do live[#live + 1] = verb end
         live[#live + 1] = "profile"
+        live[#live + 1] = "probe"
         return live
     end)(),
 
@@ -870,6 +880,27 @@ function doDebug(rest)
         -- `debug` does. The console verb never validated an argument; only
         -- `feign` refuses one, because only `feign` reads one.
         NS.DebugLog:Toggle()
+    end
+end
+
+--- `/mm probe <word>` (slash-commands-§2): the top-level name for the three probes `doDebug`
+--- also answers. It reaches the SAME acts -- the DEBUG_REPORTS entry or doDebugFeign -- so the
+--- verb and its `debug` aliases can never disagree. Unlike `debug`, a bare or unknown word is not
+--- a console toggle: it prints the probe words and does nothing else, because this verb has no
+--- window to toggle and a probe typed wrong should cost the typo alone.
+function doProbe(rest)
+    local word = tostring(rest or ""):lower():match("^%s*(%S*)") or ""
+    local report = DEBUG_REPORTS[word]
+    if report then
+        if NS.Diagnostics then report(NS.Diagnostics) end
+        return
+    end
+    if word == "feign" then
+        doDebugFeign(rest)
+        return
+    end
+    if NS.Print then
+        NS.Print(L["probes: `/mm probe recap`, `/mm probe identity`, `/mm probe feign on|off`, `/mm probe feign`."])
     end
 end
 

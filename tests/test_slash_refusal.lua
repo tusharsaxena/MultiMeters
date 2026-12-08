@@ -166,7 +166,7 @@ local LIVE_WHILE_DISABLED = {
     enable = true, disable = true,
     debug = true, diagnostics = true, perf = true,
     get = true, set = true, list = true, reset = true, resetall = true,
-    profile = true,
+    profile = true, probe = true,
 }
 
 --- The rendered refusal, READ OUT OF THE LOCALE TABLE rather than retyped, so a reworded line

@@ -1142,6 +1142,12 @@ L["tooltip logging ON \226\128\148 mouse over a row and read the console."] =
     "tooltip logging ON \226\128\148 mouse over a row and read the console."
 L["tooltip logging off."] = "tooltip logging off."
 
+-- The `probe` verb (settings/Slash.lua): its COMMANDS description and its usage line.
+L["Client probes: 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' arm the feign recording, 'feign' print it"] =
+    "Client probes: 'recap' the death-recap probe, 'identity' the mid-pull correlation capture, 'feign on|off' arm the feign recording, 'feign' print it"
+L["probes: `/mm probe recap`, `/mm probe identity`, `/mm probe feign on|off`, `/mm probe feign`."] =
+    "probes: `/mm probe recap`, `/mm probe identity`, `/mm probe feign on|off`, `/mm probe feign`."
+
 -- The degradation stub's own lines (settings/Slash.lua, LibKa0s-Slash-1.0 absent). The first
 -- `%s` is the verb (`/mm list`), the second core/CoreSetup.lua's shared cause clause.
 L["%s is unavailable. %s."] = "%s is unavailable. %s."

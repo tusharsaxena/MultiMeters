@@ -100,9 +100,10 @@ and is untouched.
 
 **The gate is the library's, not this file's.** `settings/Slash.lua` passes `isEnabled` and
 `brandName` on the descriptor, and a `liveVerbs` **built from the library's own `LIVE_VERBS`** (the
-standard's thirteen reserved verbs) **plus `profile`** and nothing else. Reading the reserved set from
-the library rather than copying it means it can never be narrowed here. `profile` is on it because a
-profile switch can flip `enabled`, so it is one of the ways back to an enabled addon. The hand-rolled
+standard's thirteen reserved verbs) **plus `profile` and `probe`** and nothing else. Reading the
+reserved set from the library rather than copying it means it can never be narrowed here. `profile` is
+on it because a profile switch can flip `enabled`, so it is one of the ways back to an enabled addon;
+`probe` because it is a diagnostic whose `debug` aliases are already live (`slash-commands-§2`). The hand-rolled
 `ALWAYS_LIVE` wrap this addon carried, and its own spelling of the refusal line, are both gone — the
 line is `cli:DisabledLine()`, built from the format string every addon in the collection shares.
 `isEnabled` is asked at dispatch time and never cached, so the command after `/mm enable` works.

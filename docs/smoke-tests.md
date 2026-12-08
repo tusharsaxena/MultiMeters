@@ -28,7 +28,7 @@ secret-value rules the checks refer to.
 | TIP-1 to TIP-41 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets |
 | EXPORT-1 to EXPORT-58 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export` |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-46 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
+| DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-18 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the four scenarios, the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
@@ -1865,6 +1865,15 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `/mm debug feign on`, `/mm debug tooltip`, `/mm window new Raid`, `/mm version` and `/mm list` → each
   still answers in chat only. Fail: a usage or refusal written to the console, a pointer line, or a Lua
   error. Result:
+- **DIAG-47. `/mm probe` is the probes' top-level verb (slash-commands-§2; audit MM-A-37).** `/mm help` →
+  the index lists `probe` right after `version`, its row naming `recap`, `identity` and `feign`.
+  `/mm probe recap` and `/mm probe identity` → each writes the same report DIAG-45's `/mm debug` form
+  writes, with one chat pointer. `/mm probe feign on` → `feign trace ON …`; `/mm probe feign` → the
+  recording in the console; `/mm probe feign off` → `feign trace off.`. A bare `/mm probe`, then
+  `/mm probe wibble` → one chat line naming the probe words each, the console does not move. `/mm disable`,
+  then `/mm probe recap` → the report, no refusal line; `/mm enable`. Fail: `probe` missing from the
+  help, a report differing from its `/mm debug` alias, an unknown word toggling the console, a refusal
+  while disabled, or a Lua error. Result:
 
 ## DEGRADED
 
