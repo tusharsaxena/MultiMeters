@@ -2251,7 +2251,7 @@ Total.
 - Rename to an empty name answers a sentence, not the row's label
 - A test-mode start refused in combat names its guard in the log
 
-### test_schema.lua (40)
+### test_schema.lua (41)
 
 - Schema: a `hidden` row is writable and listable but draws no control
 - Schema: the sort and the session type are hidden rows the seam validates (issue #50)
@@ -2268,6 +2268,7 @@ Total.
 - Schema: Lock frame is the COMPOSED row, session-only, over every window's own lock
 - Schema: ticking Test mode in combat is refused, says why, and leaves the box unticked
 - Schema: the master controls are ADDON-WIDE, and the per-window three are untouched
+- Schema: every Master controls row wears the composer's own words, one note at most after them
 - Schema: a moved setting is declared ONCE, not twice
 - Schema: every color swatch has its mode beside it, on the same line
 - Schema: NO color row is ever disabled, and every one says why in words
@@ -3178,7 +3179,7 @@ Total.
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 44 |
 | test_windowmanager.lua | 49 |
-| test_schema.lua | 40 |
+| test_schema.lua | 41 |
 | test_schema_paths.lua | 50 |
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
@@ -3223,4 +3224,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2705** |
+| **Total** | **2706** |

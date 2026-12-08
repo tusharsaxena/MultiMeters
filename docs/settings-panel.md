@@ -284,10 +284,19 @@ choosing between them; the lock works differently:
 two controls over one setting is the thing this pass removed. None of the three paths changed,
 because a `group` is not a stored path.
 
+**The words on this tab are the composer's** (`options-ui-§15`, MUST; anti-pattern #106). Every
+row's label and tooltip is the library's canonical text, with this addon's one sentence per row
+appended through the composer's `notes` (`settings/Schema_Compose.lua`): what the master switch
+tears down, that the multipliers multiply into each window's own scale and opacity, that Lock frame
+locks every window, and so on. Nothing writes a `labels` entry or dresses a `desc` onto these rows;
+the dress table under them carries behavior only (onChange, get / set, values, validators).
+`tests/test_schema.lua` composes a bare `MasterControls` of the same shape and pins each row's label
+to the composer's and its tooltip to the composer's words plus at most one sentence (MM-6).
+
 **Reset position keeps its per-window meaning.** It moves the window the Windows page has selected,
-and only that one. The composer's own tooltip is the collection's ("move the frame back to where it
-started") and takes no override, so the sentence that makes it true here is drawn as a line under the
-button pair instead — `settings/General.lua`'s `afterMaster`.
+and only that one, and its tooltip says so: *Move the window selected on the Windows page back to
+where it started.*, through the composer's `resetPositionTooltip`, the one canonical text that has
+to name the addon's own frames.
 
 ## The statistic palette
 
@@ -424,9 +433,8 @@ Two groups make the point, and both are deliberate:
   the keys to `window.header.*` for symmetry would migrate every saved profile in exchange for a
   tidiness nobody can see.
 - **Reset position** sits on **General**'s **Master controls** tab and acts on the **selected
-  window**. It is the one control on that page that is not addon-wide, which is why the line under
-  the button pair names the window rather than saying "the window" — the composer draws the button
-  and owns its tooltip, so the sentence goes beside it instead of inside it.
+  window**. It is the one control on that page that is not addon-wide, which is why its tooltip
+  names the window rather than saying "the frame" — through the composer's `resetPositionTooltip`.
 
 ### What is no longer here
 

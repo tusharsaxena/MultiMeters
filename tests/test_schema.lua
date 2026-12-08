@@ -561,6 +561,63 @@ function()
     end
 end)
 
+test("Schema: every Master controls row wears the composer's own words, one note at most after them",
+function()
+    -- options-ui-§15, "The composed rows' words are the composer's (MUST)": a host
+    -- writes no label or tooltip of a row MasterControls emits -- not by `labels`,
+    -- not by patching the rows -- and says what the canonical words cannot through
+    -- `notes`, one sentence after them, and `resetPositionTooltip` (anti-pattern
+    -- #106). The canonical words are taken from a bare MasterControls of the same
+    -- shape composed here, so the library's wording is never copied into this file.
+    -- red under: a `labels` entry or a dressed `desc` / `tooltip` / `label` on any
+    --            Master controls row, a note longer than one sentence, or Reset
+    --            position left on the collection's frame-agnostic sentence.
+    local inst = T.load()
+    local NS, L = inst.NS, inst.NS.L
+    local C = {}
+    inst.mocks.LibStub("LibKa0s-Options-1.0").__AttachCompose(C, {
+        addonName = "MultiMeters", profilesPage = true, resetProfile = function() end,
+    })
+    local canonRows = C.MasterControls{
+        page = "general", group = L["Master controls"], addonName = "Multi Meters",
+        debugConsolePath = "state.debugConsole", minimapPath = "global.minimap.shown",
+        testModePath = "state.testMode", isSimMode = NS.IsSimMode, toggleSim = NS.ToggleSim,
+        keys = { visibility = "master.visibility", scale = "master.scale",
+                 alpha = "master.alpha", locked = "master.locked" },
+    }
+    local canon = {}
+    for _, row in ipairs(canonRows) do canon[row.path] = row end
+
+    local n = 0
+    for _, row in ipairs(NS.SchemaForPage("general")) do
+        if row.group == L["Master controls"] then
+            local c = canon[row.path]
+            assertTrue(c ~= nil, row.path .. " is not a canonical Master controls row")
+            assertEqual(row.label, c.label, row.path .. ": the label is not the composer's")
+            assertEqual(row.desc, nil, row.path .. ": a host desc overrides the composer's tooltip")
+            local tip = tostring(row.tooltip)
+            assertEqual(tip:sub(1, #c.tooltip), c.tooltip,
+                row.path .. ": the tooltip does not open with the composer's words")
+            local note = tip:sub(#c.tooltip + 1)
+            assertTrue(note == "" or (note:match("^ %S") and not note:find("[%.%?!] ", 2)),
+                row.path .. ": the note is more than one sentence:" .. note)
+            n = n + 1
+        end
+    end
+    assertEqual(n, 9, "the nine canonical rows")
+
+    -- Reset position names the window it moves (resetPositionTooltip).
+    local pairs_ = {}
+    local saved = NS.Helpers.InlineButtonPair
+    NS.Helpers.InlineButtonPair = function(_, left, right) pairs_[#pairs_ + 1] = { left, right } end
+    NS.MasterControlsAfterGroup({})
+    NS.Helpers.InlineButtonPair = saved
+    local reset = pairs_[#pairs_] and pairs_[#pairs_][1]
+    assertTrue(reset ~= nil, "no closing button pair was drawn")
+    assertTrue(tostring(reset.tooltip):find("Windows page", 1, true) ~= nil,
+        "Reset position does not say which window it moves: " .. tostring(reset.tooltip))
+end)
+
 test("Schema: a moved setting is declared ONCE, not twice", function()
     -- The failure this whole pass exists to remove: two controls over one setting.
     -- `enabled` and `state.debugConsole` MOVED into the Master controls tab, and a

@@ -48,7 +48,8 @@ function()
     assertEqual(rows[at - 1].path, "state.testMode", "Sim mode sits straight after Test mode")
     -- Test mode is the second column of Minimap button's line, so Sim mode opens the next one.
     assertEqual(row.startsLine, true)
-    assertTrue(row.desc ~= nil and row.desc:find("/mm sim", 1, true) ~= nil,
+    -- The composer's words, with this addon's one note naming the verb (options-ui-§15).
+    assertTrue(row.tooltip ~= nil and row.tooltip:find("/mm sim", 1, true) ~= nil,
         "the tooltip names the slash verb the box is")
 end)
 

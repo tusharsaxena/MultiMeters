@@ -209,14 +209,11 @@ local function Build(mainCategory)
     -- here: the pair's text, its order and its blast radius are the library's, so
     -- nine addons cannot end up with nine wordings of "reset everything".
     --
-    -- WHAT THIS FILE STILL SAYS is the one thing the composer cannot know. Reset
-    -- position is PER-WINDOW in this addon -- it moves the window the Windows page
-    -- has selected, and only that one -- and it is reached from the General page,
-    -- which draws no banner and so names no window. The composer's own tooltip is
-    -- the collection's ("move the frame back to where it started"), and it takes no
-    -- override, so the sentence that makes it true here goes on screen under the
-    -- pair instead. Raised upstream as a `labels`-style override for the two
-    -- buttons; until it lands this is the honest place for it.
+    -- Reset position is PER-WINDOW in this addon -- it moves the window the Windows
+    -- page has selected, and only that one -- and it is reached from the General
+    -- page, which draws no banner and so names no window. Its tooltip says so
+    -- through the composer's `resetPositionTooltip` (settings/Schema_Compose.lua),
+    -- the one canonical text a host may replace (options-ui-§15).
     local function afterMaster(c)
         local tail = NS.MasterControlsAfterGroup
         if tail then tail(c) end

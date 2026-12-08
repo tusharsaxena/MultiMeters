@@ -863,26 +863,37 @@ L["Turn Use the skin's font on or off for the cell text, both header strips and 
     "Turn Use the skin's font on or off for the cell text, both header strips and the tooltip at once. Each of them is still its own setting."
 
 -- The Master controls tab (options-ui-§15). The canonical set is composed by
--- LibKa0s-Options-1.0 and the composer's own strings are English literals; these
--- are what this addon hands it through `labels`, plus the sentences it dresses
--- each row's tooltip with.
+-- LibKa0s-Options-1.0 and its labels and tooltips are the composer's own words
+-- (anti-pattern #106). These are the row names other surfaces quote, plus the one
+-- sentence per row this addon appends through the composer's `notes`, and the
+-- Reset position tooltip it passes as `resetPositionTooltip`.
+L["When off, every event it registered is unregistered and every timer is canceled, not merely ignored."] =
+    "When off, every event it registered is unregistered and every timer is canceled, not merely ignored."
+L["It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."] =
+    "It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."
+L["It multiplies into each window's own Window scale under Windows > Frame > Size and position."] =
+    "It multiplies into each window's own Window scale under Windows > Frame > Size and position."
+L["It multiplies into each window's own Window opacity under Windows > Frame > Size and position."] =
+    "It multiplies into each window's own Window opacity under Windows > Frame > Size and position."
+L["It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."] =
+    "It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."
+L["It does not turn debug logging on."] =
+    "It does not turn debug logging on."
+L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
+    "Shared by every profile, because the button belongs to the installation rather than to one character's layout."
+L["Combat ends it, and /mm test does the same."] =
+    "Combat ends it, and /mm test does the same."
+L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."] =
+    "Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."
+L["Move the window selected on the Windows page back to where it started."] =
+    "Move the window selected on the Windows page back to where it started."
 L["Enable Multi Meters"] = "Enable Multi Meters"
-L["Master switch for the addon. When off, no window is drawn and no data is read."] =
-    "Master switch for the addon. When off, no window is drawn and no data is read."
 L["General visibility"] = "General visibility"
-L["When this addon's windows are shown at all, whatever one window's own settings under Windows > Visibility > Rules say. Never is the master switch's quieter half and is read beside it; the two combat answers are read with the per-window context rules, so Test mode still forces a window on."] =
-    "When this addon's windows are shown at all, whatever one window's own settings under Windows > Visibility > Rules say. Never is the master switch's quieter half and is read beside it; the two combat answers are read with the per-window context rules, so Test mode still forces a window on."
 L["Only in combat"] = "Only in combat"
 L["Only out of combat"] = "Only out of combat"
 L["Master scale"] = "Master scale"
-L["Scale multiplier for every window, multiplied into each window's own Window scale under Windows > Frame > Size and position. A window at 0.80 under a master of 0.50 draws at 0.40."] =
-    "Scale multiplier for every window, multiplied into each window's own Window scale under Windows > Frame > Size and position. A window at 0.80 under a master of 0.50 draws at 0.40."
 L["Master opacity"] = "Master opacity"
-L["Opacity multiplier for every window, multiplied into each window's own Window opacity under Windows > Frame > Size and position."] =
-    "Opacity multiplier for every window, multiplied into each window's own Window opacity under Windows > Frame > Size and position."
 L["Lock frame"] = "Lock frame"
-L["Lock or unlock every window at once, the same as /mm lock on and /mm lock off. Ticked when every window is locked; a window's own Lock window (Windows > Frame > Size and position, or the lock button in its header) still locks it on its own."] =
-    "Lock or unlock every window at once, the same as /mm lock on and /mm lock off. Ticked when every window is locked; a window's own Lock window (Windows > Frame > Size and position, or the lock button in its header) still locks it on its own."
 -- Said once, appended to every non-palette color swatch's tooltip
 -- (settings/Schema.lua's SWATCH_NOTE). options-ui-§17 forbids graying a swatch
 -- out under a non-custom mode, because its ALPHA is still read.
@@ -891,19 +902,11 @@ L["Not read while the color mode beside it is anything but Custom color, except 
 L["Minimap button"] = "Minimap button"
 L["Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."] =
     "Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."
-L["Show this addon's button on the minimap. Left-click it to open these settings; right-click it for a menu that turns the addon on or off, locks the windows, starts test mode, and shows or hides the meter windows. Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
-    "Show this addon's button on the minimap. Left-click it to open these settings; right-click it for a menu that turns the addon on or off, locks the windows, starts test mode, and shows or hides the meter windows. Shared by every profile, because the button belongs to the installation rather than to one character's layout."
 L["Test mode"] = "Test mode"
-L["Fill every window with placeholder data so you can lay out columns without being in combat. Combat ends it. The same as /mm test."] =
-    "Fill every window with placeholder data so you can lay out columns without being in combat. Combat ends it. The same as /mm test."
 L["Sim mode"] = "Sim mode"
-L["Run the simulation, the same as /mm sim: ticking it opens the sim panel, which plays a scripted fight through every window. The box stays ticked while the panel is open or a fight runs, and unticking it stops the fight and closes the panel. Nothing is saved. Combat, a group, an instance or a reload ends a fight."] =
-    "Run the simulation, the same as /mm sim: ticking it opens the sim panel, which plays a scripted fight through every window. The box stays ticked while the panel is open or a fight runs, and unticking it stops the fight and closes the panel. Nothing is saved. Combat, a group, an instance or a reload ends a fight."
 L["Test mode off \226\128\148 combat started"] = "Test mode off \226\128\148 combat started"
 L["Cannot start test mode during combat"] = "Cannot start test mode during combat"
 L["Debug console"] = "Debug console"
-L["Show or hide the on-screen debug console. Session only; it does not turn debug logging on."] =
-    "Show or hide the on-screen debug console. Session only; it does not turn debug logging on."
 L["Reset all settings"] = "Reset all settings"
 L["Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."] =
     "Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."
