@@ -156,11 +156,11 @@ function()
     end
 
     assertEqual(table.concat(lines, "\n"), table.concat({
-        L["Enable Multi Meters"] .. " | " .. L["General visibility"],
-        L["Master scale"] .. " | " .. L["Master opacity"],
-        L["Lock frame"] .. " | " .. L["Debug console"],
-        L["Minimap button"] .. " | " .. L["Test mode"],
-        L["Sim mode"],
+        "Enable Multi Meters | General visibility",
+        "Master scale | Master opacity",
+        "Lock frame | Debug console",
+        "Minimap button | Test mode",
+        "Sim mode",
         L["Reset position"] .. " | " .. L["Reset all settings"],
     }, "\n"))
 end)
