@@ -863,9 +863,10 @@ L["Turn Use the skin's font on or off for the cell text, both header strips and 
 
 -- The Master controls tab (options-ui-§15). The canonical set is composed by
 -- LibKa0s-Options-1.0 and its labels and tooltips are the composer's own words
--- (anti-pattern #106). These are the row names other surfaces quote, plus the one
--- sentence per row this addon appends through the composer's `notes`, and the
--- Reset position tooltip it passes as `resetPositionTooltip`.
+-- (anti-pattern #106), so the row names are not declared here. What is: the one
+-- sentence per row this addon appends through the composer's `notes`, the
+-- Reset position tooltip it passes as `resetPositionTooltip`, and the General
+-- visibility answers it passes as the dropdown's values.
 L["When off, every event it registered is unregistered and every timer is canceled, not merely ignored."] =
     "When off, every event it registered is unregistered and every timer is canceled, not merely ignored."
 L["It is read above each window's own Windows > Visibility > Rules, and Test mode still forces a window on."] =
@@ -886,26 +887,17 @@ L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance o
     "Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."
 L["Move the window selected on the Windows page back to where it started."] =
     "Move the window selected on the Windows page back to where it started."
-L["Enable Multi Meters"] = "Enable Multi Meters"
-L["General visibility"] = "General visibility"
 L["Only in combat"] = "Only in combat"
 L["Only out of combat"] = "Only out of combat"
-L["Master scale"] = "Master scale"
-L["Master opacity"] = "Master opacity"
-L["Lock frame"] = "Lock frame"
 -- Said once, appended to every non-palette color swatch's tooltip
 -- (settings/Schema.lua's SWATCH_NOTE). options-ui-§17 forbids graying a swatch
 -- out under a non-custom mode, because its ALPHA is still read.
 L["Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies."] =
     "Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies."
-L["Minimap button"] = "Minimap button"
 L["Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."] =
     "Color for this statistic wherever it identifies a column: bars set to Per-statistic, the column header, and the tooltip's all-statistics list."
-L["Test mode"] = "Test mode"
-L["Sim mode"] = "Sim mode"
 L["Test mode off \226\128\148 combat started"] = "Test mode off \226\128\148 combat started"
 L["Cannot start test mode during combat"] = "Cannot start test mode during combat"
-L["Debug console"] = "Debug console"
 L["Reset all settings"] = "Reset all settings"
 L["Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."] =
     "Start over: reset the active profile to the addon defaults, which deletes every window but one. The same thing Profiles > Reset Profile does. Your other profiles are left alone."

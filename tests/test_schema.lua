@@ -928,7 +928,12 @@ test("Schema: every tab name and row label is a localized string, not a bare lit
         if row.group and row.group ~= NS.SKIN_TAB and rawget(NS.L, row.group) == nil then
             missing[#missing + 1] = "group: " .. row.group
         end
-        if row.label and rawget(NS.L, words(row.label)) == nil then
+        -- The Master controls rows are exempt from the LABEL check: MasterControls takes no
+        -- `labels`, so every one of those labels is the composer's own word, translated by the
+        -- library and never read through NS.L (options-ui-§15, anti-pattern #106). Declaring
+        -- them in locales/enUS.lua only to satisfy this case would be dead keys (localization-§3).
+        local composerWords = row.composed and row.group == NS.L["Master controls"]
+        if row.label and not composerWords and rawget(NS.L, words(row.label)) == nil then
             missing[#missing + 1] = row.path .. " label: " .. row.label
         end
     end
