@@ -588,20 +588,6 @@ local function attachAbove(at, Tip)
     end)
 end
 
---- Beside the window WITHOUT the tooltip's size: the case the placer refuses
---- when only GameTooltip's own GetWidth / GetHeight are unreadable. Tainted code
---- measuring inside Blizzard's shared tooltip can be answered a secret mid-pull
---- (tests/mock_frame.lua's GameTooltip note), which is exactly when a meter
---- tooltip is used, and attaching above the row there would cover the rows.
----
---- The window's rect, the row's top and the screen are still this addon's to
---- read, so the tooltip hangs from TOPLEFT at the group's right edge + the gap,
---- or from TOPRIGHT at its left edge - the gap. With no width to test for a fit,
---- the side is the one with more room, which is the screen-half method the client
---- bags use; on a tie the player's side wins. The top is kept on screen; the
---- bottom cannot be checked without a height. No SetAnchorType for comparison
---- tooltips, unlike the placer: a meter tooltip never shows an item comparison.
----
 --- UIParent's size in screen units, or nil when it cannot be read plainly.
 --- @return table|nil, number|nil, number|nil  UIParent, width, height
 local function screenRect()
@@ -622,6 +608,20 @@ local function pickSide(prefer, roomLeft, roomRight)
     return (roomRight >= roomLeft) and "right" or "left"
 end
 
+--- Beside the window WITHOUT the tooltip's size: the case the placer refuses
+--- when only GameTooltip's own GetWidth / GetHeight are unreadable. Tainted code
+--- measuring inside Blizzard's shared tooltip can be answered a secret mid-pull
+--- (tests/mock_frame.lua's GameTooltip note), which is exactly when a meter
+--- tooltip is used, and attaching above the row there would cover the rows.
+---
+--- The window's rect, the row's top and the screen are still this addon's to
+--- read, so the tooltip hangs from TOPLEFT at the group's right edge + the gap,
+--- or from TOPRIGHT at its left edge - the gap. With no width to test for a fit,
+--- the side is the one with more room, which is the screen-half method the client
+--- bags use; on a tie the player's side wins. The top is kept on screen; the
+--- bottom cannot be checked without a height. No SetAnchorType for comparison
+--- tooltips, unlike the placer: a meter tooltip never shows an item comparison.
+---
 --- @return boolean  whether a point was written
 local function besideBlind(at, Tip, rect)
     local group = at.group
