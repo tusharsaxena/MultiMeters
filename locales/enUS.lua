@@ -1182,6 +1182,8 @@ L["%s is unavailable: the LibKa0s library did not load."] =
 L["Blizzard\226\128\153s death recap cannot open a simulated death."] =
     "Blizzard\226\128\153s death recap cannot open a simulated death."
 L["The simulator needs LibKa0s-Sim-1.0."] = "The simulator needs LibKa0s-Sim-1.0."
+-- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words.
+L["Not available during a performance capture."] = "Not available during a performance capture."
 L["v%s"] = "v%s"
 L["v%s slash commands"] = "v%s slash commands"
 L["unknown command '%s'"] = "unknown command '%s'"

@@ -265,6 +265,10 @@ if not SlashLib then
             return SlashLib.DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash),
                 d.slash .. " enable")
         end
+        -- The perf-hold refusal line (LibKa0s v1.129.0, Slash minor 24), published instance
+        -- surface. This addon passes no `isPerfHeld`, so nothing reaches it; it answers the
+        -- library's words so a caller still gets a string.
+        stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
         local function version() return tostring(d.version and d.version() or "?") end
         stub.CliVersion = function() out(L["v%s"]:format(version())) end
         stub.LandingRows = function()
