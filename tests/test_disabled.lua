@@ -349,6 +349,41 @@ test("Disabled 4b3: a stood-down ask arms nothing and records a notice another a
     lib.__noticeClaimed = nil
 end)
 
+test("Disabled 4b4: a retry that fires while stood down, never canceled, writes nothing", function()
+    -- The library handle's own guard (O.SkinNoticeArm, LIB-PCS-25), apart from the stand-down's
+    -- cancel: the retry is armed in combat, the addon then reads stood down without
+    -- NS.CancelSkinNoticeRetry running, and the retry fires anyway.
+    -- red under: the hand-rolled NOTICE_RETRY timer, whose retry re-entered NS.MaybeShowSkinNotice
+    --            and, stood down, still recorded the claimed notice through O.SkinNotice.
+    local inst, NS = scene()
+    local lib = inst.mocks.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    lib.__noticeClaimed = nil
+    inst.mocks.__restricted = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    inst.mocks.__restricted = false
+
+    local function visible()
+        local n = 0
+        for _, f in ipairs(inst.mocks.__frames) do
+            if f.IsVisible and f:IsVisible() then n = n + 1 end
+        end
+        return n
+    end
+    local realStoodDown = NS.IsStoodDown
+    NS.IsStoodDown = function() return true end
+    lib.__noticeClaimed = lib.SKIN_NOTICE_VERSION
+    NS.db.global.skinNotice = nil
+    local before = visible()
+    local fired = inst.mocks.__fireTimers()
+    NS.IsStoodDown = realStoodDown
+    assertTrue(fired >= 1, "the fixture needs the retry armed")
+    assertEqual(NS.db.global.skinNotice, nil, "a stood-down retry recorded the notice")
+    assertEqual(visible(), before, "a stood-down retry put something on screen")
+    lib.__noticeClaimed = nil
+end)
+
 test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake", function()
     -- red under: queuing the tail on a handle-less C_Timer.After and canceling it
     --            only by moving a generation: every callback still wakes.
