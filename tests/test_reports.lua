@@ -57,8 +57,8 @@ for _, r in ipairs(REPORTS) do
     end)
 
     test(("Reports: `/mm %s` reveals the console and points at it with exactly one chat line"):format(r.verb), function()
-        -- red under: streaming the body to chat line by line (the pre-§15 route), or printing the
-        -- pointer per line rather than once.
+        -- red under: streaming the body to chat line by line (the route before debug-logging-§15),
+        -- or printing the pointer per line rather than once.
         local inst = T.load{ enable = true }
         local D = inst.NS.DebugLog
         assertFalse(D:IsShown(), "the premise: the console starts hidden")
