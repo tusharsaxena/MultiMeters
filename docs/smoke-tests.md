@@ -30,7 +30,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-18 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the four scenarios, the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd |
+| SIM-1 to SIM-19 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2084,6 +2084,14 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   duplicate. None of the old invented names (*Aldrenna*, *Brakthar*, *Quorra* and the rest) appears. Your
   own row is your character, and your own pet (on a Hunter or Warlock) still reads *Wolf* or *Imp*. Fail: a
   name off the convention, a five-player group with no pet row, or a Lua error. Result:
+- **SIM-19. The contexts scenario walks every visibility context (TS-7, test-sim 2026-12-09).** On one
+  window, Windows → Visibility → untick **Arena** and **Delve**. `/mm sim start contexts` → seven steps,
+  no fight: *Leave to Harandar (open world)*, *Enter Magisters' Terrace*, *Enter The Voidspire*, *Enter
+  Cage of Carnage*, *Enter Slayer's Rise*, *Enter The Shadow Enclave*, *Enter Daggerspine Point*. The
+  window hides on the Cage of Carnage and The Shadow Enclave steps and shows on the other five; a second
+  window with every context ticked shows throughout. `/mm diagnostics` mid-run on the delve step → its
+  `context:` line reads `resolved=delve`. Fail: the window shown in the arena or the delve, hidden
+  elsewhere, a step that errors, or a Lua error. Result:
 
 ## SKIN
 
@@ -2443,6 +2451,6 @@ Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names 
 the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
-Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59 and TIP-42 to
-TIP-44, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
+TIP-44 and SIM-19, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
 season's, with their passes cleared.

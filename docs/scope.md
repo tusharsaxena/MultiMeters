@@ -58,9 +58,10 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Test mode** (the General page's Master controls box, or `/mm test`; combat ends it) and an
   unlock/drag cycle, so a window can be laid out anywhere between pulls.
 - **A simulator** (`/mm sim`, the Master controls **Sim mode** box or the launcher's Sim mode entry, LibKa0s-Sim-1.0, [issue #60](https://github.com/tusharsaxena/MultiMeters/issues/60)):
-  a scripted fight through the real meter engine, solo and outside an instance, in four scenarios
-  (`dungeon`, `raid`, `wipe`, `zone`) with a step panel and a sim strip on every window. The group,
-  the zones and the numbers are invented; nothing is saved or sent. Its design is
+  a scripted fight through the real meter engine, solo and outside an instance, in five scenarios
+  (`dungeon`, `raid`, `wipe`, `zone`, and `contexts`, which walks the seven visibility contexts with
+  no fight) with a step panel and a sim strip on every window. The group, the numbers and the
+  current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is
   [data-flow.md](data-flow.md#10-the-simulator-path).
 - **A launcher** — one LibDataBroker object drawn as a minimap button and in any broker display,

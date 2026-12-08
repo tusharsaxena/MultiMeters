@@ -1,5 +1,5 @@
 local _, NS = ...
--- modules/SimScenario.lua — the simulator's four scenarios, their steps and how each step plays
+-- modules/SimScenario.lua — the simulator's five scenarios, their steps and how each step plays
 -- (MultiMeters#60; Ka0sAddonsCommonTasks docs/2026-10-23-SIM_PREVIEW_MODE_STRIPS/inputs/design-mm-sim.md §2.7).
 --
 -- WHAT IT FILLS. modules/Sim.lua builds NS.Sim with NS.SimHost.SCENARIOS and hands the library
@@ -154,6 +154,12 @@ local DEFS = {
     wipe = { label = L["Wipe and reset (5)"], timeline = function()
         return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), reset(), fight(FIGHTS.wipeRepull) }
     end },
+    -- One zone step per visibility context (modules/Visibility.lua's seven), solo and with no
+    -- fight, so a window's context rules can be watched in turn (test-sim 2026-12-09, TS-7).
+    contexts = { label = L["Every visibility context (solo)"], timeline = function()
+        return { zone("harandar"), zone("magisters"), zone("voidspire"), zone("cage"), zone("slayers"),
+            zone("enclave"), zone("daggerspine") }
+    end },
     zone = { label = L["Zone change between segments (5)"], timeline = function()
         return { form(5), zone("magisters"), fight(FIGHTS.zoneTrash), zone("harandar"), zone("windrunner"),
             fight(FIGHTS.zoneTrash) }
@@ -161,7 +167,7 @@ local DEFS = {
 }
 
 local SC = Host.SCENARIOS
-for _, name in ipairs({ "dungeon", "raid", "wipe", "zone" }) do
+for _, name in ipairs({ "dungeon", "raid", "wipe", "zone", "contexts" }) do
     SC.names[#SC.names + 1] = name
     SC.defs[name] = DEFS[name]
 end

@@ -120,6 +120,18 @@ local SETUP = {
         -- The window hides in the open world (the instance-type rule): Visibility's `world` context.
         inst.NS.SetByPath("window.visibility.world", false, 1)
     end,
+    contexts = function(inst)
+        -- The window hides in arenas and delves, and is allowed solo (SIM-19's setup).
+        inst.NS.SetByPath("window.visibility.arena", false, 1)
+        inst.NS.SetByPath("window.visibility.delve", false, 1)
+    end,
+}
+local UNSETUP = {
+    zone = function(ns) ns.SetByPath("window.visibility.world", true, 1) end,
+    contexts = function(ns)
+        ns.SetByPath("window.visibility.arena", true, 1)
+        ns.SetByPath("window.visibility.delve", true, 1)
+    end,
 }
 
 --- The live baseline both runs share: the real roster remembered, the snapshot taken.
@@ -151,7 +163,7 @@ local function finishRun(inst, name, mode)
     assertEqual(inst.sends, 0, tag .. "the export reached the client's chat send")
     ns.Sim:Stop()
     assertEqual(S.snapshot(ns), inst.before, tag .. "the session changed SavedVariables")
-    if SETUP[name] then ns.SetByPath("window.visibility.world", true, 1) end
+    if UNSETUP[name] then UNSETUP[name](ns) end
     local after = grid(ns, "current")
     assertEqual(#after.rows, 1, tag .. "the live meter is not what Build reads after the stop")
     assertEqual(after.rows[1].dd, LIVE_DAMAGE, tag .. "the live meter's number did not come back")
@@ -390,6 +402,25 @@ CHECK.zone = function(obs, tag)
     assertTrue(last.sessions[1].id ~= last.sessions[2].id, tag .. ": the segments share an id")
 end
 
+-- The contexts scenario (test-sim 2026-12-09, TS-7): one zone step per visibility context, solo
+-- and with no fight, so each window's context rules can be watched in turn.
+-- red under: no `contexts` scenario (the list had four).
+local CONTEXT_ORDER = { "world", "dungeon", "raid", "arena", "battleground", "delve", "scenario" }
+
+CHECK.contexts = function(obs, tag)
+    assertEqual(#obs, #CONTEXT_ORDER, tag .. ": one step per context")
+    for i, want in ipairs(CONTEXT_ORDER) do
+        assertEqual(obs[i].context, want, tag .. ": step " .. i .. "'s context")
+        assertEqual(#obs[i].roster, 1, tag .. ": the player stays solo")
+        assertEqual(#obs[i].sessions, 0, tag .. ": a context step makes no segment")
+    end
+    assertTrue(obs[4].shown == false, tag .. ": the window set to hide in arenas still shows in the arena")
+    assertTrue(obs[6].shown == false, tag .. ": the window set to hide in delves still shows in the delve")
+    for _, i in ipairs({ 1, 2, 3, 5, 7 }) do
+        assertTrue(obs[i].shown, tag .. ": the window is hidden in " .. CONTEXT_ORDER[i])
+    end
+end
+
 --- Per scenario, work done right after a step's observation (both runs).
 MID = {
     dungeon = {
@@ -420,9 +451,9 @@ MID = {
     },
 }
 
-local NAMES = { "dungeon", "raid", "wipe", "zone" }
+local NAMES = { "dungeon", "raid", "wipe", "zone", "contexts" }
 
-test("Sim e2e: SimScenario lists the four #60 scenarios, each with labeled, tipped steps", function()
+test("Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps", function()
     local inst = T.load{ enable = true }
     local SC = inst.NS.SimHost.SCENARIOS
     for i, name in ipairs(NAMES) do
@@ -613,7 +644,7 @@ test("Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 t
         end
         Host.Play = real
         assertEqual(ns.Sim:Status().pos, total, name .. ": the auto-run did not finish")
-        assertTrue(#fights > 0, name .. ": no fight played")
+        assertTrue(#fights > 0 or name == "contexts", name .. ": no fight played")
         for i, f in ipairs(fights) do
             local tag = ("%s fight %d: "):format(name, i)
             assertEqual(f.ticks, 21, tag .. "meter ticks")

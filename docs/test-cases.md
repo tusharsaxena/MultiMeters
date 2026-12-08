@@ -735,9 +735,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (14)
+### test_sim_e2e.lua (16)
 
-- Sim e2e: SimScenario lists the four #60 scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -746,6 +746,8 @@ Total.
 - Sim e2e: wipe by run
 - Sim e2e: zone by step
 - Sim e2e: zone by run
+- Sim e2e: contexts by step
+- Sim e2e: contexts by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
 - Sim e2e: every zone and fight names current content, and a boss is fought in its own instance
 - Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)
@@ -3159,7 +3161,7 @@ Total.
 | test_sim_world.lua | 19 |
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 14 |
+| test_sim_e2e.lua | 16 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
@@ -3253,4 +3255,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2735** |
+| **Total** | **2737** |

@@ -46,7 +46,7 @@ local function wallClock() return (_G.time and _G.time()) or 0 end
 
 World.SIM_ID_BASE = SIM_ID_BASE
 
--- { inInstance, instanceType, name }
+-- { inInstance, instanceType, name, isDelve }
 --
 -- CURRENT CONTENT (preview-mode, *Kept current at every release*, Currency). The names are the
 -- season the TOC's ## Interface names, checked against wago.tools' Retail DB2 at 12.0.5.67823:
@@ -57,6 +57,14 @@ local ZONES = {
     windrunner = { true,  "party", "Windrunner Spire" },
     voidspire  = { true,  "raid",  "The Voidspire" },
     harandar   = { false, "none",  "Harandar" },
+    -- The other four visibility contexts, for the `contexts` scenario (TS-7): Map 2759 (an arena,
+    -- the newest the 12.0.5 Map table holds), 2799 (a Midnight battleground), 2952 (a Midnight
+    -- delve, MapDifficulty 208) and 3074 (a Midnight scenario, MapDifficulty 12). A delve reports
+    -- the "scenario" instance type, as the client's does; its fourth field is what IsInDelve answers.
+    cage        = { true, "arena",    "Cage of Carnage" },
+    slayers     = { true, "pvp",      "Slayer's Rise" },
+    enclave     = { true, "scenario", "The Shadow Enclave", true },
+    daggerspine = { true, "scenario", "Daggerspine Point" },
 }
 World.ZONES = ZONES
 
@@ -634,7 +642,7 @@ local ANSWERS = {
     IsInRaid = function(w) return w.group.inRaid end,
     IsInGroup = function(w) return w.group.inGroup end,
     IsInInstance = function(w) return w.zone[1], w.zone[2] end,
-    IsInDelve = function() return false end,
+    IsInDelve = function(w) return w.zone[4] == true end,
     UnitAffectingCombat = function(w, token)
         return (w.combat and World.Unit(w, token) ~= nil) and true or false
     end,
