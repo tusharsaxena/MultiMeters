@@ -557,14 +557,17 @@ issue's image links are pinned to the commit that last carried them (issue #1's 
 ### Conditional (documentation-§3, Tier 2)
 
 Each trigger was measured against the source, and each row carries the count that decided it, so a
-re-check re-runs the count rather than re-arguing the verdict. **All seven ship.**
+re-check re-runs the count rather than re-arguing the verdict. **Seven ship; four are Not applicable.**
 
 | Doc | Status | Trigger, as measured |
 |---|---|---|
 | `perf-analysis/README.md` | Present | **The performance harness is wired**: `core/PerfSetup.lua` plus `Perf.Note` brackets in eight files (`performance-§12`). `docs/perf-analysis/20260909-014604/` is the standing example. |
 | `compat-layer.md` | Present | **`core/Compat.lua`: 916 lines, 47 shims** (8 bound to `LibKa0s-Compat-1.0`, 8 `C_DamageMeter`, 4 death-recap), against a trigger of three or more addon-specific shims. |
-| `midnight-quirks.md` | Present | **Four client-version workarounds of the addon's own** (isolated event registrations, `ADDON_RESTRICTION_STATE_CHANGED` against a namespace a client may lack, the settle pass, the secret-value model); the file is required in every addon from v2.102.0 and also carries the vendored client-quirks catalog. The detail moved here from [Taint notes](#taint-notes) rather than being copied. |
+| `midnight-quirks.md` | Present | **Four client-version workarounds of the addon's own** (isolated event registrations, `ADDON_RESTRICTION_STATE_CHANGED` against a namespace a client may lack, the settle pass, the secret-value model); the file is required because the roster's **Clients** value includes Retail (documentation-§3, client-quirks-§1, since v2.117.0) and also carries the vendored client-quirks catalog. The detail moved here from [Taint notes](#taint-notes) rather than being copied. |
 | `forever-quirks.md` | Not applicable | Clients is `Retail`, by the owner's decision; the Forever catalog is carried only where Clients includes Forever (documentation-§3, forever-quirks-§1) |
+| `forever-probes.md` | Not applicable | Clients is `Retail`, so there is no WoW Forever port and no unanswered Forever probe (documentation-§3, v2.127.0). |
+| `known-limitations.md` | Not applicable | **[Known limitations](#known-limitations) is 50 lines** (heading to the next section, measured 2026-12-08), under the roughly 60-line spill threshold. |
+| `taint.md` | Not applicable | **[Taint notes](#taint-notes) is 59 lines** (heading to the next section, measured 2026-12-08), at but not past the roughly 60-line spill threshold; the next line added spills it. |
 | `debug.md` | Present | **One diagnostics report, three probe verbs, the report verbs on `D:Report`, the `tooltip` session flag and the `NS.Debug` channels** (`debug-logging-§14`, `§15`). Written 2026-09-09, when the row's own re-check trigger fired. |
 | `slash-dispatch.md` | Present | **23 verbs in `NS.COMMANDS` (as measured on 2026-12-08) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
 | `message-bus.md` | Present | **15 distinct messages**, against more than ten; one catalog (`core/Constants.lua` `MSG`), one sender each. Moved out of the hub on 2026-09-24. |
