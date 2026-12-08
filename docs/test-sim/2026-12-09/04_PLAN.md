@@ -96,8 +96,8 @@ The fix list asked no open questions of its own. Its recommendations, taken as t
 | TS-4 | Done | 759fea9 |
 | TS-5 | Done | 37afd21 |
 | TS-6 | Done | a7e1e19 |
-| TS-7 | Done |  |
-| TS-8 | Open | |
+| TS-7 | Done | 55a30b9 |
+| TS-8 | Done |  |
 | TS-9 | Open | |
 | TS-10 | Open | |
 | TS-13 | Open | |

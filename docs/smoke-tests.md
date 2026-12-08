@@ -24,7 +24,7 @@ secret-value rules the checks refer to.
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
-| GRID-1 to GRID-35 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat |
+| GRID-1 to GRID-36 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin in test mode |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
@@ -830,7 +830,8 @@ right. Open the panel with `/mm config`.
   sample crowd).** `/mm test` → ten placeholder members, the first five the collection's protagonists as
   in STATE-9 (*Samplehunter*, *Sampleblade*, *Mockflame*, *Samplemender*, *Mockshield*), then five of the
   library's shared crowd: *Samplecliff* (Shaman), *Mockcopper* (Rogue), *Samplecoal* (Warlock),
-  *Samplepalm* (Demon Hunter) and *Sampleiron* (Evoker), each in its class color with its spec icon.
+  *Samplepalm* (Demon Hunter) and *Sampleiron* (Evoker, marked as you since TS-8, test-sim 2026-12-09),
+  each in its class color with its spec icon.
   Ten rows, ten classes; `/mm test` off and on, and `/reload` → the same ten in the same order. None of
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* or *Mockfrost* appears. Unlock a window with test
   mode off → its preview rows are the same ten. Fail: a name outside those ten, a row with no spec icon,
@@ -1262,6 +1263,12 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   it; the title and the divider carry none. Pick another entry, reopen → the tick has moved to it. In
   combat the client's menu still opens with plain entries and no tick (amended by SD-SK-MM, 2026-11-20: mid-pull it is the skinned menu, ticked, SKIN-53). Fail: no tick, two ticks, or a
   tick that stays on the old entry. Result: not run
+- **GRID-36. The self pin in test mode (TS-8, test-sim 2026-12-09).** `/mm test` → the placeholder
+  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows**
+  to 5 with **Always show yourself** on → five rows, the top four by rank and *Sampleiron* pinned into
+  the fifth slot. Untick **Always show yourself** → the fifth slot is the fifth-ranked member. Set
+  **Maximum rows** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
+  Result:
 
 ## TIP
 
@@ -2452,5 +2459,5 @@ the General Defaults tooltip measured against the press; `docs/settings-rework/2
 empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
 
 Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
-TIP-44 and SIM-19, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+TIP-44, SIM-19 and GRID-36, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
 season's, with their passes cleared.

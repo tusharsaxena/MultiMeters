@@ -118,6 +118,11 @@ local function previewMembers()
 end
 local PREVIEW_MEMBERS = previewMembers()
 
+-- The local player is the LAST row (test-sim 2026-12-09, TS-8), so any Maximum
+-- rows below the grid's ten shows Always show yourself pinning it into the last
+-- slot. As row 3 it took a cap below 3 to see the pin in test mode at all.
+local LOCAL_INDEX = #PREVIEW_MEMBERS
+
 -- HOW MUCH OF EACH STAT A ROLE ACTUALLY PRODUCES.
 --
 -- The first version gave every row the same smooth falloff in every column, so
@@ -267,7 +272,7 @@ function Aggregator.TestGroup()
             name          = member.name,
             classFilename = member.class,
             role          = member.role,
-            isPlayer      = (index == 3),
+            isPlayer      = (index == LOCAL_INDEX),
         }
     end
     return group
@@ -318,7 +323,7 @@ function Aggregator.TestColumn(a, b, c)
                     name            = member.name,
                     classFilename   = member.class,
                     specIconID      = member.spec,
-                    isLocalPlayer   = (index == 3),
+                    isLocalPlayer   = (index == LOCAL_INDEX),
                     totalAmount     = 0,
                     -- Newest first, so the ids descend exactly as the live
                     -- client's do.
@@ -331,7 +336,7 @@ function Aggregator.TestColumn(a, b, c)
                 name            = member.name,
                 classFilename   = member.class,
                 specIconID      = member.spec,
-                isLocalPlayer   = (index == 3),
+                isLocalPlayer   = (index == LOCAL_INDEX),
                 totalAmount     = total,
                 amountPerSecond = math.floor(total / 300),
             }

@@ -326,3 +326,23 @@ test("Preview: a test death reads under an hour ago", function()
     assertEqual(a.events[1].timestamp, b.events[1].timestamp, "one test-mode session stamps one id once")
     NS.State.SetTestMode(false)
 end)
+
+-- ---------------------------------------------------------------------------
+-- The self pin (test-sim 2026-12-09, TS-8)
+-- ---------------------------------------------------------------------------
+
+test("Preview: with Maximum rows 5 the local player is pinned into the last slot", function()
+    -- The local player was row 3, so only a cap below 3 showed Always show yourself at work in
+    -- test mode. As the last of the ten, any cap below ten shows the pin.
+    -- red under: `isLocalPlayer = (index == 3)`.
+    local inst = loaded()
+    inst.NS.State.SetTestMode(true)
+    local rows = inst.NS.Aggregator.Build(makeWindow{ columns = { "DamageDone" },
+        rows = { maxRows = 5, alwaysShowSelf = true } })
+    assertEqual(#rows, 5, "the cap")
+    assertTrue(rows[5].isLocalPlayer, "the local player is not pinned into the last slot")
+    for i = 1, 4 do assertTrue(not rows[i].isLocalPlayer, "row " .. i .. " is the local player") end
+    local group = inst.NS.Aggregator.TestGroup()
+    assertTrue(group[#group].isPlayer, "the test group's local player is not its last member")
+    inst.NS.State.SetTestMode(false)
+end)
