@@ -930,6 +930,24 @@ local function sendStaggered(lines, chatType, to, send, newTimer, generation)
     end
 end
 
+--- Whether the simulator's test mode is on (NS.State.testMode).
+local function inTestMode()
+    return NS.State and NS.State.testMode
+end
+
+--- Under test mode nothing is sent (events-frames-taint-§11). Every column the
+--- export read is invented, so a channel export prints each line locally in the
+--- simulator's own shape (core/SimSetup.lua's `[sim] <chatType>[ -> target]:`)
+--- with a `[test]` prefix, and the sender is never resolved.
+--- @return boolean  true: the lines were emitted (locally)
+local function printTestMode(lines, chatType, to)
+    local arrow = to and (" -> " .. to) or ""
+    for _, line in ipairs(lines) do
+        NS.Print(("[test] %s%s: %s"):format(chatType, arrow, tostring(line)))
+    end
+    return true
+end
+
 --- Put a set of chat lines where the player asked for them.
 ---
 --- SELF goes through NS.Print, which is the addon's prefixed chat printer and
@@ -955,17 +973,9 @@ function Export.Send(lines, channel, target)
     if type(lines) ~= "table" or #lines == 0 then return false end
 
     local chatType, to = Export.ResolveChannel(channel, target)
-    -- UNDER TEST MODE NOTHING IS SENT (events-frames-taint-§11). Every column the
-    -- export read is invented, so a channel export prints each line locally in the
-    -- simulator's own shape (core/SimSetup.lua's `[sim] <chatType>[ -> target]:`)
-    -- with a `[test]` prefix, and the sender is never resolved. SELF never left the
-    -- client anyway and keeps its own path.
-    if chatType and NS.State and NS.State.testMode then
-        for _, line in ipairs(lines) do
-            NS.Print(("[test] %s%s: %s"):format(chatType, to and (" -> " .. to) or "", tostring(line)))
-        end
-        return true
-    end
+    -- UNDER TEST MODE NOTHING IS SENT (events-frames-taint-§11): see printTestMode.
+    -- SELF never left the client anyway and keeps its own path.
+    if chatType and inTestMode() then return printTestMode(lines, chatType, to) end
     local send = chatType and NS.Compat and NS.Compat.ChatSender and NS.Compat.ChatSender()
     if not send then return printLocally(lines, chatType) end
 

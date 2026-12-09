@@ -526,14 +526,10 @@ local function enemyDetail(w, segs, creatureID)
     return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
 end
 
---- One source's spell breakdown, or nil for a death row or a source the session lacks. An enemy
---- is asked for by creature id, with no GUID.
-function World.SourceDetail(w, which, statEnum, guid, creatureID)
-    local statKey = statKeyOf(statEnum)
-    if statKey == "EnemyDamageTaken" then
-        local segs = creatureID ~= nil and segmentsFor(w, which)
-        return segs and enemyDetail(w, segs, creatureID) or nil
-    end
+--- A member's (or pet's) breakdown for one rated stat: the session's total split by SPELL_SHARE
+--- across the source's spells, the last taking the flooring remainder. Nil for a stat with no
+--- base rate, a GUID the session lacks, or a source with no amount in it.
+local function memberDetail(w, which, statKey, guid)
     local segs = statKey and BASE_RATE[statKey] and guid and w.known[guid] and segmentsFor(w, which)
     if not segs then return nil end
     local sums = sumBy(segs, statKey)
@@ -547,6 +543,17 @@ function World.SourceDetail(w, which, statEnum, guid, creatureID)
             amountPerSecond = duration > 0 and floor(amount / duration) or 0 }
     end
     return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
+--- One source's spell breakdown, or nil for a death row or a source the session lacks. An enemy
+--- is asked for by creature id, with no GUID.
+function World.SourceDetail(w, which, statEnum, guid, creatureID)
+    local statKey = statKeyOf(statEnum)
+    if statKey == "EnemyDamageTaken" then
+        local segs = creatureID ~= nil and segmentsFor(w, which)
+        return segs and enemyDetail(w, segs, creatureID) or nil
+    end
+    return memberDetail(w, which, statKey, guid)
 end
 
 --- The segments the client would list, newest first.

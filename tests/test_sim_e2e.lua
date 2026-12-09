@@ -620,6 +620,22 @@ test("Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10
     assertEqual(fights, 7, "every scenario's fight steps")
 end)
 
+-- One scenario's recorded fights, each held to the 10 s / 21-tick pace: the gate still shut at
+-- 9.5 s, the meter drained inside the beat after 10 s, and the next step played in that beat.
+local function checkFightPacing(name, fights, plays)
+    for i, f in ipairs(fights) do
+        local tag = ("%s fight %d: "):format(name, i)
+        assertEqual(f.ticks, 21, tag .. "meter ticks")
+        assertTrue(f.heldAt95, tag .. "the gate was open 9.5 s into the fight")
+        assertTrue(f.drained and f.drained >= 10 and f.drained < 10.25, tag .. "drained after " .. tostring(f.drained))
+        local nextPlay = plays[f.pos + 1]
+        if nextPlay then
+            local wall = nextPlay.at - f.at
+            assertTrue(wall >= 10 and wall <= 10.25, tag .. "the next step followed after " .. wall .. " s")
+        end
+    end
+end
+
 test("Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 ticks (R4-MM1)", function()
     for _, name in ipairs(NAMES) do
         local inst = fresh()
@@ -660,17 +676,7 @@ test("Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 t
         Host.Play = real
         assertEqual(ns.Sim:Status().pos, total, name .. ": the auto-run did not finish")
         assertTrue(#fights > 0 or name == "contexts", name .. ": no fight played")
-        for i, f in ipairs(fights) do
-            local tag = ("%s fight %d: "):format(name, i)
-            assertEqual(f.ticks, 21, tag .. "meter ticks")
-            assertTrue(f.heldAt95, tag .. "the gate was open 9.5 s into the fight")
-            assertTrue(f.drained and f.drained >= 10 and f.drained < 10.25, tag .. "drained after " .. tostring(f.drained))
-            local nextPlay = plays[f.pos + 1]
-            if nextPlay then
-                local wall = nextPlay.at - f.at
-                assertTrue(wall >= 10 and wall <= 10.25, tag .. "the next step followed after " .. wall .. " s")
-            end
-        end
+        checkFightPacing(name, fights, plays)
         ns.Sim:Stop()
     end
 end)

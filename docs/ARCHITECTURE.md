@@ -511,9 +511,10 @@ that used to stand here went with them. Six crossed again by 2026-12-08 (`beside
 `lineStyle` 17, `barColor` 16, `loadInstance` 16, `WindowProto:ApplyMinimized` 16,
 `HeaderControls:Apply` 16; MM-3) and were peeled the same day along decision-removing seams
 (`screenRect` + `pickSide`, `lineBorder` + `lineTextBase`, a load-time `COLOR_MODES` dispatch,
-`initStore`, `collapsedHeight`, `stripAnchor`), so the sighted complexity suite reads 0 warnings,
-max CCN 15. The watch list in `RESULTS.md` still names the last two until the next recorded run
-regenerates it.
+`initStore`, `collapsedHeight`, `stripAnchor`). Run 20261209-190445 measured three more
+(`Export.Send` 18, `World.SourceDetail` 17, and an R4-MM1 test body in `tests/test_sim_e2e.lua`
+16; MM-AT-1), each peeled at its one new branch (`inTestMode` + `printTestMode`, `memberDetail`,
+`checkFightPacing`), so the sighted complexity suite reads 0 warnings again.
 
 `performance-§10` makes the complexity report a *report* that a commit MUST NOT be gated on, and asks
 that every function `lizard` warns on carry a one-line disposition. The register answered its
