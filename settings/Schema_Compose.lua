@@ -570,14 +570,15 @@ local MASTER_ROWS, MASTER_TAIL = compose("MasterControls", {
     -- Test mode (options-ui-§15, preview-mode, standard v2.47.0): the composer's
     -- own session-only row, directly after the console on a line of its own. The
     -- path is taken VERBATIM, like the console's, and it is the one `/mm set
-    -- state.testMode` has always used. The default is handed in because the
-    -- composer emits none, and a session row with no default is one Reset all
-    -- settings walks straight past, leaving the mode running. The console is handed
-    -- one for the same reason: NS.ApplyDefault restores nothing for a row with no
-    -- default (it answers false, which `/mm reset` prints as NO_DEFAULT), and Reset
-    -- all settings has always closed the console -- it used to by writing nil.
+    -- state.testMode` has always used. Its `default = false` is the composer's own
+    -- (OptionsComposeMaster minor 2, LibKa0s v1.130.0), which is what lets Reset all
+    -- settings end the mode; this spec handed it in until then. The console's is
+    -- still handed in, because the composer emits none for it: NS.ApplyDefault
+    -- restores nothing for a row with no default (it answers false, which `/mm reset`
+    -- prints as NO_DEFAULT), and Reset all settings has always closed the console --
+    -- it used to by writing nil.
     testModePath     = "state.testMode",
-    defaults         = { testMode = false, debugConsole = false },
+    defaults         = { debugConsole = false },
     -- Sim mode (R6-SIM, LibKa0s compose minor 19, options-ui-§15): the composer's own session-only
     -- row, straight after Test mode, at its default path `state.sim`. The hooks are the SAME two
     -- functions the launcher's Sim mode entry carries (core/LauncherSetup.lua, which loads before

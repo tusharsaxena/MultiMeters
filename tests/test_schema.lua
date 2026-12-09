@@ -434,7 +434,8 @@ function()
     -- `startsLine` after a Test mode row that had one, which produced the same two
     -- widgets in the OTHER order.
     -- red under: hand-writing either row again (no `composed` stamp), dropping
-    -- `testModePath`, `minimapPath` or `defaults.testMode` from the spec.
+    -- `testModePath` or `minimapPath` from the spec. The default is the composer's own
+    -- since OptionsComposeMaster minor 2 (LibKa0s v1.130.0); the spec no longer hands one in.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
 
@@ -588,11 +589,16 @@ function()
     }
     local canon = {}
     for _, row in ipairs(canonRows) do canon[row.path] = row end
+    -- The composer declares Test mode's default itself (OptionsComposeMaster minor 2, LibKa0s
+    -- v1.130.0), so this addon's spec hands in only the console's. red under: minor 1's row, or
+    -- the addon's row taking a default other than the composer's.
+    assertEqual(canon["state.testMode"].default, false, "the bare composer's Test mode has no default")
 
     local n = 0
     for _, row in ipairs(NS.SchemaForPage("general")) do
         if row.group == L["Master controls"] then
             local c = canon[row.path]
+            if row.path == "state.testMode" then assertEqual(row.default, c.default) end
             assertTrue(c ~= nil, row.path .. " is not a canonical Master controls row")
             assertEqual(row.label, c.label, row.path .. ": the label is not the composer's")
             assertEqual(row.desc, nil, row.path .. ": a host desc overrides the composer's tooltip")
