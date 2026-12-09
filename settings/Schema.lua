@@ -591,13 +591,14 @@ NS.Schema = {
     -- both statements are checked against each other -- see the note above on
     -- why the two are deliberately not factored into one shared constant.
     --
-    -- DECLARED IN THE ORDER THE STRIP READS, left to right: the segment line,
-    -- then export, reset, the segment picker, settings, lock, minimize and
-    -- close. modules/HeaderControls.lua's CONTROLS table is the same set written
-    -- RIGHT to left -- index 0 sits against the frame's right edge -- so the two
-    -- lists are deliberately mirror images and neither is the other's source.
-    -- What matters is that a player ticking a box here can find the icon it
-    -- governs by counting from the same end.
+    -- DECLARED in this order: the segment line, then export, reset, the segment
+    -- picker, settings, lock, minimize and close. The strip itself reads, left to
+    -- right, export, reset, segment, lock, minimize, settings and close:
+    -- modules/HeaderControls.lua's CONTROLS table is that set written RIGHT to
+    -- left -- index 1 sits against the frame's right edge -- and AD-86-MM moved
+    -- the gear there, beside the close, without moving its row here. So the
+    -- rows match the strip except for settings, and neither list is the other's
+    -- source.
     {
         -- THE TEXT, not the button below it, and they are deliberately two rows.
         -- The picker is a click target in the icon strip; this is the line that
