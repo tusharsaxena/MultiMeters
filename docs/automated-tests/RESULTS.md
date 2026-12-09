@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-220754`](20261209-220754/) | `80a1623` | clean | 1.2.0 | 0/0 | 202 | 2746/1/2747 | pass | 58904 | 6405 | 8.4 | 2.5 | 15 | 0 | **green** |
 | [`20261209-190445`](20261209-190445/) | `defc707` | clean | 1.2.0 | 0/0 | 202 | 2746/1/2747 | pass | 58893 | 6401 | 8.4 | 2.5 | 18 | 3 | **green** |
 | [`20261104-042118`](20261104-042118/) | `8f63e8a` | clean | 1.2.0 | 0/0 | 190 | 2579/1/2580 | pass | 55482 | 6039 | 8.3 | 2.5 | 16 | 2 | **green** |
 | [`20261103-023822`](20261103-023822/) | `786a008` | clean | 1.2.0 | 0/0 | 187 | 2547/1/2548 | pass | 54661 | 5942 | 8.3 | 2.5 | 15 | 0 | **green** |
@@ -63,10 +64,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **2747 cases** — 2746 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-190445/test-cases.md`](20261209-190445/test-cases.md) is the authority on which cases existed at this run;
+[`20261209-220754/test-cases.md`](20261209-220754/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2580 → 2747** since the previous run.
+Unchanged from the previous run at 2747 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -83,36 +84,36 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **18 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-190445/perf.json`](20261209-190445/perf.json).
+[`20261209-220754/perf.json`](20261209-220754/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `refresh20x7` | 300 | 1.19987 | 8.00 | 297216.1 |
-| `refresh20x7Restricted` | 300 | 1.51629 | 8.00 | 360212.1 |
-| `throttleBurst` | 1 | 23.34100 | 8.00 | 316764.0 |
-| `throttleIdle` | 300 | 0.00097 | 0.00 | 0.0 |
-| `drillOpenClose` | 300 | 0.03154 | 1.00 | 12746.2 |
-| `refreshWhileDrilled` | 300 | 0.09959 | 1.00 | 16170.1 |
-| `rosterRebuild` | 300 | 1.06165 | 8.00 | 315142.4 |
-| `rosterBurst` | 300 | 1.25055 | 8.00 | 315140.4 |
-| `rosterCached` | 300 | 0.99133 | 8.00 | 297216.1 |
-| `rosterPartial` | 300 | 1.15988 | 8.00 | 314372.8 |
-| `applyConfig` | 300 | 1.11534 | 0.00 | 26668.0 |
-| `probeOverheadOff` | 300 | 0.95116 | 8.00 | 297216.1 |
-| `probeOverheadOn` | 300 | 0.97364 | 8.00 | 297220.9 |
-| `suspended` | 300 | 0.00024 | 0.00 | 0.0 |
-| `feignTraceAbsent` | 300 | 0.31821 | 2.00 | 65344.1 |
-| `feignTraceOff` | 300 | 0.23911 | 2.00 | 65344.1 |
-| `spellEventOff` | 300 | 0.00042 | 0.00 | 0.0 |
-| `spellEventOn` | 300 | 0.00063 | 0.00 | 0.7 |
+| `refresh20x7` | 300 | 1.08768 | 8.00 | 297216.1 |
+| `refresh20x7Restricted` | 300 | 1.18636 | 8.00 | 360212.1 |
+| `throttleBurst` | 1 | 17.67000 | 8.00 | 316764.0 |
+| `throttleIdle` | 300 | 0.00099 | 0.00 | 0.0 |
+| `drillOpenClose` | 300 | 0.03887 | 1.00 | 12746.2 |
+| `refreshWhileDrilled` | 300 | 0.09315 | 1.00 | 16170.1 |
+| `rosterRebuild` | 300 | 0.92701 | 8.00 | 315142.4 |
+| `rosterBurst` | 300 | 0.80020 | 8.00 | 315140.4 |
+| `rosterCached` | 300 | 0.81667 | 8.00 | 297216.1 |
+| `rosterPartial` | 300 | 0.86923 | 8.00 | 314372.8 |
+| `applyConfig` | 300 | 1.04374 | 0.00 | 26668.0 |
+| `probeOverheadOff` | 300 | 0.76264 | 8.00 | 297216.1 |
+| `probeOverheadOn` | 300 | 0.84057 | 8.00 | 297220.9 |
+| `suspended` | 300 | 0.00013 | 0.00 | 0.0 |
+| `feignTraceAbsent` | 300 | 0.18915 | 2.00 | 65344.1 |
+| `feignTraceOff` | 300 | 0.20308 | 2.00 | 65344.1 |
+| `spellEventOff` | 300 | 0.00021 | 0.00 | 0.0 |
+| `spellEventOn` | 300 | 0.00038 | 0.00 | 0.7 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-190445`](20261209-190445/) — **this run's measurement, not its diff.** Max CCN **18** across 6401
-functions, **3** of them warned on; 28 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-220754`](20261209-220754/) — **this run's measurement, not its diff.** Max CCN **15** across 6405
+functions, **0** of them warned on; 28 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -124,9 +125,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `Export.Send` | 18 | `modules/Export.lua` | **Peel next — newly crossed** (12 at `20261104-042118`; TS-1, fd9b452, added the test-mode `[test]` print branch). Guarding, not tangle: an early-return ladder (no lines, test mode, no sender, hardware-event or no timer) plus `and`/`or` defaulting. The test-mode branch is a self-contained early return and the seam: hoist it into a local `printTestLines(lines, chatType, to)`. Owed before the next tag (automated-tests-§3). |
-| `World.SourceDetail` | 17 | `modules/SimWorld.lua` | **Peel next — newly crossed** (13 at `20261104-042118`; TS-5, 37afd21, added the `EnemyDamageTaken` branch for the Targets section). Guarding, not tangle: a chain of `and` lookups that each return nil. Seam: the per-spell split loop into a local `splitSpells(w, guid, statKey, segs, total)`, or the enemy branch dispatched before the guard. Owed before the next tag. |
-| `(anonymous)` | 16 | `tests/test_sim_e2e.lua` | **Peel next — newly crossed** (15 at `20261104-042118`; TS-7, 55a30b9, added `or name == "contexts"`). The R4-MM1 auto-run timing case at lines 623-676: a per-scenario loop with an inline `Host.Play` wrapper, `drained()` and the assert loop. Test code, but the release gate counts it. Seam: hoist the per-scenario body into a named local `runTimed(name)`. Owed before the next tag. |
+
+None.
 
 ### Files by `layout-§1` band
 
@@ -136,7 +136,7 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 | 1000–1500 (on notice) | `core/Diagnostics.lua` | 1033 | **On notice, newly crossed by growth.** 998 → 1033 with AD-79-MM (5cab14d), when the window list and the three debug probes moved onto `D:Report`. The per-issue probes are already peeled into `Diagnostics_*` files, which is the seam if it grows again. Re-check at 1300. |
 | 1000–1500 (on notice) | `locales/enUS.lua` | 1311 | **On notice, crossed by growth, and it is a flat table rather than code.** 990 lines when first ruled, 1039 when it crossed, 1056 at `20260926-193124`: the 2026-09-23 remediation routed every user-facing slash line through `NS.L` with a plural (MM-22), named unknown windows and empty renames (MM-06), the chat-sender refusal (MM-04) and the enable/disable wording (MM-15). One `L[...]` key per line and no control flow, so its size is the addon's string count, not tangle; `layout-§1` still binds it. The seam, if it needs one, is a second locale file for the diagnostics and debug-console strings, which no player-facing path reads. Re-check at 1300. |
 | 1000–1500 (on notice) | `modules/Aggregator.lua` | 1343 | **On notice, peeled in MM-ATS-03 (the 2026-09-26 automated-tests sweep, ATS-12).** 2122 → 1331 on 2026-09-09 (identity mode and the correlation rectangle left for `Aggregator_Identity.lua` / `_Preview.lua`), grown back to 1432, then 1432 → 1230: the orderings (`reverseRows`, `orderByProvider`, `orderByValue`, `orderByName`, `orderByRoster`) and the row cap (`ApplyRowLimit`, `SelfPinIndex`) moved to `modules/Aggregator_Order.lua` (275 lines), a pure move over the `Aggregator._order` seam, which carries only `UNRANKED` out. None of them reads a pass table, so the pipeline was not cut inside: the ladder that picks an ordering (`applySortMode`) and Build stayed. Re-check at 1400; the source-admission helpers (`owningMember` to `rowForSource`, about 310 lines) are the next seam. |
-| 1000–1500 (on notice) | `modules/Export.lua` | 1010 | **On notice, newly crossed by growth.** 993 → 1010: MM-1's stand-down cancel (2c2f197) and TS-1's test-mode branch (fd9b452). The modal already left for its own file; the send queue (`sendStaggered`, `cancelQueue`, the whisper watch) is the next coherent seam. Re-check at 1300. |
+| 1000–1500 (on notice) | `modules/Export.lua` | 1020 | **On notice, crossed by growth.** 993 → 1010: MM-1's stand-down cancel (2c2f197) and TS-1's test-mode branch (fd9b452); 1010 → 1020 when the RG peel (80a1623) hoisted that branch into `inTestMode` + `printTestMode` to bring `Export.Send` under CCN 15. The modal already left for its own file; the send queue (`sendStaggered`, `cancelQueue`, the whisper watch) is the next coherent seam. Re-check at 1300. |
 | 1000–1500 (on notice) | `modules/HeaderControls.lua` | 1007 | **On notice, newly crossed by growth.** 804 → 1007, mostly AD-86-MM (b42307c, 7de981e: both title bars on `W.HeaderButtons`) and the SR-MM title-bar tooltips (5fc0442). Feature growth, not tangle. Re-check at 1300. |
 | 1000–1500 (on notice) | `modules/Provider.lua` | 1101 | **On notice, crossed by growth rather than by a peel.** 924 lines when first ruled, 1056 when it crossed, 1084 at `20260926-193124` — the roster/spec identity work. With `core/Database.lua` and `locales/enUS.lua` it is one of three band entries that arrived by growth; the rest are post-peel residue settling, and a module getting bigger is the direction that matters. Its suite, one file exactly on the 1500 cap when this was first ruled, is now three: `tests/test_provider.lua` (773), `tests/test_provider_fields.lua` (305) and `tests/test_provider_recap.lua` (456). Re-check at 1200. |
 | 1000–1500 (on notice) | `modules/Row.lua` | 1342 | **On notice, peeled in MM-ATS-02 (the 2026-09-26 automated-tests sweep, ATS-12).** 1446 → 1226: the cell outline (`BORDER_SIDES`/`BORDER_ANCHOR`, `cellBorderColor`, `borderThickness`, the flat and art paths, `Cell:ApplyBorder` and `Cell:ApplyEntryBorderColor`) moved to `modules/Row_Border.lua` (256 lines), a pure move that reaches back only for `Cell`, `RGBA`, `ClassRGB` and `borderEdge` through `NS.RowInternals`. The outline was taken rather than the value cell this cell used to name, because the value cell (`barInterpolation`, `fillBar`, `Cell:SetValue`, `Cell:Clear`, about 157 lines) would have left the parent near 1290, over the item's 1250 target, and it is the secret-handling hot path the header's rules are written around. Still on the refresh path and still where identity, spec-icon and pet-fold changes land. Re-check at 1400; the value cell is the next seam. |
@@ -149,7 +149,7 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 | 1000–1500 (on notice) | `tests/test_database_migrations.lua` | 1088 | **On notice, newly crossed by growth.** 981 → 1000 with the case count unchanged at 48: MM-A1's v21 reset widened existing cases. One coherent subject, the migration walk in `core/Database_Migrations.lua`, so the size is case count rather than tangle. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_disabled.lua` | 1125 | **On notice, newly crossed by growth.** 940 → 1125: MM-1, MM-2's per-event Disabled 6 proof (d31b14d) and the O.SkinNoticeArm adoption cases (f11e8f2, 35941c2). Case count rather than tangle; one subject, the disabled and stood-down addon. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_export.lua` | 1433 | **On notice.** 1892 → 1275 behind the modal peel, and in the band before it as well; 1325 at `20260926-193124`. Re-check at 1450. |
-| 1000–1500 (on notice) | `tests/test_headercontrols.lua` | 1324 | **On notice, and never peeled** — 1159 when first ruled, 1177 at `20260926-193124`. It mirrors `modules/HeaderControls.lua` (756), which is under the cap. Named here so the band reads as measured rather than as a list of things the peels produced. Re-check at 1400. |
+| 1000–1500 (on notice) | `tests/test_headercontrols.lua` | 1324 | **On notice, and never peeled** — 1159 when first ruled, 1177 at `20260926-193124`. It mirrors `modules/HeaderControls.lua` (1007 at `20261209-220754`), which is under the cap. Named here so the band reads as measured rather than as a list of things the peels produced. Re-check at 1400. |
 | 1000–1500 (on notice) | `tests/test_launchersetup.lua` | 1097 | **On notice, newly crossed by growth.** 922 → 1074, 50 → 56 cases: MM-02's Show window binding cases (+127) and MM-KB's section. It pins `core/LauncherSetup.lua` (364) through the real slash verbs, so the size is case count rather than tangle. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_roster.lua` | 1015 | **On notice, newly crossed by growth.** 904 at the 1.1.0 release run, 1014 here: MM-03 added the partial-roster cases (+78 net) and DL-MM-02 the debug-coverage cases (+32). It mirrors `modules/Roster.lua` (764), which is nowhere near the cap, so the size is case count rather than tangle. The seam, if it needs one, is the partial-rebuild block leaving for a `tests/test_roster_partial.lua` sibling. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_row.lua` | 1242 | **On notice, peeled.** 1490 → 1223 in `f382f23`: the mouse hand-off and inside-a-breakdown cases (15) moved to `tests/test_row_mouse.lua` (324 lines), mirroring `modules/Row.lua`'s mouse-handler section; a pure move, case names unchanged. 1223 → 1229 in MM-ATS-02, when the static R3 getter scan widened to `modules/Row_Border.lua` so the outline's peel did not carry it out of the gate (same case, same name). 271 lines of headroom. It no longer has to peel in lockstep with `modules/Row.lua` (1226). Re-check at 1400. |
