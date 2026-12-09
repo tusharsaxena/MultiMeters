@@ -711,7 +711,7 @@ right. Open the panel with `/mm config`.
   *Font* and *Background*. Every setting keeps the value it had before the update. Fail: a heading or
   label still in its old words, a row on another tab, a value reset by the update, or a Lua error.
   Older checks in this file that name a renamed tab or heading (Header → Title text, Bars → Text
-  style, Columns' Columns tab) mean the one this check names. Result:
+  style, Columns' Columns tab) mean the one this check names. Result: pass (owner-marked 2026-12-10)
 - **PANEL-63. A confirmation accepted in combat is refused (LG, LibKa0s v1.130.0 `O.RefuseInCombat`;
   options-ui-§2).** With two windows, open Windows → General → **Delete window** out of combat and leave
   the popup up; pull a training dummy, then press **Yes** → the window stays, one gray *settings are
@@ -719,7 +719,7 @@ right. Open the panel with `/mm config`.
   nothing more. Repeat with General → **Reset all settings**, and with `/mm resetall` typed mid-pull → the
   popup opens, **Yes** changes nothing and the extra window survives. Out of combat both still act. Fail:
   a window deleted or the profile reset mid-pull, a combat sentence in other words beside the gray line,
-  or a Lua error. Result:
+  or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## PROFILE
 
@@ -843,7 +843,7 @@ right. Open the panel with `/mm config`.
   Ten members, ten classes, and with Merge pets off a pet row, *Mockfang* (TS-9); `/mm test` off and on, and `/reload` → the same ten in the same order. None of
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* or *Mockfrost* appears. Unlock a window with test
   mode off → its preview rows are the same ten. Fail: a name outside those ten, a row with no spec icon,
-  the order changing between loads, or a Lua error. Result:
+  the order changing between loads, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## WIN
 
@@ -1111,7 +1111,7 @@ right. Open the panel with `/mm config`.
 - **WIN-61. The segment picker in test mode (TS-13, test-sim 2026-12-09).** After a few real fights,
   `/mm test`, then open a window's segment picker → it offers Current and Overall only, none of the real
   fights. `/mm test` off → the real fights are listed again, and a segment pinned before test mode is
-  still pinned. Fail: a real fight offered in test mode, a pin lost, or a Lua error. Result:
+  still pinned. Fail: a real fight offered in test mode, a pin lost, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## VIS
 
@@ -1280,18 +1280,18 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   to 5 with **Always show yourself** on → five rows, the top four by rank and *Sampleiron* pinned into
   the fifth slot. Untick **Always show yourself** → the fifth slot is the fifth-ranked member. Set
   **Maximum rows** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **GRID-37. Merge pets in test mode (TS-9, test-sim 2026-12-09).** With General → Behavior → **Merge
   pets** off (the default), `/mm test` → beside the ten members a pet row, *Mockfang*, *Samplehunter*'s
   pet, in the pet style; hover its Damage cell → a breakdown. Tick **Merge pets** → the pet row goes and
   *Samplehunter*'s Damage cell grows by about a quarter. Untick it → the pet row returns. Fail: no pet row
-  with Merge pets off, a pet row with it on, or a Lua error. Result:
+  with Merge pets off, a pet row with it on, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **GRID-38. Cross-realm rows in test mode (TS-10, test-sim 2026-12-09).** `/mm test` → every row
   reads one bare name with no `-Realm`, as GRID-8 has it live. Open the Export modal and press **Export
   to CSV** → *Mockflame*, *Mockshield*, *Mockcopper* and *Samplepalm* keep `-Mockrealm` in the `name`
   field (they are from another realm than *Sampleiron*, marked as you), the rest carry none, as
   EXPORT-31 has it live. Fail: a realm on the grid, a cross-realm row's CSV name without its realm, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## TIP
 
@@ -1446,21 +1446,21 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   client cannot read recaps, its own breakdown), and chat prints *Blizzard’s death recap cannot open a
   test-mode death.* Click a death row in the drill-down → the same line, and no Blizzard death recap
   frame opens. `/mm test` off → a real death's row opens Blizzard's recap as before (TIP checks above).
-  Fail: Blizzard's recap frame opening in test mode, an empty recap frame, or a Lua error. Result:
+  Fail: Blizzard's recap frame opening in test mode, an empty recap frame, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **TIP-43. The Targets section in test mode and in a simulation (TS-5, test-sim 2026-12-09).**
   Windows → Tooltip → Contents → tick **Show targets**. `/mm test`, hover a placeholder damage dealer's Damage cell → the
   tooltip carries a Targets section listing *Arcanotron Custos*, *Seranel Sunlash* and *Gemellus*,
   biggest first. `/mm test` off, `/mm sim start dungeon`, and between the trash and the boss hover a
   damage dealer's Damage cell → a Targets section naming the trash; after the boss → the boss joins it on
   Overall. Untick **Show targets** → no section in either. Fail: no Targets section with the option on, a
-  section with it off, or a Lua error. Result:
+  section with it off, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **TIP-44. Death times read minutes ago in test mode and a simulation (TS-6, test-sim 2026-12-09).**
   Windows → Tooltip → Contents → Deaths → set **Death timestamps** to *ago*. `/mm test`, click a
   placeholder member's Deaths cell → every death row reads seconds or minutes ago, never more than an
   hour, the newest at the top. `/mm test` off, `/mm sim start dungeon`, and after the boss drill into the
   dead damage dealer's Deaths → the death reads seconds ago. Set the style back to the clock → today's
   time of day. Fail: a death reading thousands of minutes ago, a clock time in the future, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-10)
 
 ## EXPORT
 
@@ -1633,7 +1633,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   (ask them, or check a second account). Channel **Whisper** with a name → `[test] WHISPER -> <name>: …`
   lines, and the whisper never arrives. `/mm test` off, Print to Chat on Party → the lines reach the group
   again. Fail: a line that reached anyone in test mode, a missing `[test]` prefix, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## COMBAT
 
@@ -2042,7 +2042,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
 - **SIM-5. The dungeon scenario (SM-MM-29).** `/mm sim start dungeon` → the step panel enters
   *Magisters' Terrace*, the bars grow during each fight, the segment dropdown lists Trash then Arcanotron
   Custos, and the boss death shows in the Deaths column with a recap tooltip. (Amended by TS-3, test-sim
-  2026-12-09: the zone and boss are now the current season's, so the 2026-10-23 pass is cleared.) Result:
+  2026-12-09: the zone and boss are now the current season's, so the 2026-10-23 pass is cleared.) Result: pass (owner-marked 2026-12-10)
 - **SIM-6. The raid scenario (SM-MM-30).** `/mm sim start raid` → a 20-row grid, the pet's damage
   follows the Merge pets setting, and no duplicate player row. Result: pass (owner-marked 2026-10-23)
 - **SIM-7. The wipe scenario (SM-MM-31).** `/mm sim start wipe` → everyone dies, Reset meter data
@@ -2053,7 +2053,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   Before the hop, the *A mate leaves the group* step drops one mate: Current after the second Trash has
   four member rows, and Overall still shows the departed mate's named row from the first. (Amended by
   TS-3 and TS-16, test-sim 2026-12-09: the zones are now the current season's and a mate leaves, so the
-  2026-10-23 pass is cleared.) Result:
+  2026-10-23 pass is cleared.) Result: pass (owner-marked 2026-12-10)
 - **SIM-9. An export during a simulation (SM-MM-33).** Mid-simulation, Export to Raid → `[sim]` lines
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
@@ -2077,7 +2077,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   (10 s)*; each fight runs about 10 seconds before the next row ticks, the bars and numbers grow about
   twice a second throughout, and a damage dealer dies about two thirds of the way into the boss. Run
   `raid`, `wipe` and `zone` too → every *Pull ...* row reads *(10 s)* and plays for about 10 seconds (the
-  wipe's everyone-dead lands on its last tick). Result:
+  wipe's everyone-dead lands on its last tick). Result: pass (owner-marked 2026-12-10)
 - **SIM-15. The Sim mode checkbox (R6-SIM; LibKa0s R6-SIM-L, OptionsCompose minor 19).** Settings → General →
   Master controls → **Sim mode** sits on its own line straight under *Minimap button* | *Test mode*. Tick it
   → the same as a bare `/mm sim`: the status line prints, the step panel opens and the box stays ticked
@@ -2123,14 +2123,14 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   window hides on the Cage of Carnage and The Shadow Enclave steps and shows on the other five; a second
   window with every context ticked shows throughout. `/mm diagnostics` mid-run on the delve step → its
   `context:` line reads `resolved=delve`. Fail: the window shown in the arena or the delve, hidden
-  elsewhere, a step that errors, or a Lua error. Result:
+  elsewhere, a step that errors, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **SIM-20. Every sample spell resolves on the live client (TS-14, test-sim 2026-12-09).** The 52
   spell ids test mode and the simulator draw were each found in wago.tools' `SpellName` at 12.0.5;
   this reads them in game. `/mm test`, hover every member's Damage and Healing cells and one Avoidable
   Damage cell, and drill into a Deaths cell → every spell line has a name and an icon. `/mm test` off,
   `/mm sim start raid`, and after the boss hover every class's Damage and Healing cells, a pet's Damage
   cell and a Damage Taken cell → the same. Fail: a `#<id>` caption, a question-mark icon or *Unknown
-  spell* anywhere, or a Lua error. Result:
+  spell* anywhere, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## SKIN
 
