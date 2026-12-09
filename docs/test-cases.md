@@ -84,7 +84,7 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -100,6 +100,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_constants.lua (25)
@@ -3141,7 +3142,7 @@ Total.
 | test_docmap.lua | 1 |
 | test_doc_structure.lua | 6 |
 | test_lintconfig.lua | 4 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_constants.lua | 25 |
 | test_secrets.lua | 42 |
 | test_compat.lua | 45 |
@@ -3259,4 +3260,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2741** |
+| **Total** | **2742** |

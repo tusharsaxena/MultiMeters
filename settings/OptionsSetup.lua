@@ -456,6 +456,11 @@ if not lib then
             Pending = function() return false end,
         }
     end
+    -- The combat refusal for a host's own confirmation (LibKa0s v1.130.0, Options minor 41,
+    -- O.RefuseInCombat; options-ui-§2). No library, no settings panel and no combat lock to refuse
+    -- through, so it answers false and the act runs; `/mm resetall`, the one shared opener this
+    -- path keeps, follows the addon's own slash rule.
+    Helpers.RefuseInCombat = function() return false end
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end
