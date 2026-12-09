@@ -364,9 +364,9 @@ right. Open the panel with `/mm config`.
   Button style (an *Icon* heading with Reveal controls on hover beside Control size; a *Color* heading
   with Control color and Control color mode on one line and Control hover color and Control hover
   color mode on the next; an *Opacity* heading with Control opacity beside Control hover opacity).
-  **Tooltip**: General (Tooltip side, formerly Tooltip anchor, whose choices TIP-23 checks (AD-92-MM), Tooltip scale, Horizontal offset, Vertical offset, Hide
+  **Tooltip**: General (Tooltip side, formerly Tooltip anchor, whose choices TIP-23 checks (AD-92-MM), Tooltip scale, X offset (px), Y offset (px), Hide
   tooltips in combat), Bar, Bar background, Bar border, Text, Contents (Show spell breakdown, Maximum
-  spells, Show targets, Maximum targets, Name the killer, Name the killing blow, Summarize on the name).
+  spells, Show targets, Maximum targets, Name the killer, Name the killing spell, Show all statistics on name hover).
   **Visibility**: Where to show this window (the seven contexts: Dungeons, Raids, Arenas,
   Battlegrounds, Delves, Scenarios, Open world), When to hide this window (Hide when solo, Hide in
   vehicles, Hide when mounted, Hide when skyriding, Hide on flight paths, Hide in player housing, Hide
@@ -1355,8 +1355,8 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
 - **TIP-20. Leaving hides the tooltip.** Hover a cell, then move the mouse off the window → the
   tooltip always hides; one left pinned under the cursor is the failure. Result: pass (owner-marked 2026-10-10)
 - **TIP-21. Death line switches.** Tooltip → Contents; hover a Deaths cell → on a fresh profile each
-  line reads *Death 3 | <who>* (**Name the killer** on, **Name the killing blow** off). Turn the killing
-  blow on → *Death 3 | <who> | <what>*. Turn Name the killer off → the caster half goes with no
+  line reads *Death 3 | <who>* (**Name the killer** on, **Name the killing spell** off). Turn the killing
+  spell on → *Death 3 | <who> | <what>*. Turn Name the killer off → the caster half goes with no
   separator left; turn the spell off → the same. A fall or fire names no caster and melee reads
   **Melee**; neither takes the numbered line with it. Result: pass (owner-marked 2026-10-10)
 - **TIP-22. Hide tooltips in combat.** Tooltip → General → **Hide tooltips in combat**, pull, hover a
@@ -1388,11 +1388,11 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   → a real LSM border at thickness 2, hover → a border around each spell bar; set it back to **None**,
   hover the same cell → no border at all (a lingering border is the pooled line not being cleared).
   (Amended by MM-05, 2026-10-29, the skinning rollout: the companion.) Result: pass (owner-marked 2026-10-30)
-- **TIP-29. Offsets.** Tooltip → General → Horizontal offset 60, Vertical offset -60 → the tooltip
+- **TIP-29. Offsets.** Tooltip → General → X offset (px) 60, Y offset (px) -60 → the tooltip
   moves and still stays on screen near the edges. (Amended by AD-92-MM, 2026-11-18: the offsets nudge
   the beside-the-window placement, so with the window mid-screen the tooltip sits 60 px further right
   and 60 px lower than in TIP-23; set both back to 0 → it returns to 2 px off the window's edge. Amended again by AD-92-MM review
-  fixes: Horizontal offset -60 with the tooltip on the window's right → it stays 2 px off the right
+  fixes: X offset (px) -60 with the tooltip on the window's right → it stays 2 px off the right
   edge, never over the rows; drag the window against the screen's right edge so it opens on the left →
   -60 moves it 60 px further left, +60 leaves it 2 px off the left edge. Fail: any offset putting the
   tooltip over the window.)
@@ -2359,7 +2359,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   Ka0s Default last → in every skin the title, the column labels, the cells and a cell tooltip's
   lines read about as wide as under Ka0s Default: a skin whose face runs narrow draws a little
   larger (Obsidian's text is a size or so bigger) and no label, name or number is clipped or runs
-  into its neighbor; with Bars → Text → Max name length set, a name at the cap still fits its
+  into its neighbor; with Bars → Text → Maximum name length (characters) set, a name at the cap still fits its
   column. Untick Bars → Text → *Use the skin's font* → the cells draw the stored size again; tick
   **Ignore fonts** → every size is the stored one. `/mm get window.text.size` prints the same number
   throughout (the stored size is never rewritten). (Amended by MM-F01, 2026-10-31, the font pickers and skin faces run, LibKa0s v1.83.0: every new face is measured against Prototype too, so run this again; a font override with a Ka0s face also scales to Prototype's width, and a non-Ka0s media face stays unscaled. Report a clipped header control, name or number under any skin.) Result: Owner reported pass, 2026-10-31
