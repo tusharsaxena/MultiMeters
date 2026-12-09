@@ -177,6 +177,9 @@ local ROLE_SHAPE = {
 -- A BREAKDOWN SPELL IS ITS ID. The tooltip and the drill-down name and draw it
 -- through Compat.GetSpellInfo, as they do a live one, so the breakdown carries
 -- the id alone (preview-mode, Kept current, Fidelity; test-sim 2026-12-09, TS-4).
+-- Every id below is one the client really holds, never an invented one
+-- (preview-mode, *MUST NOT hand an invented game-content id to the client*,
+-- standard v2.129.0).
 -- The `name` is for the test RECAP, whose events carry the client's own spell
 -- name exactly as a live recap's do; each is the name wago.tools' SpellName
 -- gives at 12.0.5.67823.

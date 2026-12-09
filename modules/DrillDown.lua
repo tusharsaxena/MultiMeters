@@ -258,7 +258,9 @@ end
 --- (modules/Aggregator_Preview.lua's `100 + index * 10 + n`), and the client
 --- would open its recap frame on a number it never issued. Test mode answers as
 --- the simulator's guarded member does (core/SimSetup.lua): one printed line,
---- and false, so the click falls through to the drill-down's own breakdown.
+--- and false, so the click falls through to the drill-down's own breakdown
+--- (preview-mode, *MUST NOT hand an invented game-content id to the client*,
+--- standard v2.129.0; test-sim 2026-12-09, TS-2).
 ---
 --- @param recapID number
 --- @return boolean  whether the recap was opened

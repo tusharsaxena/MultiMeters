@@ -368,7 +368,8 @@ test("DrillDown: under test mode a death row never opens Blizzard's recap", func
     -- A test death's recap id is invented (100 + index * 10 + n, modules/Aggregator_Preview.lua),
     -- so the client's recap UI would open on an id it never issued. Test mode answers as the
     -- simulator's guarded OpenDeathRecap does: one printed line, and false, so a Deaths cell falls
-    -- through to the drill-down's own breakdown (test-sim 2026-12-09, TS-2).
+    -- through to the drill-down's own breakdown (test-sim 2026-12-09, TS-2; preview-mode, *MUST NOT
+    -- hand an invented game-content id to the client*, standard v2.129.0).
     -- red under: an openDeathRecap that calls Compat.OpenDeathRecap whatever the mode.
     local inst, cfg = bench()
     inst.NS.State.testMode = true

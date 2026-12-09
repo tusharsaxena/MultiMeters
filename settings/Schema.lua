@@ -189,9 +189,10 @@ NS.Schema = {
     -- is drawn, Scale beside Opacity the way Master scale sits beside Master
     -- opacity on the General page -- then Position: whether it may be dragged and
     -- whether it may leave the screen -- then Layer: the strata it draws in. Layer
-    -- is one row and stays its own heading: options-ui-§16 names it for Frame
-    -- strata, and that specific clause is read over options-ui-§7's general
-    -- one-row merge (the rework's approval; the conflict is filed upstream).
+    -- is one row and stays its own heading: on a Size and position tab the Layer
+    -- subsection is kept even with Frame strata alone, the one standing exception
+    -- to options-ui-§7's one-row merge (options-ui-§16, strata bullet, standard
+    -- v2.129.0, which settled the conflict the rework filed upstream, G-04).
     {
         path = "window.frame.width", type = "number", default = 694,
         min = 160, max = 1400, step = 10, fmt = "%d px",
