@@ -216,7 +216,9 @@ test("Preview: test mode's first five are LibKa0s-Sim's shared sample characters
     local shared = Sim.Sample("retail")
     local group = inst.NS.Aggregator.TestGroup()
     for i, row in ipairs(shared) do
-        assertEqual(group[i].name, row.name, "member " .. i .. "'s name")
+        -- A cross-realm row carries the library's fullName (TS-10); the person is the same.
+        assertTrue(group[i].name == row.name or group[i].name == row.fullName, "member " .. i .. "'s name: "
+            .. group[i].name)
         assertEqual(group[i].classFilename, row.classFile, "member " .. i .. "'s class")
         assertEqual(group[i].role, row.role, "member " .. i .. "'s role")
     end
@@ -228,11 +230,14 @@ test("Preview: every test-mode name follows the sample convention", function()
     assertEqual(#group, 10, "ten rows, so a column can be laid out against a full grid")
     local seen = {}
     for _, m in ipairs(group) do
-        assertTrue(m.name:match("^Sample%l*$") or m.name:match("^Mock%l*$"),
-            "starts Sample or Mock, one word: " .. m.name)
-        assertTrue(#m.name >= 2 and #m.name <= 12, "2 to 12 letters: " .. m.name)
-        assertTrue(not seen[m.name], "names are unique: " .. m.name)
-        seen[m.name] = true
+        -- A cross-realm row is `Name-Realm` (TS-10), its realm the library's own sample realm.
+        local name, realm = m.name:match("^([^-]+)%-?(.*)$")
+        assertTrue(name:match("^Sample%l*$") or name:match("^Mock%l*$"),
+            "starts Sample or Mock, one word: " .. name)
+        assertTrue(#name >= 2 and #name <= 12, "2 to 12 letters: " .. name)
+        assertTrue(realm == "" or realm:match("^Sample%l*$") or realm:match("^Mock%l*$"), "a sample realm: " .. m.name)
+        assertTrue(not seen[name], "names are unique: " .. name)
+        seen[name] = true
     end
 end)
 
@@ -240,7 +245,195 @@ test("Preview: the test column draws the same people as the test group", functio
     local inst = T.load()
     local column = inst.NS.Aggregator.TestColumn(1, "DamageDone")
     local group = inst.NS.Aggregator.TestGroup()
-    for i, src in ipairs(column.sources) do
+    local people = {}
+    -- The Hunter's pet (TS-9) is a source too, and not a member.
+    for _, src in ipairs(column.sources) do
+        if not src.guid:match("^Pet%-") then people[#people + 1] = src end
+    end
+    assertEqual(#people, #group, "one source per member")
+    for i, src in ipairs(people) do
         assertEqual(src.name, group[i].name, "source " .. i)
     end
+end)
+
+-- ---------------------------------------------------------------------------
+-- Fidelity (test-sim 2026-12-09, TS-4): no field the display stopped reading
+-- ---------------------------------------------------------------------------
+
+test("Preview: a breakdown spell carries the provider's fields and no others", function()
+    -- The tooltip and the drill-down name and draw a spell off its spellID through
+    -- Compat.GetSpellInfo; nothing reads a `name` or a `spellIcon` on a spell, and the live
+    -- provider's breakdown carries neither (preview-mode, Kept current, Fidelity).
+    -- red under: the fixture that wrote `name` and `spellIcon` on every spell.
+    local inst = T.load()
+    local allowed = { spellID = true, totalAmount = true, amountPerSecond = true }
+    for _, stat in ipairs({ "DamageDone", "AvoidableDamageTaken" }) do
+        local detail = inst.NS.Aggregator.TestSourceDetail("Player-9999-TEST0001", stat)
+        for i, spell in ipairs(detail.combatSpells) do
+            for key in pairs(spell) do
+                local ok = allowed[key] or (stat == "AvoidableDamageTaken" and (key == "isAvoidable" or key == "isDeadly"))
+                assertTrue(ok, ("%s spell %d carries %s, which no renderer reads"):format(stat, i, key))
+            end
+        end
+    end
+end)
+
+test("Preview: a test recap names its spells as the client does", function()
+    -- A live recap carries the client's own spell names; spell 348 is Immolate
+    -- (wago.tools SpellName, 12.0.5.67823).
+    -- red under: the `Immolation` literal.
+    local inst = T.load()
+    local recap = inst.NS.Aggregator.TestRecap(111)
+    local names = {}
+    for _, e in ipairs(recap.events) do names[e.spellId] = e.spellName end
+    assertEqual(names[348], "Immolate")
+end)
+
+-- ---------------------------------------------------------------------------
+-- The Targets section (test-sim 2026-12-09, TS-5)
+-- ---------------------------------------------------------------------------
+
+test("Preview: under test mode a damage dealer's Targets section lists the enemies", function()
+    -- modules/Targets.lua builds the section from the EnemyDamageTaken column: one source per
+    -- enemy, whose breakdown names each caster in combatSpellDetails.unitName. Test mode answered
+    -- the ten player rows there and spells with no caster, so the section never drew.
+    -- red under: a TestColumn that answers player rows for EnemyDamageTaken.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.testMode = true
+    NS.Targets.Invalidate()
+    local enemies = NS.Aggregator.TestColumn(1, "EnemyDamageTaken").sources
+    assertTrue(#enemies >= 3, "three enemies")
+    for _, e in ipairs(enemies) do
+        assertTrue(e.guid == nil and type(e.creatureID) == "number", "an enemy row carries a creature id and no GUID")
+        assertEqual(e.sourceDisplayType, NS.Constants.SOURCE_DISPLAY_TYPE.Enemy)
+    end
+    local dealer = NS.Aggregator.TestGroup()[1]
+    local list = NS.Targets.ForPlayer(makeWindow(), dealer.name)
+    assertTrue(type(list) == "table" and #list == #enemies, "the dealer's Targets section is empty")
+    for i = 2, #list do assertTrue(list[i - 1].total >= list[i].total, "not ordered biggest first") end
+    NS.State.testMode = false
+end)
+
+-- ---------------------------------------------------------------------------
+-- The death clock (test-sim 2026-12-09, TS-6)
+-- ---------------------------------------------------------------------------
+
+test("Preview: a test death reads under an hour ago", function()
+    -- Death timestamps on *ago* counts from time(). Test recaps were stamped at a fixed
+    -- August 2026 epoch, so every test death read a hundred thousand minutes ago and more each day.
+    -- red under: the fixed 1787380000 epoch.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    for _, id in ipairs({ 111, 153, 203 }) do
+        local newest = NS.Aggregator.TestRecap(id).events[1]
+        local label = NS.Format.DeathTime(newest.timestamp, "ago")
+        local n, unit = tostring(label):match("^(%d+)([sm]) ago$")
+        assertTrue(n ~= nil, "recap " .. id .. " reads " .. tostring(label))
+        assertTrue(unit == "s" or tonumber(n) < 60, "recap " .. id .. " reads " .. label)
+    end
+    local a, b = NS.Aggregator.TestRecap(111), NS.Aggregator.TestRecap(111)
+    assertEqual(a.events[1].timestamp, b.events[1].timestamp, "one test-mode session stamps one id once")
+    NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The self pin (test-sim 2026-12-09, TS-8)
+-- ---------------------------------------------------------------------------
+
+test("Preview: with Maximum rows 5 the local player is pinned into the last slot", function()
+    -- The local player was row 3, so only a cap below 3 showed Always show yourself at work in
+    -- test mode. As the last of the ten, any cap below ten shows the pin.
+    -- red under: `isLocalPlayer = (index == 3)`.
+    local inst = loaded()
+    inst.NS.State.SetTestMode(true)
+    local rows = inst.NS.Aggregator.Build(makeWindow{ columns = { "DamageDone" },
+        rows = { maxRows = 5, alwaysShowSelf = true } })
+    assertEqual(#rows, 5, "the cap")
+    assertTrue(rows[5].isLocalPlayer, "the local player is not pinned into the last slot")
+    for i = 1, 4 do assertTrue(not rows[i].isLocalPlayer, "row " .. i .. " is the local player") end
+    local group = inst.NS.Aggregator.TestGroup()
+    assertTrue(group[#group].isPlayer, "the test group's local player is not its last member")
+    inst.NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- A pet in test mode (test-sim 2026-12-09, TS-9)
+-- ---------------------------------------------------------------------------
+
+test("Preview: Merge pets folds the test pet into its Hunter", function()
+    -- Test mode drew no pet, so Merge pets changed nothing on a test grid. The protagonist
+    -- Hunter's pet (Sim.Sample's `pet`) is now its own source, owned through the test roster.
+    -- red under: a test column with no pet source.
+    local inst = loaded()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    local hunter = NS.Aggregator.TestGroup()[1]
+    assertEqual(hunter.classFilename, "HUNTER", "the premise: the first protagonist is the Hunter")
+    local window = makeWindow{ columns = { "DamageDone" }, sortMode = "value", sortColumn = "DamageDone" }
+
+    NS.SetByPath("data.mergePets", false)
+    local split = NS.Aggregator.Build(window)
+    local pet, owner
+    for _, row in ipairs(split) do
+        if row.isPet then pet = row end
+        if row.guid == hunter.guid then owner = row end
+    end
+    assertTrue(pet ~= nil, "no pet row with Merge pets off")
+    assertEqual(pet.ownerGuid, hunter.guid, "the pet row is not the Hunter's")
+    assertTrue(pet.values.DamageDone.total > 0, "the pet dealt nothing")
+
+    NS.SetByPath("data.mergePets", true)
+    local merged = NS.Aggregator.Build(window)
+    for _, row in ipairs(merged) do assertTrue(not row.isPet, "a pet row with Merge pets on") end
+    local folded
+    for _, row in ipairs(merged) do if row.guid == hunter.guid then folded = row end end
+    assertEqual(folded.values.DamageDone.total, owner.values.DamageDone.total + pet.values.DamageDone.total,
+        "the Hunter's merged cell is not its own plus its pet's")
+    NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- A cross-realm row (test-sim 2026-12-09, TS-10)
+-- ---------------------------------------------------------------------------
+
+test("Preview: a Mockrealm row reaches the grid with its realm and draws without it", function()
+    -- The live meter names a cross-realm player "Name-Realm" and the name cell strips the realm.
+    -- Test mode drew every bare `name`, so the strip never ran on a test grid.
+    -- red under: a TestColumn that answers the bare `name` for a Mockrealm person.
+    local inst = loaded()
+    local NS = inst.NS
+    NS.State.SetTestMode(true)
+    local rows = NS.Aggregator.Build(makeWindow{ columns = { "DamageDone" } })
+    local cross
+    for _, row in ipairs(rows) do
+        if not row.isPet and tostring(row.name):find("-Mockrealm", 1, true) then cross = row end
+    end
+    assertTrue(cross ~= nil, "no test row carries a Mockrealm name")
+    local window = NS.Window.New(NS.Database.GetWindows()[1])
+    local cell = NS.Row.New(window)
+    cell:ApplyLayout(window.layout)
+    cell:Update(cross, 1)
+    assertEqual(cell.nameCell.left:GetText(), (tostring(cross.name):match("^([^-]+)")),
+        "the name cell did not strip the realm")
+    NS.State.SetTestMode(false)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The segment picker (test-sim 2026-12-09, TS-13)
+-- ---------------------------------------------------------------------------
+
+test("Preview: test mode's segment list is empty, so the picker offers Current and Overall only", function()
+    -- The provider answered the real client's stored fights under test mode, and every pick drew
+    -- the same test grid while pinning a real segment.
+    -- red under: a GetAvailableSessions with no test-mode branch.
+    local inst = loaded()
+    local NS = inst.NS
+    inst.mocks.setAvailableSessions({ { sessionID = 7, name = "Real fight", durationSeconds = 30 } })
+    assertEqual(#NS.Provider.GetAvailableSessions(), 1, "the premise: the client holds a stored fight")
+    NS.State.SetTestMode(true)
+    assertEqual(#NS.Provider.GetAvailableSessions(), 0, "test mode listed the real client's fights")
+    NS.State.SetTestMode(false)
+    assertEqual(#NS.Provider.GetAvailableSessions(), 1, "the real list returns with test mode off")
 end)

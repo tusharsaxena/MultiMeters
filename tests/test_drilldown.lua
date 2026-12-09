@@ -364,6 +364,27 @@ test("A Deaths click prefers the Compat shim the moment one exists", function()
     assertNil(inst.mocks.__lastRecapID, "the shim wins over the guarded global")
 end)
 
+test("DrillDown: under test mode a death row never opens Blizzard's recap", function()
+    -- A test death's recap id is invented (100 + index * 10 + n, modules/Aggregator_Preview.lua),
+    -- so the client's recap UI would open on an id it never issued. Test mode answers as the
+    -- simulator's guarded OpenDeathRecap does: one printed line, and false, so a Deaths cell falls
+    -- through to the drill-down's own breakdown (test-sim 2026-12-09, TS-2; preview-mode, *MUST NOT
+    -- hand an invented game-content id to the client*, standard v2.129.0).
+    -- red under: an openDeathRecap that calls Compat.OpenDeathRecap whatever the mode.
+    local inst, cfg = bench()
+    inst.NS.State.testMode = true
+    local before = #inst.mocks.__chat
+    local action = inst.NS.DrillDown:OnCellClick(cfg, playerRow{ deathRecapID = 121 }, "Deaths")
+    assertTrue(action ~= "recap", "the Deaths cell opened Blizzard's recap under test mode")
+    assertNil(inst.mocks.__deathRecaps, "OpenDeathRecapUI was called under test mode")
+    assertEqual(inst.NS.DrillDown:OnRowClick(cfg, { recapID = 121 }, "LeftButton"), "none",
+        "a death row in the drill-down opened the recap")
+    assertNil(inst.mocks.__deathRecaps, "a death row reached OpenDeathRecapUI under test mode")
+    local chat = table.concat(inst.mocks.__chat, "\n", before + 1)
+    assertTrue(chat:find("test-mode death", 1, true) ~= nil, "no line said why: " .. chat)
+    inst.NS.State.testMode = false
+end)
+
 test("A click on something that is not a row does nothing", function()
     local inst, cfg = bench()
     assertEqual(inst.NS.DrillDown:OnCellClick(cfg, nil, "DamageDone"), "none")

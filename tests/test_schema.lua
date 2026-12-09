@@ -293,7 +293,8 @@ local PARTITION = {
     windows    = { { "Window", 1 } },
     frame      = { { "Size and position", 8 }, { "Quick style", 6 },
                    { "Background and border", 6 }, { "Rows", 10 } },
-    header     = { { "Title bar", 4 }, { "Title text", 10 }, { "Controls", 16 } },
+    -- Header's text tab is "Text" since the 2026-12-09 settings rework (C-3, options-ui-§16).
+    header     = { { "Title bar", 4 }, { "Text", 10 }, { "Controls", 16 } },
     bars       = { { "Bar", 19 }, { "Text", 14 }, { "Icons", 4 } },
     tooltip    = { { "General", 5 }, { "Contents", 8 }, { "Bar", 17 }, { "Text", 9 } },
     visibility = { { "Rules", 17 } },
@@ -414,7 +415,7 @@ function()
     end
     assertEqual(table.concat(behavior, "\n"), table.concat({
         "data.mergePets = " .. L["Merge pets into their owner"],
-        "data.throttle = " .. L["Refresh interval"],
+        "data.throttle = " .. L["Refresh interval (seconds)"],
         "sim.stepDelay = " .. L["Simulation step delay (seconds)"],
     }, "\n"), "the Behavior tab is the two rows that left Master controls, then the step delay")
 end)
@@ -433,7 +434,8 @@ function()
     -- `startsLine` after a Test mode row that had one, which produced the same two
     -- widgets in the OTHER order.
     -- red under: hand-writing either row again (no `composed` stamp), dropping
-    -- `testModePath`, `minimapPath` or `defaults.testMode` from the spec.
+    -- `testModePath` or `minimapPath` from the spec. The default is the composer's own
+    -- since OptionsComposeMaster minor 2 (LibKa0s v1.130.0); the spec no longer hands one in.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
 
@@ -587,11 +589,16 @@ function()
     }
     local canon = {}
     for _, row in ipairs(canonRows) do canon[row.path] = row end
+    -- The composer declares Test mode's default itself (OptionsComposeMaster minor 2, LibKa0s
+    -- v1.130.0), so this addon's spec hands in only the console's. red under: minor 1's row, or
+    -- the addon's row taking a default other than the composer's.
+    assertEqual(canon["state.testMode"].default, false, "the bare composer's Test mode has no default")
 
     local n = 0
     for _, row in ipairs(NS.SchemaForPage("general")) do
         if row.group == L["Master controls"] then
             local c = canon[row.path]
+            if row.path == "state.testMode" then assertEqual(row.default, c.default) end
             assertTrue(c ~= nil, row.path .. " is not a canonical Master controls row")
             assertEqual(row.label, c.label, row.path .. ": the label is not the composer's")
             assertEqual(row.desc, nil, row.path .. ": a host desc overrides the composer's tooltip")
@@ -770,18 +777,21 @@ test("Schema: a tab that mixes kinds of control names each kind between them", f
     local NS, L = inst.NS, inst.NS.L
 
     local MIXED = {
-        { "frame",  L["Size and position"],     { L["Geometry"], L["Placement"] } },
+        -- C-1 of the 2026-12-09 settings rework: the two data rows are headed, so nothing on
+        -- Behavior reads as an unlabeled leftover over the Simulator heading.
+        { "general", L["Behavior"],             { L["Meter data"], L["Simulator"] } },
+        { "frame",  L["Size and position"],     { L["Size"], L["Position"], L["Layer"] } },
         { "frame",  L["Quick style"],           { L["All surfaces"] } },
         { "frame",  L["Background and border"], { L["Background"], L["Border"] } },
         { "frame",  L["Rows"],                  { L["Grid"], L["Highlighting"] } },
         { "header", L["Title bar"],             { L["Layout"], L["Background"] } },
-        { "header", L["Controls"],              { L["Shown"], L["Size"], L["Color"], L["Opacity"] } },
+        { "header", L["Controls"],              { L["Shown"], L["Color"], L["Size and opacity"] } },
         { "bars",   L["Bar"],                   { L["Fill"], L["Background"], L["Border"] } },
-        { "bars",   L["Text"],                  { L["Content"], L["Style"] } },
-        { "tooltip", L["Contents"],             { L["Breakdown"], L["Deaths"], L["Player name"] } },
+        { "bars",   L["Text"],                  { L["Content"], L["Font"] } },
+        { "tooltip", L["Contents"],             { L["Breakdown"], L["Deaths"] } },
         { "tooltip", L["Bar"],                  { L["Fill"], L["Background"], L["Border"] } },
         { "visibility", L["Rules"],             { L["Show in"], L["Hide when"], L["Combat"] } },
-        { "columns", L["Column header"],        { L["Text"], L["Background"] } },
+        { "columns", L["Column header"],        { L["Font"], L["Background"] } },
     }
 
     for _, case in ipairs(MIXED) do
@@ -838,10 +848,10 @@ test("Schema: no tab holds fewer than two controls", function()
     -- red under: a tab losing rows until one is left, or a new one-row section.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
-    -- Columns' Columns tab is exempt for the same reason: its controls are the bespoke block
+    -- Columns' Column list tab is exempt for the same reason: its controls are the bespoke block
     -- editor, and the one row filed under it is the hidden column array (window.columns) the
     -- editor writes whole.
-    local EXEMPT = { [L["Window"]] = true, [L["Columns"]] = true }
+    local EXEMPT = { [L["Window"]] = true, [L["Column list"]] = true }
 
     local counts, pageOf = {}, {}
     for _, row in ipairs(NS.Schema) do

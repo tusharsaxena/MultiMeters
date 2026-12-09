@@ -73,6 +73,14 @@ local H = NS.Helpers or {}
 -- the two cannot word the warning differently or drift into resetting different
 -- things, and the Profiles veto (settings/OptionsSetup.lua's skipRestoreAll)
 -- applies to both rather than to whichever path someone remembered.
+--
+-- REFUSED IN COMBAT AT THE ACCEPT (options-ui-§2, LibKa0s v1.130.0's O.RefuseInCombat). The
+-- popup sits at DIALOG above the page's combat cover, so one opened before a pull can be
+-- accepted during it, where no write seam sees it. The press is already refused: Master
+-- controls' Reset all settings is a library button, whose click asks the same function. The
+-- accept refuses for `/mm resetall` too, because a popup left open into a pull is the same
+-- hazard whoever opened it; the verb itself still opens it, which is its own combat rule.
+-- `H.RefuseInCombat and` keeps an older Options copy that wins LibStub from raising here.
 StaticPopupDialogs["MULTIMETERS_RESET_ALL"] = {
     text         = L["Reset this profile to the addon defaults? Every setting goes back to its shipped value and your extra windows are DELETED \226\128\148 you come back with one fresh window, exactly as if you had made a new profile. Your other profiles are not affected."],
     button1      = L["Yes"],
@@ -81,6 +89,7 @@ StaticPopupDialogs["MULTIMETERS_RESET_ALL"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
+        if H.RefuseInCombat and H.RefuseInCombat("reset", "all settings") then return end
         if H.RestoreAllDefaults then H.RestoreAllDefaults() end
     end,
 }
@@ -190,10 +199,17 @@ local function Build(mainCategory)
     -- The Defaults tooltip ENDS with the library's O.KEYBINDS_UNCHANGED (options-ui-§20): a page
     -- with a Keybindings tab beside its Defaults button says, before the click, that keys are not
     -- a setting it restores.
+    --
+    -- IT NAMES WHAT THE PRESS DOES BEYOND THIS PAGE (the 2026-12-09 settings rework, C-2;
+    -- options-ui-§13, options-ui-§14). Lock frame's default is unticked and its `set` writes
+    -- every window's own Lock window (Windows > Frame), so the press unlocks every window; Test
+    -- mode and Sim mode are Master-controls rows and end with it; the minimap row is the
+    -- applyDefault veto's (settings/OptionsSetup.lua). tests/test_options_tabs.lua measures
+    -- each of those effects against these words. The Windows page's tooltip names the unlock too.
     local ctx = H.CreatePanel("MultiMetersGeneralPanel", L["General"], {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore the settings on this page to their shipped values."] .. " "
+        defaultsTooltip = L["Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] .. " "
             .. (H.KEYBINDS_UNCHANGED or ""),
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

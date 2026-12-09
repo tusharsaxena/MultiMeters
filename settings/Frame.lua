@@ -1,7 +1,9 @@
 -- settings/Frame.lua
 --
--- The Windows page's Frame entry: the window's own geometry, placement (the lock, the
--- clamp and the strata), the four Quick style broadcasts, its chrome and its rows.
+-- The Windows page's Frame entry: the window's own size, its position (the lock and the
+-- clamp) and its layer (the strata) -- Size and position's Size, Position and Layer
+-- headings since the 2026-12-09 settings rework -- the four Quick style broadcasts, its
+-- chrome and its rows.
 --
 -- Every widget on this page is a row in NS.Schema with a `window.frame.*` path,
 -- so the page body is one RenderSchema call. Adding a frame option means adding

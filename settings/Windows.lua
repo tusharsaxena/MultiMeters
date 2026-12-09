@@ -363,6 +363,11 @@ end
 -- Deleting a window discards every setting on ten pages and cannot be undone,
 -- so it confirms. Registered at file load with the window name stamped in at
 -- show time by StaticPopup_Show's format argument.
+--
+-- Refused in combat at the accept (options-ui-§2, LibKa0s v1.130.0's O.RefuseInCombat): the
+-- popup sits above the page's combat cover, so one opened before a pull can be accepted during
+-- it. The press is a library button (InlineButtonPair), already refused through the same
+-- function. `H.RefuseInCombat and` keeps an older Options copy that wins LibStub from raising.
 StaticPopupDialogs["MULTIMETERS_DELETE_WINDOW"] = {
     text         = L["Delete the window '%s'?"],
     button1      = L["Yes"],
@@ -370,7 +375,10 @@ StaticPopupDialogs["MULTIMETERS_DELETE_WINDOW"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() doDelete() end,
+    OnAccept     = function()
+        if H.RefuseInCombat and H.RefuseInCombat("delete", "window") then return end
+        doDelete()
+    end,
 }
 
 -- ---------------------------------------------------------------------------
@@ -501,11 +509,14 @@ local function Build(mainCategory)
     -- the sense options-ui-§13 means on a railed page: the active entry's set, which
     -- is what that entry's own sub-page button restored -- for the active window only,
     -- because every row resolves against it. General's set is empty (the Windows page
-    -- had no button), and its Defaults says so rather than renaming the window.
+    -- had no button), and its Defaults says so rather than renaming the window. The
+    -- last sentence names the one row another page's Defaults writes here: the General
+    -- page's Lock frame unlocks every window's Lock window (options-ui-§14, the 2026-12-09
+    -- settings rework, C-2).
     local ctx = H.CreatePanel("MultiMetersWindowsPanel", L["Windows"], {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept."],
+        defaultsTooltip = L["Restore every tab of the entry selected on the left, for the window in the band, to its defaults. On Columns that includes the shipped column list. General has nothing to restore: the window's name is kept. The General page's Defaults also unlocks every window."],
     })
     ctx.panel.defaultsOnClick = function() H.RestoreActiveSection(ctx) end
 

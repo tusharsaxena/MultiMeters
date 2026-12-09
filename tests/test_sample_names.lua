@@ -35,7 +35,10 @@ test("Sample names: test mode's last five are the library's crowd, each a class 
         end
     end
     local group, got = inst.NS.Aggregator.TestGroup(), {}
-    for i = 6, #group do got[#got + 1] = row(group[i].name, group[i].classFilename, group[i].role) end
+    -- A cross-realm row carries its realm (TS-10); the person is the bare name before it.
+    for i = 6, #group do
+        got[#got + 1] = row(group[i].name:match("^([^-]+)"), group[i].classFilename, group[i].role)
+    end
     assertEqual(table.concat(got, ","), table.concat(want, ","))
     local classes = {}
     for _, m in ipairs(group) do classes[m.classFilename] = true end
@@ -43,7 +46,10 @@ test("Sample names: test mode's last five are the library's crowd, each a class 
     for _ in pairs(classes) do n = n + 1 end
     assertEqual(n, 10, "ten rows, ten classes")
     for _, src in ipairs(inst.NS.Aggregator.TestColumn(1, "DamageDone").sources) do
-        assertTrue(src.specIconID ~= nil, src.name .. " (" .. src.classFilename .. ") has a spec icon")
+        -- The Hunter's pet (TS-9) is a pet source, with no class and no spec icon, as a live one is.
+        if not src.guid:match("^Pet%-") then
+            assertTrue(src.specIconID ~= nil, src.name .. " (" .. src.classFilename .. ") has a spec icon")
+        end
     end
 end)
 

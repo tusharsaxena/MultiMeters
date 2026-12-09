@@ -1,7 +1,8 @@
 -- settings/Header.lua
 --
 -- The Windows page's Header entry: the strip above the rows — its title, what it reports about
--- the session, and how it is drawn.
+-- the session, and how it is drawn. Three tabs: Title bar, Text ("Title text" until the
+-- 2026-12-09 settings rework, options-ui-§16) and Controls.
 --
 -- Pure schema. Every widget is a `window.header.*` row in NS.Schema, so this
 -- file is the entry's registration and nothing else; adding a header

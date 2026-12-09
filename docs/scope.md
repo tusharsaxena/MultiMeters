@@ -48,7 +48,7 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Cell drill-down** into a player's per-spell breakdown, rendered through the same row path as the
   grid, plus a hand-off to Blizzard's own death recap from the Deaths column.
 - **Pet folding** into owners, best-effort — see the caveat below.
-- **A three-page settings panel** (General, Windows, Profiles) driven by one 202-row schema, with
+- **A three-page settings panel** (General, Windows, Profiles) driven by one 205-row schema, with
   full `/mm` CLI parity for every schema-shaped operation.
 - **Visibility rules** per window — **show everywhere, hide nowhere** out of the box. Seven contexts
   (dungeon, raid, arena, battleground, delve, scenario, open world), all on by default; ten hide
@@ -58,9 +58,10 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Test mode** (the General page's Master controls box, or `/mm test`; combat ends it) and an
   unlock/drag cycle, so a window can be laid out anywhere between pulls.
 - **A simulator** (`/mm sim`, the Master controls **Sim mode** box or the launcher's Sim mode entry, LibKa0s-Sim-1.0, [issue #60](https://github.com/tusharsaxena/MultiMeters/issues/60)):
-  a scripted fight through the real meter engine, solo and outside an instance, in four scenarios
-  (`dungeon`, `raid`, `wipe`, `zone`) with a step panel and a sim strip on every window. The group,
-  the zones and the numbers are invented; nothing is saved or sent. Its design is
+  a scripted fight through the real meter engine, solo and outside an instance, in five scenarios
+  (`dungeon`, `raid`, `wipe`, `zone`, and `contexts`, which walks the seven visibility contexts with
+  no fight) with a step panel and a sim strip on every window. The group, the numbers and the
+  current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is
   [data-flow.md](data-flow.md#10-the-simulator-path).
 - **A launcher** — one LibDataBroker object drawn as a minimap button and in any broker display,

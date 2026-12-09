@@ -38,17 +38,33 @@ local sort = table.sort
 local SIM_ID_BASE = 1000000
 local GUID_FMT = "Player-9998-SIM%04d"
 local PET_GUID_FMT = "Pet-0-9998-SIM%04d"
--- Wall-clock base for recap timestamps: fixed, so a replay of one seed is identical.
-local CLOCK_BASE = 1787380000
+-- Recap timestamps are the WALL CLOCK at the death (World.Die reads time()), so Death timestamps
+-- on *ago* reads a simulated death seconds ago (test-sim 2026-12-09, TS-6). The clock is not drawn
+-- from the seeded generator, so a replay of one seed still gives the same people and numbers.
+-- A fixed epoch read every death a hundred thousand minutes ago.
+local function wallClock() return (_G.time and _G.time()) or 0 end
 
 World.SIM_ID_BASE = SIM_ID_BASE
 
--- { inInstance, instanceType, name }
+-- { inInstance, instanceType, name, isDelve }
+--
+-- CURRENT CONTENT (preview-mode, *Kept current at every release*, Currency). The names are the
+-- season the TOC's ## Interface names, checked against wago.tools' Retail DB2 at 12.0.5.67823:
+-- JournalInstance 1300, 1299 and 1307 (Current Season) and UiMap 2413 (docs/test-sim/2026-12-09/
+-- 04_PLAN.md, TS-3). Re-check them when ## Interface moves to a new season.
 local ZONES = {
-    rookery   = { true,  "party", "The Rookery" },
-    priory    = { true,  "party", "Priory of the Sacred Flame" },
-    undermine = { true,  "raid",  "Liberation of Undermine" },
-    dorn      = { false, "none",  "Isle of Dorn" },
+    magisters  = { true,  "party", "Magisters' Terrace" },
+    windrunner = { true,  "party", "Windrunner Spire" },
+    voidspire  = { true,  "raid",  "The Voidspire" },
+    harandar   = { false, "none",  "Harandar" },
+    -- The other four visibility contexts, for the `contexts` scenario (TS-7): Map 2759 (an arena,
+    -- the newest the 12.0.5 Map table holds), 2799 (a Midnight battleground), 2952 (a Midnight
+    -- delve, MapDifficulty 208) and 3074 (a Midnight scenario, MapDifficulty 12). A delve reports
+    -- the "scenario" instance type, as the client's does; its fourth field is what IsInDelve answers.
+    cage        = { true, "arena",    "Cage of Carnage" },
+    slayers     = { true, "pvp",      "Slayer's Rise" },
+    enclave     = { true, "scenario", "The Shadow Enclave", true },
+    daggerspine = { true, "scenario", "Daggerspine Point" },
 }
 World.ZONES = ZONES
 
@@ -204,7 +220,7 @@ local VALID_ROLE = { TANK = true, HEALER = true, DAMAGER = true }
 function World.New(seed, player)
     player = player or {}
     local w = {
-        rng = newRng(seed), group = { inGroup = false, inRaid = false, size = 0 }, zone = ZONES.dorn,
+        rng = newRng(seed), group = { inGroup = false, inRaid = false, size = 0 }, zone = ZONES.harandar,
         combat = false, segments = {}, current = nil, recaps = {}, nextId = 1, pending = 0, known = {},
     }
     local class = CLASSES[player.classFilename] and player.classFilename or "WARRIOR"
@@ -311,15 +327,16 @@ function World.Tick(w, seconds)
     seg.enemy.total = seg.enemy.total + dealt
 end
 
---- The recap behind one death, in Aggregator.TestRecap's shape: events newest first.
-local function buildRecap(seg)
+--- The recap behind one death, in Aggregator.TestRecap's shape: events newest first, the newest
+--- at `now`.
+local function buildRecap(seg, now)
     local maxHealth, hp, events = 650000, 650000, {}
     for i, spell in ipairs(ENEMY_SPELLS) do
         local amount = floor(maxHealth * (0.34 - (i - 1) * 0.03))
         events[i] = {
             spellId = spell.id, spellName = spell.name, sourceName = seg.enemy.name, amount = amount,
             currentHP = hp, event = "SPELL_DAMAGE",
-            timestamp = CLOCK_BASE + seg.duration - (#ENEMY_SPELLS - i) * 1.5,
+            timestamp = now - (#ENEMY_SPELLS - i) * 1.5,
         }
         hp = hp - amount
         if hp < 0 then events[i].overkill, hp = -hp, 0 end
@@ -336,7 +353,7 @@ function World.Die(w, guid)
     local recapID = nextId(w)
     table.insert(seg.deaths, 1, { guid = guid, time = seg.duration, recapID = recapID })
     seg.dead[guid] = true
-    w.recaps[recapID] = buildRecap(seg)
+    w.recaps[recapID] = buildRecap(seg, wallClock())
     return recapID
 end
 
@@ -481,9 +498,38 @@ local function spellsOf(m, statKey)
     return m.spells
 end
 
---- One source's spell breakdown, or nil for an enemy, a death row or a source the session lacks.
-function World.SourceDetail(w, which, statEnum, guid)
-    local statKey = statKeyOf(statEnum)
+--- An enemy's breakdown: one spell per member (or pet) who hit it, each naming its caster in
+--- combatSpellDetails.unitName as the client's does, which is what modules/Targets.lua reads to
+--- build a Targets section (test-sim 2026-12-09, TS-5). A member's damage in a segment is the
+--- damage that segment's one enemy took from them. The total is the enemy row's own, the last
+--- spell taking the flooring remainder, so the breakdown sums to the row it opened from.
+local function enemyDetail(w, segs, creatureID)
+    local mine, total = {}, 0
+    for _, seg in ipairs(segs) do
+        if seg.enemy.creatureID == creatureID then
+            mine[#mine + 1] = seg
+            total = total + floor(seg.enemy.total)
+        end
+    end
+    if #mine == 0 or total <= 0 then return nil end
+    local sums, order = sumBy(mine, "DamageDone")
+    local spells, left, duration = {}, total, durationOf(mine)
+    for i, guid in ipairs(order) do
+        local m = w.known[guid]
+        local amount = (i == #order) and left or math.min(left, floor(sums[guid]))
+        left = left - amount
+        spells[i] = { spellID = m.spells[1], totalAmount = amount,
+            amountPerSecond = duration > 0 and floor(amount / duration) or 0,
+            combatSpellDetails = { unitName = m.name } }
+    end
+    sortDescending(spells)
+    return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
+--- A member's (or pet's) breakdown for one rated stat: the session's total split by SPELL_SHARE
+--- across the source's spells, the last taking the flooring remainder. Nil for a stat with no
+--- base rate, a GUID the session lacks, or a source with no amount in it.
+local function memberDetail(w, which, statKey, guid)
     local segs = statKey and BASE_RATE[statKey] and guid and w.known[guid] and segmentsFor(w, which)
     if not segs then return nil end
     local sums = sumBy(segs, statKey)
@@ -497,6 +543,17 @@ function World.SourceDetail(w, which, statEnum, guid)
             amountPerSecond = duration > 0 and floor(amount / duration) or 0 }
     end
     return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
+--- One source's spell breakdown, or nil for a death row or a source the session lacks. An enemy
+--- is asked for by creature id, with no GUID.
+function World.SourceDetail(w, which, statEnum, guid, creatureID)
+    local statKey = statKeyOf(statEnum)
+    if statKey == "EnemyDamageTaken" then
+        local segs = creatureID ~= nil and segmentsFor(w, which)
+        return segs and enemyDetail(w, segs, creatureID) or nil
+    end
+    return memberDetail(w, which, statKey, guid)
 end
 
 --- The segments the client would list, newest first.
@@ -544,13 +601,13 @@ local ANSWERS = {
         if type(id) ~= "number" then return nil end
         return World.Session(w, id, statEnum)
     end,
-    GetCombatSessionSourceFromType = function(w, sessionType, statEnum, guid)
+    GetCombatSessionSourceFromType = function(w, sessionType, statEnum, guid, creatureID)
         local which = sessionWhich(sessionType)
-        return which and World.SourceDetail(w, which, statEnum, guid) or nil
+        return which and World.SourceDetail(w, which, statEnum, guid, creatureID) or nil
     end,
-    GetCombatSessionSourceFromID = function(w, id, statEnum, guid)
+    GetCombatSessionSourceFromID = function(w, id, statEnum, guid, creatureID)
         if type(id) ~= "number" then return nil end
-        return World.SourceDetail(w, id, statEnum, guid)
+        return World.SourceDetail(w, id, statEnum, guid, creatureID)
     end,
     GetAvailableCombatSessions = function(w) return World.AvailableSessions(w) end,
     GetSessionDurationSeconds = function(w, sessionType)
@@ -592,7 +649,7 @@ local ANSWERS = {
     IsInRaid = function(w) return w.group.inRaid end,
     IsInGroup = function(w) return w.group.inGroup end,
     IsInInstance = function(w) return w.zone[1], w.zone[2] end,
-    IsInDelve = function() return false end,
+    IsInDelve = function(w) return w.zone[4] == true end,
     UnitAffectingCombat = function(w, token)
         return (w.combat and World.Unit(w, token) ~= nil) and true or false
     end,

@@ -84,7 +84,7 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -100,6 +100,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_constants.lua (25)
@@ -672,7 +673,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (17)
+### test_sim_world.lua (19)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -681,9 +682,11 @@ Total.
 - SimWorld: Session('current') is sorted descending with maxAmount first and the true total
 - SimWorld: pets deal a quarter of their owner's damage as their own row
 - SimWorld: enemies appear only in EnemyDamageTaken, with a creature id and no GUID
+- SimWorld: an enemy's breakdown names each member who hit it
 - SimWorld: Overall equals the sum of two segments
 - SimWorld: a session id the world does not hold answers nil
 - SimWorld: Die gives a Deaths row and a recap with events newest first
+- SimWorld: a simulated death reads under an hour ago
 - SimWorld: ResetSegments empties the list
 - SimWorld: every answer is a fresh table, so mutating one leaves the next alone
 - SimWorld: a source breakdown is three real spells, descending, summing to the source
@@ -695,7 +698,7 @@ Total.
 ### test_sim_drivers.lua (9)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
-- SimDrivers: Zone('rookery') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
+- SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
 - SimDrivers: Pull puts the player in combat, and test mode cannot start
 - SimDrivers: Fight books its ticks, grows the totals and ends with one session event per stat
 - SimDrivers: EndFight sends the stats' session events in catalog order, after REGEN
@@ -733,9 +736,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (13)
+### test_sim_e2e.lua (16)
 
-- Sim e2e: SimScenario lists the four #60 scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -744,7 +747,10 @@ Total.
 - Sim e2e: wipe by run
 - Sim e2e: zone by step
 - Sim e2e: zone by run
+- Sim e2e: contexts by step
+- Sim e2e: contexts by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
+- Sim e2e: every zone and fight names current content, and a boss is fought in its own instance
 - Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)
 - Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10 s) (R4-MM1)
 - Sim e2e: in every scenario's auto-run each fight step lasts 10 s with 21 ticks (R4-MM1)
@@ -1261,7 +1267,7 @@ Total.
 - Certain: another player's Deaths tooltip shows no correlated death mid-fight
 - Certain: the pass counts every row whose cells wait for the end of combat
 
-### test_aggregator_preview.lua (11)
+### test_aggregator_preview.lua (19)
 
 - Test mode substitutes the DATA, and the render path stays one path
 - A test row's tooltip finds a breakdown, because it goes to the provider
@@ -1274,6 +1280,14 @@ Total.
 - Preview: test mode's first five are LibKa0s-Sim's shared sample characters, in order
 - Preview: every test-mode name follows the sample convention
 - Preview: the test column draws the same people as the test group
+- Preview: a breakdown spell carries the provider's fields and no others
+- Preview: a test recap names its spells as the client does
+- Preview: under test mode a damage dealer's Targets section lists the enemies
+- Preview: a test death reads under an hour ago
+- Preview: with Maximum rows 5 the local player is pinned into the last slot
+- Preview: Merge pets folds the test pet into its Hunter
+- Preview: a Mockrealm row reaches the grid with its realm and draws without it
+- Preview: test mode's segment list is empty, so the picker offers Current and Overall only
 
 ### test_aggregator_sort.lua (20)
 
@@ -1954,7 +1968,7 @@ Total.
 - Tooltip place: unreadable geometry attaches the tooltip above the row, never the cursor
 - Tooltip place: no meter tooltip is ever owned at a client anchor token
 
-### test_drilldown.lua (59)
+### test_drilldown.lua (60)
 
 - DrillDown.IsActive is a PLAIN BOOLEAN, in both directions
 - Enter captures PLAIN identity fields, never a reference to the row
@@ -1980,6 +1994,7 @@ Total.
 - A Deaths click falls through to the breakdown when the recap API is absent
 - A Deaths click with no recap id falls through too
 - A Deaths click prefers the Compat shim the moment one exists
+- DrillDown: under test mode a death row never opens Blizzard's recap
 - A click on something that is not a row does nothing
 - A meter reset leaves every drill-down
 - Deleting a window leaves the drill-down that belonged to it
@@ -2016,7 +2031,7 @@ Total.
 - BuildRows on every refresh while drilled in logs its rows line once, not once per pass
 - BuildRows' rows line names the stat and the count, and the deaths branch says so
 
-### test_export.lua (94)
+### test_export.lua (95)
 
 - Export is a plain table on NS, not an AceAddon module
 - Export.Available says yes out of combat, with nothing to explain
@@ -2112,6 +2127,7 @@ Total.
 - Export: a staggered dump that finishes traces its flush, once
 - Export: a one-line dump claims no queued tail
 - Export: a cancel with nothing queued says nothing
+- Export: under test mode a channel send prints and never calls the sender
 
 ### test_export_modal.lua (33)
 
@@ -2393,13 +2409,19 @@ Total.
 - Settings pin: the schema holds exactly the pinned rows, keys and defaults unchanged
 - Settings pin: the row count is the pinned count
 
-### test_settings_layout.lua (5)
+### test_settings_layout.lua (11)
 
-- Layout: Frame's Size and position holds Geometry, then Placement with the lock, the clamp and the strata
+- Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
 - Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
 - Layout: the composed font blocks wear options-ui-§16's canonical labels
 - Layout: the relabels of the pass
 - Layout: every color mode that offers Per-statistic says where that palette is edited
+- Rework: General's strip, and Behavior heads its two data rows Meter data over Simulator
+- Rework: Frame's strip, Size and position under Size, Position and Layer, and Rows' companions beside their switches
+- Rework: Header's strip reads Title bar, Text, Controls, and Controls ends on one Size and opacity heading
+- Rework: Bars' strip, and Text > Font keeps the three skin companions together, Text opacity last
+- Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
+- Rework: Columns' Column header tab heads its font block Font
 
 ### test_slash.lua (52)
 
@@ -2621,7 +2643,7 @@ Total.
 - Options: every media row asks for a Ka0sMedia_* picker, the two broadcast rows included
 - Options: AceGUI-3.0-SharedMediaWidgets is gone from the load and the disk
 
-### test_options_tabs.lua (16)
+### test_options_tabs.lua (17)
 
 - Panel: every tabbed page opens on its first tab and draws a strip
 - Panel: Profiles draws no strip
@@ -2639,6 +2661,7 @@ Total.
 - Keybindings: a key bound through the tab is the client's, and a key set elsewhere shows in the tab
 - Keybindings: the tab refuses to bind a key in combat
 - Keybindings: the General page's Defaults tooltip ends with the library's keys-unchanged sentence
+- Defaults: the General page's tooltip names what the press does beyond the page, and the press does it
 
 ### test_skinsetup.lua (24)
 
@@ -2956,9 +2979,9 @@ Total.
 - Columns: a refused write is REPORTED and the page is not repainted
 - Columns: an accepted write IS repainted
 - Columns: the stored array is never the page's own working copy
-- Columns: the page draws two tabs, Columns then Column header
-- Columns: the Column header tab renders exactly its group's rows, Text then Background, with no group heading
-- Columns: leaving the Columns tab mid-drag cancels the reorder BEFORE the scroll clear
+- Columns: the page draws two tabs, Column list then Column header
+- Columns: the Column header tab renders exactly its group's rows, Font then Background, with no group heading
+- Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear
 - Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
 ### test_windows_rail.lua (16)
@@ -2979,6 +3002,13 @@ Total.
 - Windows rail: SelectTab on an entry key selects the entry and its tab; the addon page stays the library's
 - Windows rail: selecting an entry is refused in combat and moves nothing
 - Windows rail: OpenOptionsPage in combat opens nothing and selects nothing
+
+### test_confirm_combat.lua (4)
+
+- Confirm in combat: Delete window's accept is refused, and the window stays
+- Confirm in combat: Reset all's accept is refused, and nothing resets
+- Confirm in combat: neither press opens its popup in combat
+- Confirm in combat: out of combat both accepts still act
 
 ### test_degraded.lua (38)
 
@@ -3119,7 +3149,7 @@ Total.
 | test_docmap.lua | 1 |
 | test_doc_structure.lua | 6 |
 | test_lintconfig.lua | 4 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_constants.lua | 25 |
 | test_secrets.lua | 42 |
 | test_compat.lua | 45 |
@@ -3140,10 +3170,10 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 17 |
+| test_sim_world.lua | 19 |
 | test_sim_drivers.lua | 9 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 13 |
+| test_sim_e2e.lua | 16 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
@@ -3162,7 +3192,7 @@ Total.
 | test_aggregator.lua | 70 |
 | test_aggregator_identity.lua | 32 |
 | test_aggregator_certain.lua | 13 |
-| test_aggregator_preview.lua | 11 |
+| test_aggregator_preview.lua | 19 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
@@ -3186,8 +3216,8 @@ Total.
 | test_tooltip_builders.lua | 23 |
 | test_tooltip_deaths.lua | 60 |
 | test_tooltip_place.lua | 13 |
-| test_drilldown.lua | 59 |
-| test_export.lua | 94 |
+| test_drilldown.lua | 60 |
+| test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 44 |
@@ -3197,7 +3227,7 @@ Total.
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
-| test_settings_layout.lua | 5 |
+| test_settings_layout.lua | 11 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3206,7 +3236,7 @@ Total.
 | test_disabled.lua | 32 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 37 |
-| test_options_tabs.lua | 16 |
+| test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 6 |
@@ -3227,6 +3257,7 @@ Total.
 | test_columnblocks.lua | 42 |
 | test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
+| test_confirm_combat.lua | 4 |
 | test_degraded.lua | 38 |
 | test_surface_parity.lua | 5 |
 | test_eol.lua | 2 |
@@ -3237,4 +3268,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2719** |
+| **Total** | **2746** |

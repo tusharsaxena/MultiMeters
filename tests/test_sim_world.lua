@@ -144,6 +144,27 @@ test("SimWorld: enemies appear only in EnemyDamageTaken, with a creature id and 
     assertTrue(math.abs(e.totalAmount - dealt) <= #w.members * 2, "the enemy did not take the group's damage")
 end)
 
+test("SimWorld: an enemy's breakdown names each member who hit it", function()
+    -- modules/Targets.lua reads an enemy's breakdown for combatSpellDetails.unitName; the world
+    -- answered nil for every enemy, so a simulation never drew a Targets section (TS-5).
+    -- red under: a SourceDetail that answers nil for EnemyDamageTaken.
+    local W = World()
+    local w = fought(5, 3)
+    local e = W.Session(w, "current", stat("EnemyDamageTaken")).combatSources[1]
+    local d = W.SourceDetail(w, "current", stat("EnemyDamageTaken"), nil, e.sourceCreatureID)
+    assertTrue(d ~= nil, "no breakdown for the enemy")
+    local byName = {}
+    for _, sp in ipairs(d.combatSpells) do
+        local who = sp.combatSpellDetails and sp.combatSpellDetails.unitName
+        assertTrue(type(who) == "string", "a spell names no caster")
+        byName[who] = (byName[who] or 0) + sp.totalAmount
+    end
+    for _, m in ipairs(w.members) do
+        assertTrue((byName[m.name] or 0) > 0, "the enemy's breakdown does not name " .. m.name)
+    end
+    assertEqual(d.totalAmount, e.totalAmount, "the breakdown sums to the enemy's row")
+end)
+
 test("SimWorld: Overall equals the sum of two segments", function()
     local W = World()
     local w = fought(5, 4)
@@ -200,6 +221,19 @@ test("SimWorld: Die gives a Deaths row and a recap with events newest first", fu
         for _, src in ipairs(sess.combatSources) do if src.sourceGUID == victim.guid then return src.totalAmount end end
     end
     assertEqual(amountOf(after), amountOf(before), "a dead member kept dealing damage")
+end)
+
+test("SimWorld: a simulated death reads under an hour ago", function()
+    -- The world stamped recaps at a fixed August 2026 epoch, so Death timestamps on *ago* read
+    -- every simulated death a hundred thousand minutes ago (TS-6).
+    -- red under: the fixed CLOCK_BASE.
+    local W = World()
+    local w = fought(5, 3)
+    local id = W.Die(w, w.members[2].guid)
+    local label = NS.Format.DeathTime(w.recaps[id].events[1].timestamp, "ago")
+    local n, unit = tostring(label):match("^(%d+)([sm]) ago$")
+    assertTrue(n ~= nil, "the death reads " .. tostring(label))
+    assertTrue(unit == "s" or tonumber(n) < 60, "the death reads " .. label)
 end)
 
 test("SimWorld: ResetSegments empties the list", function()
@@ -281,7 +315,7 @@ test("SimWorld: during a session every meter read answers from the world, never 
     local W = ns.SimHost.World
     local w = W.New(5, PLAYER)
     W.SetGroup(w, 5)
-    W.SetZone(w, "rookery")
+    W.SetZone(w, "magisters")
     W.OpenSegment(w, "Boss")
     W.Tick(w, 4)
     W.Die(w, w.members[2].guid)

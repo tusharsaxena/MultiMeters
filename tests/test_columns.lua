@@ -311,7 +311,8 @@ end)
 -- re-enters RenderTabbedSchema, not this page's render -- so NS.CancelReorder could no longer run
 -- before the clear. These three cases pin what the page does today, so any later adoption has to
 -- keep all three. Two tabs since item 020 (MUL-L16): the block editor, then Column header, which
--- merged the Header text and Header background tabs into one with Text and Background subsections.
+-- merged the Header text and Header background tabs into one with Text (Font since the 2026-12-09
+-- settings rework) and Background subsections. The block editor's tab is Column list since then.
 
 --- Every tab button of the strip, by its label, in strip order.
 local function tabLabels(ctx)
@@ -320,17 +321,19 @@ local function tabLabels(ctx)
     return out
 end
 
-test("Columns: the page draws two tabs, Columns then Column header",
+test("Columns: the page draws two tabs, Column list then Column header",
 function()
-    -- red under: letting a group partition order the strip, which would put the block editor last.
+    -- red under: letting a group partition order the strip, which would put the block editor last,
+    -- or labeling the block editor after its rail entry again (Columns > Columns; the 2026-12-09
+    -- settings rework, C-4, options-ui-§13).
     local inst, ctx = openPage()
     local L = inst.NS.L
     assertEqual(table.concat(tabLabels(ctx), "|"),
-        table.concat({ L["Columns"], L["Column header"] }, "|"))
-    assertEqual(ctx.activeTab, L["Columns"], "the page opens on the block editor")
+        table.concat({ L["Column list"], L["Column header"] }, "|"))
+    assertEqual(ctx.activeTab, L["Column list"], "the page opens on the block editor")
 end)
 
-test("Columns: the Column header tab renders exactly its group's rows, Text then Background, with no group heading",
+test("Columns: the Column header tab renders exactly its group's rows, Font then Background, with no group heading",
 function()
     -- red under: rendering the whole page's rows on a schema tab, dropping noHeadings so the
     -- tab's own name is repeated as a heading under it, or losing a row's subsection. noHeadings
@@ -364,11 +367,11 @@ function()
     -- Nine: the face's "Use the skin's font" companion joined the eight (skinning-§6).
     assertEqual(#want, 12, "the page declares the twelve column-header rows")
     assertEqual(table.concat(got, ","), table.concat(want, ","))
-    assertEqual(table.concat(subs, "|"), L["Text"] .. "|" .. L["Background"])
+    assertEqual(table.concat(subs, "|"), L["Font"] .. "|" .. L["Background"])
     assertTrue(calls[1].opts and calls[1].opts.noHeadings == true, "the tab drew its group heading")
 end)
 
-test("Columns: leaving the Columns tab mid-drag cancels the reorder BEFORE the scroll clear",
+test("Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear",
 function()
     -- ClearScroll hands the page's AceGUI containers back to a process-wide pool, and a drag
     -- handle stays parented to one until the controller is canceled. Canceling after the clear

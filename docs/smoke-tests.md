@@ -19,18 +19,18 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-61 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps |
+| PANEL-1 to PANEL-63 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-60 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size |
+| WIN-1 to WIN-61 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
-| GRID-1 to GRID-35 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat |
-| TIP-1 to TIP-41 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets |
-| EXPORT-1 to EXPORT-58 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export` |
+| GRID-1 to GRID-38 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode |
+| TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
+| EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-18 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the four scenarios, the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd |
+| SIM-1 to SIM-20 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -124,7 +124,7 @@ secret-value rules the checks refer to.
   windows, tooltips and export behave exactly as they did. Result: pass (owner-marked 2026-10-23)
 - **INSTALL-12. Upgrade from v16 (the header matched to DPS Race).** On a build from before v17
   (`schemaVersion` 16), with two windows, leave the first window's header as shipped and on the second
-  set Header → Title text → Font outline *Thick outline* and Control size 20; log out, update and log
+  set Header → Text → Font outline *Thick outline* and Control size 20; log out, update and log
   in → the first window's title is unoutlined with a drop shadow, its controls are gray at full
   strength in 18px slots (WIN-49 to WIN-51); the second keeps *Thick outline* and size 20;
   `/dump MultiMetersDB.global.schemaVersion` prints `21`. A first window still outlined, white or
@@ -149,7 +149,7 @@ secret-value rules the checks refer to.
   skinning rollout (`schemaVersion` 19), with two windows, leave the first window as shipped and on
   the second pick Bars → Bar → Bar texture *Blizzard* and Columns → Column header → Font *Morpheus*;
   log out, update and log in → `/dump MultiMetersDB.global.schemaVersion` prints `21`, and on BOTH
-  windows every "Use the skin's ..." companion is ticked (Header → Title text, Bars → Text, Columns →
+  windows every "Use the skin's ..." companion is ticked (Header → Text, Bars → Text, Columns →
   Column header and Tooltip → Text: *Use the skin's font*; Bars → Bar and Tooltip → Bar: *Use the
   skin's texture* and *Use the skin's border*), each picker beside it grayed out and showing the
   skin's value (*Ka0s Oxanium SemiBold*, the *Ka0s Default* bar), while the stored picks are kept
@@ -167,7 +167,7 @@ secret-value rules the checks refer to.
   the second set Frame → Background and border → Background color mode *Class color* with a red
   Background color, and Header → Controls → Control color mode *Custom color*; log out, update and log
   in → `/dump MultiMetersDB.global.schemaVersion` prints `21`, and on BOTH windows Frame → Background
-  and border shows Background color mode and Border color mode on **Skin**, Header → Title text shows
+  and border shows Background color mode and Border color mode on **Skin**, Header → Text shows
   Font color mode on **Skin**, Header → Title bar shows **Use the skin's background** ticked, and
   Header → Controls shows Control color mode and Control hover color mode on **Skin**. Both windows
   wear Ka0s Default's window look (SKIN-1). The second window's swatches still hold the red
@@ -178,7 +178,7 @@ secret-value rules the checks refer to.
   before the skin fonts run (`schemaVersion` 21), with two windows, leave the first window's fonts as
   shipped and on the second set Bars → Text → Font outline *Thick outline* and Columns → Column
   header → Text → Font outline *None*; log out, update and log in → `/dump
-  MultiMetersDB.global.schemaVersion` prints `22`. On the first window Header → Title text, Bars →
+  MultiMetersDB.global.schemaVersion` prints `22`. On the first window Header → Text, Bars →
   Text, Columns → Column header → Text and Tooltip → Text each show Font outline **From skin**, as
   does Frame → Quick style → Font outline (all surfaces), and its text is outlined (the Skin tab's
   Font outline is *HUD text only*). The second keeps *Thick outline* on its cells and *None* on its column
@@ -364,9 +364,9 @@ right. Open the panel with `/mm config`.
   Button style (an *Icon* heading with Reveal controls on hover beside Control size; a *Color* heading
   with Control color and Control color mode on one line and Control hover color and Control hover
   color mode on the next; an *Opacity* heading with Control opacity beside Control hover opacity).
-  **Tooltip**: General (Tooltip side, formerly Tooltip anchor, whose choices TIP-23 checks (AD-92-MM), Tooltip scale, Horizontal offset, Vertical offset, Hide
+  **Tooltip**: General (Tooltip side, formerly Tooltip anchor, whose choices TIP-23 checks (AD-92-MM), Tooltip scale, X offset (px), Y offset (px), Hide
   tooltips in combat), Bar, Bar background, Bar border, Text, Contents (Show spell breakdown, Maximum
-  spells, Show targets, Maximum targets, Name the killer, Name the killing blow, Summarize on the name).
+  spells, Show targets, Maximum targets, Name the killer, Name the killing spell, Show all statistics on name hover).
   **Visibility**: Where to show this window (the seven contexts: Dungeons, Raids, Arenas,
   Battlegrounds, Delves, Scenarios, Open world), When to hide this window (Hide when solo, Hide in
   vehicles, Hide when mounted, Hide when skyriding, Hide on flight paths, Hide in player housing, Hide
@@ -392,7 +392,7 @@ right. Open the panel with `/mm config`.
   scale** to 0.5 → the window draws at 0.4; back to 1.0 → every window is exactly the size it was set
   to. **Master alpha** behaves the same way over each window's opacity. Result: pass (owner-marked 2026-10-10)
 - **PANEL-17. Behavior is addon-wide.** With two windows, change General → Behavior → **Merge pets
-  into their owner** and **Refresh interval** → every window follows, not only the selected one.
+  into their owner** and **Refresh interval (seconds)** → every window follows, not only the selected one.
   Result: pass (owner-marked 2026-10-10)
 - **PANEL-18. The Minimap button toggle.** Untick General → **Minimap button** → the button leaves
   the minimap immediately; tick it → it returns at the angle it was dragged to, and
@@ -407,10 +407,10 @@ right. Open the panel with `/mm config`.
   style color mode Per-statistic, the Columns header text and background modes, and the Damage line of
   a name tooltip (which wears the palette always). General's **Defaults** → the shipped colors return.
   Result: pass (owner-marked 2026-10-10)
-- **PANEL-20. The five text controls, four surfaces.** Bars → Text style, Header → Title text, Columns
+- **PANEL-20. The five text controls, four surfaces.** Bars → Text → Font, Header → Text, Columns
   → Header text and Tooltip → Text each carry a font picker, font outline, text shadow, text color and
   a **Text color mode**: Class / Per-statistic / Custom on Bars, Columns and Tooltip; Class / Custom
-  only on Header → Title text (no Per-statistic, as in WIN-20). Walk each mode the surface offers on
+  only on Header → Text (no Per-statistic, as in WIN-20). Walk each mode the surface offers on
   each page → only that surface changes (the cells; the title and session line; the "Player | Damage
   | Healing" strip; a hovered tooltip). Per-statistic means: each cell its own column's color, the
   tooltip the hovered column's, and each column label its own column's. Columns → Header background
@@ -420,26 +420,26 @@ right. Open the panel with `/mm config`.
   wrong surface means two groups share a key. Result: pass (owner-marked 2026-10-10)
 - **PANEL-21. Class color on each surface.** Set Text color mode to Class on each page → Bars → Text
   style colors each row by its own class (a mixed grid is multi-colored); Tooltip → Text takes the
-  hovered player's class (hover two classes); Header → Title text and Columns → Header text take your
-  own class. With Bars → Text style → **Text opacity** at 50% and mode Class → the text stays
+  hovered player's class (hover two classes); Header → Text and Columns → Header text take your
+  own class. With Bars → Text → Font → **Text opacity** at 50% and mode Class → the text stays
   half-transparent. Result: pass (owner-marked 2026-10-10)
 - **PANEL-22. The four meta rows.** Frame → General carries Color mode, Bar texture, Font and Font
   outline, each marked *(all surfaces)*. Set **Color mode (all surfaces)** to Per-statistic → the six
   surface dropdowns follow (Bars → Bar, Bars → Background, Columns → Header text, Columns → Header
-  background, Tooltip → Bar, Tooltip → Bar background); the three text modes (Bars → Text style,
-  Tooltip → Text, Header → Title text) do not move. Set one of the six back to Custom → only that one
+  background, Tooltip → Bar, Tooltip → Bar background); the three text modes (Bars → Text → Font,
+  Tooltip → Text, Header → Text) do not move. Set one of the six back to Custom → only that one
   changes. The bar texture reaches the grid and the tooltip; the font and outline reach the cells,
   both header strips and the tooltip (with each surface's *Use the skin's ...* unticked: while it is
   ticked the surface draws the skin's and the broadcast pick waits behind it). The tab also holds
   **Use the skin's texture (all surfaces)** and **Use the skin's font (all surfaces)**: untick the font
-  one → the four surfaces' *Use the skin's font* untick together (Header → Title text, Bars → Text,
+  one → the four surfaces' *Use the skin's font* untick together (Header → Text, Bars → Text,
   Columns → Column header, Tooltip → Text); tick it → all four tick. The texture one does the same for
   Bars → Bar and Tooltip → Bar's *Use the skin's texture*. (Amended by MM-05, 2026-10-29, the skinning rollout: the two companion broadcasts
   and the companions over the pickers.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-23. Media pickers see late-registered media.** Load a media pack that registers fonts,
   borders and bar textures (SharedMedia_MyMedia or similar), then open all eleven pickers: Frame →
   General's Font and Bar texture, Frame → Border style, Bars → Texture and Border style, Tooltip → Bar
-  texture and Bar border style, and the font picker on Bars → Text style, Header → Title text, Columns
+  texture and Bar border style, and the font picker on Bars → Text → Font, Header → Text, Columns
   → Header text and Tooltip → Text → each list holds a name that could only have come from the pack. A
   plausible-looking stock list is not a pass: nine of these rows are built by LibKa0s-Options' schema
   composers, and a composer holding a list built before the pack registered fails silently. In each
@@ -595,7 +595,9 @@ right. Open the panel with `/mm config`.
   Bar text and death timestamps, Icons, Tooltip, Visibility, Column list, Sort and segment; copying
   *Frame and header buttons* from a window with different header buttons copies the buttons. Hover
   the page's Defaults → "Restore every tab of the entry selected on the left, for the window in the
-  band, to its defaults." then the Columns and General clauses. Result: pass (owner-marked 2026-10-24)
+  band, to its defaults." then the Columns and General clauses. (Amended by the 2026-12-09 settings
+  rework: the tooltip now ends "The General page's Defaults also unlocks every window.", and Settings
+  to copy is unchanged; PANEL-62 checks the new sentence.) Result: pass (owner-marked 2026-10-24)
 - **PANEL-53. Frame (item 020).** The strip reads Size and position, Quick style, Background and
   border, Rows, and the entry opens on Size and position: a *Geometry* heading (Width | Height,
   **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock window | Keep on
@@ -605,7 +607,9 @@ right. Open the panel with `/mm config`.
   the skin's texture and Use the skin's font (amended by MM-05, 2026-10-29). Rows has *Grid* (Row height |
   Row spacing, Maximum rows | Growth direction, Always show yourself) and *Highlighting* (Highlight
   yourself, Use the skin's row marker | Highlight on mouseover, Alternating background, whose tooltip
-  points to Windows > Bars > Bar, Use the skin's row stripe). Result: pass (owner-marked 2026-10-30)
+  points to Windows > Bars > Bar, Use the skin's row stripe). (Superseded in part by PANEL-62, the
+  2026-12-09 settings rework: Size and position's headings are *Size*, *Position* and *Layer*, and
+  Highlight on mouseover is last under *Highlighting*.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-54. Header (item 020).** The strip reads Title bar, Title text, Controls. Title bar → *Layout*
   shows Show title bar | **Title bar height**, and *Background* shows **Title bar background**, then
   **Use the skin's background** on its own line, ticked (the swatch is not grayed). Title
@@ -617,7 +621,7 @@ right. Open the panel with `/mm config`.
   *Size* (Control size), *Color* (the two color pairs), *Opacity* (Reveal controls on hover alone, then
   Control opacity | Control hover opacity). Every control still does what it did. (Amended by MM-05, 2026-10-29, the skinning rollout: the
   companion under Title text.) (Amended by MM-A1, 2026-10-29, the skinning rollout: the title bar's companion; every color mode on the tab opens
-  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) Result: Passed (owner, 2026-11-02)
+  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: the strip reads Title bar, **Text**, Controls, and Controls ends on one *Size and opacity* heading after *Color*.) Result: Passed (owner, 2026-11-02)
 - **PANEL-55. Bars (item 020).** The strip reads Bar, Text, Icons. Bar → *Fill* (the bar rows with
   **Use the skin's texture** after them, fill direction, Animate bar fills), *Background* (the three
   bar background rows) and *Border* (**Show border** leads, then style, thickness, color and its mode,
@@ -626,7 +630,8 @@ right. Open the panel with `/mm config`.
   with Font color / Font color mode / Font flags / Font shadow and **Use the skin's font**, then Text
   opacity). Hover Bar color mode, Bar background color mode and Font color mode → each ends
   "Per-statistic colors are set on the General page > Statistic colors.". (Amended by MM-05, 2026-10-29, the skinning rollout: the three
-  companions.) Result: pass (owner-marked 2026-10-30)
+  companions.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: Text's second heading
+  is *Font*, its three *Use the skin's ...* rows sit together and Text opacity is last.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-56. Tooltip (item 020).** The strip reads General, Contents, Bar, Text. General shows **X
   offset** | **Y offset**. Contents → *Breakdown* (spells and targets), *Deaths* (**Death
   timestamps** alone on its line, then Name the killer | **Name the killing spell**) and *Player name*
@@ -635,14 +640,19 @@ right. Open the panel with `/mm config`.
   *Fill* (with **Use the skin's texture** and **Line spacing**), *Background* (Background color,
   Background color mode, Background opacity) and *Border* (Border style, Border thickness, Border
   color, Border color mode, **Use the skin's border**). Text → the canonical font labels and **Use the
-  skin's font**. (Amended by MM-05, 2026-10-29, the skinning rollout: the three companions.) Result: pass (owner-marked 2026-10-30)
+  skin's font**. (Amended by MM-05, 2026-10-29, the skinning rollout: the three companions.)
+  (Superseded in part by PANEL-62, the 2026-12-09 settings rework: Contents has no *Player name*
+  heading, its row closes *Breakdown*, and Bar → *Background* reads Background color | Background
+  color mode, Use the skin's color | Background opacity.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-57. Visibility and Columns (item 020).** Visibility shows one tab, **Rules**, with *Show in*
   (the seven contexts), *Hide when* (the eight hide rules) and *Combat* (the two combat rules); every
   rule still hides and shows the window as before. Columns' strip reads Columns, **Column header**;
   Column header shows a *Text* heading over the font rows (with **Use the skin's font**, amended by
   MM-05, 2026-10-29) and a *Background* heading over the background pair, with no heading repeating
   the tab name. Leaving the Columns tab mid-drag still
-  leaves no handle behind (PANEL-42). Result: pass (owner-marked 2026-10-30)
+  leaves no handle behind (PANEL-42). (Superseded in part by PANEL-62, the 2026-12-09 settings rework:
+  Columns' strip reads **Column list**, Column header, and Column header's first heading is *Font*.)
+  Result: pass (owner-marked 2026-10-30)
 - **PANEL-58. The font and border pickers are the skinned `Ka0sMedia_*` rows (M3-MEDIA, 2026-11-01).**
   Pick any skin other than Ka0s Default. Open Frame → Quick style → **Font (all surfaces)** → the closed
   row shows the chosen face, the pull-out wears the skin and every entry draws in its own face, on the
@@ -666,12 +676,50 @@ right. Open the panel with `/mm config`.
   tooltip at a corner of the glyph, a second line, a tooltip left pinned after leaving, the handle's
   tooltip closed, or a Lua error. Result:
 - **PANEL-61. A note sits one row gap from what it describes (RV-MultiMeters, LibKa0s#127, v1.129.0).**
-  Settings → Windows → Columns, the Columns tab → the explanatory line ("Every statistic this build
+  Settings → Windows → Columns, the Column list tab → the explanatory line ("Every statistic this build
   offers...") sits one row gap (8 px, the gap between two schema rows) above the first block, a little
   tighter than before (10). Settings → General → Statistic colors → the note under the swatches ("These
   colors are worn wherever...") sits the same one row gap under the last swatch row, where it sat about
   twice that (18). Fail: either line flush on what it describes, a visibly larger gap than between two
   rows, or a Lua error. Result:
+- **PANEL-62. The 2026-12-09 settings rework (docs/settings-rework/2026-12-09/).** On a fresh profile:
+  General → Behavior shows a *Meter data* heading over Merge pets into their owner | **Refresh interval
+  (seconds)**, then *Simulator* over Simulation step delay (seconds); nothing on the tab is unheaded.
+  Hover General's **Defaults** → "Restore Master controls, Behavior, Statistic colors and Skin to their
+  shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept.
+  Key bindings are not changed.". Lock every window, turn Test mode on, untick Minimap button, press
+  General's Defaults → every window is unlocked, Test mode is off and the minimap button stays hidden;
+  repeat with `/mm sim start dungeon` running → the simulation ends. Hover the Windows page's
+  **Defaults** → it ends "The General page's Defaults also unlocks every window.". Windows → Frame →
+  Size and position: *Size* (**Width (px)** | **Height (px)**, Window scale | Window opacity, **Padding
+  (px)**), *Position* (Lock window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
+  (**Row height (px)** | **Row spacing (px)**, ...) and *Highlighting* (Highlight yourself | Use the
+  skin's row marker, Alternating background | Use the skin's row stripe, Highlight on mouseover). Header
+  → the strip reads Title bar, **Text**, Controls; Title bar shows **Title bar height (px)**; Controls →
+  *Shown*, *Color*, then *Size and opacity* (**Control size (px)** alone, Reveal controls on hover alone,
+  Control opacity | Control hover opacity); no *Size* or *Opacity* heading of its own. Bars → Text →
+  *Content* (hover **Number format** → it ends "The tooltip's numbers use it too."; **Maximum name length
+  (characters)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
+  Use the skin's font | Use the skin's color, Use the skin's shadow | Text opacity); Bars → Icons shows
+  **Icon size (px)**; Bars → Bar → Border and Frame → Background and border → Border show **Border
+  thickness (px)**. Tooltip → General shows **X offset (px)** | **Y offset (px)**; Contents → *Breakdown*
+  (Show spell breakdown | **Maximum spells (0 = all)**, Show targets | Maximum targets, then Show all
+  statistics on name hover alone) and *Deaths*, no *Player name* heading; Bar → *Fill* ends with **Line
+  spacing (px)**, *Background* reads Background color | Background color mode, Use the skin's color |
+  Background opacity, *Border* shows **Border thickness (px)**. Columns → the strip reads **Column list**,
+  Column header (the breadcrumb no longer says Columns > Columns), and Column header's headings are
+  *Font* and *Background*. Every setting keeps the value it had before the update. Fail: a heading or
+  label still in its old words, a row on another tab, a value reset by the update, or a Lua error.
+  Older checks in this file that name a renamed tab or heading (Header → Title text, Bars → Text
+  style, Columns' Columns tab) mean the one this check names. Result:
+- **PANEL-63. A confirmation accepted in combat is refused (LG, LibKa0s v1.130.0 `O.RefuseInCombat`;
+  options-ui-§2).** With two windows, open Windows → General → **Delete window** out of combat and leave
+  the popup up; pull a training dummy, then press **Yes** → the window stays, one gray *settings are
+  locked during combat* line prints, and pressing **Yes** on a second such popup in the same pull prints
+  nothing more. Repeat with General → **Reset all settings**, and with `/mm resetall` typed mid-pull → the
+  popup opens, **Yes** changes nothing and the extra window survives. Out of combat both still act. Fail:
+  a window deleted or the profile reset mid-pull, a combat sentence in other words beside the gray line,
+  or a Lua error. Result:
 
 ## PROFILE
 
@@ -790,8 +838,9 @@ right. Open the panel with `/mm config`.
   sample crowd).** `/mm test` → ten placeholder members, the first five the collection's protagonists as
   in STATE-9 (*Samplehunter*, *Sampleblade*, *Mockflame*, *Samplemender*, *Mockshield*), then five of the
   library's shared crowd: *Samplecliff* (Shaman), *Mockcopper* (Rogue), *Samplecoal* (Warlock),
-  *Samplepalm* (Demon Hunter) and *Sampleiron* (Evoker), each in its class color with its spec icon.
-  Ten rows, ten classes; `/mm test` off and on, and `/reload` → the same ten in the same order. None of
+  *Samplepalm* (Demon Hunter) and *Sampleiron* (Evoker, marked as you since TS-8, test-sim 2026-12-09),
+  each in its class color with its spec icon.
+  Ten members, ten classes, and with Merge pets off a pet row, *Mockfang* (TS-9); `/mm test` off and on, and `/reload` → the same ten in the same order. None of
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* or *Mockfrost* appears. Unlock a window with test
   mode off → its preview rows are the same ten. Fail: a name outside those ten, a row with no spec icon,
   the order changing between loads, or a Lua error. Result:
@@ -812,7 +861,7 @@ right. Open the panel with `/mm config`.
   any combination hidden → the title stays clear of the strip. Result: pass (owner-marked 2026-10-10)
 - **WIN-5. The strip is centered.** The strip, the window name and the session line sit on one line,
   centered in the title bar, with equal gaps above the row and below it to the bar's bottom (no divider since R4-SEP). Change Header
-  → Title bar → **Header height**, Header → Title text → **Font size** and Header → Button style →
+  → Title bar → **Header height**, Header → Text → **Font size** and Header → Button style →
   **Control size** → all three stay on the shared line. Result: pass (owner-marked 2026-10-10)
 - **WIN-6. Exactly one control reveals.** Sweep the pointer along the strip, on an unlocked and on a
   locked window → only the control under the pointer comes to full alpha and turns gold, following
@@ -863,7 +912,7 @@ right. Open the panel with `/mm config`.
   Background color to something else → two distinct bands, the second starting where the first ends.
   Tick **Use the skin's background** → the title bar takes the skin's band and the swatch keeps its
   color. (Amended by MM-A1, 2026-10-29, the skinning rollout: the companion ships ticked.) Result: pass (owner-marked 2026-10-30)
-- **WIN-20. The window name takes the header's color.** Header → Title text → set **Font color mode**
+- **WIN-20. The window name takes the header's color.** Header → Text → set **Font color mode**
   to *Custom color* and change **Font color** → the window name follows it, with its font, size,
   outline and shadow; set the mode to Class color → the title takes your class, the same as the
   session line beside it; to *Skin* → the skin's title color. With a low swatch opacity, switching
@@ -957,13 +1006,13 @@ right. Open the panel with `/mm config`.
 - **WIN-48. The title word while minimized (SM-MM-02).** Minimize a window in test mode → the title
   shows the red TEST MODE; expand → the word goes and the strip returns. Result: pass (owner-marked 2026-10-23)
 - **WIN-49. The title matches DPS Race's (2026-10-24).** On a profile that never changed Header →
-  Title text (a window that existed before the update included: the v17 step moves it, INSTALL-12),
+  Text (a window that existed before the update included: the v17 step moves it, INSTALL-12),
   open a Multi Meters window beside Ka0s DPS Race's HUD → *Multi Meters #1* and the
   session line (*Overall*) read at the same size and weight as *DPS Race*: unoutlined 12px Friz
-  Quadrata with a soft drop shadow, gold, once Header → Title text → **Use the skin's font** is
-  unticked (it ships ticked, and the title then draws the skin's face, SKIN-1). Header → Title text
+  Quadrata with a soft drop shadow, gold, once Header → Text → **Use the skin's font** is
+  unticked (it ships ticked, and the title then draws the skin's face, SKIN-1). Header → Text
   shows Font outline *None* and Text shadow ticked. (Amended by MM-05, 2026-10-29, the skinning rollout: since the v20 reset the title follows
-  the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Title text → Font outline *None*; Header → Title text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
+  the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Text → Font outline *None*; Header → Text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
 - **WIN-50. The controls match DPS Race's color (2026-10-24).** Same profile, pointer away from the
   window → every header control is the light gray DPS Race's controls rest in, at full strength (none
   faded); point at one → only it turns gold, and back to gray on leaving. Header → Button style shows
@@ -1059,6 +1108,10 @@ right. Open the panel with `/mm config`.
   them back to the skin's gray until the next hover). Fail: the gear anywhere but beside the close,
   uneven gaps, a control with no tooltip, a title under a control, a control that drops the Custom
   color on a skin switch, or a Lua error. Result:
+- **WIN-61. The segment picker in test mode (TS-13, test-sim 2026-12-09).** After a few real fights,
+  `/mm test`, then open a window's segment picker → it offers Current and Overall only, none of the real
+  fights. `/mm test` off → the real fights are listed again, and a segment pinned before test mode is
+  still pinned. Fail: a real fight offered in test mode, a pin lost, or a Lua error. Result:
 
 ## VIS
 
@@ -1115,7 +1168,7 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   reading `9 | 3` fails); **Absolute value**: the total on every column; **Per second value**: a figure
   on Damage and Healing and nothing on the other four; **Percent**: the share. Left None with Right set
   → the figure stays on the right. Result: pass (owner-marked 2026-10-10)
-- **GRID-3. Text opacity fades only the text.** Bars → Text style → **Text opacity** 10% → names and
+- **GRID-3. Text opacity fades only the text.** Bars → Text → Font → **Text opacity** 10% → names and
   numbers go faint while bars, backgrounds, borders and class icons keep their brightness. Bars → Bar →
   **Bar opacity** dims everything; both at 50% leaves the text at 25%. Result: pass (owner-marked 2026-10-10)
 - **GRID-4. Every column is a bar.** Every column draws a bar (no numbers-only column), and the columns
@@ -1222,6 +1275,23 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   it; the title and the divider carry none. Pick another entry, reopen → the tick has moved to it. In
   combat the client's menu still opens with plain entries and no tick (amended by SD-SK-MM, 2026-11-20: mid-pull it is the skinned menu, ticked, SKIN-53). Fail: no tick, two ticks, or a
   tick that stays on the old entry. Result: not run
+- **GRID-36. The self pin in test mode (TS-8, test-sim 2026-12-09).** `/mm test` → the placeholder
+  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows**
+  to 5 with **Always show yourself** on → five rows, the top four by rank and *Sampleiron* pinned into
+  the fifth slot. Untick **Always show yourself** → the fifth slot is the fifth-ranked member. Set
+  **Maximum rows** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
+  Result:
+- **GRID-37. Merge pets in test mode (TS-9, test-sim 2026-12-09).** With General → Behavior → **Merge
+  pets** off (the default), `/mm test` → beside the ten members a pet row, *Mockfang*, *Samplehunter*'s
+  pet, in the pet style; hover its Damage cell → a breakdown. Tick **Merge pets** → the pet row goes and
+  *Samplehunter*'s Damage cell grows by about a quarter. Untick it → the pet row returns. Fail: no pet row
+  with Merge pets off, a pet row with it on, or a Lua error. Result:
+- **GRID-38. Cross-realm rows in test mode (TS-10, test-sim 2026-12-09).** `/mm test` → every row
+  reads one bare name with no `-Realm`, as GRID-8 has it live. Open the Export modal and press **Export
+  to CSV** → *Mockflame*, *Mockshield*, *Mockcopper* and *Samplepalm* keep `-Mockrealm` in the `name`
+  field (they are from another realm than *Sampleiron*, marked as you), the rest carry none, as
+  EXPORT-31 has it live. Fail: a realm on the grid, a cross-realm row's CSV name without its realm, or a
+  Lua error. Result:
 
 ## TIP
 
@@ -1285,8 +1355,8 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
 - **TIP-20. Leaving hides the tooltip.** Hover a cell, then move the mouse off the window → the
   tooltip always hides; one left pinned under the cursor is the failure. Result: pass (owner-marked 2026-10-10)
 - **TIP-21. Death line switches.** Tooltip → Contents; hover a Deaths cell → on a fresh profile each
-  line reads *Death 3 | <who>* (**Name the killer** on, **Name the killing blow** off). Turn the killing
-  blow on → *Death 3 | <who> | <what>*. Turn Name the killer off → the caster half goes with no
+  line reads *Death 3 | <who>* (**Name the killer** on, **Name the killing spell** off). Turn the killing
+  spell on → *Death 3 | <who> | <what>*. Turn Name the killer off → the caster half goes with no
   separator left; turn the spell off → the same. A fall or fire names no caster and melee reads
   **Melee**; neither takes the numbered line with it. Result: pass (owner-marked 2026-10-10)
 - **TIP-22. Hide tooltips in combat.** Tooltip → General → **Hide tooltips in combat**, pull, hover a
@@ -1318,11 +1388,11 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   → a real LSM border at thickness 2, hover → a border around each spell bar; set it back to **None**,
   hover the same cell → no border at all (a lingering border is the pooled line not being cleared).
   (Amended by MM-05, 2026-10-29, the skinning rollout: the companion.) Result: pass (owner-marked 2026-10-30)
-- **TIP-29. Offsets.** Tooltip → General → Horizontal offset 60, Vertical offset -60 → the tooltip
+- **TIP-29. Offsets.** Tooltip → General → X offset (px) 60, Y offset (px) -60 → the tooltip
   moves and still stays on screen near the edges. (Amended by AD-92-MM, 2026-11-18: the offsets nudge
   the beside-the-window placement, so with the window mid-screen the tooltip sits 60 px further right
   and 60 px lower than in TIP-23; set both back to 0 → it returns to 2 px off the window's edge. Amended again by AD-92-MM review
-  fixes: Horizontal offset -60 with the tooltip on the window's right → it stays 2 px off the right
+  fixes: X offset (px) -60 with the tooltip on the window's right → it stays 2 px off the right
   edge, never over the rows; drag the window against the screen's right edge so it opens on the left →
   -60 moves it 60 px further left, +60 leaves it 2 px off the left edge. Fail: any offset putting the
   tooltip over the window.)
@@ -1371,6 +1441,26 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   placer then writes nothing and the addon places it beside the window without its size, on the side
   with more room (amended by AD-92-MM review fixes). Fail: a tooltip over the rows (above the hovered
   row), at the pointer, at a corner of the cell, or a Lua error. Result:
+- **TIP-42. A test-mode death never opens Blizzard's recap (TS-2, test-sim 2026-12-09).** `/mm test`,
+  click a placeholder member's Deaths cell → the drill-down opens on that member's deaths (or, where the
+  client cannot read recaps, its own breakdown), and chat prints *Blizzard’s death recap cannot open a
+  test-mode death.* Click a death row in the drill-down → the same line, and no Blizzard death recap
+  frame opens. `/mm test` off → a real death's row opens Blizzard's recap as before (TIP checks above).
+  Fail: Blizzard's recap frame opening in test mode, an empty recap frame, or a Lua error. Result:
+- **TIP-43. The Targets section in test mode and in a simulation (TS-5, test-sim 2026-12-09).**
+  Windows → Tooltip → Contents → tick **Show targets**. `/mm test`, hover a placeholder damage dealer's Damage cell → the
+  tooltip carries a Targets section listing *Arcanotron Custos*, *Seranel Sunlash* and *Gemellus*,
+  biggest first. `/mm test` off, `/mm sim start dungeon`, and between the trash and the boss hover a
+  damage dealer's Damage cell → a Targets section naming the trash; after the boss → the boss joins it on
+  Overall. Untick **Show targets** → no section in either. Fail: no Targets section with the option on, a
+  section with it off, or a Lua error. Result:
+- **TIP-44. Death times read minutes ago in test mode and a simulation (TS-6, test-sim 2026-12-09).**
+  Windows → Tooltip → Contents → Deaths → set **Death timestamps** to *ago*. `/mm test`, click a
+  placeholder member's Deaths cell → every death row reads seconds or minutes ago, never more than an
+  hour, the newest at the top. `/mm test` off, `/mm sim start dungeon`, and after the boss drill into the
+  dead damage dealer's Deaths → the death reads seconds ago. Set the style back to the clock → today's
+  time of day. Fail: a death reading thousands of minutes ago, a clock time in the future, or a Lua
+  error. Result:
 
 ## EXPORT
 
@@ -1536,6 +1626,13 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   header still carries its gear beside the close, and the gear opens this addon's settings. Pick
   Obsidian → the same. Fail: a gear on the modal or the copy window, a meter window without its gear,
   or a Lua error.
+  Result:
+- **EXPORT-59. An export in test mode reaches nobody (TS-1, test-sim 2026-12-09;
+  events-frames-taint-§11).** In a party, `/mm test`, open the Export modal, Channel **Party**, Print to
+  Chat → each line prints in your own chat as `[test] PARTY: …`, and nobody in the group sees anything
+  (ask them, or check a second account). Channel **Whisper** with a name → `[test] WHISPER -> <name>: …`
+  lines, and the whisper never arrives. `/mm test` off, Print to Chat on Party → the lines reach the group
+  again. Fail: a line that reached anyone in test mode, a missing `[test]` prefix, or a Lua error.
   Result:
 
 ## COMBAT
@@ -1942,16 +2039,21 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
 - **SIM-4. A stop leaves nothing behind (SM-MM-28).** Note each window's segment and pin, run a
   simulation, then `/mm sim stop` → the windows show the same segments and pins as before the start,
   and `/mm test` works again. Result: pass (owner-marked 2026-10-23)
-- **SIM-5. The dungeon scenario (SM-MM-29).** `/mm sim start dungeon` → the bars grow during each
-  fight, the segment dropdown lists Trash then Speaker Shadowcrown, and the boss death shows in the
-  Deaths column with a recap tooltip. Result: pass (owner-marked 2026-10-23)
+- **SIM-5. The dungeon scenario (SM-MM-29).** `/mm sim start dungeon` → the step panel enters
+  *Magisters' Terrace*, the bars grow during each fight, the segment dropdown lists Trash then Arcanotron
+  Custos, and the boss death shows in the Deaths column with a recap tooltip. (Amended by TS-3, test-sim
+  2026-12-09: the zone and boss are now the current season's, so the 2026-10-23 pass is cleared.) Result:
 - **SIM-6. The raid scenario (SM-MM-30).** `/mm sim start raid` → a 20-row grid, the pet's damage
   follows the Merge pets setting, and no duplicate player row. Result: pass (owner-marked 2026-10-23)
 - **SIM-7. The wipe scenario (SM-MM-31).** `/mm sim start wipe` → everyone dies, Reset meter data
   clears the segments (Blizzard's own meter untouched afterwards), and the re-pull starts a fresh
   segment. Result: pass (owner-marked 2026-10-23)
 - **SIM-8. The zone scenario (SM-MM-32).** `/mm sim start zone` → a window set to hide outside
-  instances hides during the Isle of Dorn step and returns in the second dungeon. Result: pass (owner-marked 2026-10-23)
+  instances hides during the *Leave to Harandar (open world)* step and returns in Windrunner Spire.
+  Before the hop, the *A mate leaves the group* step drops one mate: Current after the second Trash has
+  four member rows, and Overall still shows the departed mate's named row from the first. (Amended by
+  TS-3 and TS-16, test-sim 2026-12-09: the zones are now the current season's and a mate leaves, so the
+  2026-10-23 pass is cleared.) Result:
 - **SIM-9. An export during a simulation (SM-MM-33).** Mid-simulation, Export to Raid → `[sim]` lines
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
@@ -1971,7 +2073,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   seconds pass between one step's row ticking and the next (a fight step still lasts its 10 s, SIM-14).
   Mid-run, set it to 1 → the step after next follows about a second later. The slider runs 0.5 to 10 in 0.5 steps and ships at 1. Result: not run
 - **SIM-14. Every fight step lasts about 10 s (R4-MM1).** With the step delay at its default 1 s,
-  `/mm sim start dungeon` → the step panel's rows read *Pull Trash (10 s)* and *Pull Speaker Shadowcrown
+  `/mm sim start dungeon` → the step panel's rows read *Pull Trash (10 s)* and *Pull Arcanotron Custos
   (10 s)*; each fight runs about 10 seconds before the next row ticks, the bars and numbers grow about
   twice a second throughout, and a damage dealer dies about two thirds of the way into the boss. Run
   `raid`, `wipe` and `zone` too → every *Pull ...* row reads *(10 s)* and plays for about 10 seconds (the
@@ -2014,6 +2116,21 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   duplicate. None of the old invented names (*Aldrenna*, *Brakthar*, *Quorra* and the rest) appears. Your
   own row is your character, and your own pet (on a Hunter or Warlock) still reads *Wolf* or *Imp*. Fail: a
   name off the convention, a five-player group with no pet row, or a Lua error. Result:
+- **SIM-19. The contexts scenario walks every visibility context (TS-7, test-sim 2026-12-09).** On one
+  window, Windows → Visibility → untick **Arena** and **Delve**. `/mm sim start contexts` → seven steps,
+  no fight: *Leave to Harandar (open world)*, *Enter Magisters' Terrace*, *Enter The Voidspire*, *Enter
+  Cage of Carnage*, *Enter Slayer's Rise*, *Enter The Shadow Enclave*, *Enter Daggerspine Point*. The
+  window hides on the Cage of Carnage and The Shadow Enclave steps and shows on the other five; a second
+  window with every context ticked shows throughout. `/mm diagnostics` mid-run on the delve step → its
+  `context:` line reads `resolved=delve`. Fail: the window shown in the arena or the delve, hidden
+  elsewhere, a step that errors, or a Lua error. Result:
+- **SIM-20. Every sample spell resolves on the live client (TS-14, test-sim 2026-12-09).** The 52
+  spell ids test mode and the simulator draw were each found in wago.tools' `SpellName` at 12.0.5;
+  this reads them in game. `/mm test`, hover every member's Damage and Healing cells and one Avoidable
+  Damage cell, and drill into a Deaths cell → every spell line has a name and an icon. `/mm test` off,
+  `/mm sim start raid`, and after the boss hover every class's Damage and Healing cells, a pet's Damage
+  cell and a Damage Taken cell → the same. Fail: a `#<id>` caption, a question-mark icon or *Unknown
+  spell* anywhere, or a Lua error. Result:
 
 ## SKIN
 
@@ -2229,7 +2346,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   `/reload` → still Off. `/mm set skin.outline all` applies at once; `/mm set skin.outline thick` is
   refused. Tick **Ignore fonts** → the Font outline dropdown grays out. Switch to another profile →
   that profile's own outline applies. Result: Owner reported pass, 2026-10-31
-- **SKIN-26. Font flags From skin (MM-01; ruling D-07).** On a new window, Header → Title text, Bars →
+- **SKIN-26. Font flags From skin (MM-01; ruling D-07).** On a new window, Header → Text, Bars →
   Text, Columns → Column header → Text and Tooltip → Text each carry Font size, Font color with its
   color mode (Class color among them), Font outline and Text shadow, and each Font outline reads
   **From skin**, first in its list. With the Skin tab's Font outline on *Off*, set Bars → Text → Font
@@ -2242,7 +2359,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   Ka0s Default last → in every skin the title, the column labels, the cells and a cell tooltip's
   lines read about as wide as under Ka0s Default: a skin whose face runs narrow draws a little
   larger (Obsidian's text is a size or so bigger) and no label, name or number is clipped or runs
-  into its neighbor; with Bars → Text → Max name length set, a name at the cap still fits its
+  into its neighbor; with Bars → Text → Maximum name length (characters) set, a name at the cap still fits its
   column. Untick Bars → Text → *Use the skin's font* → the cells draw the stored size again; tick
   **Ignore fonts** → every size is the stored one. `/mm get window.text.size` prints the same number
   throughout (the stored size is never rewritten). (Amended by MM-F01, 2026-10-31, the font pickers and skin faces run, LibKa0s v1.83.0: every new face is measured against Prototype too, so run this again; a font override with a Ka0s face also scales to Prototype's width, and a non-Ka0s media face stays unscaled. Report a clipped header control, name or number under any skin.) Result: Owner reported pass, 2026-10-31
@@ -2256,7 +2373,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
 - **SKIN-35. The segment picker (A2).** Out of combat click the segment control under two skins → the menu wears the skin, opens under the title `Segment` with a divider above Current and Overall, and marks the window's own entry; a pick pins it and Current clears the pin. Pull a target and click it mid-pull → the client's menu opens and works, with no Lua error. Hide the window with the menu open (`/mm hide` or a visibility rule) → the menu goes too. Fail: an error, or an orphaned menu. Result: Passed (owner, 2026-11-02)
 - **SKIN-36. The small misses (L4, L6, L8).** With **Ignore settings panel** unticked, Columns → each block's tick and cross are Ka0s marks, green and red in the skin's own good and bad colors, and its label wears the skin's body face, and a block dragged carries the same mark in the same color; ticked → the client's art and GameFontNormal again, on the dragged copy too. Under a skin that tints the grip, the window's resize grip takes the tint. A sort arrow takes the skin's arrow color while its label follows the skin. The meter-unavailable notice follows Font outline. A death recap's time and caster columns take the tooltip's text color. Fail: any of those stock with the Scope cleared. Result: Passed (owner, 2026-11-02)
 - **SKIN-37. Title bars (L9).** Under each skin → the title sits where the skin puts it, with no overlap of the fight name on a window at its minimum width; untick **Use the skin's alignment** → Text alignment decides. The Export modal's title band is as tall as the debug console's. Fail: a title under the session line, or a band of another height. Result: Passed (owner, 2026-11-02)
-- **SKIN-38. The title's face (L8).** Under Azeroth and WoW Midnight the title and fight name wear the skin's bold title face, and the cells its HUD face. Untick Header → Title text → **Use the skin's font** → the picked face. Tick **Ignore fonts** on the Skin tab → the picked face under any skin. Fail: the HUD face on the title, or a skin's face under Ignore fonts. Result: Passed (owner, 2026-11-02)
+- **SKIN-38. The title's face (L8).** Under Azeroth and WoW Midnight the title and fight name wear the skin's bold title face, and the cells its HUD face. Untick Header → Text → **Use the skin's font** → the picked face. Tick **Ignore fonts** on the Skin tab → the picked face under any skin. Fail: the HUD face on the title, or a skin's face under Ignore fonts. Result: Passed (owner, 2026-11-02)
 - **SKIN-40. A skin's border style (owner's ruling, 2026-11-01).** Tick Bars → Border → Show border, pick a Border style and thickness 3, keep **Use the skin's border** ticked. Under Ka0s Default and Obsidian (None) → your style and thickness draw, the rows stay live. Under Azeroth, High Contrast, WoW Default and WoW Midnight (a real style) → the skin's style and thickness draw, the rows gray with Show border, and with Show border unticked first the cells still wear that edge. (Amended by SF-MM-2, 2026-11-02: Show border alone decides, so with it unticked no skin draws a cell edge; the sentence above about a real style under Show border off no longer holds.) Each skin's bar background, bar border and icon border are its own, Ka0s Default's as they were. Tooltip → Bar → Border the same, it having no Show toggle. Fail: a real style lost to Show border, or None hiding your border. Result: Passed (owner, 2026-11-02)
 - **SKIN-41. The smoke feedback of 2026-11-02 (SF-MM-1 to SF-MM-5).** (1) A new window's title sits LEFT under every skin; tick **Use the skin's alignment** and it follows the skin. (2) With Show border unticked (the default) no skin draws a cell edge; the window, header, tooltip and icon borders stay. (3) A new profile's Bar background opacity reads 15%, and switching skins leaves it at 15%. (4) Drag the window's resize grip narrower and wider → the bars never draw past the window's edge during the drag. (5) The header's export button is the chat-text glyph. Fail: any of the five. Result: Passed (owner, 2026-11-02)
 - **SKIN-42. A stored window left-aligns (SF-FIX, not run).** On an account that kept titles centered by the skin, log in: every existing window's title sits LEFT; ticking **Use the skin's alignment** still follows the skin. Show border off draws no cell outline in any skin. Result: Passed (owner, 2026-11-02)
@@ -2368,3 +2485,15 @@ Owed: PANEL-60 (RV124A-MM, the Columns glyph tooltip through LibKa0s-Tooltip-1.0
 
 Owed: PANEL-61 (RV-MultiMeters, the Columns explanatory line and the Statistic colors note at one row gap,
 LibKa0s#127; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`), with an empty `Result:`.
+
+Owed: PANEL-62 (SR, the 2026-12-09 settings rework: the new headings, tab names and unit labels, and
+the General Defaults tooltip measured against the press; `docs/settings-rework/2026-12-09/`), with an
+empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what they checked then.
+
+Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
+TIP-44, SIM-19, SIM-20, GRID-36 to GRID-38 and WIN-61, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
+season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.
+
+Owed: PANEL-63 (LG, the Delete window and Reset all settings confirmations refused at the accept in
+combat through LibKa0s v1.130.0's `O.RefuseInCombat`; `docs/revendor/2026-12-09-v1.130.0/`), with an
+empty `Result:`.

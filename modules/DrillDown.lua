@@ -254,10 +254,22 @@ end
 --- boolean rather than erroring is what lets the caller degrade to the ordinary
 --- spell breakdown.
 ---
+--- UNDER TEST MODE THE CLIENT IS NEVER ASKED. A test death's id is invented
+--- (modules/Aggregator_Preview.lua's `100 + index * 10 + n`), and the client
+--- would open its recap frame on a number it never issued. Test mode answers as
+--- the simulator's guarded member does (core/SimSetup.lua): one printed line,
+--- and false, so the click falls through to the drill-down's own breakdown
+--- (preview-mode, *MUST NOT hand an invented game-content id to the client*,
+--- standard v2.129.0; test-sim 2026-12-09, TS-2).
+---
 --- @param recapID number
 --- @return boolean  whether the recap was opened
 local function openDeathRecap(recapID)
     if recapID == nil then return false end
+    if State.testMode then
+        NS.Print(L["Blizzard\226\128\153s death recap cannot open a test-mode death."])
+        return false
+    end
 
     return Compat.OpenDeathRecap(recapID) and true or false
 end

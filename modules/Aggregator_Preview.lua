@@ -104,9 +104,16 @@ local function previewMembers()
     local members = {}
     local people = libraryPeople()
     if people then
+        -- THE CROSS-REALM ROWS (test-sim 2026-12-09, TS-10). The local player is the
+        -- last row (LOCAL_INDEX below), and every person whose library realm differs
+        -- from theirs is from another realm: named `Name-Realm` (the library's
+        -- `fullName`), as a live grid names a player from another realm, so the name
+        -- cell's realm strip and the CSV's kept realm both run on a test grid.
+        local home = people[#people].realm
         for _, row in ipairs(people) do
-            members[#members + 1] = { name = row.name, class = row.classFile, role = row.role,
-                spec = SPEC_ICON[row.classFile] }
+            local name = (row.realm ~= home and row.fullName) or row.name
+            members[#members + 1] = { name = name, class = row.classFile, role = row.role,
+                spec = SPEC_ICON[row.classFile], pet = row.pet }
         end
         return members
     end
@@ -117,6 +124,26 @@ local function previewMembers()
     return members
 end
 local PREVIEW_MEMBERS = previewMembers()
+
+-- The local player is the LAST row (test-sim 2026-12-09, TS-8), so any Maximum
+-- rows below the grid's ten shows Always show yourself pinning it into the last
+-- slot. As row 3 it took a cap below 3 to see the pin in test mode at all.
+local LOCAL_INDEX = #PREVIEW_MEMBERS
+
+-- THE PET (test-sim 2026-12-09, TS-9). The first member the library gives a pet
+-- (the protagonist Hunter's, `Sample("retail")`'s `pet`) brings it as its own
+-- Damage Done source, owned through the test roster (Aggregator.TestPets, read
+-- by modules/Roster.lua), so Merge pets folds it into its owner or draws it as
+-- its own row exactly as it does live. Without the library there is no pet
+-- name, so there is no pet.
+local PET_SHARE = 0.25
+local PET_INDEX
+for index, member in ipairs(PREVIEW_MEMBERS) do
+    if member.pet and not PET_INDEX then PET_INDEX = index end
+end
+
+local function memberGuid(index) return string.format("Player-9999-TEST%04d", index) end
+local function petGuid(index) return string.format("Pet-0-9999-TEST%04d", index) end
 
 -- HOW MUCH OF EACH STAT A ROLE ACTUALLY PRODUCES.
 --
@@ -138,21 +165,31 @@ local ROLE_SHAPE = {
                 Interrupts = 0.70, Dispels = 0.45, Deaths = 1.00 },
 }
 
--- Spell names for the test breakdown, so hovering a test row shows a tooltip
--- rather than "No data yet".
+-- The spells of the test breakdown and the test recap, so hovering a test row
+-- shows a tooltip rather than "No data yet".
 --
 -- The tooltip and the drill-down both go to modules/Provider.lua for a spell
 -- list, and the provider has nothing to say about a `Test-N` guid — correctly,
 -- because there is no such source. So test mode publishes its own, in the shape
 -- the provider would have returned, and Aggregator.TestSourceDetail is what the
 -- two consumers ask FIRST.
+--
+-- A BREAKDOWN SPELL IS ITS ID. The tooltip and the drill-down name and draw it
+-- through Compat.GetSpellInfo, as they do a live one, so the breakdown carries
+-- the id alone (preview-mode, Kept current, Fidelity; test-sim 2026-12-09, TS-4).
+-- Every id below is one the client really holds, never an invented one
+-- (preview-mode, *MUST NOT hand an invented game-content id to the client*,
+-- standard v2.129.0).
+-- The `name` is for the test RECAP, whose events carry the client's own spell
+-- name exactly as a live recap's do; each is the name wago.tools' SpellName
+-- gives at 12.0.5.67823.
 local PREVIEW_SPELLS = {
-    { id = 116858, name = "Chaos Bolt",   icon = 236291 },
-    { id = 348,    name = "Immolation",   icon = 135817 },
-    { id = 17962,  name = "Conflagrate",  icon = 135807 },
-    { id = 29722,  name = "Incinerate",   icon = 135789 },
-    { id = 5740,   name = "Rain of Fire", icon = 136186 },
-    { id = 6353,   name = "Soul Fire",    icon = 135808 },
+    { id = 116858, name = "Chaos Bolt"   },
+    { id = 348,    name = "Immolate"     },
+    { id = 17962,  name = "Conflagrate"  },
+    { id = 29722,  name = "Incinerate"   },
+    { id = 5740,   name = "Rain of Fire" },
+    { id = 6353,   name = "Soul Fire"    },
 }
 
 -- Per-stat magnitude, so the test grid looks like a meter rather than like ten
@@ -168,6 +205,87 @@ local PREVIEW_SCALE = {
     Dispels              =       7,
     Deaths               =       3,
 }
+
+-- THE ENEMIES, for the one column whose rows are not group members:
+-- EnemyDamageTaken, which modules/Targets.lua walks to build a damage dealer's
+-- Targets section (test-sim 2026-12-09, TS-5). Non-person data: Magisters'
+-- Terrace's own encounters (wago.tools JournalEncounter, 12.0.5.67823), the
+-- dungeon the simulator's `dungeon` scenario enters. The creature ids are
+-- invented, as the simulator's are; nothing resolves them. `share` is the part
+-- of each member's damage that enemy took, so the three sum to the member's
+-- Damage Done row.
+local PREVIEW_ENEMIES = {
+    { creatureID = 299101, name = "Arcanotron Custos", share = 0.5 },
+    { creatureID = 299102, name = "Seranel Sunlash",   share = 0.3 },
+    { creatureID = 299103, name = "Gemellus",          share = 0.2 },
+}
+
+--- One member's test total for one stat: the role-shaped falloff TestColumn draws.
+local function memberTotal(index, member, statKey, top)
+    local shape = ROLE_SHAPE[member.role] or ROLE_SHAPE.DAMAGER
+    local total = math.floor(top * (1 - (index - 1) * 0.085) * (shape[statKey] or 1))
+    if total < 0 then total = 0 end
+    return total
+end
+
+--- The EnemyDamageTaken column: one source per enemy, a creature id and no GUID,
+--- in the provider's shape.
+local function enemyColumn()
+    -- Summed in plain locals and only written to the rows: tests/test_compat.lua's
+    -- arithmetic scan reads every loaded file, and these numbers are all this file's own.
+    local top, sum, most = PREVIEW_SCALE.DamageDone, 0, 0
+    local column = { stat = "EnemyDamageTaken", sources = {} }
+    for _, enemy in ipairs(PREVIEW_ENEMIES) do
+        local total = 0
+        for index, member in ipairs(PREVIEW_MEMBERS) do
+            total = total + math.floor(memberTotal(index, member, "DamageDone", top) * enemy.share)
+        end
+        column.sources[#column.sources + 1] = {
+            creatureID        = enemy.creatureID,
+            name              = enemy.name,
+            totalAmount       = total,
+            amountPerSecond   = math.floor(total / 300),
+            classification    = "elite",
+            sourceDisplayType = NS.Constants.SOURCE_DISPLAY_TYPE and NS.Constants.SOURCE_DISPLAY_TYPE.Enemy,
+        }
+        sum = sum + total
+        if total > most then most = total end
+    end
+    column.totalAmount, column.maxAmount = sum, most
+    return column
+end
+
+--- One enemy's breakdown: one spell per member who hit it, each naming its
+--- caster in combatSpellDetails.unitName, as the live client's does.
+local function enemyDetail(creatureID)
+    local enemy
+    for _, e in ipairs(PREVIEW_ENEMIES) do
+        if e.creatureID == creatureID then enemy = e end
+    end
+    if not enemy then return nil end
+    local top, spells, total = PREVIEW_SCALE.DamageDone, {}, 0
+    for index, member in ipairs(PREVIEW_MEMBERS) do
+        local amount = math.floor(memberTotal(index, member, "DamageDone", top) * enemy.share)
+        if amount > 0 then
+            total = total + amount
+            spells[#spells + 1] = {
+                spellID            = PREVIEW_SPELLS[(index - 1) % #PREVIEW_SPELLS + 1].id,
+                totalAmount        = amount,
+                amountPerSecond    = math.floor(amount / 300),
+                combatSpellDetails = { unitName = member.name },
+            }
+        end
+    end
+    if #spells == 0 then return nil end
+    return { combatSpells = spells, maxAmount = spells[1].totalAmount, totalAmount = total }
+end
+
+--- The test roster's pets, in the shape modules/Roster.lua's live pet map has.
+--- @return table  { [petGuid] = ownerGuid }
+function Aggregator.TestPets()
+    if not PET_INDEX then return {} end
+    return { [petGuid(PET_INDEX)] = memberGuid(PET_INDEX) }
+end
 
 --- The test GROUP, in exactly the shape modules/Roster.lua builds.
 ---
@@ -186,7 +304,7 @@ function Aggregator.TestGroup()
             name          = member.name,
             classFilename = member.class,
             role          = member.role,
-            isPlayer      = (index == 3),
+            isPlayer      = (index == LOCAL_INDEX),
         }
     end
     return group
@@ -212,6 +330,7 @@ end
 function Aggregator.TestColumn(a, b, c)
     local statKey = b
     if a == Aggregator then statKey = c end
+    if statKey == "EnemyDamageTaken" then return enemyColumn() end
 
     local top = PREVIEW_SCALE[statKey or ""] or 8
     local column = { stat = statKey, maxAmount = top, totalAmount = top * 6, sources = {} }
@@ -236,7 +355,7 @@ function Aggregator.TestColumn(a, b, c)
                     name            = member.name,
                     classFilename   = member.class,
                     specIconID      = member.spec,
-                    isLocalPlayer   = (index == 3),
+                    isLocalPlayer   = (index == LOCAL_INDEX),
                     totalAmount     = 0,
                     -- Newest first, so the ids descend exactly as the live
                     -- client's do.
@@ -249,14 +368,36 @@ function Aggregator.TestColumn(a, b, c)
                 name            = member.name,
                 classFilename   = member.class,
                 specIconID      = member.spec,
-                isLocalPlayer   = (index == 3),
+                isLocalPlayer   = (index == LOCAL_INDEX),
                 totalAmount     = total,
                 amountPerSecond = math.floor(total / 300),
             }
+            if index == PET_INDEX and statKey == "DamageDone" then
+                local petTotal = math.floor(total * PET_SHARE)
+                column.sources[#column.sources + 1] = {
+                    guid            = petGuid(index),
+                    name            = member.pet,
+                    isLocalPlayer   = false,
+                    totalAmount     = petTotal,
+                    amountPerSecond = math.floor(petTotal / 300),
+                }
+            end
         end
     end
 
     return column
+end
+
+-- The largest recap id TestColumn can draw: `100 + index * 10 + n` with n
+-- under 10. The death clock counts back from it.
+local NEWEST_RECAP_ID = 100 + PREVIEW_SIZE * 10 + 9
+
+-- The anchor when test mode was turned on without SetTestMode (a case that sets
+-- the flag directly): read once, then kept, so one id keeps one timestamp.
+local fallbackAnchor
+local function clockAnchor()
+    if fallbackAnchor == nil then fallbackAnchor = (_G.time and _G.time()) or 0 end
+    return fallbackAnchor
 end
 
 --- The death recap behind one preview death, in the client's own shape.
@@ -281,7 +422,14 @@ function Aggregator.TestRecap(a, b)
     local maxHealth = 700000
     -- Wall-clock, spread so two deaths never share a timestamp: the drill-down
     -- labels its rows with these and identical labels would read as a bug.
-    local died = 1787380000 + recapID * 37
+    --
+    -- COUNTED BACK FROM NOW (test-sim 2026-12-09, TS-6). The anchor is the time
+    -- test mode started (core/State.lua's SetTestMode), so Death timestamps on
+    -- *ago* reads each death under an hour ago; the spacing, which is what a
+    -- sign-off compares, stays fixed: the newest id is the most recent death,
+    -- 30 s apart. A fixed epoch read every death a hundred thousand minutes ago.
+    local anchor = (NS.State and NS.State.testModeSince) or clockAnchor()
+    local died = anchor - (NEWEST_RECAP_ID - recapID) * 30
 
     local events, hp = {}, maxHealth
     for i = 1, #PREVIEW_SPELLS do
@@ -326,17 +474,23 @@ end
 ---
 --- @param guid string|nil    a `Test-N` guid
 --- @param statKey string|nil
+--- @param creatureID number|nil  an enemy's, for EnemyDamageTaken
 --- @return table|nil  { combatSpells, maxAmount, totalAmount }
-function Aggregator.TestSourceDetail(a, b, c)
-    local guid, statKey = a, b
-    if a == Aggregator then guid, statKey = b, c end
+function Aggregator.TestSourceDetail(a, b, c, d)
+    local guid, statKey, creatureID = a, b, c
+    if a == Aggregator then guid, statKey, creatureID = b, c, d end
+    if statKey == "EnemyDamageTaken" then return enemyDetail(creatureID) end
     if type(guid) ~= "string" then return nil end
 
     local index = tonumber(guid:match("^Player%-9999%-TEST(%d+)$"))
+    local share = 1
+    if index == nil then
+        index, share = tonumber(guid:match("^Pet%-0%-9999%-TEST(%d+)$")), PET_SHARE
+    end
     if index == nil then return nil end
 
     local top = PREVIEW_SCALE[statKey or ""] or 8
-    local scaled = math.floor(top * (1 - (index - 1) * 0.085))
+    local scaled = math.floor(top * (1 - (index - 1) * 0.085) * share)
     if scaled < 1 then scaled = 1 end
 
     local spells, total = {}, 0
@@ -346,8 +500,6 @@ function Aggregator.TestSourceDetail(a, b, c)
         total = total + amount
         spells[i] = {
             spellID     = spell.id,
-            name        = spell.name,
-            spellIcon   = spell.icon,
             totalAmount = amount,
             -- THE RATE IS NOT OPTIONAL, and its absence is what a live capture
             -- caught: the preview breakdown drew bars with no numbers on them

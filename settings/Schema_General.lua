@@ -239,17 +239,21 @@ local ROWS = {
     -- settings page restating a control the player already has, three inches
     -- from where they are looking, was a second place for the same answer to
     -- live.
+    --
+    -- UNDER A "Meter data" HEADING (the 2026-12-09 settings rework, C-1). Unheaded,
+    -- the pair read as leftovers over the Simulator heading below them; a master
+    -- switch is the only row that leads a tab unheaded (options-ui-§7).
     {
         path = "data.mergePets", type = "bool", default = false,
-        page = "general", group = L["Behavior"],
+        page = "general", group = L["Behavior"], subgroup = L["Meter data"],
         label = L["Merge pets into their owner"],
         desc = L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."],
     },
     {
         path = "data.throttle", type = "number", default = 0.25,
         min = Const.THROTTLE_MIN, max = Const.THROTTLE_MAX, step = 0.05, fmt = "%.2fs",
-        page = "general", group = L["Behavior"],
-        label = L["Refresh interval"],
+        page = "general", group = L["Behavior"], subgroup = L["Meter data"],
+        label = L["Refresh interval (seconds)"],
         desc = L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."],
         validate = isNumberIn(Const.THROTTLE_MIN, Const.THROTTLE_MAX),
     },

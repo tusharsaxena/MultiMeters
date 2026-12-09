@@ -419,7 +419,7 @@ end
 --- `window.header.colorMode` EXISTS AGAIN, and half of that argument was later
 --- overturned -- `class` is back, because the controls and the divider on the same
 --- strip both wear one and a title that alone could not was the odd one out. See
---- settings/Schema.lua's Title text note. The other half stands: there is still no
+--- settings/Schema.lua's Header Text note. The other half stands: there is still no
 --- `stat`, for the reason above.
 ---
 --- SO THIS STEP IS NOT A HISTORICAL NO-OP, and it must not be retired into one. A
