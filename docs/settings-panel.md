@@ -570,7 +570,19 @@ state. The same cover falls over a page already open when a pull starts. The Set
 is never touched, and nothing is re-opened. The lock is the library's alone: no page here carries a
 cover, refusal or render guard of its own.
 
-Two places re-state a combat rule, and neither is a second copy of the page lock:
+**A confirmation the page opens is refused at its accept too** (`options-ui-§2`, anti-pattern #132;
+LibKa0s v1.130.0, `O.RefuseInCombat`). A `StaticPopup` sits at `DIALOG`, above the cover, so one opened
+before a pull can be accepted during it, where no write seam sees it. The two the settings pages open,
+*Reset all settings* (`MULTIMETERS_RESET_ALL`, `settings/General.lua`) and *Delete window*
+(`MULTIMETERS_DELETE_WINDOW`, `settings/Windows.lua`), ask `H.RefuseInCombat` at the top of `OnAccept`,
+which prints the same gray line once per combat and writes one `Cfg` refusal line; the host prints no
+sentence of its own. The press needs no guard of its own: both buttons are library buttons, whose click
+asks the same function. `/mm resetall` still opens the reset popup in combat (the verb's own rule), and
+the shared accept refuses it. *Clear every recorded combat session?* is opened from a window's header,
+not from a settings page, so the rule does not reach it. `tests/test_confirm_combat.lua` pins both
+halves.
+
+Two other places re-state a combat rule, and neither is a second copy of the page lock:
 
 1. **`settings/Columns.lua`'s `commit()`**, `options-ui-§2`'s *"same gate for any settings setter
    that creates or destroys frames"*. Adding, removing or reordering a column rebuilds the window's
@@ -583,7 +595,7 @@ Two places re-state a combat rule, and neither is a second copy of the page lock
    `UnitAffectingCombat("player")` rather than `InCombatLockdown()` because the two differ at both
    ends of a pull and the setting is a statement about the player.
 
-Nothing else in this addon has a combat gate, and `modules/DrillDown.lua` deliberately has none:
+Nothing else in this addon has a combat gate beyond those and the two accepts above, and `modules/DrillDown.lua` deliberately has none:
 those are unprotected frames, and the moment a raider most wants to know what killed them is the
 moment they are still fighting.
 

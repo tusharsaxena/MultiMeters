@@ -73,6 +73,14 @@ local H = NS.Helpers or {}
 -- the two cannot word the warning differently or drift into resetting different
 -- things, and the Profiles veto (settings/OptionsSetup.lua's skipRestoreAll)
 -- applies to both rather than to whichever path someone remembered.
+--
+-- REFUSED IN COMBAT AT THE ACCEPT (options-ui-§2, LibKa0s v1.130.0's O.RefuseInCombat). The
+-- popup sits at DIALOG above the page's combat cover, so one opened before a pull can be
+-- accepted during it, where no write seam sees it. The press is already refused: Master
+-- controls' Reset all settings is a library button, whose click asks the same function. The
+-- accept refuses for `/mm resetall` too, because a popup left open into a pull is the same
+-- hazard whoever opened it; the verb itself still opens it, which is its own combat rule.
+-- `H.RefuseInCombat and` keeps an older Options copy that wins LibStub from raising here.
 StaticPopupDialogs["MULTIMETERS_RESET_ALL"] = {
     text         = L["Reset this profile to the addon defaults? Every setting goes back to its shipped value and your extra windows are DELETED \226\128\148 you come back with one fresh window, exactly as if you had made a new profile. Your other profiles are not affected."],
     button1      = L["Yes"],
@@ -81,6 +89,7 @@ StaticPopupDialogs["MULTIMETERS_RESET_ALL"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
+        if H.RefuseInCombat and H.RefuseInCombat("reset", "all settings") then return end
         if H.RestoreAllDefaults then H.RestoreAllDefaults() end
     end,
 }

@@ -3003,6 +3003,13 @@ Total.
 - Windows rail: selecting an entry is refused in combat and moves nothing
 - Windows rail: OpenOptionsPage in combat opens nothing and selects nothing
 
+### test_confirm_combat.lua (4)
+
+- Confirm in combat: Delete window's accept is refused, and the window stays
+- Confirm in combat: Reset all's accept is refused, and nothing resets
+- Confirm in combat: neither press opens its popup in combat
+- Confirm in combat: out of combat both accepts still act
+
 ### test_degraded.lua (38)
 
 - Degraded: the library really is absent, so every case below is measuring a stub
@@ -3250,6 +3257,7 @@ Total.
 | test_columnblocks.lua | 42 |
 | test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
+| test_confirm_combat.lua | 4 |
 | test_degraded.lua | 38 |
 | test_surface_parity.lua | 5 |
 | test_eol.lua | 2 |
@@ -3260,4 +3268,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2742** |
+| **Total** | **2746** |

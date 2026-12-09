@@ -363,6 +363,11 @@ end
 -- Deleting a window discards every setting on ten pages and cannot be undone,
 -- so it confirms. Registered at file load with the window name stamped in at
 -- show time by StaticPopup_Show's format argument.
+--
+-- Refused in combat at the accept (options-ui-§2, LibKa0s v1.130.0's O.RefuseInCombat): the
+-- popup sits above the page's combat cover, so one opened before a pull can be accepted during
+-- it. The press is a library button (InlineButtonPair), already refused through the same
+-- function. `H.RefuseInCombat and` keeps an older Options copy that wins LibStub from raising.
 StaticPopupDialogs["MULTIMETERS_DELETE_WINDOW"] = {
     text         = L["Delete the window '%s'?"],
     button1      = L["Yes"],
@@ -370,7 +375,10 @@ StaticPopupDialogs["MULTIMETERS_DELETE_WINDOW"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() doDelete() end,
+    OnAccept     = function()
+        if H.RefuseInCombat and H.RefuseInCombat("delete", "window") then return end
+        doDelete()
+    end,
 }
 
 -- ---------------------------------------------------------------------------

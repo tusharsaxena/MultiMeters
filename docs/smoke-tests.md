@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-62 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework |
+| PANEL-1 to PANEL-63 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-61 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode |
@@ -712,6 +712,14 @@ right. Open the panel with `/mm config`.
   label still in its old words, a row on another tab, a value reset by the update, or a Lua error.
   Older checks in this file that name a renamed tab or heading (Header → Title text, Bars → Text
   style, Columns' Columns tab) mean the one this check names. Result:
+- **PANEL-63. A confirmation accepted in combat is refused (LG, LibKa0s v1.130.0 `O.RefuseInCombat`;
+  options-ui-§2).** With two windows, open Windows → General → **Delete window** out of combat and leave
+  the popup up; pull a training dummy, then press **Yes** → the window stays, one gray *settings are
+  locked during combat* line prints, and pressing **Yes** on a second such popup in the same pull prints
+  nothing more. Repeat with General → **Reset all settings**, and with `/mm resetall` typed mid-pull → the
+  popup opens, **Yes** changes nothing and the extra window survives. Out of combat both still act. Fail:
+  a window deleted or the profile reset mid-pull, a combat sentence in other words beside the gray line,
+  or a Lua error. Result:
 
 ## PROFILE
 
@@ -2485,3 +2493,7 @@ empty `Result:`. PANEL-53 to PANEL-57 and PANEL-52 keep their sign-offs for what
 Owed (TS, the 2026-12-09 test and sim re-look, `docs/test-sim/2026-12-09/`): EXPORT-59, TIP-42 to
 TIP-44, SIM-19, SIM-20, GRID-36 to GRID-38 and WIN-61, each with an empty `Result:`; SIM-5 and SIM-8 re-opened by TS-3, their zones and boss now the current
 season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.
+
+Owed: PANEL-63 (LG, the Delete window and Reset all settings confirmations refused at the accept in
+combat through LibKa0s v1.130.0's `O.RefuseInCombat`; `docs/revendor/2026-12-09-v1.130.0/`), with an
+empty `Result:`.
