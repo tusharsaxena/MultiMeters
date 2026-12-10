@@ -424,3 +424,41 @@ test("Skin picker preview: in combat the eye's start is refused and the close un
         assertTrue(M:AnyShown(), "the close hid the windows")
     end)
 end)
+
+-- ── the client default on a close (LibKa0s OptionsSkinPicker 13, PF-LK-04) ─────────────────────
+--
+-- The owner's ruling of 2026-12-10: a new profile whose player closes the picker without choosing
+-- still wears the client's default skin, WoW Forever on the Forever client and Ka0s Default on
+-- Retail (Skin:DefaultSkin). This addon's `get` answers NS.DEFAULT_SKIN for a profile with no
+-- stored skin, so the library's settle has nothing to write and the close wears the default.
+
+--- A fresh instance whose library answers `key` as the client's default skin, set before the
+--- addon's first file, as the Forever client would.
+local function sceneWithDefault(key)
+    local inst = T.load{ afterLibs = function(mocks)
+        mocks.LibStub("LibKa0s-Skin-1.0").DefaultSkin = function() return key end
+    end }
+    return inst, inst.NS, inst.mocks
+end
+
+test("Skin picker: a new profile's picker closed with no choice wears the client's default skin", function()
+    -- red under: a get that answers no skin with no library settle (the store left empty and the
+    -- preview put back to whatever the window opened with), or a default that is not DefaultSkin.
+    for _, key in ipairs({ "ka0s", "forever" }) do
+        for _, route in ipairs({ CLOSES[1], CLOSES[2] }) do
+            local _, NS, mocks = sceneWithDefault(key)
+            quietly(mocks, function()
+                local Skin = mocks.LibStub("LibKa0s-Skin-1.0")
+                local f = NS.MaybeShowSkinPicker()
+                assertTrue(f ~= nil and f:IsShown(), key .. ": the library's picker did not show")
+                route[2](f, NS)
+                local source, skin = NS.SkinChoice()
+                assertEqual(skin, key, key .. ", " .. route[1] .. ": the stored skin is the client's default")
+                assertEqual(source, "ka0s", key .. ", " .. route[1] .. ": the Ka0s skins")
+                local _, worn = Skin:GetChoice(OWNER)
+                assertEqual(worn, Skin:DefaultSkin(), key .. ", " .. route[1] .. ": the worn skin")
+                assertEqual(NS.GetSetting(PATH), true, key .. ", " .. route[1] .. ": the close marks it seen")
+            end)
+        end
+    end
+end)

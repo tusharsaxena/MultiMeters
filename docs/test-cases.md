@@ -2883,7 +2883,7 @@ Total.
 - Header band: a collapsed window is exactly the band plus its edges
 - Header band: the Export modal's bar takes its band's rect, its title and close on the middle
 
-### test_skin_picker.lua (21)
+### test_skin_picker.lua (22)
 
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -2906,6 +2906,7 @@ Total.
 - Skin picker preview: a window already on screen is left alone, the eye undone at the close
 - Skin picker preview: test mode the player had on stays on, and the eye's exit is undone
 - Skin picker preview: in combat the eye's start is refused and the close undoes nothing
+- Skin picker: a new profile's picker closed with no choice wears the client's default skin
 
 ### test_skin_settings.lua (5)
 
@@ -3256,7 +3257,7 @@ Total.
 | test_titlebar.lua | 4 |
 | test_header_buttons.lua | 7 |
 | test_header_band.lua | 12 |
-| test_skin_picker.lua | 21 |
+| test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
@@ -3274,4 +3275,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2752** |
+| **Total** | **2753** |
