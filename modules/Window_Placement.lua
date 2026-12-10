@@ -239,13 +239,27 @@ local UNFORCEABLE = {
     ["no window"] = true,   -- not a decision at all -- there is nothing to show
 }
 
+--- The ladder's answer with this window's explicit show applied: what the window
+--- actually does. RefreshVisibility acts on it, and the Visibility debug line and
+--- `/mm diagnostics` print it beside the context rule's own answer, because a
+--- rule that says `hide(world)` for a window the player showed is not a hidden
+--- window (perf 20261210-130818, Action 1). One home for the override, so the
+--- three cannot disagree about it.
+---
+--- @param show boolean   the ladder's (or a context rule's) answer
+--- @param reason string  the step that decided
+--- @return boolean show, string reason
+function WindowProto:ApplyForcedShow(show, reason)
+    if not show and self.forcedShow and not UNFORCEABLE[reason] then
+        return true, "requested"
+    end
+    return show, reason
+end
+
 function WindowProto:RefreshVisibility()
     local show, reason = true, "shown"
     if NS.ShouldShow then show, reason = NS.ShouldShow(self.config) end
-
-    if not show and self.forcedShow and not UNFORCEABLE[reason] then
-        show, reason = true, "requested"
-    end
+    show, reason = self:ApplyForcedShow(show, reason)
 
     if show then
         if not self.frame:IsShown() then

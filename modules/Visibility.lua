@@ -17,9 +17,14 @@
 --
 -- So this file publishes a PREDICATE and nothing else. NS.ShouldShow (in
 -- core/MultiMeters.lua) consults it as step 3 of the one show ladder, and a
--- window whose answer is false is never built and never refreshed. There is no
--- Show, no Hide and no SetAlpha anywhere below, and adding one would quietly
--- turn the refusal back into a curtain drawn over work that still happens.
+-- window whose answer is false is hidden, and a hidden window is never refreshed
+-- (WindowProto:Refresh returns at once for a hidden frame). The one exception is
+-- an explicit show: a window the player showed (`/mm toggle`, forcedShow) stays
+-- up against a CONTEXT rule until the next zone change, and is refreshed like any
+-- shown window (WindowProto:ApplyForcedShow, modules/Window_Placement.lua).
+-- There is no Show, no Hide and no SetAlpha anywhere below, and adding one would
+-- quietly turn the refusal back into a curtain drawn over work that still
+-- happens.
 --
 -- ---------------------------------------------------------------------------
 -- WHY THE ANSWER IS COMPUTED LIVE
@@ -351,12 +356,26 @@ local function remember(id, show, reason)
     return true
 end
 
---- One window's slice of the debug line, in the form `#3=hide(solo)`.
+--- One window's slice of the debug line, in the form `#3=hide(solo)`. When the
+--- window's explicit show overrules the rule, the effective outcome follows:
+--- `#1=hide(world)->show(requested)`. Without it the line reported the rule's
+--- answer for a window that was on screen and refreshing, and read as a hidden
+--- window paying the full pipeline (perf 20261210-130818, Action 1).
 --- Called only from inside the debug gate — see Evaluate.
 ---
+--- @param window table|nil  the window's config, for its live instance
 --- @return string
-local function describeResult(id, show, reason)
-    return string.format("#%s=%s(%s)", tostring(id), show and "show" or "hide", reason)
+local function describeResult(id, show, reason, window)
+    local text = string.format("#%s=%s(%s)", tostring(id), show and "show" or "hide", reason)
+    local M = NS.WindowManager
+    local inst = type(window) == "table" and window.id and M and M.Get and M.Get(window.id)
+    if inst and inst.ApplyForcedShow then
+        local effShow, effReason = inst:ApplyForcedShow(show, reason)
+        if effShow ~= show or effReason ~= reason then
+            text = text .. string.format("->%s(%s)", effShow and "show" or "hide", tostring(effReason))
+        end
+    end
+    return text
 end
 
 --- The last answer computed for a window id, or nil if it has never been
@@ -411,7 +430,7 @@ function Visibility:Evaluate()
         -- debug gate at the top, so a debug-off session pays nothing for the
         -- concatenation (debug-logging-§4).
         if Debug then
-            summary = (summary and (summary .. " ") or "") .. describeResult(id, show, reason)
+            summary = (summary and (summary .. " ") or "") .. describeResult(id, show, reason, window)
         end
     end
 

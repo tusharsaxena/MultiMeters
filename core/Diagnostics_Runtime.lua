@@ -231,7 +231,17 @@ local function ladderText(cfg)
         local s, r = V.LastResult(cfg.id)
         if s ~= nil then last = (s and "shown" or "hidden") .. " (" .. tostring(r) .. ")" end
     end
-    return tostring(show) .. " (" .. tostring(reason) .. ")", last
+    return tostring(show) .. " (" .. tostring(reason) .. ")", last, show, reason
+end
+
+--- What the window actually does: the ladder's answer with its explicit show
+--- applied (WindowProto:ApplyForcedShow). Printed beside `ShouldShow=`, because a
+--- forced show keeps a window up against a context rule and the ladder's answer
+--- alone reads as a hidden window (perf 20261210-130818, Action 1).
+local function effectiveText(inst, show, reason)
+    if not (inst and inst.ApplyForcedShow) or type(show) ~= "boolean" then return "n/a" end
+    local s, r = inst:ApplyForcedShow(show, reason)
+    return (s and "shown" or "hidden") .. " (" .. tostring(r) .. ")"
 end
 
 --- Position and size, FROM CONFIG (rule R3).
@@ -244,13 +254,14 @@ end
 
 local function windowLine(w, cfg, inst)
     local frame = cfg.frame or {}
-    local should, last = ladderText(cfg)
+    local should, last, show, reason = ladderText(cfg)
     local size, at = placementText(cfg)
     local drawn = inst and inst.pool and type(inst.pool.active) == "table" and #inst.pool.active or 0
     w:add(TAG, "#%s '%s' built=%s shown=%s forcedShow=%s minimized=%s locked=%s dirty=%s rows drawn=%s",
         cfg.id, cfg.name, inst ~= nil, inst ~= nil and inst:IsShown(), inst and inst.forcedShow,
         frame.minimized, frame.locked, inst and inst.dirty, drawn)
-    w:add(TAG, "  ShouldShow=%s last pass=%s size=%s at=%s", should, last, size, at)
+    w:add(TAG, "  ShouldShow=%s effective=%s rule last pass=%s size=%s at=%s",
+        should, effectiveText(inst, show, reason), last, size, at)
 end
 
 function Runtime.windows(w)
