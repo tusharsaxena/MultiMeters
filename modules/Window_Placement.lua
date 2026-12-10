@@ -244,7 +244,8 @@ local UNFORCEABLE = {
 --- `/mm diagnostics` print it beside the context rule's own answer, because a
 --- rule that says `hide(world)` for a window the player showed is not a hidden
 --- window (perf 20261210-130818, Action 1). One home for the override, so the
---- three cannot disagree about it.
+--- three cannot disagree about it; the two readers reach it through
+--- EffectiveOverRule, which runs the full ladder first.
 ---
 --- @param show boolean   the ladder's (or a context rule's) answer
 --- @param reason string  the step that decided
@@ -254,6 +255,26 @@ function WindowProto:ApplyForcedShow(show, reason)
         return true, "requested"
     end
     return show, reason
+end
+
+--- The window's real outcome, set against a context rule's answer: the FULL
+--- ladder (NS.ShouldShow, every step) with the explicit show applied, returned
+--- only when it puts the window on a different side of the screen than the rule
+--- did, and the rule's own answer otherwise. The Visibility debug line and the
+--- `/mm diagnostics` last-pass line name an override from this, never from
+--- ApplyForcedShow over the rule alone: that skipped ladder steps 0 and 2, so a
+--- window General visibility Never (or the master switch) had hidden still read
+--- `->show(requested)` while forcedShow outlived the hide.
+---
+--- @param show boolean   the context rule's answer
+--- @param reason string  the rule that decided
+--- @return boolean show, string reason
+function WindowProto:EffectiveOverRule(show, reason)
+    local s, r = show, reason
+    if NS.ShouldShow then s, r = NS.ShouldShow(self.config) end
+    s, r = self:ApplyForcedShow(s, r)
+    if s == show then return show, reason end
+    return s, r
 end
 
 function WindowProto:RefreshVisibility()

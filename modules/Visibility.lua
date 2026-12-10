@@ -357,7 +357,8 @@ local function remember(id, show, reason)
 end
 
 --- One window's slice of the debug line, in the form `#3=hide(solo)`. When the
---- window's explicit show overrules the rule, the effective outcome follows:
+--- window's real outcome (the full ladder plus its explicit show,
+--- WindowProto:EffectiveOverRule) differs from the rule's, it follows:
 --- `#1=hide(world)->show(requested)`. Without it the line reported the rule's
 --- answer for a window that was on screen and refreshing, and read as a hidden
 --- window paying the full pipeline (perf 20261210-130818, Action 1).
@@ -369,9 +370,9 @@ local function describeResult(id, show, reason, window)
     local text = string.format("#%s=%s(%s)", tostring(id), show and "show" or "hide", reason)
     local M = NS.WindowManager
     local inst = type(window) == "table" and window.id and M and M.Get and M.Get(window.id)
-    if inst and inst.ApplyForcedShow then
-        local effShow, effReason = inst:ApplyForcedShow(show, reason)
-        if effShow ~= show or effReason ~= reason then
+    if inst and inst.EffectiveOverRule then
+        local effShow, effReason = inst:EffectiveOverRule(show, reason)
+        if effShow ~= show then
             text = text .. string.format("->%s(%s)", effShow and "show" or "hide", tostring(effReason))
         end
     end

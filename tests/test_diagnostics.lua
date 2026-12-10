@@ -754,3 +754,23 @@ test("Diagnostics: the last-pass line says it is the rule's answer, and names a 
     assertTrue(text:find("last pass #" .. tostring(window.id) .. ": rule hidden (world), overridden: shown (requested)",
         1, true) ~= nil, text)
 end)
+
+test("Diagnostics: the last-pass line names no override when General visibility Never hides the window", function()
+    -- Review of PF-MM-01: overrideText applied forcedShow to the rule alone and
+    -- reported `overridden: shown (requested)` for a window step 2 had hidden.
+    -- red under: overrideText calling ApplyForcedShow on the rule's answer.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    NS.State.debug = true
+    local window = NS.WindowManager.All()[1]
+    window.config.visibility.world = false
+    inst.mocks.setInstance(nil)
+    window:Show()
+    NS.SetByPath("master.visibility", "never")
+    window:RefreshVisibility()
+    assertFalse(window:IsShown(), "General visibility Never must win over the forced show")
+    NS.Visibility:Evaluate()
+    local text = report(inst)
+    assertTrue(text:find("last pass #" .. tostring(window.id) .. ": rule hidden (world)", 1, true) ~= nil, text)
+    assertTrue(text:find("overridden", 1, true) == nil, text)
+end)

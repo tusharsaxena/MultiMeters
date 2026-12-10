@@ -367,14 +367,15 @@ local function reportNameColumn()
     end
 end
 
---- The `, overridden: shown (requested)` tail when a window's explicit show
---- overrules the rule's answer, else "".
+--- The `, overridden: shown (requested)` tail when the window's real outcome
+--- (WindowProto:EffectiveOverRule: the full ladder plus its explicit show) puts
+--- it on the other side of the screen from the rule's answer, else "".
 local function overrideText(id, show, reason)
     local M = NS.WindowManager
     local inst = M and M.Get and M.Get(id)
-    if not (inst and inst.ApplyForcedShow) then return "" end
-    local effShow, effReason = inst:ApplyForcedShow(show, reason)
-    if effShow == show and effReason == reason then return "" end
+    if not (inst and inst.EffectiveOverRule) then return "" end
+    local effShow, effReason = inst:EffectiveOverRule(show, reason)
+    if effShow == show then return "" end
     return string.format(", overridden: %s (%s)", effShow and "shown" or "hidden", tostring(effReason))
 end
 

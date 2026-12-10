@@ -364,7 +364,7 @@ Total.
 - migrations: v19 leaves a frame height a player chose
 - migrations: the v19 step run twice is a no-op, and survives a junk window
 
-### test_diagnostics.lua (36)
+### test_diagnostics.lua (37)
 
 - Diagnostics: the sections are handed to the LibKa0s helper, not run by hand
 - Diagnostics: the report carries both markers with the addon's brand
@@ -402,6 +402,7 @@ Total.
 - Diagnostics: a secret renders as the library's sentinel, on both paths
 - Diagnostics: the zero-reader SECRET alias is gone
 - Diagnostics: the last-pass line says it is the rule's answer, and names a forced show
+- Diagnostics: the last-pass line names no override when General visibility Never hides the window
 
 ### test_diagnostics_deathrecap.lua (31)
 
@@ -2173,7 +2174,7 @@ Total.
 - Menu selected: Azeroth's and WoW Forever's segment menus mark the shown segment in gold (FB2-MM-02)
 - Menu selected: the Export modal's Metric dropdown marks the stored metric apart in every skin (D3)
 
-### test_visibility.lua (46)
+### test_visibility.lua (47)
 
 - GetContext translates Blizzard's instance token to the setting's name
 - A delve reads as `delve`, not as the scenario it reports itself to be
@@ -2221,6 +2222,7 @@ Total.
 - The master enable, test mode and perf suspend are NOT read here
 - Evaluate's line names a forced show that overrules the context rule
 - Evaluate's line has no override suffix when nothing overrules the rule
+- Evaluate's line names no forced show when General visibility Never hides the window
 
 ### test_windowmanager.lua (49)
 
@@ -3162,7 +3164,7 @@ Total.
 | test_database.lua | 28 |
 | test_database_migrations.lua | 51 |
 | test_migrations.lua | 17 |
-| test_diagnostics.lua | 36 |
+| test_diagnostics.lua | 37 |
 | test_diagnostics_deathrecap.lua | 31 |
 | test_diagnostics_identity.lua | 23 |
 | test_diagnostics_feign.lua | 19 |
@@ -3224,7 +3226,7 @@ Total.
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_menu_selected.lua | 3 |
-| test_visibility.lua | 46 |
+| test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
 | test_schema.lua | 41 |
 | test_schema_paths.lua | 50 |
@@ -3272,4 +3274,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2750** |
+| **Total** | **2752** |

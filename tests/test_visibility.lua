@@ -1027,3 +1027,28 @@ test("Evaluate's line has no override suffix when nothing overrules the rule", f
     assertTrue(last:find("#" .. tostring(window.id) .. "=hide(world)", 1, true) ~= nil, last)
     assertTrue(last:find("->", 1, true) == nil, "no override, no suffix: " .. last)
 end)
+
+test("Evaluate's line names no forced show when General visibility Never hides the window", function()
+    -- Review of PF-MM-01: the suffix applied forcedShow to the context rule
+    -- alone, so a window ladder step 2 (`hidden`, unforceable) had taken off
+    -- screen still read `->show(requested)`; forcedShow outlives that hide.
+    -- red under: describeResult calling ApplyForcedShow on the rule's answer.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local window = NS.WindowManager.All()[1]
+    window.config.visibility.world = false
+    inst.mocks.setInstance(nil)
+    window:Show()
+    NS.SetByPath("master.visibility", "never")
+    window:RefreshVisibility()
+    assertTrue(window.forcedShow, "the fixture needs forcedShow to outlive the hide")
+    assertFalse(window:IsShown(), "General visibility Never must win over the forced show")
+
+    -- Debug on only now: the settings write re-runs Evaluate itself, and the
+    -- change-gated line would then not be repeated as the log's last line.
+    NS.State.debug = true
+    NS.Visibility:Evaluate()
+    local last = tostring(NS.DebugLog:LastLine())
+    assertTrue(last:find("#" .. tostring(window.id) .. "=hide(world)", 1, true) ~= nil, last)
+    assertTrue(last:find("->", 1, true) == nil, "a hidden window has no show override: " .. last)
+end)
