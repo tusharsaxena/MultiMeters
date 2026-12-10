@@ -455,3 +455,18 @@ test("Diagnostics runtime: a seam with keys that escaped the wrap names each of 
     seam.Unwrapped = orig
     if not ok then error(err, 0) end
 end)
+
+test("Diagnostics runtime: the window line labels the rule's answer and prints the effective one", function()
+    -- perf 20261210-130818, Action 1: `ShouldShow=false (world) last pass=hidden
+    -- (world)` for a window a forced show kept on screen.
+    -- red under: windowLine with no `effective=` field.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local window = NS.WindowManager.All()[1]
+    window.config.visibility.world = false
+    inst.mocks.setInstance(nil)
+    window:Show()
+    local section = sectionOf(select(2, report(inst)), "windows")
+    assertTrue(section:find("rule last pass=", 1, true) ~= nil, section)
+    assertTrue(section:find("effective=shown (requested)", 1, true) ~= nil, section)
+end)

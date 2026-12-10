@@ -157,7 +157,7 @@ the route for a host that keeps its own.
 | `Render` | `modules/Window_Render.lua` | `window N drew D/E rows` per window per pass | yes |
 | `Roster` | `modules/Roster.lua` | `built members=…` or `partial build (a of b) — will retry` (a held build, flushed by the next `built`) | yes |
 | `Roster` | `modules/Roster.lua` | the remembered roster pruned or forgotten | — |
-| `Visibility` | `modules/Visibility.lua` | every window's show answer and its rule (`#1=show(dungeon)`), on a roster, zone, combat or player-state edge, under debug only | yes |
+| `Visibility` | `modules/Visibility.lua` | every window's show answer and its rule (`#1=show(dungeon)`), plus the effective outcome when the window's explicit show overrules a context rule (`#1=hide(world)->show(requested)`), on a roster, zone, combat or player-state edge, under debug only | yes |
 | `Window` | `modules/Window_Placement.lua` | a window moved by a drag; a shown window hidden, with the reason | — |
 | `Window` | `modules/Window_Header.lua` | a pinned segment dropped as stale; `sort by name refused: restricted` | — |
 | `Windows` | `modules/WindowManager.lua` | a window created, deleted, renamed, copied or reset | — |

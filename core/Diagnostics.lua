@@ -367,9 +367,24 @@ local function reportNameColumn()
     end
 end
 
+--- The `, overridden: shown (requested)` tail when the window's real outcome
+--- (WindowProto:EffectiveOverRule: the full ladder plus its explicit show) puts
+--- it on the other side of the screen from the rule's answer, else "".
+local function overrideText(id, show, reason)
+    local M = NS.WindowManager
+    local inst = M and M.Get and M.Get(id)
+    if not (inst and inst.EffectiveOverRule) then return "" end
+    local effShow, effReason = inst:EffectiveOverRule(show, reason)
+    if effShow == show then return "" end
+    return string.format(", overridden: %s (%s)", effShow and "shown" or "hidden", tostring(effReason))
+end
+
 --- One line per window: what modules/Visibility.lua's Evaluate pass last
 --- answered for it. That pass runs only under debug (MultiMeters-R-09), so a
 --- window it never reached says so instead of printing a stale or guessed answer.
+--- The answer is the context RULE's, which a forced show outranks, so the line
+--- says `rule` and names the override when one applies (perf 20261210-130818,
+--- Action 1).
 local function reportLastPass(V)
     local Database = NS.Database
     local windows = Database and Database.GetWindows and Database.GetWindows()
@@ -381,8 +396,8 @@ local function reportLastPass(V)
         if show == nil then
             out(string.format("  last pass #%s: not evaluated (debug was off)", tostring(id)))
         else
-            out(string.format("  last pass #%s: %s (%s)", tostring(id),
-                show and "shown" or "hidden", tostring(reason)))
+            out(string.format("  last pass #%s: rule %s (%s)%s", tostring(id),
+                show and "shown" or "hidden", tostring(reason), overrideText(id, show, reason)))
         end
     end
 end

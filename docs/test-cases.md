@@ -364,7 +364,7 @@ Total.
 - migrations: v19 leaves a frame height a player chose
 - migrations: the v19 step run twice is a no-op, and survives a junk window
 
-### test_diagnostics.lua (35)
+### test_diagnostics.lua (37)
 
 - Diagnostics: the sections are handed to the LibKa0s helper, not run by hand
 - Diagnostics: the report carries both markers with the addon's brand
@@ -401,6 +401,8 @@ Total.
 - Diagnostics: the probe REFUSES mid-pull rather than reporting a false all-clear
 - Diagnostics: a secret renders as the library's sentinel, on both paths
 - Diagnostics: the zero-reader SECRET alias is gone
+- Diagnostics: the last-pass line says it is the rule's answer, and names a forced show
+- Diagnostics: the last-pass line names no override when General visibility Never hides the window
 
 ### test_diagnostics_deathrecap.lua (31)
 
@@ -484,7 +486,7 @@ Total.
 - Diagnostics: a cast line survives a full ring of judge rows
 - Diagnostics: the ring keeps its newest entries and reads them oldest first
 
-### test_diagnostics_runtime.lua (22)
+### test_diagnostics_runtime.lua (23)
 
 - Diagnostics runtime: the addon's state leads, the probes follow, rejected events close
 - Diagnostics runtime: the state section prints the latch, its holds and the schema stamps
@@ -508,6 +510,7 @@ Total.
 - Diagnostics runtime: during a simulation the sim section names the scenario and the step
 - Diagnostics runtime: with LibKa0s absent the sim section says so and does not raise
 - Diagnostics runtime: a seam with keys that escaped the wrap names each of them
+- Diagnostics runtime: the window line labels the rule's answer and prints the effective one
 
 ### test_defaults.lua (24)
 
@@ -2171,7 +2174,7 @@ Total.
 - Menu selected: Azeroth's and WoW Forever's segment menus mark the shown segment in gold (FB2-MM-02)
 - Menu selected: the Export modal's Metric dropdown marks the stored metric apart in every skin (D3)
 
-### test_visibility.lua (44)
+### test_visibility.lua (47)
 
 - GetContext translates Blizzard's instance token to the setting's name
 - A delve reads as `delve`, not as the scenario it reports itself to be
@@ -2217,6 +2220,9 @@ Total.
 - Anything that is not a table is `no window`, whatever it is
 - A visibility field that is not a table reads as `no rules`, not as hide
 - The master enable, test mode and perf suspend are NOT read here
+- Evaluate's line names a forced show that overrules the context rule
+- Evaluate's line has no override suffix when nothing overrules the rule
+- Evaluate's line names no forced show when General visibility Never hides the window
 
 ### test_windowmanager.lua (49)
 
@@ -2877,7 +2883,7 @@ Total.
 - Header band: a collapsed window is exactly the band plus its edges
 - Header band: the Export modal's bar takes its band's rect, its title and close on the middle
 
-### test_skin_picker.lua (21)
+### test_skin_picker.lua (22)
 
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -2900,6 +2906,7 @@ Total.
 - Skin picker preview: a window already on screen is left alone, the eye undone at the close
 - Skin picker preview: test mode the player had on stays on, and the eye's exit is undone
 - Skin picker preview: in combat the eye's start is refused and the close undoes nothing
+- Skin picker: a new profile's picker closed with no choice wears the client's default skin
 
 ### test_skin_settings.lua (5)
 
@@ -3158,11 +3165,11 @@ Total.
 | test_database.lua | 28 |
 | test_database_migrations.lua | 51 |
 | test_migrations.lua | 17 |
-| test_diagnostics.lua | 35 |
+| test_diagnostics.lua | 37 |
 | test_diagnostics_deathrecap.lua | 31 |
 | test_diagnostics_identity.lua | 23 |
 | test_diagnostics_feign.lua | 19 |
-| test_diagnostics_runtime.lua | 22 |
+| test_diagnostics_runtime.lua | 23 |
 | test_defaults.lua | 24 |
 | test_coresetup.lua | 31 |
 | test_perfsetup.lua | 26 |
@@ -3220,7 +3227,7 @@ Total.
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_menu_selected.lua | 3 |
-| test_visibility.lua | 44 |
+| test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
 | test_schema.lua | 41 |
 | test_schema_paths.lua | 50 |
@@ -3250,7 +3257,7 @@ Total.
 | test_titlebar.lua | 4 |
 | test_header_buttons.lua | 7 |
 | test_header_band.lua | 12 |
-| test_skin_picker.lua | 21 |
+| test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
@@ -3268,4 +3275,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2746** |
+| **Total** | **2753** |
