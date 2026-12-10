@@ -1,0 +1,25 @@
+Ka0s Multi Meters — offline perf  (v1.2.0, label 'offline')
+20 group members, 7 columns, throttle 0.25s, 200 events per burst
+
+scenario                  iters     ms/iter   api/iter   bytes/iter
+refresh20x7                 300     1.34866       8.00     297216.1
+refresh20x7Restricted       300     1.57394       8.00     360212.1
+throttleBurst                 1    18.80500       8.00     316764.0
+throttleIdle                300     0.00080       0.00          0.0
+drillOpenClose              300     0.03582       1.00      12746.2
+refreshWhileDrilled         300     0.09455       1.00      16170.1
+rosterRebuild               300     0.98539       8.00     315142.4
+rosterBurst                 300     1.09936       8.00     315140.4
+rosterCached                300     0.92137       8.00     297216.1
+rosterPartial               300     1.07780       8.00     314372.8
+applyConfig                 300     1.09530       0.00      26668.0
+probeOverheadOff            300     0.94494       8.00     297216.1
+probeOverheadOn             300     1.15548       8.00     297220.9
+suspended                   300     0.00021       0.00          0.0
+feignTraceAbsent            300     0.29324       2.00      65344.1
+feignTraceOff               300     0.32837       2.00      65344.1
+spellEventOff               300     0.00024       0.00          0.0
+spellEventOn                300     0.00054       0.00          0.7
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261210-233553/perf.json

@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-233553`](20261210-233553/) | `74ed759` | clean | 1.2.0 → 2.0.0 | 0/0 | 202 | 2753/1/2754 | pass | 59049 | 6420 | 8.4 | 2.5 | 15 | 0 | **green** |
 | [`20261209-220754`](20261209-220754/) | `80a1623` | clean | 1.2.0 | 0/0 | 202 | 2746/1/2747 | pass | 58904 | 6405 | 8.4 | 2.5 | 15 | 0 | **green** |
 | [`20261209-190445`](20261209-190445/) | `defc707` | clean | 1.2.0 | 0/0 | 202 | 2746/1/2747 | pass | 58893 | 6401 | 8.4 | 2.5 | 18 | 3 | **green** |
 | [`20261104-042118`](20261104-042118/) | `8f63e8a` | clean | 1.2.0 | 0/0 | 190 | 2579/1/2580 | pass | 55482 | 6039 | 8.3 | 2.5 | 16 | 2 | **green** |
@@ -63,11 +64,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2747 cases** — 2746 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-220754/test-cases.md`](20261209-220754/test-cases.md) is the authority on which cases existed at this run;
+**2754 cases** — 2753 passed, 0 failed, 1 skipped. The generated inventory
+[`20261210-233553/test-cases.md`](20261210-233553/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 2747 cases.
+Moved **2747 → 2754** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -84,36 +85,36 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **18 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-220754/perf.json`](20261209-220754/perf.json).
+[`20261210-233553/perf.json`](20261210-233553/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `refresh20x7` | 300 | 1.08768 | 8.00 | 297216.1 |
-| `refresh20x7Restricted` | 300 | 1.18636 | 8.00 | 360212.1 |
-| `throttleBurst` | 1 | 17.67000 | 8.00 | 316764.0 |
-| `throttleIdle` | 300 | 0.00099 | 0.00 | 0.0 |
-| `drillOpenClose` | 300 | 0.03887 | 1.00 | 12746.2 |
-| `refreshWhileDrilled` | 300 | 0.09315 | 1.00 | 16170.1 |
-| `rosterRebuild` | 300 | 0.92701 | 8.00 | 315142.4 |
-| `rosterBurst` | 300 | 0.80020 | 8.00 | 315140.4 |
-| `rosterCached` | 300 | 0.81667 | 8.00 | 297216.1 |
-| `rosterPartial` | 300 | 0.86923 | 8.00 | 314372.8 |
-| `applyConfig` | 300 | 1.04374 | 0.00 | 26668.0 |
-| `probeOverheadOff` | 300 | 0.76264 | 8.00 | 297216.1 |
-| `probeOverheadOn` | 300 | 0.84057 | 8.00 | 297220.9 |
-| `suspended` | 300 | 0.00013 | 0.00 | 0.0 |
-| `feignTraceAbsent` | 300 | 0.18915 | 2.00 | 65344.1 |
-| `feignTraceOff` | 300 | 0.20308 | 2.00 | 65344.1 |
-| `spellEventOff` | 300 | 0.00021 | 0.00 | 0.0 |
-| `spellEventOn` | 300 | 0.00038 | 0.00 | 0.7 |
+| `refresh20x7` | 300 | 1.34866 | 8.00 | 297216.1 |
+| `refresh20x7Restricted` | 300 | 1.57394 | 8.00 | 360212.1 |
+| `throttleBurst` | 1 | 18.80500 | 8.00 | 316764.0 |
+| `throttleIdle` | 300 | 0.00080 | 0.00 | 0.0 |
+| `drillOpenClose` | 300 | 0.03582 | 1.00 | 12746.2 |
+| `refreshWhileDrilled` | 300 | 0.09455 | 1.00 | 16170.1 |
+| `rosterRebuild` | 300 | 0.98539 | 8.00 | 315142.4 |
+| `rosterBurst` | 300 | 1.09936 | 8.00 | 315140.4 |
+| `rosterCached` | 300 | 0.92137 | 8.00 | 297216.1 |
+| `rosterPartial` | 300 | 1.07780 | 8.00 | 314372.8 |
+| `applyConfig` | 300 | 1.09530 | 0.00 | 26668.0 |
+| `probeOverheadOff` | 300 | 0.94494 | 8.00 | 297216.1 |
+| `probeOverheadOn` | 300 | 1.15548 | 8.00 | 297220.9 |
+| `suspended` | 300 | 0.00021 | 0.00 | 0.0 |
+| `feignTraceAbsent` | 300 | 0.29324 | 2.00 | 65344.1 |
+| `feignTraceOff` | 300 | 0.32837 | 2.00 | 65344.1 |
+| `spellEventOff` | 300 | 0.00024 | 0.00 | 0.0 |
+| `spellEventOn` | 300 | 0.00054 | 0.00 | 0.7 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-220754`](20261209-220754/) — **this run's measurement, not its diff.** Max CCN **15** across 6405
-functions, **0** of them warned on; 28 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261210-233553`](20261210-233553/) — **this run's measurement, not its diff.** Max CCN **15** across 6420
+functions, **0** of them warned on; 29 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -133,7 +134,7 @@ None.
 | Band | File | LOC | Disposition |
 |---|---|---|---|
 | 1000–1500 (on notice) | `core/Database_Migrations.lua` | 1166 | **On notice, newly crossed by growth.** 973 → 1050 with the v23 step (FS-MM-FLIP). One ladder, with a natural peel at the skin steps (v20 onward) if it grows again. |
-| 1000–1500 (on notice) | `core/Diagnostics.lua` | 1033 | **On notice, newly crossed by growth.** 998 → 1033 with AD-79-MM (5cab14d), when the window list and the three debug probes moved onto `D:Report`. The per-issue probes are already peeled into `Diagnostics_*` files, which is the seam if it grows again. Re-check at 1300. |
+| 1000–1500 (on notice) | `core/Diagnostics.lua` | 1048 | **On notice, newly crossed by growth.** 998 → 1033 with AD-79-MM (5cab14d), when the window list and the three debug probes moved onto `D:Report`. The per-issue probes are already peeled into `Diagnostics_*` files, which is the seam if it grows again. Re-check at 1300. |
 | 1000–1500 (on notice) | `locales/enUS.lua` | 1311 | **On notice, crossed by growth, and it is a flat table rather than code.** 990 lines when first ruled, 1039 when it crossed, 1056 at `20260926-193124`: the 2026-09-23 remediation routed every user-facing slash line through `NS.L` with a plural (MM-22), named unknown windows and empty renames (MM-06), the chat-sender refusal (MM-04) and the enable/disable wording (MM-15). One `L[...]` key per line and no control flow, so its size is the addon's string count, not tangle; `layout-§1` still binds it. The seam, if it needs one, is a second locale file for the diagnostics and debug-console strings, which no player-facing path reads. Re-check at 1300. |
 | 1000–1500 (on notice) | `modules/Aggregator.lua` | 1343 | **On notice, peeled in MM-ATS-03 (the 2026-09-26 automated-tests sweep, ATS-12).** 2122 → 1331 on 2026-09-09 (identity mode and the correlation rectangle left for `Aggregator_Identity.lua` / `_Preview.lua`), grown back to 1432, then 1432 → 1230: the orderings (`reverseRows`, `orderByProvider`, `orderByValue`, `orderByName`, `orderByRoster`) and the row cap (`ApplyRowLimit`, `SelfPinIndex`) moved to `modules/Aggregator_Order.lua` (275 lines), a pure move over the `Aggregator._order` seam, which carries only `UNRANKED` out. None of them reads a pass table, so the pipeline was not cut inside: the ladder that picks an ordering (`applySortMode`) and Build stayed. Re-check at 1400; the source-admission helpers (`owningMember` to `rowForSource`, about 310 lines) are the next seam. |
 | 1000–1500 (on notice) | `modules/Export.lua` | 1020 | **On notice, crossed by growth.** 993 → 1010: MM-1's stand-down cancel (2c2f197) and TS-1's test-mode branch (fd9b452); 1010 → 1020 when the RG peel (80a1623) hoisted that branch into `inTestMode` + `printTestMode` to bring `Export.Send` under CCN 15. The modal already left for its own file; the send queue (`sendStaggered`, `cancelQueue`, the whisper watch) is the next coherent seam. Re-check at 1300. |
@@ -157,6 +158,7 @@ None.
 | 1000–1500 (on notice) | `tests/test_schema_paths.lua` | 1038 | **On notice, newly crossed by growth.** 991 → 1001 as the settings seam moved onto `LibKa0s-Schema-1.0` minor 2 (MM-14, issue #52) and the minimap row's CLI path was renamed (MM-16). It mirrors `settings/Schema_Paths.lua`, which went *down* (982 → 863) in the same work, because the machinery the suite used to pin is the library's now. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_tooltip_deaths.lua` | 1434 | **On notice at birth.** 1391, the largest of the four files `tests/test_tooltip.lua` became, and deliberately so: the death-event block is one coherent subject (issue #1) and splitting it further would stop mirroring the module. Re-check at 1470. |
 | 1000–1500 (on notice) | `tests/test_tooltip_lines.lua` | 1012 | **On notice, newly crossed by growth.** It carries the spell-line cases of its module; the run's skin cases took it past 1000 (FS-MM-FIX). Re-check at 1200, with the same seam by builder its sibling files were cut along. |
+| 1000–1500 (on notice) | `tests/test_visibility.lua` | 1054 | **On notice, newly crossed by growth.** 986 → 1054 with PF-MM-01 (8fb7196, c6d11e9): three cases pinning the forced-show override suffix on `Evaluate`'s debug line. Flat case list mirroring `modules/Visibility.lua`; the forced-show cases are the seam for a `tests/test_visibility_forced.lua` sibling if it grows again. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_window.lua` | 1170 | **On notice, peeled 2026-10-31 (FX-MM-SIZE).** 1472 → 1132: the BuildLayout and throttle-clamp cases moved to `tests/test_window_layout.lua` (413); a pure move, case names unchanged. Re-check at 1400. |
 | 1000–1500 (on notice) | `tests/test_window_header.lua` | 1385 | **On notice, peeled.** 1494 → 1177 in `f382f23`, along the seam this cell named: the sort cases and the sort-arrow ladder (16) moved to `tests/test_window_header_sort.lua` (410 lines); a pure move, case names unchanged. What is left is the header band proper. Re-check at 1400. |
 | 1000–1500 (on notice) | `tests/wow_mock.lua` | 1426 | **On notice, 107 lines of headroom.** 2270 → 1466 with the secret simulator and the frame model out to `mock_secrets.lua` / `mock_frame.lua`, 1393 at `20260926-193124`. It is not a suite; every `tests/test_*.lua` suite runs against it, so it is also the file where a mistake is a whole-repo red. The peel left it as the builder the kit's README describes, and the next thing added to it should probably go to a third sibling instead. Re-check at 1480. |
