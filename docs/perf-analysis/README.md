@@ -164,8 +164,9 @@ have more than one real parent, which is why it declares none today.
 
 [`20260924-133043/`](20260924-133043/ANALYSIS.md) is the first capture whose every nest printed
 *observed*: `providerRead` inside `aggregate`, `aggregate` and `render` inside `refresh`, `renderRow`
-inside `render`. [`20260924-141756/`](20260924-141756/ANALYSIS.md) printed the same. Neither exercised
-the tooltip path, so `providerRead` has not yet been observed inside `targets`.
+inside `render`. [`20260924-141756/`](20260924-141756/ANALYSIS.md) and
+[`20261210-130818/`](20261210-130818/ANALYSIS.md) printed the same. None of them exercised the tooltip
+path, so `providerRead` has not yet been observed inside `targets`.
 
 One bucket is genuinely **not** nested and should not be read as though it were: `meterEvent`
 brackets the bus fan-out at event rate, while `refresh` brackets the coalesced pass on the window's
@@ -218,12 +219,17 @@ beside this file.
 | [`20260909-014604`](20260909-014604/ANALYSIS.md) | 0.1.0 | `2026-09-09 01:41` | Solo, one window, 8 columns, 5 rows; 68.3 s active / 74.2 s suspended in Silvermoon City. Baseline: 5.409 ms/s accounted, `refresh` 4.511 ms/s. Frame-time delta +0.5003 ms/frame — at the floor, **unresolved**. `tooltip` and `targets` never fired. |
 | [`20260924-133043`](20260924-133043/ANALYSIS.md) | 1.0.0 | `2026-09-24 13:27 mm20-before` | MM-20 (SM-07) **BEFORE** capture at `4182f4a`. Solo, Cleave Training Dummy, Silvermoon City — Falconwing Square, one window, 8 columns, 1 row; 69.0 s active / 66.8 s suspended. 1.832 ms/s accounted, `refresh` 1.710 ms/s. MM-20 gate: `render` 0.21696 ms/call; `renderRow` 0.13380 ms/row. Delta −0.6051 ms/frame, **backwards** (environment moved). First capture with every nest observed. `systemEvent`, `tooltip` and `targets` never fired. |
 | [`20260924-141756`](20260924-141756/ANALYSIS.md) | 1.0.0 | `2026-09-24 14:15` | MM-20 (SM-07, MM.12) **AFTER** capture on `mm20-candidate` (`f6904ee`); started without its `mm20-after` label, so identified by the owner's hand-off, and the log cannot prove the loaded build. Same fixture as the BEFORE capture: solo, Cleave Training Dummy, Silvermoon City — Falconwing Square, one window, 8 columns, 1 row; 73.9 s active / 67.4 s suspended. 1.626 ms/s accounted, `refresh` 1.509 ms/s. MM-20 gate: `render` 0.16682 ms/call against 0.21696, −23.1 %, **passes**; `renderRow` 0.13969 ms/row (flat); `render` outside the row loop 0.02713 ms/pass against 0.08414. Delta −0.0267 ms/frame, **unresolved**. `systemEvent`, `tooltip` and `targets` never fired. |
+| [`20261210-130818`](20261210-130818/ANALYSIS.md) | 1.2.0 | `2026-12-10 13:04` | First capture on 1.2.0 and on a hunter (level 90 Beast Mastery), Retail interface 120107. Same fixture as the September pair: solo, Cleave Training Dummy, Silvermoon City — Falconwing Square, one window, 8 columns, 1 row; 80.4 s active / 94.8 s suspended, both near 128 fps (no 120 fps cap). 1.803 ms/s accounted, `refresh` 1.619 ms/s (0.41079 ms/pass: `aggregate` 0.22216, `render` 0.13738). Delta −0.0366 ms/frame, **unresolved**. Debug logging was on, and part of it is inside the brackets, so the figures are an upper bound. The log's `[Visibility] #1=hide(world)` is the context rule's answer, not the window's state: the window was on screen (forced show) for all 317 passes. `systemEvent` fired for the first time (1 call); `tooltip` and `targets` never fired. Supersedes a 0.6 s / 0.6 s attempt (`2026-12-10 12:59`) that was not kept. |
 
-**Comparability warning.** All three captures on record are **solo**, and this addon's cost scales
+**Comparability warning.** All four captures on record are **solo**, and this addon's cost scales
 with group size × open windows × columns per window × rows drawn. They are baselines for a solo,
-eight-column, one-window fixture and for nothing else. The first is not like-for-like with the other
-two: different code (0.1.0 vs 1.0.0), a different subzone, and 5 rows drawn per pass vs 1. The
+eight-column, one-window fixture and for nothing else. The first is not like-for-like with the others:
+different code (0.1.0 vs 1.x), a different subzone, and 5 rows drawn per pass vs 1. The
 `20260924-133043` / `20260924-141756` pair is the MM-20 BEFORE / AFTER comparison on one fixture, one
 row drawn per pass, so it measures MM-20's per-pass saving and not how the saving scales with rows.
+`20261210-130818` repeats that fixture on 1.2.0, but on a different character and class (a Beast
+Mastery hunter, not a Protection paladin) and a newer client, so it compares with the September pair
+only loosely. The last three captures ran with debug logging on, which puts some debug work inside
+the `aggregate`, `render` and `refresh` brackets; no debug-off capture exists on 1.x.
 There is no group capture, no multi-row capture of MM-20, and no capture that exercises the tooltip
 path — which `core/PerfSetup.lua` names as the expensive one.
