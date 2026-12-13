@@ -55,7 +55,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        1304,
+        583,
+        832,
+        274
+      ],
       "kicker": "GROUP METER",
       "headline": [
         "One grid,",
@@ -67,7 +72,12 @@
       "id": "02-window",
       "layout": "callouts",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        1304,
+        583,
+        832,
+        274
+      ],
       "kicker": "THE WINDOW",
       "headline": [
         "Read the whole",
@@ -79,40 +89,40 @@
           "title": "Columns",
           "text": "Any statistic the game's meter tracks",
           "target": [
-            0.5,
-            0.5
+            0.913,
+            0.248
           ]
         },
         {
           "title": "Rows",
           "text": "One per player, pets on their own rows",
           "target": [
-            0.5,
-            0.5
+            0.865,
+            0.766
           ]
         },
         {
           "title": "Your row",
-          "text": "Always shown, even when the window is short",
+          "text": "Pinned last, always shown, even when the window is short",
           "target": [
-            0.5,
-            0.5
+            0.913,
+            0.912
           ]
         },
         {
           "title": "Segment",
           "text": "Pick the fight, current or overall",
           "target": [
-            0.5,
-            0.5
+            0.715,
+            0.113
           ]
         },
         {
           "title": "Header controls",
           "text": "Export, reset, lock, minimize, settings, close",
           "target": [
-            0.5,
-            0.5
+            0.992,
+            0.069
           ]
         }
       ]
@@ -121,7 +131,12 @@
       "id": "03-breakdown",
       "layout": "callouts",
       "shot": "02-breakdown",
-      "crop": "auto",
+      "crop": [
+        1304,
+        583,
+        1250,
+        274
+      ],
       "kicker": "BREAKDOWNS",
       "headline": [
         "The spells",
@@ -133,24 +148,24 @@
           "title": "Hovered cell",
           "text": "One player, one stat",
           "target": [
-            0.5,
-            0.5
+            0.188,
+            0.318
           ]
         },
         {
           "title": "Spell breakdown",
           "text": "Each spell's amount and share",
           "target": [
-            0.5,
-            0.5
+            0.771,
+            0.442
           ]
         },
         {
           "title": "Beside the window",
           "text": "Never over the rows you compare",
           "target": [
-            0.5,
-            0.5
+            0.771,
+            0.361
           ]
         }
       ]
@@ -159,7 +174,12 @@
       "id": "04-recap",
       "layout": "callouts",
       "shot": "03-recap",
-      "crop": "auto",
+      "crop": [
+        1762,
+        583,
+        984,
+        274
+      ],
       "kicker": "DEATHS",
       "headline": [
         "What killed",
@@ -171,8 +191,8 @@
           "title": "Deaths column",
           "text": "How many times each player died",
           "target": [
-            0.5,
-            0.5
+            0.309,
+            0.248
           ]
         },
         {
@@ -180,15 +200,15 @@
           "text": "Each hit with its spell and amount",
           "target": [
             0.5,
-            0.5
+            0.442
           ]
         },
         {
           "title": "Timestamps",
           "text": "Time of day or how long ago",
           "target": [
-            0.5,
-            0.5
+            0.444,
+            0.843
           ]
         }
       ]
@@ -197,7 +217,12 @@
       "id": "05-columns",
       "layout": "callouts",
       "shot": "04-columns",
-      "crop": "auto",
+      "crop": [
+        1436,
+        256,
+        782,
+        710
+      ],
       "kicker": "COLUMNS",
       "headline": [
         "Pick your",
@@ -209,24 +234,24 @@
           "title": "Active window",
           "text": "Pick the window you are setting up",
           "target": [
-            0.5,
-            0.5
+            0.141,
+            0.101
           ]
         },
         {
           "title": "Every statistic",
           "text": "Click a block to show or hide it",
           "target": [
-            0.5,
-            0.5
+            0.962,
+            0.712
           ]
         },
         {
           "title": "Drag to reorder",
           "text": "Columns follow the list's order",
           "target": [
-            0.5,
-            0.5
+            0.243,
+            0.374
           ]
         }
       ]
@@ -243,7 +268,7 @@
     }
   ],
   "skins": {
-    "surface": "one meter window in test mode (/mm test); pick each skin in /mm skin and Apply, then capture",
+    "surface": "the main meter window alone, in test mode (/mm test); pick each skin in /mm skin and Apply, then capture",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
@@ -254,6 +279,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1304,
+        583,
+        832,
+        274
+      ],
+      "obsidian": [
+        1304,
+        583,
+        832,
+        274
+      ],
+      "azeroth": [
+        1304,
+        583,
+        832,
+        274
+      ],
+      "glass": [
+        1306,
+        585,
+        828,
+        270
+      ],
+      "contrast": [
+        1305,
+        584,
+        830,
+        272
+      ],
+      "ember": [
+        1304,
+        583,
+        832,
+        274
+      ],
+      "wow": [
+        1300,
+        581,
+        841,
+        279
+      ],
+      "midnight": [
+        1304,
+        583,
+        832,
+        274
+      ],
+      "forever": [
+        1304,
+        583,
+        832,
+        274
+      ]
     }
+  },
+  "capture": {
+    "commit": "cebff71f318673231e82055873fa7d9d0037a02a",
+    "date": "2026-12-13"
   }
 }
