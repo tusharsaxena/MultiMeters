@@ -387,6 +387,8 @@ local SUITES = {
     "test_drilldown",
     "test_export",
     "test_export_modal",
+    -- The Insights view (issue #61): nothing read in combat, the model, the window and its entries.
+    "test_insights",
     -- A menu's selected row reads apart from its plain rows (FB2-MM-01, WidgetsDropdown minor 4).
     "test_menu_selected",
     "test_visibility",

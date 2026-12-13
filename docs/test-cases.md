@@ -1415,7 +1415,7 @@ Total.
 - The header line carries no 'Test' while the strip shows (the strip is the marker)
 - Test data never reaches the provider
 - UNLOCKING A WINDOW NO LONGER TURNS TEST DATA ON
-- Segment menu: a title, stored segments first, a divider, then Current/Overall
+- Segment menu: a title, stored segments first, a divider, Current/Overall, then Insights
 - Segment menu: without the library the client's menu keeps its title and divider
 - Segment menu: an entry is labeled with its name AND its duration
 - Segment menu: picking a segment pins it and marks the window dirty
@@ -2195,6 +2195,29 @@ Total.
 - Reopening with the metric unchanged writes nothing and announces nothing
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
+
+### test_insights.lua (20)
+
+- Insights: while restricted, Build reads nothing and answers 'Available after combat'
+- Insights: Plain answers nil for a secret, never a guess
+- Insights: an identity pass (the restriction landed after the gate) is refused whole
+- Insights: the cards are the group totals over the segment's length
+- Insights: players are ranked by damage, each with their rank
+- Insights: Overall's cards ride along on a Current segment, and not on Overall itself
+- Insights: shares sum to one, largest first, and skip a player with none
+- Insights: utility vs output lists who kicked or dispelled, with their damage rank
+- Insights: avoidable spells per player and for the group, ranked and named
+- Insights: every death, oldest first, names its killing blow
+- Insights: nothing is written to the saved variables
+- Insights view: opens on the window's segment and draws the cards
+- Insights view: in combat it says 'Available after combat', then fills when the restriction lifts
+- Insights view: the picker moves Insights to Overall and never the meter window
+- Insights view: refused while stood down, and the stand-down hides it
+- Insights view: test mode explains the placeholder group
+- Insights view: every section's rows are plain and drawable
+- Insights: /mm insights opens it on the named window, and names a missing one
+- Insights: the segment menu ends with an Insights entry that opens it
+- Insights: the dungeon scenario ends on an Insights step
 
 ### test_menu_selected.lua (3)
 
@@ -3260,6 +3283,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
+| test_insights.lua | 20 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3309,4 +3333,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2779** |
+| **Total** | **2799** |

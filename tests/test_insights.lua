@@ -1,0 +1,338 @@
+-- tests/test_insights.lua — modules/Insights.lua and modules/Insights_View.lua (issue #61): the
+-- post-fight view of one segment.
+--
+-- The rule this suite guards first: while the Combat restriction is active Insights READS NOTHING.
+-- Not "reads and then refuses": the meter's call counters and a wrapped Aggregator.Build must stay at
+-- zero. Then the model's arithmetic on a hand-built segment, the view's notice, its refresh when the
+-- restriction lifts, the stand-down, the verb, the segment menu's entry and the test mode placeholder.
+
+local T = _G.MULTIMETERS_TEST
+
+local test        = T.test
+local assertEqual = T.assertEqual
+local assertTrue  = T.assertTrue
+local assertFalse = T.assertFalse
+local assertNil   = T.assertNil
+
+local CURRENT, OVERALL = 1, 0
+local DMG, HEAL, INT, DISP, AVD, DEATHS = 0, 2, 5, 6, 8, 9
+
+local ALPHA = "Player-1-0000000A"
+local BETA  = "Player-1-0000000B"
+local GAMMA = "Player-1-0000000C"
+
+local GROUP = {
+    { guid = ALPHA, name = "Alpha", class = "PALADIN", role = "TANK"    },
+    { guid = BETA,  name = "Beta",  class = "PRIEST",  role = "HEALER"  },
+    { guid = GAMMA, name = "Gamma", class = "ROGUE",   role = "DAMAGER" },
+}
+local CLASS = { [ALPHA] = "PALADIN", [BETA] = "PRIEST", [GAMMA] = "ROGUE" }
+
+local function src(guid, total, extra)
+    local s = { sourceGUID = guid, name = guid, classFilename = CLASS[guid], isLocalPlayer = guid == ALPHA,
+                totalAmount = total, amountPerSecond = 1, sourceDisplayType = 1 }
+    for k, v in pairs(extra or {}) do s[k] = v end
+    return s
+end
+
+local function session(list)
+    local total, max = 0, 0
+    for _, s in ipairs(list) do
+        total = total + s.totalAmount
+        if s.totalAmount > max then max = s.totalAmount end
+    end
+    return { combatSources = list, maxAmount = max, totalAmount = total }
+end
+
+--- One segment in every stat Insights reads: damage 1000 over 100 s, healing 500, four interrupts,
+--- two dispels, 200 avoidable damage and two deaths (Gamma's), on Current and the same on Overall
+--- doubled.
+local function scene(opts)
+    opts = opts or {}
+    local inst = T.load()
+    local NS, mocks = inst.NS, inst.mocks
+    mocks.setGroup(GROUP)
+    NS.Roster.Refresh()
+    for _, st in ipairs({ CURRENT, OVERALL }) do
+        local k = st == OVERALL and 2 or 1
+        mocks.setSession(st, DMG, session{ src(ALPHA, 600 * k), src(GAMMA, 300 * k), src(BETA, 100 * k) })
+        mocks.setSession(st, HEAL, session{ src(BETA, 500 * k) })
+        mocks.setSession(st, INT, session{ src(GAMMA, 3), src(ALPHA, 1) })
+        mocks.setSession(st, DISP, session{ src(BETA, 2) })
+        mocks.setSession(st, AVD, session{ src(GAMMA, 150 * k), src(ALPHA, 50 * k) })
+        mocks.setSession(st, DEATHS, session{
+            src(GAMMA, 0, { deathRecapID = 12, deathTimeSeconds = 80 }),
+            src(GAMMA, 0, { deathRecapID = 11, deathTimeSeconds = 40 }),
+        })
+        mocks.setSessionDuration(st, 100 * k)
+    end
+    mocks.setSourceDetail(CURRENT, AVD, GAMMA, { combatSpells = {
+        { spellID = 501, totalAmount = 100 }, { spellID = 502, totalAmount = 50 } } })
+    mocks.setSourceDetail(CURRENT, AVD, ALPHA, { combatSpells = { { spellID = 501, totalAmount = 50 } } })
+    mocks.setDeathRecap({
+        HasRecapEvents    = function() return true end,
+        GetRecapEvents    = function(id)
+            return { { spellId = 900 + id, spellName = "Blow " .. id, sourceName = "Boss" } }
+        end,
+        GetRecapMaxHealth = function() return 1000 end,
+    })
+    if opts.restricted then mocks.setRestricted(true) end
+    return inst, NS, mocks
+end
+
+--- The first window, on Current (a new window ships on Overall).
+local function currentWindow(NS)
+    local cfg = NS.Database.GetWindows()[1]
+    cfg.data.sessionType = CURRENT
+    return cfg
+end
+
+local function playerNamed(model, name)
+    for _, p in ipairs(model.players) do if p.name == name then return p end end
+end
+
+local function meterCalls(mocks)
+    local n = 0
+    for _, c in pairs(mocks.__meter.calls) do n = n + c end
+    return n
+end
+
+-- ---------------------------------------------------------------------------
+-- The gate
+-- ---------------------------------------------------------------------------
+
+test("Insights: while restricted, Build reads nothing and answers 'Available after combat'", function()
+    -- red under: a Build that aggregates first and checks the restriction after.
+    local _, NS, mocks = scene{ restricted = true }
+    local built = 0
+    local real = NS.Aggregator.Build
+    NS.Aggregator.Build = function(...) built = built + 1 return real(...) end
+    mocks.resetMeterCalls()
+    local model, reason = NS.Insights.Build(CURRENT, nil)
+    NS.Aggregator.Build = real
+    assertNil(model)
+    assertEqual(reason, "Available after combat")
+    assertEqual(built, 0, "the aggregate was built in combat")
+    assertEqual(meterCalls(mocks), 0, "the meter was read in combat")
+end)
+
+test("Insights: Plain answers nil for a secret, never a guess", function()
+    local _, NS, mocks = scene()
+    assertNil(NS.Insights.Plain(mocks.secret(42)))
+    assertEqual(NS.Insights.Plain(42), 42)
+    assertNil(NS.Insights.Plain("42"))
+end)
+
+test("Insights: an identity pass (the restriction landed after the gate) is refused whole", function()
+    local _, NS = scene()
+    local real = NS.Aggregator.Build
+    NS.Aggregator.Build = function() return { identityMode = true } end
+    local model = NS.Insights.Build(CURRENT, nil)
+    NS.Aggregator.Build = real
+    assertNil(model)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The model
+-- ---------------------------------------------------------------------------
+
+test("Insights: the cards are the group totals over the segment's length", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    local c = model.cards
+    assertEqual(c.damage, 1000)
+    assertEqual(c.dps, 10)
+    assertEqual(c.hps, 5)
+    assertEqual(c.length, 100)
+    assertEqual(c.interrupts, 4)
+    assertEqual(c.dispels, 2)
+    assertEqual(c.deaths, 2)
+    assertEqual(c.avoidable, 200)
+end)
+
+test("Insights: players are ranked by damage, each with their rank", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    assertEqual(#model.players, 3)
+    assertEqual(model.players[1].name, "Alpha")
+    assertEqual(model.players[2].name, "Gamma")
+    assertEqual(model.players[3].name, "Beta")
+    for i, p in ipairs(model.players) do assertEqual(p.damageRank, i) end
+end)
+
+test("Insights: Overall's cards ride along on a Current segment, and not on Overall itself", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    assertTrue(model.overall ~= nil, "no Overall cards")
+    assertEqual(model.overall.damage, 2000)
+    assertEqual(model.overall.dps, 10)
+    local overall = assert(NS.Insights.Build(OVERALL, nil))
+    assertNil(overall.overall)
+end)
+
+test("Insights: shares sum to one, largest first, and skip a player with none", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    local shares = NS.Insights.Shares(model, "DamageDone")
+    assertEqual(#shares, 3)
+    assertEqual(shares[1].player.name, "Alpha")
+    local sum = 0
+    for _, s in ipairs(shares) do sum = sum + s.share end
+    assertTrue(math.abs(sum - 1) < 1e-9, "the shares do not add up")
+    assertEqual(#NS.Insights.Shares(model, "HealingDone"), 1)
+end)
+
+test("Insights: utility vs output lists who kicked or dispelled, with their damage rank", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    local u = NS.Insights.Utility(model)
+    assertEqual(#u, 3)
+    assertEqual(u[1].player.name, "Gamma")
+    assertEqual(u[1].utility, 3)
+    assertEqual(u[1].damageRank, 2)
+end)
+
+test("Insights: avoidable spells per player and for the group, ranked and named", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    local gamma = playerNamed(model, "Gamma")
+    assertEqual(#gamma.avoidSpells, 2)
+    assertEqual(gamma.avoidSpells[1].spellID, 501)
+    assertEqual(gamma.avoidSpells[1].name, "Mock Spell 501")
+    assertEqual(model.avoidSpells[1].spellID, 501)
+    assertEqual(model.avoidSpells[1].amount, 150)
+    assertEqual(model.avoidSpells[1].players, 2)
+end)
+
+test("Insights: every death, oldest first, names its killing blow", function()
+    local _, NS = scene()
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    assertEqual(#model.deaths, 2)
+    assertEqual(model.deaths[1].ordinal, 1)
+    assertEqual(model.deaths[1].spell, "Blow 11", "the oldest death is first")
+    assertEqual(model.deaths[2].spell, "Blow 12")
+    assertEqual(model.deaths[1].caster, "Boss")
+end)
+
+test("Insights: nothing is written to the saved variables", function()
+    local _, NS = scene()
+    NS.Insights.Build(CURRENT, nil)
+    NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertNil(rawget(NS.db.profile, "insights"))
+    assertNil(rawget(NS.db.global, "insights"))
+end)
+
+-- ---------------------------------------------------------------------------
+-- The window
+-- ---------------------------------------------------------------------------
+
+test("Insights view: opens on the window's segment and draws the cards", function()
+    local _, NS = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(f ~= nil and f:IsShown(), "the window did not open")
+    assertTrue(NS.InsightsView.state.model ~= nil)
+    assertFalse(f.notice:IsShown(), "a notice over the charts")
+    assertEqual(f.cards.dps.value:GetText(), NS.Format.Number(10))
+    assertEqual(NS.InsightsView.TargetValue(), "Current")
+end)
+
+test("Insights view: in combat it says 'Available after combat', then fills when the restriction lifts", function()
+    local _, NS, mocks = scene{ restricted = true }
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(f:IsShown())
+    assertNil(NS.InsightsView.state.model)
+    assertTrue(f.notice:IsShown())
+    assertEqual(f.notice:GetText(), "Available after combat")
+    mocks.setRestricted(false)
+    NS:SendMessage(NS.Constants.MSG.RESTRICTION_CHANGED, { type = 0, state = 0 })
+    assertTrue(NS.InsightsView.state.model ~= nil, "the window did not refresh when combat ended")
+    assertFalse(f.notice:IsShown())
+end)
+
+test("Insights view: the picker moves Insights to Overall and never the meter window", function()
+    local _, NS = scene()
+    local cfg = currentWindow(NS)
+    NS.InsightsView.Open(cfg)
+    NS.InsightsView.Pick("Overall")
+    assertEqual(NS.InsightsView.state.sessionType, OVERALL)
+    assertEqual(NS.InsightsView.state.model.cards.damage, 2000)
+    assertEqual(cfg.data.sessionType, CURRENT, "the meter window's segment moved")
+end)
+
+test("Insights view: refused while stood down, and the stand-down hides it", function()
+    local _, NS = scene()
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(f:IsShown())
+    NS.StandDown()
+    assertFalse(f:IsShown(), "the stand-down left Insights open")
+    local real = NS.IsStoodDown
+    NS.IsStoodDown = function() return true end
+    assertNil(NS.InsightsView.Open(NS.Database.GetWindows()[1]))
+    NS.IsStoodDown = real
+end)
+
+test("Insights view: test mode explains the placeholder group", function()
+    local _, NS = scene()
+    NS.State.SetTestMode(true)
+    NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    local model = NS.InsightsView.state.model
+    assertTrue(model ~= nil and #model.players > 0, "no placeholder rows")
+    assertTrue(model.preview, "the model does not know it is a preview")
+    NS.State.SetTestMode(false)
+end)
+
+test("Insights view: every section's rows are plain and drawable", function()
+    local _, NS = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local model = V.state.model
+    assertEqual(#V.UtilityRows(model), 3)
+    assertEqual(#V.AvoidableRows(model), 2)
+    assertEqual(#V.SpellRows(model), 2)
+    local deaths = V.DeathRows(model)
+    assertEqual(#deaths, 2)
+    assertEqual(deaths[1].name, "Gamma, death 1")
+    assertEqual(deaths[1].right, "Boss \194\183 Blow 11")
+    local frame = V.Frame()
+    assertEqual(#V.ShareRows(model, frame.ctx), 3, "damage, healing and interrupts")
+end)
+
+-- ---------------------------------------------------------------------------
+-- The entry points
+-- ---------------------------------------------------------------------------
+
+test("Insights: /mm insights opens it on the named window, and names a missing one", function()
+    local inst, NS = scene()
+    NS.Slash:OnSlash("insights")
+    assertTrue(NS.InsightsView.IsShown(), "/mm insights did not open it")
+    local n = #inst.mocks.__chat
+    NS.Slash:OnSlash("insights Nowhere")
+    local lines = {}
+    for i = n + 1, #inst.mocks.__chat do lines[#lines + 1] = tostring(inst.mocks.__chat[i]) end
+    local said = table.concat(lines, "\n")
+    assertTrue(said:find("No window named 'Nowhere'.", 1, true) ~= nil, "no line for a missing window")
+end)
+
+test("Insights: the segment menu ends with an Insights entry that opens it", function()
+    local inst, NS = scene()
+    local cfg = NS.Database.GetWindows()[1]
+    local window = NS.Window.New(cfg)
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
+    local real, rows = W.ContextMenu, nil
+    W.ContextMenu = function(_, r) rows = r end
+    window:OpenSegmentMenu()
+    W.ContextMenu = real
+    local last = rows[#rows]
+    assertEqual(last.label, "Insights")
+    assertTrue(not last.radio, "the action row carries a tick")
+    last.onClick(last.value, last)
+    assertTrue(NS.InsightsView.IsShown())
+end)
+
+test("Insights: the dungeon scenario ends on an Insights step", function()
+    local _, NS = scene()
+    local SC = NS.SimHost.SCENARIOS
+    local steps = SC.defs.dungeon.timeline(SC.defs.dungeon, {})
+    assertEqual(steps[#steps].kind, "insights")
+    assertTrue(NS.SimHost.PLAY.insights ~= nil)
+end)

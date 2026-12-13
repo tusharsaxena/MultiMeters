@@ -70,6 +70,7 @@ Sl.Version = NS.Version
 -- these is assigned below the verb table that references it.
 local cli
 local doLock, doTest, doToggle, doWindow, doResetPositions, doExport, doDebug, doPerf, doResetAll
+local doInsights
 local doDiagnostics, doProbe
 local doEnabled
 
@@ -140,6 +141,10 @@ NS.COMMANDS = {
                                                                      function(a) doResetPositions(a) end },
     { "export",   L["Export a window's segment \226\128\148 /mm export [window]"],
                                                                      function(a) doExport(a) end },
+    -- The Insights window (issue #61, modules/Insights_View.lua): a FEATURE verb, so refused while
+    -- disabled. It opens in combat too, and says "Available after combat" there.
+    { "insights", L["Explain a window's segment after the pull \226\128\148 /mm insights [window]"],
+                                                                     function(a) doInsights(a) end },
     -- The simulator (MultiMeters#60, modules/Sim.lua): a FEATURE verb, so refused while disabled
     -- (not in `liveVerbs`). No binding; the launcher's Sim mode entry (core/LauncherSetup.lua's
     -- toggleSim) opens the same step panel. LibKa0s-Sim-1.0 owns its grammar.
@@ -745,6 +750,32 @@ function doExport(rest)
     end
 
     E:Open(cfg)
+end
+
+--- `/mm insights` opens Insights on the segment of the window being edited; `/mm insights <name>`
+--- on the one named, resolved exactly as `/mm export` resolves it.
+---
+--- @param rest string|nil the raw remainder of the command line
+function doInsights(rest)
+    local V = NS.InsightsView
+    if not (V and V.Open) then
+        out(L["insights is unavailable \226\128\148 modules/Insights_View.lua did not load."])
+        return
+    end
+    local M = wm()
+    if not (M and M.Resolve) then return end
+    local name = tostring(rest or ""):match("^%s*(.-)%s*$")
+    local cfg
+    if name ~= "" then
+        cfg = M.Resolve(name)
+        if not cfg then
+            out(L["No window named '%s'."]:format(name))
+            return
+        end
+    else
+        cfg = defaultWindow(M)
+    end
+    V.Open(cfg)
 end
 
 -- ---------------------------------------------------------------------

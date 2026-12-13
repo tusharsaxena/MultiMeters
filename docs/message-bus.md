@@ -28,12 +28,12 @@ a subscriber's nil-index again. The table below names messages by key.
 | Message | Sender | Consumers | Payload |
 |---|---|---|---|
 | `METER_UPDATED` | `core/MultiMeters.lua` | `Targets`, every `Window` | — |
-| `METER_SESSION` | `core/MultiMeters.lua` | `Provider`, `Targets`, every `Window` | `{ type, sessionID }` |
-| `METER_RESET` | `core/MultiMeters.lua`, and `Provider.Reset` for the manual path | `Provider`, `Roster`, `Feign`, `Aggregator`, `Targets`, `DrillDown`, every `Window` | — |
+| `METER_SESSION` | `core/MultiMeters.lua` | `Provider`, `Targets`, every `Window`, the Insights window (`modules/Insights_View.lua`) | `{ type, sessionID }` |
+| `METER_RESET` | `core/MultiMeters.lua`, and `Provider.Reset` for the manual path | `Provider`, `Roster`, `Feign`, `Aggregator`, `Targets`, `DrillDown`, every `Window`, the Insights window | — |
 | `ROSTER_CHANGED` | `core/MultiMeters.lua` | `Roster`, `Feign`, `Visibility`, every `Window` | — |
 | `ZONE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `ENTERING_WORLD` | `core/MultiMeters.lua` | `Provider`, `Roster`, `Feign`, `Visibility`, every `Window` | `{ isLogin, isReload }` |
-| `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export_Modal.lua`) | `{ type, state }` |
+| `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export_Modal.lua`), the Insights window (`modules/Insights_View.lua`) | `{ type, state }` |
 | `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `PLAYER_STATE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
@@ -63,7 +63,8 @@ profile does not re-apply nineteen windows for one edit.
 one message on the same object silently clobber each other and only the last registrant fires. This
 addon is unusually exposed — every window subscribes to the same refresh messages and there can be
 many windows. AceAddon modules are their own targets; each `Window` instance, `modules/Format.lua`,
-`modules/Targets.lua`, the export modal in `modules/Export_Modal.lua` and `settings/Profiles.lua`'s
+`modules/Targets.lua`, the export modal in `modules/Export_Modal.lua`, the Insights window in
+`modules/Insights_View.lua` and `settings/Profiles.lua`'s
 page own a private target from `NS.NewBusTarget()`. Nothing registers on the shared addon object.
 
 ## Standing the bus down

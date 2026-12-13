@@ -427,17 +427,20 @@ local function pickSegmentRow(rows, n)
     rows[n].onClick(rows[n].value, rows[n])
 end
 
-test("Segment menu: a title, stored segments first, a divider, then Current/Overall", function()
+test("Segment menu: a title, stored segments first, a divider, Current/Overall, then Insights", function()
     -- The reason to open this menu at all is almost always to look back at a
     -- fight that just ended, so the fights come first.
     local inst, window = withSegments()
     local rows = openRows(inst, window)
-    assertEqual(#rows, 6)
+    assertEqual(#rows, 8)
     assertEqual(rows[1].title, true, "the row naming the menu")
     assertEqual(rows[1].label, inst.NS.L["Segment"])
     assertEqual(rows[4].divider, true)
     assertEqual(rows[5].label, inst.NS.L["Current"])
     assertEqual(rows[6].label, inst.NS.L["Overall"])
+    -- Issue #61: a divider, then the Insights action on this window's segment.
+    assertEqual(rows[7].divider, true)
+    assertEqual(rows[8].label, inst.NS.L["Insights"])
 end)
 
 test("Segment menu: without the library the client's menu keeps its title and divider", function()
@@ -454,7 +457,7 @@ test("Segment menu: without the library the client's menu keeps its title and di
     local menu = inst.mocks.__lastMenu
     local kinds = {}
     for _, e in ipairs(menu.entries) do kinds[#kinds + 1] = e.kind end
-    assertEqual(table.concat(kinds, ","), "title,button,button,divider,button,button")
+    assertEqual(table.concat(kinds, ","), "title,button,button,divider,button,button,divider,button")
     menu:Nth("button", 2).callback()
 end)
 

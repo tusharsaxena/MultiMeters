@@ -114,6 +114,11 @@ data layer:
 1. **Out of combat / post-run.** Between packs in a key the restriction is inactive and values are
    plain numbers, so a score computed at the end of a run — or between pulls — is ordinary Lua. This
    is the likely shape.
+   **The Insights window (issue #61) is this shape's first tenant**: `modules/Insights.lua` sums,
+   divides and ranks a finished segment only when `Insights.Available()` says the restriction is
+   inactive, asked once before anything is read. Restricted, it reads nothing and the window says
+   *Available after combat*; past the gate every value still passes `Secrets.CanAccess`, so a
+   restriction that lands mid-build blanks a figure rather than raising. It persists nothing.
 2. **Expressed through `C_CurveUtil` curve objects**, which evaluate natively the way the numeric
    formatter formats natively. Whether the available curve surface can express a weighted sum across
    four independent inputs has not been established.

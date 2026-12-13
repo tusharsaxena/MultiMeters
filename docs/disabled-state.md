@@ -38,10 +38,11 @@ second was written.
 | `NS:UnregisterAllEvents()` | all twenty-two game events — `core/MultiMeters.lua` is the only file that owns one |
 | `NS:CancelAllTimers()` + `NS.ResetStatePending()` | the player-state settle pass, and the flag that would otherwise never re-book one |
 | every AceAddon child's `UnregisterAllMessages()` | each module is its own AceEvent target, so the addon object's own call reaches none of them |
-| `NS.BusStandDown()` | every event and message registration on every bus target `NS.NewBusTarget` has made — windows, `Format`, `Targets`, the export modal, the Profiles page — through `LibKa0s-Bus-1.0`'s record, which keeps what it took down |
+| `NS.BusStandDown()` | every event and message registration on every bus target `NS.NewBusTarget` has made — windows, `Format`, `Targets`, the export modal, the Insights window, the Profiles page — through `LibKa0s-Bus-1.0`'s record, which keeps what it took down |
 | `WindowManager:Suspend()` | every window's OnUpdate, then one visibility pass so what is on screen acts on the decision now |
 | `Provider:Suspend()` | stops the addon ASKING the meter for anything |
 | `Export.CancelSend()` | a staggered chat dump already queued — each line's `C_Timer.NewTimer` handle is canceled (and the generation bumped), so nothing of it is left to wake |
+| `NS.InsightsView.Hide()` | the Insights window (issue #61), closed and its model dropped; `View.Open` refuses while stood down, so nothing reopens it until the stand-up |
 
 Hiding is enforced **at the source**: `NS.ShouldShow` reads the latch as step 0, above everything,
 so nothing — a combat transition, a target swap, a settings write — can re-show a window behind the

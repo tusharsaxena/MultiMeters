@@ -46,24 +46,27 @@ that a load-time cycle between two majors.
 | `window` | `list` · `new <name>` · `delete <name>` · `copy <source/id> <target>`. `list`, and a bare `window`, is a report: it goes to the debug console with one chat pointer (`debug-logging-§15`) |
 | `reset-positions` | Move every window back to the center of the screen |
 | `export` | Open the export modal for one window's segment: `/mm export [window]` |
+| `insights` | Open the Insights window (issue #61) on one window's segment: `/mm insights [window]`, the window resolved as `export` resolves it. It opens in combat too, and says *Available after combat* there; refused while stood down |
 | `sim` | The simulator (MultiMeters#60): a scripted fight through the real meter. The grammar (`start`, `stop`, `step`, `run`, `pause`, `resume`, `restart`, `panel`, and the bare verb's status) is LibKa0s-Sim-1.0's `RunVerb`; the host is `modules/Sim.lua`. A feature verb, so refused while disabled. The launcher's *Sim mode* entry and General → Master controls' **Sim mode** box run it too, through the one pair `NS.IsSimMode` / `NS.ToggleSim` (`core/LauncherSetup.lua`, R6-SIM): both read on while the step panel is shown or a session runs (R7-SIM); from off they run the bare verb, which opens the panel, and from on they run `stop` if a session runs and close the panel. No key binding |
 
 ## The host verbs
 
-Eight verbs are this addon's own. `profile` works on the profile store and has
+Nine verbs are this addon's own. `profile` works on the profile store and has
 [its own section](#the-profile-verb). `sim` is the simulator's feature verb: its whole grammar is
 LibKa0s-Sim-1.0's `RunVerb`, bound to this addon by `modules/Sim.lua`, and it is refused while
-disabled like the window verbs. The other six act on **windows** — instances the registry owns — rather than on schema rows, so
+disabled like the window verbs. The other seven act on **windows** — instances the registry owns — rather than on schema rows, so
 they are untouched by the library's absence and route straight into `modules/WindowManager.lua`
 rather than duplicating its rules. Window keys accept either an id or a name: a number is an id, a
 string is a name, matched case-insensitively but stored exactly as typed.
 
-`export` is the one of the six window verbs that ends somewhere other than the registry: it resolves a window the
+`export` and `insights` are the two window verbs that end somewhere other than the registry. `export` it resolves a window the
 same way `/mm toggle` does, then hands the **config** — not the live instance — to `NS.Export:Open`. A window in the registry that has never been built still points at a segment, and
 its numbers are as exportable as a drawn one's. Named with no argument it means the window the
 settings panel is pointed at, falling back to the first in the registry, because the CLI has no
 picker and `/mm export` on a fresh login has to mean something. Whether an export may run at all is
 asked once, of `NS.Export.Available()`, and is never re-decided here — see [Taint notes](ARCHITECTURE.md#taint-notes).
+
+`insights` resolves its window the same way and hands the config to `NS.InsightsView.Open`, which starts Insights on that window's segment (its type and its pinned segment). It does not ask about the restriction at all: the window opens and says *Available after combat* until the pull ends, because `modules/Insights.lua` reads nothing while restricted (issue #61).
 
 ### The `window` sub-tree
 
@@ -150,7 +153,7 @@ to need it (`debug-logging-§14`).
 - **Still answers while disabled:** `help`, `config`, `version`, `enable`, `disable`, `debug`,
   `diagnostics`, `perf`, `get`, `set`, `list`, `reset`, `resetall`, `profile`, and the bare `/mm`.
 - **Refused while disabled:** `skin` (reserved, but a feature verb: it opens a picker), `lock`, `test`,
-  `toggle`, `window`, `reset-positions`, `export`, `sim`.
+  `toggle`, `window`, `reset-positions`, `export`, `insights`, `sim`.
 
 **The Show window key binding refuses like `/mm toggle`** (`launcher-§6`). The *Toggle meter windows*
 key clicks `MultiMetersToggleWindows`, whose OnClick is the launcher's `toggleWindow` function: it
@@ -199,6 +202,8 @@ Every refusal is one line in chat and changes nothing.
 | A host verb with the window layer not loaded | `window management is unavailable — modules/WindowManager.lua did not load.` |
 | `/mm export` while an export may not run | the reason `NS.Export.Available()` gives, or `export is not available right now.` |
 | `/mm export <name>` naming no window | `No window named '<name>'.` |
+| `/mm insights <name>` naming no window | `No window named '<name>'.` |
+| `/mm insights` while stood down by a perf capture | `Insights is not available while Multi Meters is turned off.` |
 | `/mm debug feign <word>` with an unknown word | `unknown feign argument '<word>' — /mm debug feign on\|off, or /mm debug feign to print the recording.` |
 | `/mm test` during combat | `modules/WindowManager.lua`'s own line; nothing more is printed here |
 

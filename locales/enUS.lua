@@ -1322,3 +1322,47 @@ L["one member fewer; the segments keep what they did"] = "one member fewer; the 
 L["no segments; Blizzard's own meter is not touched"] = "no segments; Blizzard's own meter is not touched"
 L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
+
+-- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
+-- verb, the segment menu's entry and the dungeon scenario's Insights step.
+L["Available after combat"] = "Available after combat"
+L["Group damage per second: the damage done over the segment's length"] =
+    "Group damage per second: the damage done over the segment's length"
+L["Group healing per second: the healing done over the segment's length"] =
+    "Group healing per second: the healing done over the segment's length"
+L["The segment's length"] = "The segment's length"
+L["Interrupts by the group"] = "Interrupts by the group"
+L["Dispels by the group"] = "Dispels by the group"
+L["Deaths in the group"] = "Deaths in the group"
+L["Avoidable damage the group took"] = "Avoidable damage the group took"
+L["Damage done by the group"] = "Damage done by the group"
+L["Insights"] = "Insights"
+L["Shares"] = "Shares"
+L["Utility vs output"] = "Utility vs output"
+L["Avoidable damage"] = "Avoidable damage"
+L["Avoidable spells"] = "Avoidable spells"
+L["Damage rank %d"] = "Damage rank %d"
+L["%d int"] = "%d int"
+L["%d disp"] = "%d disp"
+L["%d players hit"] = "%d players hit"
+L["unknown"] = "unknown"
+L["%s, death %d"] = "%s, death %d"
+L["Killing blow: %s"] = "Killing blow: %s"
+L["The Insights charts need LibKa0s."] = "The Insights charts need LibKa0s."
+L["No data for this segment."] = "No data for this segment."
+L["Insights is not available while Multi Meters is turned off."] =
+    "Insights is not available while Multi Meters is turned off."
+L["Group DPS"] = "Group DPS"
+L["Group HPS"] = "Group HPS"
+L["Length"] = "Length"
+L["Explain a window's segment after the pull \226\128\148 /mm insights [window]"] =
+    "Explain a window's segment after the pull \226\128\148 /mm insights [window]"
+L["insights is unavailable \226\128\148 modules/Insights_View.lua did not load."] =
+    "insights is unavailable \226\128\148 modules/Insights_View.lua did not load."
+L["Open Insights on the boss"] = "Open Insights on the boss"
+L["Opens"] = "Opens"
+L["the Insights window on the newest segment"] = "the Insights window on the newest segment"
+L["unchanged; Insights reads the segment and stores nothing"] =
+    "unchanged; Insights reads the segment and stores nothing"
+L["no data"] = "no data"
+L["%d players"] = "%d players"

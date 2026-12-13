@@ -27,6 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
+| INSIGHTS-1 to INSIGHTS-9 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-48 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1692,6 +1693,57 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   again. Fail: a line that reached anyone in test mode, a missing `[test]` prefix, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
 
+## INSIGHTS
+
+The Insights window (issue #61): one finished segment explained, out of combat only. Run it after a
+pull with a group, at a dummy, or in `/mm sim start dungeon`.
+
+- **INSIGHTS-1. It opens from the segment menu.** Out of combat after a pull, open a window's segment
+  control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
+  opens in the middle of the screen, titled **Insights**, with a close mark and no gear, and its picker
+  reads the segment that window shows. Fail: no entry, a tick on it, a gear, or a Lua error.
+  Result:
+- **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
+  panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
+  'Nowhere'.` in chat. With the addon disabled, `/mm insights` is refused with the disabled line.
+  Result:
+- **INSIGHTS-3. The cards add up.** On a finished segment, compare the cards with a meter window on the
+  same segment showing every column → **Damage** is the column's group total, **Group DPS** is it over
+  **Length**, **Group HPS** the healing over the length, and **Interrupts**, **Dispels**, **Deaths** and
+  **Avoidable damage** are the column totals. Hover a card → what it counts. Fail: a figure that does
+  not match the column, a blank card with data, or a Lua error.
+  Result:
+- **INSIGHTS-4. Overall beside a pull.** On Current or a stored segment → an **Overall** divider and
+  four cards (DPS, HPS, Length, Deaths) for the whole run under the segment's cards. Pick **Overall** in
+  the Insights picker → those four go and the cards are Overall's. The meter window's own segment does
+  not move. Result:
+- **INSIGHTS-5. The sections.** **Shares**: a stacked bar each for Damage, Healing and Interrupts, one
+  segment per player in their class color, hover a segment → the player, the amount and their share.
+  **Utility vs output**: everyone with an interrupt or a dispel, most first, each with "Damage rank N"
+  under the name. **Avoidable damage**: by player, hover → their top spells; then the **Avoidable
+  spells** list for the group. **Deaths**: one row per death, "Name, death N" with the killing blow's
+  caster and spell, oldest first. Fail: a section with data missing, a wrong class color, or a Lua error.
+  Result:
+- **INSIGHTS-6. In combat it computes nothing.** Open Insights, then pull a dummy → the charts go and the
+  window says **Available after combat**; no Lua error through the whole pull (`/mm debug on` shows no
+  Insights line). Open it mid-pull from the segment menu or `/mm insights` → the same sentence. Leave
+  combat → the charts come back by themselves, on the finished segment. Fail: any figure drawn
+  mid-pull, a Lua error, or a window that stays on the sentence after combat.
+  Result:
+- **INSIGHTS-7. The picker and refreshes.** The picker lists the stored segments newest first, then
+  Current and Overall. Pick an older segment → the cards and sections change to it. Finish another pull
+  with Insights open on Current → it redraws on its own. Reset the meter → it redraws empty, *No data for
+  this segment.* Result:
+- **INSIGHTS-8. Test mode and the simulator.** `/mm test`, open Insights → the sample group's numbers,
+  in the same sections. `/mm sim start dungeon`, play it through → its last step, *Open Insights on the
+  boss*, opens Insights on the boss segment with the sample group and the dead damage dealer's killing
+  blow under Deaths. Result:
+- **INSIGHTS-9. Skins, Escape and the stand-down.** Switch the skin with Insights open → its frame,
+  title bar, picker, cards and bars repaint. Escape closes it, and so does its close mark. Start a
+  `/mm perf` capture with it open → it closes; `/mm insights` during the capture is refused with *Insights
+  is not available while Multi Meters is turned off.* `/reload` → nothing was saved (no `insights` key in
+  `MultiMetersDB`). Result:
+
 ## COMBAT
 
 Every check here needs a real pull (a Mythic+ pack or raid pull) with BugSack cleared, the window
@@ -2577,3 +2629,6 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): WIN-62, with an empty `Re
 
 Owed (MM-62, the row animations, issue #62, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
 GRID-39 to GRID-44, each with an empty `Result:`.
+
+Owed (MM-61, the Insights window, issue #61, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+INSIGHTS-1 to INSIGHTS-9, each with an empty `Result:`.

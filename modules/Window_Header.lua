@@ -1148,6 +1148,11 @@ function WindowProto:OpenSkinnedSegmentMenu(sessions)
     rows[#rows + 1] = { divider = true }
     add(SEGMENT_CURRENT, L["Current"])
     add(SEGMENT_OVERALL, L["Overall"])
+    -- Insights on the segment this window shows (issue #61, modules/Insights_View.lua): an action
+    -- row, never ticked, so it carries no radio.
+    rows[#rows + 1] = { divider = true }
+    rows[#rows + 1] = { value = "insights", label = L["Insights"],
+        onClick = function() if NS.InsightsView then NS.InsightsView.Open(self) end end }
 
     W.ContextMenu(segmentAnchor(self), rows, { owner = NS.name, width = SESSION_LINE_WIDTH })
     return true
@@ -1192,6 +1197,10 @@ function WindowProto:OpenSegmentMenu()
         end)
         root:CreateButton(L["Overall"], function()
             self:SetSessionType(Const.SESSION_TYPE.Overall)
+        end)
+        root:CreateDivider()
+        root:CreateButton(L["Insights"], function()
+            if NS.InsightsView then NS.InsightsView.Open(self) end
         end)
         -- Plain buttons, no mark: the shown segment's tick is the skinned menu's alone. This menu
         -- serves only the Combat restriction and an install without the library, and stays as it is.
