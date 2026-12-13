@@ -94,8 +94,12 @@ and `media/logos/multimeters.logo.128.tga` is `Constants.LOGO_128` — the icon 
 `## IconTexture`, the minimap button and any broker display all draw, all three from that one path
 (`launcher-§4`). Both are cut from the .png and .jpg masters beside them, which are excluded from
 the package by `.pkgmeta`.
-`media/screenshots/` holds the five captures the CurseForge project page carries — the README
-embeds those from CurseForge's own CDN rather than from this repo.
+`media/screenshots/` holds the CurseForge showcase: `showcase.json` (the shot list and slide copy),
+the in-game captures and their cleaned and cropped cuts under `captures/`, and the rendered deck
+under `showcase/` (six slides, the animated GIF and the social preview). The dev-copilot plugin's
+`/dev-copilot:wow-screenshot-showcase` builds the deck with its own toolchain, so nothing in this
+repo needs one, and the README embeds the slides and the GIF from CurseForge's own CDN rather than
+from this repo.
 
 ## Am I set up correctly?
 
