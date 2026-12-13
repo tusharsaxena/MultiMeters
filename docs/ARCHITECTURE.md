@@ -19,7 +19,7 @@ that outgrows a screen belongs in its topic doc with a summary and a link left b
 ## Overview
 
 
-Seventy-five non-vendored source files: 1 locale, 23 `core/`, 1 `defaults/`, 32 `modules/`, 18 `settings/`.
+Seventy-six non-vendored source files: 1 locale, 23 `core/`, 1 `defaults/`, 33 `modules/`, 18 `settings/`.
 
 The addon is built on the **private namespace** WoW hands each file. `core/MultiMeters.lua` calls
 `AceAddon-3.0:NewAddon(NS, addonName, …)`, which promotes that table in place — so **`NS` *is* the

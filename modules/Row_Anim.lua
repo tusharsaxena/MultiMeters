@@ -344,10 +344,20 @@ function RowProto:EndGhost()
     stop(self.__fadeOut)
 end
 
+--- The change pulse's flash: the skin's `text.highlight`, through the facade. nil on a facade that
+--- answers no color, and the cell then does not pulse rather than flash a typed white.
+local function pulseColor()
+    local r, g, b
+    if NS.SkinColor then r, g, b = NS.SkinColor("text.highlight") end
+    return r, g, b
+end
+
 --- Pulse every live cell whose figure differs from `prevEntry`'s.
 function RowProto:PulseChanged(prevEntry, duration)
     if prevEntry == nil then return end
     local entry = self.entry
+    local r, g, b = pulseColor()
+    if r == nil then return end
     local live = self.liveCells
     for i = 1, #live do
         local cell = live[i]
@@ -356,7 +366,6 @@ function RowProto:PulseChanged(prevEntry, duration)
             if not p then
                 local tex = cell.frame:CreateTexture(nil, "ARTWORK", nil, 7)
                 tex:SetAllPoints(cell.frame)
-                tex:SetColorTexture(1, 1, 1, 1)
                 tex:SetAlpha(0)
                 local group = tex:CreateAnimationGroup()
                 local up = group:CreateAnimation("Alpha")
@@ -370,6 +379,9 @@ function RowProto:PulseChanged(prevEntry, duration)
                 p = { tex = tex, group = group, up = up, down = down }
                 cell.__pulse = p
             end
+            -- The flash is the skin's `text.highlight` (white under Ka0s Default), set at
+            -- every fire, so a skin switch reaches the next pulse with no listener.
+            p.tex:SetColorTexture(r, g, b, 1)
             stop(p.group)
             p.up:SetDuration(duration / 2)
             p.down:SetDuration(duration / 2)
