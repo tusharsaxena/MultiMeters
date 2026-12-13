@@ -397,6 +397,7 @@ re-check re-runs the count rather than re-arguing the verdict. **Eight ship; thr
 | `skins.md` | The LibKa0s skin this addon wears (skinning-§1 to §7): the seam, the choice, the repaint flow, each skinned surface, the first-run picker and what stays unskinned. Moved out of the hub on 2026-12-08 |
 | `tooltip-placement.md` | Where the meter's row tooltips open (standalone-windows, *Tooltip placement*), the fallbacks, and the tooltips this addon does not place. Moved out of the hub on 2026-12-08 |
 | `texture-paths.md` | The hard-coded texture-path census (`library-stack-§8`): every `Interface\` path in authored source, its disposition, and the command that measures it |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 | `superpowers/` | Tier 3 planning history, frozen — the approved design specs and build plans behind each feature, under `specs/` and `plans/`, dated and never revised after the fact. The `/mm sim` simulator's is `specs/2026-10-23-simulator-design.md` (MultiMeters#60) |
 | `revendor/` | Frozen — one dated bundle per LibKa0s re-vendor: the payload delta and what was adopted, declined or filed from it |
 | `settings-rework/` | One dated bundle per `/dev-copilot:wow-settings-rework` run: the row inventory, the proposal and its approval, frozen from approval on, and the execution plan whose ledger alone moves while the rework runs. `2026-12-09/` is the first |

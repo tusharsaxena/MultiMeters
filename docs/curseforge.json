@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Combat",
+    "additional": [
+      "Combat > Damage Dealer",
+      "Combat > Healer",
+      "Combat > Tank"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "3f5cc2dc25c835912b5c1c1f5b38f0c87784c1d4a96706fe88d76453d59271a3",
+    "date": "2026-12-13"
+  }
+}
