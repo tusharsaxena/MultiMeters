@@ -120,6 +120,7 @@ local broadcastOutline     = SC.broadcastOutline
 local controlLabel         = SC.controlLabel
 local isNumberIn           = SC.isNumberIn
 local lsmValues            = SC.lsmValues
+local needsTitleBar        = SC.needsTitleBar
 
 -- The four orders modules/Aggregator.lua knows. `name` is what the Player
 -- header chooses; `provider` and `roster` are reachable from `/mm set` alone.
@@ -503,7 +504,7 @@ NS.Schema = {
         path = "window.header.height", type = "number", default = 26,
         min = 8, max = 48, step = 1, fmt = "%d px",
         page = "header", group = L["Title bar"], subgroup = L["Layout"],
-        label = L["Title bar height (px)"], desc = L["Height of the title bar in pixels."],
+        label = L["Title bar height (px)"], desc = needsTitleBar(L["Height of the title bar in pixels."], true),
     },
     -- THE ONE SWATCH IN THIS ADDON WITH NO COLOR MODE BESIDE IT, and the absence
     -- is argued rather than overlooked -- see the note on the column-header strip's
@@ -518,14 +519,14 @@ NS.Schema = {
         default = { r = 0, g = 0, b = 0, a = 0.5 },
         page = "header", group = L["Title bar"], subgroup = L["Background"],
         startsLine = true,
-        label = L["Title bar background"], desc = L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."],
+        label = L["Title bar background"], desc = needsTitleBar(L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."], true),
     },
     -- Its "Use the skin's ..." companion (MM-A1, DECISIONS D3): `title.bg` while on. The swatch is
     -- not disabled by it (options-ui-§17: a color row never is).
     {
         path = "window.header.bgColorFromSkin", type = "bool", default = true,
         page = "header", group = L["Title bar"], subgroup = L["Background"],
-        label = L["Use the skin's background"], desc = L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."],
+        label = L["Use the skin's background"], desc = needsTitleBar(L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."], true),
     },
     -- NO DIVIDER ROWS (R4-SEP, the owner's 2026-11-03 sign-off): no Ka0s window draws a line
     -- under its title, so Show divider, its thickness, color and color mode are gone, and the
@@ -562,13 +563,13 @@ NS.Schema = {
         page = "header", group = L["Text"],
         disabledIf = "window.header.alignFromSkin",
         startsLine = true,
-        label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit horizontally."],
+        label = L["Text alignment"], desc = needsTitleBar(L["Where the window's title and the fight name beside it sit horizontally."]),
     },
     -- Its "Use the skin's ..." companion (cause L9): `title.align` while on.
     {
         path = "window.header.alignFromSkin", type = "bool", default = false,
         page = "header", group = L["Text"],
-        label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."],
+        label = L["Use the skin's alignment"], desc = needsTitleBar(L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."]),
     },
     -- ── The meter's controls (issue #6) ────────────────────────────────────
     -- ON THE HEADER PAGE, which is where a player looks for them. They were on
@@ -608,42 +609,42 @@ NS.Schema = {
         path = "window.frame.showSegmentText", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
         label = L["Show fight name"],
-        desc = L["Name the fight this window is showing, in the header to the left of the controls."],
+        desc = needsTitleBar(L["Name the fight this window is showing, in the header to the left of the controls."]),
     },
     {
         path = "window.frame.showExport", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("export", L["Show export"]), desc = L["Export this window's segment to CSV or to chat."],
+        label = controlLabel("export", L["Show export"]), desc = needsTitleBar(L["Export this window's segment to CSV or to chat."]),
     },
     {
         path = "window.frame.showReset", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("reset", L["Show reset"]), desc = L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."],
+        label = controlLabel("reset", L["Show reset"]), desc = needsTitleBar(L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."]),
     },
     {
         path = "window.frame.showSegment", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("segment", L["Show segment picker"]), desc = L["Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."],
+        label = controlLabel("segment", L["Show segment picker"]), desc = needsTitleBar(L["Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."]),
     },
     {
         path = "window.frame.showSettings", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("settings", L["Show settings"]), desc = L["Open this addon's settings at the window you clicked."],
+        label = controlLabel("settings", L["Show settings"]), desc = needsTitleBar(L["Open this addon's settings at the window you clicked."]),
     },
     {
         path = "window.frame.showLock", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("lock", L["Show lock"]), desc = L["Lock or unlock the window for dragging."],
+        label = controlLabel("lock", L["Show lock"]), desc = needsTitleBar(L["Lock or unlock the window for dragging."]),
     },
     {
         path = "window.frame.showMinimize", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("minimise", L["Show minimize"]), desc = L["Collapse the window to its title bar and back."],
+        label = controlLabel("minimise", L["Show minimize"]), desc = needsTitleBar(L["Collapse the window to its title bar and back."]),
     },
     {
         path = "window.frame.closeButton", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("close", L["Show close"]), desc = L["Draw a close button in the title bar."],
+        label = controlLabel("close", L["Show close"]), desc = needsTitleBar(L["Draw a close button in the title bar."]),
     },
     -- `frame.minimized` is a HIDDEN row: it exists so the path is writable and
     -- listable, and it draws no control on the panel. It is STATE, not a
@@ -745,7 +746,7 @@ NS.Schema = {
         default = { r = 0.7, g = 0.7, b = 0.72, a = 1 },
         page = "header", group = L["Controls"], subgroup = L["Color"],
         startsLine = true,
-        label = L["Control color"], desc = L["Color the header controls are drawn in. Not read while the mode beside it is Skin."],
+        label = L["Control color"], desc = needsTitleBar(L["Color the header controls are drawn in. Not read while the mode beside it is Skin."]),
         classColorSource = "player",
     },
     {
@@ -754,7 +755,7 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Color"],
         label = L["Control color mode"],
         classColorSource = "player",
-        desc = L["What colors the header controls at rest. Skin is the skin's icon color."],
+        desc = needsTitleBar(L["What colors the header controls at rest. Skin is the skin's icon color."]),
     },
     {
         path = "window.frame.controlHoverColor", type = "color",
@@ -762,7 +763,7 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Color"],
         startsLine = true,
         label = L["Control hover color"],
-        desc = L["Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."],
+        desc = needsTitleBar(L["Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."]),
         classColorSource = "player",
     },
     {
@@ -771,7 +772,7 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Color"],
         label = L["Control hover color mode"],
         classColorSource = "player",
-        desc = L["What colors a header control while the pointer is over it. Skin is the skin's hover color."],
+        desc = needsTitleBar(L["What colors a header control while the pointer is over it. Skin is the skin's hover color."]),
     },
     -- THE TWO ENDS OF THE REVEAL, and they were a hardcoded 0.25 and 1 until now.
     -- Both defaults are those two numbers, so a window that never touches either
@@ -789,13 +790,13 @@ NS.Schema = {
         min = 10, max = 32, step = 1,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
-        label = L["Control size (px)"], desc = L["How large each header control is drawn, in pixels."],
+        label = L["Control size (px)"], desc = needsTitleBar(L["How large each header control is drawn, in pixels."]),
     },
     {
         path = "window.frame.hoverReveal", type = "bool", default = false,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
-        label = L["Reveal controls on hover"], desc = L["Fade every control except the one under the pointer. Off keeps them all visible."],
+        label = L["Reveal controls on hover"], desc = needsTitleBar(L["Fade every control except the one under the pointer. Off keeps them all visible."]),
     },
     {
         path = "window.frame.controlAlpha", type = "number", default = 0.25,
@@ -803,7 +804,7 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
         label = L["Control opacity"],
-        desc = L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."],
+        desc = needsTitleBar(L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."]),
         validate = isNumberIn(0, 1),
     },
     {
@@ -811,7 +812,7 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         label = L["Control hover opacity"],
-        desc = L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."],
+        desc = needsTitleBar(L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."]),
         validate = isNumberIn(0, 1),
     },
 

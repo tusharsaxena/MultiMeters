@@ -793,6 +793,11 @@ Total.
 - Sample names: no Sample*/Mock* name literal lives outside tests/ (D1)
 - Sample names: the literal scan is falsifiable
 
+### test_sim_sample_you.lua (2)
+
+- Sim sample you: the sim's player wears the sample name, the real GUID and the real class
+- Sim sample you: a sim run draws no real name in any row, the player's included
+
 ### test_launchersetup.lua (57)
 
 - Launcher: Register creates ONE object and registers it against the global table
@@ -2415,7 +2420,7 @@ Total.
 - Settings pin: the schema holds exactly the pinned rows, keys and defaults unchanged
 - Settings pin: the row count is the pinned count
 
-### test_settings_layout.lua (11)
+### test_settings_layout.lua (12)
 
 - Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
 - Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
@@ -2428,6 +2433,7 @@ Total.
 - Rework: Bars' strip, and Text > Font keeps the three skin companions together, Text opacity last
 - Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
 - Rework: Columns' Column header tab heads its font block Font
+- Layout: every Header row but Show title bar says it needs the title bar
 
 ### test_slash.lua (52)
 
@@ -3184,6 +3190,7 @@ Total.
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
+| test_sim_sample_you.lua | 2 |
 | test_launchersetup.lua | 57 |
 | test_launcher_skin_entry.lua | 2 |
 | test_lifecycle.lua | 40 |
@@ -3234,7 +3241,7 @@ Total.
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
-| test_settings_layout.lua | 11 |
+| test_settings_layout.lua | 12 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3275,4 +3282,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2753** |
+| **Total** | **2756** |

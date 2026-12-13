@@ -126,7 +126,9 @@ test("Layout: the relabels of the pass", function()
     end
     assertTrue(align.startsLine, "Text alignment does not open its own line")
     -- L07, L29: the tooltips that described the wrong surface or a removed click target.
-    assertEqual(rowOf(NS, "window.header.font").desc, L["Font for the window's title and the fight name beside it."])
+    -- The title bar's dependent tail follows it (LibKa0s#135, MM-RV130-1).
+    assertEqual(rowOf(NS, "window.header.font").desc, L["Font for the window's title and the fight name beside it."]
+        .. " " .. L["Needs Show title bar (Header > Title bar)."])
     assertTrue(rowOf(NS, "window.frame.showSegment").desc:find("turned on and off by Show fight name", 1, true) ~= nil)
     -- L28: the fade toggle opens its own line under Control size, and the pair below it opens
     -- its own. One Size and opacity heading since the 2026-12-09 settings rework (C-5).
@@ -301,4 +303,33 @@ test("Rework: Columns' Column header tab heads its font block Font", function()
         end
     end
     assertEqual(table.concat(heads, "|"), L["Font"] .. "|" .. L["Background"])
+end)
+
+test("Layout: every Header row but Show title bar says it needs the title bar", function()
+    -- LibKa0s#135, MM-RV130-1 (options-ui-§21, Dependent rows). With Show title bar off the title,
+    -- its text and every control are hidden, so each row says so in its own tooltip: the bare tail
+    -- on the Title bar tab, the tail with its location on Text and Controls. Composed rows take it
+    -- through the composer's `needs`, the dressed and hand-written ones through needsTitleBar.
+    -- red under: a Header row whose tooltip lacks its tail, or carries the other form.
+    local NS = T.load().NS
+    local L = NS.L
+    local here = " " .. L["Needs Show title bar."]
+    local away = " " .. L["Needs Show title bar (Header > Title bar)."]
+    local checked, composed = 0, 0
+    for _, r in ipairs(NS.SchemaForPage("header")) do
+        if not r.hidden and r.path ~= "window.header.show" then
+            local tip = r.tooltip or r.desc or ""
+            local tail = (r.group == L["Title bar"]) and here or away
+            -- Present, not necessarily last: settings/Schema_General.lua's one pass appends the
+            -- swatch note to every color row after this tail.
+            assertTrue(tip:find(tail, 1, true) ~= nil, r.path .. " has no title bar tail: " .. tip)
+            assertEqual(select(2, tip:gsub("Needs Show title bar", "")), 1, r.path .. " carries the tail twice")
+            checked = checked + 1
+            if r.composed then composed = composed + 1 end
+        end
+    end
+    assertTrue(checked >= 25, "the Header page lost rows: " .. checked)
+    assertTrue(composed > 0, "no composed row was checked, so the composer's `needs` went untested")
+    assertEqual(rowOf(NS, "window.header.show").desc, L["Draw the title strip along the top of the window."],
+        "the parent itself carries no tail")
 end)

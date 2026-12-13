@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-63 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat |
+| PANEL-1 to PANEL-64 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-61 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode |
@@ -28,9 +28,9 @@ secret-value rules the checks refer to.
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
+| DIAG-1 to DIAG-48 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-20 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game |
+| SIM-1 to SIM-21 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -720,6 +720,16 @@ right. Open the panel with `/mm config`.
   popup opens, **Yes** changes nothing and the extra window survives. Out of combat both still act. Fail:
   a window deleted or the profile reset mid-pull, a combat sentence in other words beside the gray line,
   or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **PANEL-64. Every Header row says it needs the title bar (RV-MM, LibKa0s#135 MM-RV130-1;
+  options-ui-§21).** Windows → Header → Title bar: hover **Title bar height (px)**, **Title bar
+  background** and **Use the skin's background** → each tooltip ends *Needs Show title bar.*; **Show
+  title bar** itself has no such tail. On the Text tab hover every row (Font, Font size, Font color, its
+  mode, Font flags, Font shadow, the three *Use the skin's ...* rows, Text alignment) and on the Controls
+  tab every row (the eight *Show ...* rows, the four color rows, Control size, Reveal controls on hover
+  and both opacity sliders) → each ends *Needs Show title bar (Header > Title bar).*, once. Untick Show
+  title bar → the title, its text and every control are gone from the window, as the tooltips say; tick
+  it again. Fail: a Header row with no tail, a tail twice, the wrong form for its tab, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -1978,6 +1988,10 @@ stayed empty; "no errors" from a dummy is not evidence here.
   then `/mm probe recap` → the report, no refusal line; `/mm enable`. Fail: `probe` missing from the
   help, a report differing from its `/mm debug` alias, an unknown word toggling the console, a refusal
   while disabled, or a Lua error. Result:
+- **DIAG-48. A perf capture names its client (RV-MM, LibKa0s v1.132.0 Perf minor 19, LibKa0s#136).**
+  `/mm perf start`, wait a few seconds, `/mm perf finish` → the report's context block opens with a
+  `client:` line reading *Retail (120107)* (the build's interface number), before the `who:` line, which
+  still reads `Name-Realm`. Fail: no `client:` line, another client named, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2115,7 +2129,9 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   following the Merge pets setting. `/mm sim start raid` → every row but yours carries such a name, with no
   duplicate. None of the old invented names (*Aldrenna*, *Brakthar*, *Quorra* and the rest) appears. Your
   own row is your character, and your own pet (on a Hunter or Warlock) still reads *Wolf* or *Imp*. Fail: a
-  name off the convention, a five-player group with no pet row, or a Lua error. Result:
+  name off the convention, a five-player group with no pet row, or a Lua error. (Amended by RV-MM,
+  2026-12-13, LibKa0s#138: your own row now wears the sample name *Sampleself* in your class color, not
+  your character's name; SIM-21 checks it.) Result:
 - **SIM-19. The contexts scenario walks every visibility context (TS-7, test-sim 2026-12-09).** On one
   window, Windows → Visibility → untick **Arena** and **Delve**. `/mm sim start contexts` → seven steps,
   no fight: *Leave to Harandar (open world)*, *Enter Magisters' Terrace*, *Enter The Voidspire*, *Enter
@@ -2131,6 +2147,13 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   `/mm sim start raid`, and after the boss hover every class's Damage and Healing cells, a pet's Damage
   cell and a Damage Taken cell → the same. Fail: a `#<id>` caption, a question-mark icon or *Unknown
   spell* anywhere, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **SIM-21. The simulator never shows your character's name (RV-MM, LibKa0s#138, Sim minor 9).**
+  `/mm sim start dungeon` and play it through → your own row reads *Sampleself*, in your class color with
+  your spec's icon, and sits where Always show yourself pins you; its tooltip, its drill-down and a
+  death's recap line name *Sampleself* too. `/mm sim start raid` → the same in the raid grid. Mid-run
+  export to chat → the printed `[sim]` lines name *Sampleself*, never your character. `/mm sim stop` →
+  your live row reads your real name again. Fail: your character's name or realm anywhere in a sim
+  window, tooltip, recap or export, another class color on your row, or a Lua error. Result:
 
 ## SKIN
 
@@ -2497,3 +2520,7 @@ season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.
 Owed: PANEL-63 (LG, the Delete window and Reset all settings confirmations refused at the accept in
 combat through LibKa0s v1.130.0's `O.RefuseInCombat`; `docs/revendor/2026-12-09-v1.130.0/`), with an
 empty `Result:`.
+
+Owed (RV-MM, the LibKa0s v1.132.0 re-vendor, `docs/revendor/2026-12-13-v1.132.0/`): SIM-21 (the sample
+"you", LibKa0s#138), PANEL-64 (the Header rows' title bar tails, LibKa0s#135 MM-RV130-1) and DIAG-48
+(the perf capture's client line), each with an empty `Result:`; SIM-18 amended for your own row's name.
