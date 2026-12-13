@@ -1398,7 +1398,7 @@ Total.
 
 - modules/Window.lua reads geometry back off the anchor and nothing else
 
-### test_window_header.lua (63)
+### test_window_header.lua (65)
 
 - The header carries a lock and a gear, and the padlock shows the state
 - The padlock toggles THIS window only
@@ -1442,6 +1442,8 @@ Total.
 - Minimize leaves the STORED height alone, so expanding restores it
 - A collapsed window does not aggregate or render
 - A collapsed window keeps the notice hidden
+- Minimize and the lock agree on the grip, whichever runs last
+- Minimize keeps the window's anchor and top edge where they were
 - Header ships GameFontNormal spelled out: 12px, flags From skin, a 1/-1 shadow
 - Header shadow reaches every line of the strip
 - Column header shadow is its OWN setting, not the header's
@@ -1776,6 +1778,27 @@ Total.
 - Cells register for BOTH buttons, or the right click never arrives
 - Tooltip channel: a cell rebuilt under a resting cursor speaks once per hover
 - Tooltip channel: a breakdown row under a resting cursor speaks once per hover
+
+### test_row_anim.lua (18)
+
+- Row anim: an animation finishes inside one refresh, capped at MAX_DURATION
+- Row anim: the key is the GUID out of combat, the identity key mid-pull, nothing in a breakdown
+- Row anim: a duplicated key animates for neither copy, and is not new next pass
+- Row anim: fates are read from SLOT NUMBERS, and the snapshot is reused in place
+- Row anim: a pass is animated only against a compatible one
+- Row anim: the slide starts at the old slot, both growth directions, plus the residual
+- Row anim: Secrets.Changed answers no change for a secret, a nil or an equal figure
+- Row anim: the first pass animates nothing
+- Row anim: a re-rank slides each row from its old slot, on the widget bound to its new one
+- Row anim: a slide caught mid-flight is RETARGETED from where it visibly is
+- Row anim: an arrival fades in; a row that kept its place is left alone
+- Row anim: a leaver fades out on a FREE row, mouse off, then goes back blank
+- Row anim: a ghost the pool hands out again ends first and is drawn normally
+- Row anim: mid-pull, a duplicated class and spec neither slides nor fades
+- Row anim: entering combat swaps keys and animates nothing
+- Row anim: each switch governs its own animation, and all off builds nothing
+- Row anim: the pulse is off by default and lights only the cell whose figure changed
+- Row anim: HideAll and Suspend stop every group and forget the last pass
 
 ### test_targets.lua (28)
 
@@ -2864,13 +2887,16 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
-### test_header_buttons.lua (7)
+### test_header_buttons.lua (10)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
 - Header buttons: the meter strip sits HEADER.PAD in from the band's corner, HEADER.GAP apart
 - Header buttons: the meter window's settings mark opens the settings on its own window
+- Header buttons: one W.Fold per window folds it from frame.minimized and turns the mark
+- Header buttons: a click on the minimize mark writes frame.minimized and folds the window
 - Header buttons: a Custom control color survives a skin switch on all seven marks
 - Header buttons: on the ASCII rung a skin switch keeps the glyphs' header font and Custom color
+- Header buttons: a fold keeps the player's Custom color on the minimize mark
 - Header buttons: the Export modal is a companion, its title bar reads the close alone
 - Header buttons: the Export modal's close hides it, in every skin
 
@@ -3211,7 +3237,7 @@ Total.
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
 | test_window_static.lua | 1 |
-| test_window_header.lua | 63 |
+| test_window_header.lua | 65 |
 | test_window_header_sort.lua | 17 |
 | test_window_placement.lua | 44 |
 | test_window_lifecycle.lua | 9 |
@@ -3224,6 +3250,7 @@ Total.
 | test_row_namecell.lua | 31 |
 | test_row_cells.lua | 1 |
 | test_row_mouse.lua | 17 |
+| test_row_anim.lua | 18 |
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
@@ -3262,7 +3289,7 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
-| test_header_buttons.lua | 7 |
+| test_header_buttons.lua | 10 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
@@ -3282,4 +3309,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2756** |
+| **Total** | **2779** |

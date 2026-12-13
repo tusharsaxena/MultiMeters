@@ -469,6 +469,16 @@ L["Which edge of the cell each bar grows from."] =
 L["Animate bar fills"] = "Animate bar fills"
 L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
     "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
+-- The row animations (issue #62, modules/Row_Anim.lua), one switch each.
+L["Slide rows to new ranks"] = "Slide rows to new ranks"
+L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."] =
+    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."
+L["Fade rows in and out"] = "Fade rows in and out"
+L["A player who joins the list fades in, and one who leaves it fades out."] =
+    "A player who joins the list fades in, and one who leaves it fades out."
+L["Flash changed values"] = "Flash changed values"
+L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."] =
+    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."
 
 -- ---------------------------------------------------------------------------
 -- Text page

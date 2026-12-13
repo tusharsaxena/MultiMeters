@@ -44,6 +44,14 @@ The added Lua per cell is one table read and one `Compat.BarInterpolation` call,
 the ease-out is outside the addon's buckets; `/mm perf` against `/mm set window.bars.animate false`
 is the A/B if a capture ever asks.
 
+**The row animations add one walk over the drawn rows per refresh and nothing per frame** (issue #62,
+`modules/Row_Anim.lua`: `bars.animateRank`, `animateFade` and `animatePulse`). The pass fills a reused
+snapshot of the drawn keys, reads each running slide's residual, and starts at most one
+AnimationGroup per row; the client plays them, and every one is shorter than a refresh
+(`Constants.ROW_ANIM`). The groups are built once on the pooled row, so a pass allocates nothing.
+`rerank20` and `rerank20NoAnim` measure the worst case, a full re-rank every tick, with and without
+them.
+
 So the whole cost model is: **event rate → coalesced to a throttle → times open windows → times
 columns per window → times rows**. If a capture shows anything, it shows there. Everything else in
 this addon runs on context transitions — zone-in, roster change, settings write — and is not worth
@@ -255,6 +263,7 @@ and every column backed by a real session.
 | `probeOverheadOff` / `probeOverheadOn` | the same refresh with brackets dormant, then armed | the zero-overhead assertions below |
 | `suspended` | a refresh with the provider suspended | **zero** meter API calls — suspend stops the reads at the source |
 | `spellEventOff` / `spellEventOn` | `OnSpellSucceeded` with a spell that is **not** Feign Death — the early return nearly every cast in a raid takes — brackets dormant, then armed | the dormant arm allocates **exactly 0** bytes/iter; neither arm reaches the meter API |
+| `rerank20` / `rerank20NoAnim` | the window made tall enough for all twenty rows, the sort column flipped end to end on every refresh (each tick's slides finished by hand, as the client would), with the row animations on and then off (issue #62) | **one slide per drawn row per pass**; **no** AnimationGroup created after the first passes; the animations allocate at most 64 bytes/iter over the off arm (measured: 0); exactly one `GetColumn` per column |
 | `feignTraceAbsent` / `feignTraceOff` | a **Deaths-only** refresh with `core/Diagnostics_Feign.lua`'s `TraceFeign` removed, then present and disarmed | the disarmed trace is **never called** and allocates **nothing** measurable against the absent arm |
 
 **A restricted pass costs about 21% more than an unrestricted one** — 360212.1 bytes against

@@ -973,7 +973,11 @@ end)
 
 test("A pass with fewer entries releases exactly the surplus, and keeps the rest bound", function()
     -- red under: a Render that releases everything and re-acquires what it needs.
-    local window, _, entries = boundScene(10)
+    local window, cfg, entries = boundScene(10)
+    -- The leave fade (issue #62) would put the four leavers back on screen as
+    -- ghosts on these same free rows; that is tests/test_row_anim.lua's case, and
+    -- this one is about the pool, so the fade is off here.
+    cfg.bars.animateFade = false
     window:Render(entries)
     local before = {}
     for i, row in ipairs(window.pool.active) do before[i] = row end

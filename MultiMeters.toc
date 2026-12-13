@@ -158,6 +158,9 @@ modules\Row_Cells.lua
 # The name cell, peeled out of Row.lua (layout-§1). LOAD-BEARING POSITION: it resolves the
 # Cell prototype and two of Row.lua's file-locals at FILE SCOPE, so it must follow it.
 modules\Row_NameCell.lua
+# The row animations of issue #62 (rank slide, enter/leave fades, change pulse). LOAD-BEARING
+# POSITION: it resolves NS.RowInternals.RowProto and NS.WindowProto at FILE SCOPE.
+modules\Row_Anim.lua
 modules\Targets.lua
 modules\Tooltip.lua
 # The pooled line and its draw, peeled off modules\Tooltip.lua (layout-§1). LOAD-BEARING POSITION: it

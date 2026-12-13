@@ -377,6 +377,7 @@ local SUITES = {
     "test_row_namecell",
     "test_row_cells",
     "test_row_mouse",
+    "test_row_anim",
     "test_targets",
     "test_tooltip",
     "test_tooltip_lines",

@@ -24,7 +24,7 @@ secret-value rules the checks refer to.
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-62 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
-| GRID-1 to GRID-38 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode |
+| GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
@@ -1316,6 +1316,39 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   field (they are from another realm than *Sampleiron*, marked as you), the rest carry none, as
   EXPORT-31 has it live. Fail: a realm on the grid, a cross-realm row's CSV name without its realm, or a
   Lua error. Result: pass (owner-marked 2026-12-10)
+- **GRID-39. Rows slide to a new rank (MM-62, issue #62).** Windows → Bars → Bar: under **Animate bar
+  fills** there are three new boxes, **Slide rows to new ranks** and **Fade rows in and out** ticked,
+  **Flash changed values** unticked. `/mm sim`, play the raid scenario → whenever the order changes,
+  each row glides from its old place to its new one in well under half a second and ends exactly in
+  line with the rows around it, with no one-frame flash at the new place before the glide starts.
+  Set Windows → Frame → Rows growth to **Up** → the glide still runs the right way. Scroll the wheel
+  over a long grid → the rows move at once, with no slide. Fail: a row that jumps, slides the wrong
+  way, flickers at its new slot first, ends a pixel off its neighbors, or a Lua error. Result:
+- **GRID-40. The slide mid-pull (MM-62).** In a real group pull, under the Combat restriction → rows
+  still glide when the live ranking reorders. Two players of the same class and spec jump rather than
+  glide. At the moment combat starts and at the moment it ends, no row slides or fades: the grid
+  switches between its two builds in one step. Fail: every row fading or sliding at the start or end
+  of combat, a duplicate pair gliding into each other's place, or a Lua error. Result:
+- **GRID-41. Rows fade in and out (MM-62).** `/mm sim`, the zone change scenario (someone leaves the
+  group) and the raid scenario (a group forms) → a player who joins the list fades in at their slot,
+  and one who leaves fades out where they were while the rows below glide up. A fading-out row shows
+  no tooltip and ignores clicks, and nothing is left behind once it has faded. Fail: a row that
+  vanishes or appears instantly, a ghost row that stays on screen or answers the mouse, or a Lua
+  error. Result:
+- **GRID-42. Each animation has its own switch (MM-62).** Untick **Slide rows to new ranks** → a
+  reorder jumps, while fades still play. Untick **Fade rows in and out** → rows appear and vanish at
+  once. `/mm set window.bars.animateRank true` and `/mm set window.bars.animateFade true` bring both
+  back. With all three unticked the grid behaves exactly as before this change. Fail: a switch that
+  governs the wrong animation, or a Lua error. Result:
+- **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim`, the dungeon
+  scenario → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
+  pull under the Combat restriction no cell flashes, and no error is raised. Fail: a flash on an
+  unchanged cell, a flash in a real pull, or a Lua error. Result:
+- **GRID-44. Nothing is left running (MM-62).** While rows are sliding and fading in a simulation,
+  `/mm disable`, then `/mm enable`; minimize a window and expand it; hide it with `/mm toggle` and show
+  it → every row sits on its own slot afterwards, with no half-faded row, no row stuck between slots
+  and no leftover ghost. `/mm perf` over a sim raid with the animations on and off (A/B) → no
+  meaningful difference in the addon's buckets. Fail: a stuck or ghost row, or a Lua error. Result:
 
 ## TIP
 
@@ -2541,3 +2574,6 @@ Owed (RV-MM, the LibKa0s v1.132.0 re-vendor, `docs/revendor/2026-12-13-v1.132.0/
 
 Owed (MM-137, the minimize mark and the collapse on LibKa0s' `W.Fold`, LibKa0s#137,
 Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): WIN-62, with an empty `Result:`.
+
+Owed (MM-62, the row animations, issue #62, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+GRID-39 to GRID-44, each with an empty `Result:`.

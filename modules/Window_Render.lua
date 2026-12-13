@@ -87,6 +87,9 @@ end
 --- nothing to add here — the ordering invariant is still required, and
 --- tests/test_window.lua still pins it.
 function WindowProto:HideAll()
+    -- Every row animation stops first (issue #62): a leaving player's ghost fades
+    -- on a FREE row, which ReleaseAll never visits, and it must not outlive this.
+    if self.StopRowAnims then self:StopRowAnims() end
     NS.Pool.ReleaseAll(self.pool, function(row) row:Release() end)
 end
 
@@ -421,6 +424,9 @@ local function drawSlice(win, entries, offset, isDrill)
         if entry then
             drawn = drawn + 1
             local row = win.pool.active[drawn] or win:Acquire()
+            -- A free row may still be fading out as a leaving player's ghost
+            -- (modules/Row_Anim.lua); it is drawn again, so the ghost ends here.
+            if row.__ghost then row:EndGhost() end
             win:PlaceRow(row, drawn)
             row:Update(entry, drawn)
         end
@@ -502,7 +508,14 @@ function WindowProto:Render(entries, preview, isDrill, drillTitle)
 
     local offset = clampScroll(self, #entries)
     local drawn = drawSlice(self, entries, offset, isDrill)
+    -- The row animations (issue #62, modules/Row_Anim.lua): slides, fades and
+    -- pulses play on the rows just drawn, BEFORE the surplus is parked so a
+    -- retarget can still read a widget past `drawn`; the leaving players' fades
+    -- play after, on free rows. With all three switches off this is one table
+    -- read and a return.
+    local leaving = self.AnimateRows and self:AnimateRows(entries, drawn, offset, isDrill, preview)
     self:ReleaseSurplus(drawn)
+    if leaving then self:AnimateLeavers() end
 
     if drawn == 0 then showWaiting(self, preview, isDrill) end
 

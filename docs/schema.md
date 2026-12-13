@@ -836,7 +836,8 @@ settings-panel controls answering a question that was already answered one page 
 { r=0.35, g=0.55, b=0.85, a=1 }` · `customColorFromSkin = true` · `bgColor = { r=0, g=0, b=0, a=1 }` ·
 `bgColorFromSkin = true` · `bgColorMode = "class"` · `bgAlpha = 0.15` · `border = false` · `borderStyle = "None"` · `borderStyleFromSkin = true` · `borderThickness = 1` ·
 `borderColor = { r=0, g=0, b=0, a=1 }` · `borderColorMode = "custom"` · `alpha = 1.0` ·
-`fillDirection = "LEFT"` · `animate = true`.
+`fillDirection = "LEFT"` · `animate = true` · `animateRank = true` · `animateFade = true` ·
+`animatePulse = false`.
 
 **The two swatches follow the skin under Custom** (the owner's R-2 of 2026-11-20; LibKa0s v1.108.0's
 composer emits each "Use the skin's color" row): while `customColorFromSkin` is on a Custom fill is
@@ -856,6 +857,20 @@ without this addon holding two values or stepping between them. An addon-side in
 would be arithmetic on a secret, which is illegal mid-pull, exactly when the animation matters. Off,
 or on a client without the enum, the argument is omitted, which is `Immediate`: the snap. Text, sort
 order and export read nothing from the animation.
+
+**`animateRank`, `animateFade` and `animatePulse` are the row animations** (issue #62,
+`modules/Row_Anim.lua`), one switch each beside `animate`. A row SLIDES from its old rank to its new
+one, a row that joins the list FADES IN and one that leaves FADES OUT, and (off by default) a cell whose
+figure changed PULSES. All three are insecure visuals on the row frames: a Translation or Alpha
+AnimationGroup built once on the pooled row (the pool owns it), nothing read back off a frame (R3), and
+every one shorter than a refresh, so the next pass finds it finished. The movement comes from slot
+numbers in the order the aggregator handed over, never from a comparison of values. A row is keyed on
+its GUID out of combat and on its plain `identityKey` (class, spec icon, is-it-me) mid-pull; a key
+drawn twice in one pass animates for neither copy. A pass animates only against a compatible
+predecessor (same key kind, scroll offset, layout and preview flag, never a breakdown), so entering
+combat or scrolling draws no animation at all. The pulse is the one comparison of two meter values
+outside a sort, made by `Secrets.Changed`, which answers "no change" for a secret: it fires out of combat
+only. HideAll and Suspend stop every group in the pool.
 
 `borderColorMode` is options-ui-§17's companion beside the outline's swatch, added in the
 settings-revamp-v2 pass. Two values, `class` and `custom`, and `class` is **the row's player's** —

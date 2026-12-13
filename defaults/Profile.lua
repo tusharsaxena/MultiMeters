@@ -391,6 +391,12 @@ local WINDOW_TEMPLATE = {
         -- Slide each fill to its new length rather than snapping (issue #23). The
         -- client animates it from the interpolation argument, so it holds in combat.
         animate       = true,
+        -- The row animations (issue #62, modules/Row_Anim.lua): a row slides to a
+        -- new rank, fades in and out, and (off, out of combat only) a changed cell
+        -- pulses.
+        animateRank   = true,
+        animateFade   = true,
+        animatePulse  = false,
     },
 
     -- -----------------------------------------------------------------------
