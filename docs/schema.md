@@ -630,7 +630,7 @@ either alone. `text.shadow` keeps its long-standing `true`.
 | `locked` | `false` | **not** coupled to Test mode — `WindowManager:SetLocked` used to also switch it on, which made unlocking a window fill it with placeholder rows and made unchecking Test mode a no-op while any window was unlocked. Locking is now about movement and nothing else; ask for a grid to aim at with `/mm test`. This is the window's only lock: General → Master controls' Lock frame reads and writes it for every window at once rather than adding a second one (v14 folded the old `master.locked` into it) |
 | `clampToScreen` | `true` | |
 | `closeButton` | `true` | a **header control**, grouped with the `show*` keys on the panel |
-| `minimized` | `false` | a **hidden** schema row: writable through `NS.SetByPath` and listed by `/mm list`, but drawn as no control. It is per-window state the header's own minimize button writes, not a preference |
+| `minimized` | `false` | a **hidden** schema row: writable through `NS.SetByPath` and listed by `/mm list`, but drawn as no control. It is per-window state the header's own minimize button writes, not a preference. The window's LibKa0s fold (`W.Fold`, MM-137) reads it and lays the collapse from it on every `ApplyConfig` |
 | `position` | `{ point="CENTER", relativePoint="CENTER", x=0, y=0 }` | **not a schema row** — named non-setting state, see below |
 
 The chrome itself is the skin's: `LibKa0s-Core-1.0`'s `ApplySkin` builds it and, since the

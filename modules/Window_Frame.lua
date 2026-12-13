@@ -406,7 +406,7 @@ function WindowProto:BuildFrame()
     -- checkbox read right here, and because BuildFrame runs ONCE per window,
     -- unticking it did nothing at all until a reload -- the reported bug. The
     -- grip's visibility is the LOCK's answer and only the lock's: ApplyLock and
-    -- ApplyMinimized are its two authors and both ask the same question.
+    -- the window's fold (ApplyMinimized) are its two authors and both ask the same question.
     --
     -- THE LIBRARY'S GRIP (Core.MakeResizable, Core minor 10), split the way rule
     -- R3 needs it: it SIZES the bare anchor, which also takes SetResizable and
@@ -429,6 +429,11 @@ function WindowProto:BuildFrame()
             onResizeStop = function() self:SaveSize() end,
         })
     end
+
+    -- THE FOLD (MM-137, LibKa0s#137): built last, because it is handed the body, the
+    -- column-header strip and the grip, and it turns the header's minimize mark.
+    -- ApplyMinimized lays it at the tail of every ApplyConfig (modules/Window_Placement.lua).
+    self:BuildFold()
 
     frame:Hide()
 end

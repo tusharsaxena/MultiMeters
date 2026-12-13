@@ -63,9 +63,10 @@
 -- standalone-windows, *Title-bar controls* (v2.113.0, LibKa0s#86, AD-86-MM): every
 -- window's marks read, left to right, its extras · settings · close, built by
 -- LibKa0s-Widgets-1.0's `HeaderButtons`, the settings mark beside the close and
--- opening this addon's settings. So the library builds all seven: the five extras
--- in their order, the settings mark and the close (MakeCloseButton with this
--- addon's folder, the one-wrapper rule's sanctioned route). The answer is kept as
+-- opening this addon's settings. So the library builds all seven: the four extras
+-- in their order, its stock minimize mark (WidgetsHeader 5, MM-137), the settings
+-- mark and the close (MakeCloseButton with this addon's folder, the one-wrapper
+-- rule's sanctioned route). The answer is kept as
 -- `window.headerButtons` and its buttons are `window.controls`.
 --
 -- It is built with `place = false`, and this file places the strip at the
@@ -399,6 +400,10 @@ local function write(window, key, value)
     set("window.frame." .. key, value)
 end
 
+--- The same write, for the window's fold (WindowProto:BuildFold's `set`, MM-137): a fold the
+--- library toggles persists `frame.minimized` exactly as the header's click does.
+HeaderControls.WriteFrame = write
+
 --- What each header control does, keyed by the control name the button carries.
 ---
 --- One row per control, built ONCE at file load: a click is a lookup, not a walk
@@ -415,6 +420,9 @@ local ACTIONS = {
     end,
 
     minimize = function(window, frameCfg)
+        -- THE CONFIG, NOT THE FOLD (MM-137). The window's LibKa0s fold lays the collapse from
+        -- `frame.minimized` when this write's CONFIG_CHANGED re-applies the window, so the
+        -- stored state is the one truth: a write the seam refuses leaves the window as it was.
         -- THROUGH THE WRITE SEAM, never by poking the config table. NS.SetByPath
         -- is what publishes CONFIG_CHANGED, and it is what the settings panel's
         -- own checkbox writes through -- so a button that wrote directly would
@@ -568,18 +576,34 @@ end
 
 --- Build the seven marks with LibKa0s-Widgets-1.0's HeaderButtons, or nil
 --- without it. `place = false`: this file places them (see the header).
+---
+--- MINIMIZE IS THE LIBRARY'S STOCK MARK (MM-137, LibKa0s#137, WidgetsHeader 5), not an extra:
+--- `spec.minimize` builds it inward of settings, the slot it always had here, with the
+--- `minimise` / `expand` faces and the "Minimize window" / "Expand window" tips the library turns
+--- for it. Its click is this file's dispatch (`onClick`), so a click still brings the window to
+--- the front and writes `frame.minimized` through the settings seam; the window's LibKa0s fold
+--- (WindowProto:BuildFold, modules/Window_Placement.lua) lays the collapse from that write and
+--- turns the mark's face. `shown` is not passed: Apply shows and hides every mark from
+--- `showMinimize` and the header's own switch, as it does the extras.
 local function buildWithLibrary(window, frame)
     local W = widgets()
     if not (W and type(W.HeaderButtons) == "function") then return nil end
     local extras = {}
     for i = #CONTROLS, 3, -1 do
         local control = CONTROLS[i]
-        extras[#extras + 1] = { key = control.key, icon = control.art, glyph = control.ascii,
-            onClick = onClick }
+        if control.key ~= "minimize" then
+            extras[#extras + 1] = { key = control.key, icon = control.art, glyph = control.ascii,
+                onClick = onClick }
+        end
     end
     local L = NS.L or {}
     return W.HeaderButtons(frame, {
         owner = addonName, frame = window, place = false, extras = extras,
+        minimize = {
+            onClick = onClick,
+            get = function() return ((window.config or {}).frame or {}).minimized and true or false end,
+            tip = L["Minimize window"], expandTip = L["Expand window"],
+        },
         -- The click dispatch itself, so the close's OnClick IS `onClick` (MakeCloseButton sets the
         -- function it is handed): the mark it fires on carries the window and the control name.
         close = onClick,
@@ -634,11 +658,13 @@ function HeaderControls:Attach(window)
         if hb then
             if control.key == "close" then button = hb.close
             elseif control.key == "settings" then button = hb.settings
+            elseif control.key == "minimize" then button = hb.minimize
             else button = hb.extras[control.key] end
         end
-        -- HeaderButtons' settings mark shows its own tooltip (`settingsTip`); every other mark
+        -- HeaderButtons' settings mark shows its own tooltip (`settingsTip`), and so does its
+        -- minimize mark (the face the fold turns carries the words, MM-137); every other mark
         -- takes this file's, whose words follow the state.
-        local libraryTip = (button ~= nil) and control.key == "settings"
+        local libraryTip = (button ~= nil) and (control.key == "settings" or control.key == "minimize")
         if not button then
             button = CreateFrame("Button", nil, frame)
             button:SetScript("OnClick", onClick)
@@ -946,6 +972,29 @@ function HeaderControls.ApplyHoverAlpha(window)
             if button.mmRung then applyTint(button, control, window, frameCfg) end
         end
     end
+end
+
+--- Redraw one control's art and tint from config, without re-laying the strip.
+---
+--- For the minimize mark (MM-137): the window's fold turns the mark's face with the library's own
+--- SetMinimized, which repaints it in the skin's `icon.tint`. The fold's onFold (which runs after
+--- that turn) calls this, so the player's control color and the ladder's rung come back on top.
+--- A control that was never drawn (hidden, or the header off) is left alone.
+---
+--- @param window table
+--- @param key string  a CONTROLS key
+function HeaderControls.RedrawControl(window, key)
+    local button = window.controls and window.controls[key]
+    if not (button and button.mmRung) then return end
+    local control
+    for i = 1, #CONTROLS do
+        if CONTROLS[i].key == key then control = CONTROLS[i] end
+    end
+    if not control then return end
+    local frameCfg = (window.config or {}).frame or {}
+    local icon, dimmed, ascii = artFor(control, frameCfg)
+    button.mmRung = drawIcon(button, control, icon, HeaderControls.Style(window), dimmed, ascii)
+    applyTint(button, control, window, frameCfg)
 end
 
 --- Wire the strip's hover. Called once, from Window:Build, after Attach.

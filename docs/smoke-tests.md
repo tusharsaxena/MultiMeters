@@ -22,7 +22,7 @@ secret-value rules the checks refer to.
 | PANEL-1 to PANEL-64 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-61 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode |
+| WIN-1 to WIN-62 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-38 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
@@ -1122,6 +1122,20 @@ right. Open the panel with `/mm config`.
   `/mm test`, then open a window's segment picker → it offers Current and Overall only, none of the real
   fights. `/mm test` off → the real fights are listed again, and a segment pinned before test mode is
   still pinned. Fail: a real fight offered in test mode, a pin lost, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **WIN-62. Minimize on the library's mark and fold (MM-137, LibKa0s#137, `W.Fold`).** The minimize
+  control and the collapse now come from LibKa0s (WidgetsHeader 5); nothing a player sees should have
+  changed. On an unlocked window with rows, hover minimize → one tooltip, *Minimize window*, above it
+  (never two stacked). Click it → the window shrinks to its title bar, the top edge does not move, the
+  rows, the column headers, the notice and the resize grip all go, the control turns to the expand
+  art and its tooltip reads *Expand window*. With Header → Button style's control color set to
+  **Custom** (a blue), minimize and expand → the control stays blue both ways, never the skin's gray.
+  Lock the window, expand it → no grip; unlock it while collapsed (`/mm lock off`) → still no grip;
+  expand → the grip is back. Collapse, `/reload` → still collapsed, and expanding gives back the exact
+  height the window had. Collapse in combat → it folds (the meter hosts no secure frames). With
+  `/mm test` on, collapse → the test strip goes and the red title word shows; expand → back. Repeat on
+  a second window → only the clicked one changes. Fail: two tooltips, a moved title bar, anything
+  left drawn under a collapsed bar, a gray control under Custom, a grip on a locked or collapsed
+  window, a lost height, or a Lua error. Result:
 
 ## VIS
 
@@ -2524,3 +2538,6 @@ empty `Result:`.
 Owed (RV-MM, the LibKa0s v1.132.0 re-vendor, `docs/revendor/2026-12-13-v1.132.0/`): SIM-21 (the sample
 "you", LibKa0s#138), PANEL-64 (the Header rows' title bar tails, LibKa0s#135 MM-RV130-1) and DIAG-48
 (the perf capture's client line), each with an empty `Result:`; SIM-18 amended for your own row's name.
+
+Owed (MM-137, the minimize mark and the collapse on LibKa0s' `W.Fold`, LibKa0s#137,
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): WIN-62, with an empty `Result:`.

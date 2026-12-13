@@ -921,6 +921,51 @@ test("A collapsed window keeps the notice hidden", function()
     assertFalse(window.empty ~= nil and window.empty:IsShown(), "the empty state came back over a collapsed window")
 end)
 
+-- The grip has two authors, the lock (ApplyLock) and the collapse, and whichever runs last
+-- wins, so both ask the same question. Pinned before the collapse moved onto LibKa0s' fold
+-- (MM-137, LibKa0s#137), so the handover keeps its behavior on the library's helper.
+
+test("Minimize and the lock agree on the grip, whichever runs last", function()
+    -- red under: ApplyLock showing the grip for an unlocked window without asking about the
+    -- collapse, or an expand showing it without asking about the lock.
+    local _, window, cfg = scene()
+    cfg.frame.locked = false
+    window:ApplyConfig()
+    assertTrue(window.grip ~= nil, "the window has no grip to hand over")
+    assertEqual(window.grip:IsShown(), true, "an unlocked, expanded window shows its grip")
+
+    cfg.frame.minimized = true
+    window:ApplyConfig()
+    assertEqual(window.grip:IsShown(), false, "a collapse leaves the grip")
+    window:ApplyLock()
+    assertEqual(window.grip:IsShown(), false, "the lock's pass brought the grip back over a collapse")
+
+    cfg.frame.locked = true
+    cfg.frame.minimized = false
+    window:ApplyConfig()
+    assertEqual(window.grip:IsShown(), false, "expanding a locked window showed its grip")
+    window:ApplyMinimized()
+    assertEqual(window.grip:IsShown(), false, "a second expand pass showed a locked window's grip")
+end)
+
+test("Minimize keeps the window's anchor and top edge where they were", function()
+    -- The collapse unpins the frame from the anchor's bottom, never from its top: the title bar
+    -- must not move. red under: a fold resizing the anchor, or re-pinning from the bottom.
+    local _, window, cfg = scene()
+    window:ApplyConfig()
+    local w, h = window.anchor:GetSize()
+    cfg.frame.minimized = true
+    window:ApplyConfig()
+    local w2, h2 = window.anchor:GetSize()
+    assertEqual(w2, w, "the collapse resized the anchor's width")
+    assertEqual(h2, h, "the collapse resized the anchor's height")
+    local top = false
+    for _, p in ipairs(window.frame.__points or {}) do
+        if p.point == "TOPLEFT" then top = true end
+    end
+    assertTrue(top, "the collapsed frame lost its top-left pin")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The header's four text controls
 -- ---------------------------------------------------------------------------
