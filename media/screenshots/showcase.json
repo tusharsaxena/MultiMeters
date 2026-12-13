@@ -340,5 +340,55 @@
   "capture": {
     "commit": "cebff71f318673231e82055873fa7d9d0037a02a",
     "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1690082,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2390666,
+          "file": "showcase.gif",
+          "title": "Multi Meters: Every stat for every player, in one grid",
+          "url": "https://media.forgecdn.net/attachments/2390/666/multimeters-showcase-gif.gif"
+        },
+        {
+          "id": 667,
+          "file": "01-hero.jpg",
+          "title": "One grid, every stat",
+          "url": "https://media.forgecdn.net/attachments/2390/667/multimeters-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 668,
+          "file": "02-window.jpg",
+          "title": "Read the whole group at once",
+          "url": "https://media.forgecdn.net/attachments/2390/668/multimeters-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 669,
+          "file": "03-breakdown.jpg",
+          "title": "The spells behind a number",
+          "url": "https://media.forgecdn.net/attachments/2390/669/multimeters-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 670,
+          "file": "04-recap.jpg",
+          "title": "What killed them, and when",
+          "url": "https://media.forgecdn.net/attachments/2390/670/multimeters-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 671,
+          "file": "05-columns.jpg",
+          "title": "Pick your columns",
+          "url": "https://media.forgecdn.net/attachments/2390/671/multimeters-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 672,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2390/672/multimeters-showcase-06-jpg.jpg"
+        }
+      ]
+    }
   }
 }
