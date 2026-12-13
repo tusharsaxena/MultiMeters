@@ -1,0 +1,12 @@
+MM-REV independent review of feat/2026-12-13-issue-batch (master..3e0c3dd), 2026-12-14.
+Verdict: PASS after one fix.
+Payload: libs/LibKa0s and tests/_kit byte-identical to LibKa0s archive v1.132.0 (only diffs: icons pruned to the CLAUDE.md declaration, media/sounds absent = no sounds line = none, as on master). Provenance line v1.132.0; icons line unchanged and covers minimise/expand used by the stock mark.
+Findings:
+1. CONFIRMED, FIXED (3e0c3dd): Insights_View refreshed synchronously on every RESTRICTION_CHANGED/METER_SESSION/METER_RESET; a pull end (one METER_SESSION per stat type) ran >12 full Insights.Build passes in one frame. Now coalesced to one refresh 0.2 s ahead via NS:ScheduleTimer; test + smoke INSIGHTS-10.
+2. DISMISSED: Row_Anim ghost leaves row mouse disabled (RowProto:Update -> ApplyMouse re-enables on the next draw).
+3. DISMISSED: W.Fold gripShown reads win.locked instead of frame.locked (RefreshUpvalues sets win.locked from frame.locked before ApplyConfig's tail).
+4. DISMISSED: new bars.animate* keys missing on stored windows (Database fillMissing backfills WINDOW_TEMPLATE).
+5. DISMISSED: Insights gate uses Secrets.IsRestricted (it is the single up-front gate, not a fallback guard; per-value CanAccess past it; identity pass refused whole).
+6. DISMISSED: pulse comparison of meter values (out of combat only, via Secrets.Changed/CanCompare2, off by default).
+Spec check: RV-MM (#138 sample you, #135 Header tails), MM-137 (stock mark + one W.Fold, characterization tests), MM-62 (rank slide keyed GUID/identity, duplicates unanimated, fades, pulse off by default, stop at stand-down, perf scenarios rerank20/NoAnim), MM-61 (companion window, menu entry + /mm insights, cards/sections/Overall, nothing in combat, test mode + sim step, stand-down, nothing persisted) all met.
+Gate: lua tests/run.lua 2800 passed / 0 failed / 1 skipped (2801); ka0s-bounded luacheck . 0 warnings / 0 errors in 208 files; 1500-line cap green; inventory in sync, badge 2800.
