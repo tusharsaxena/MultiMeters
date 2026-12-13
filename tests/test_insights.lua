@@ -245,8 +245,41 @@ test("Insights view: in combat it says 'Available after combat', then fills when
     assertEqual(f.notice:GetText(), "Available after combat")
     mocks.setRestricted(false)
     NS:SendMessage(NS.Constants.MSG.RESTRICTION_CHANGED, { type = 0, state = 0 })
+    mocks.__fireTimers()
     assertTrue(NS.InsightsView.state.model ~= nil, "the window did not refresh when combat ended")
     assertFalse(f.notice:IsShown())
+end)
+
+test("Insights view: the end-of-pull burst of meter messages rebuilds the model once", function()
+    -- The client fires DAMAGE_METER_COMBAT_SESSION_UPDATED once per stat type when a pull ends
+    -- (modules/SimDrivers.lua's EndFight mirrors it), right after RESTRICTION_CHANGED: an open
+    -- window must answer the burst with one rebuild, not one full Aggregator.Build per message.
+    -- red under: the bus handlers calling View.Refresh directly (MM-REV).
+    local _, NS, mocks = scene{ restricted = true }
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(f:IsShown())
+    mocks.setRestricted(false)
+    local built = 0
+    local real = NS.Insights.Build
+    NS.Insights.Build = function(...) built = built + 1 return real(...) end
+    local MSG = NS.Constants.MSG
+    NS:SendMessage(MSG.RESTRICTION_CHANGED, { type = 0, state = 0 })
+    for i = 0, 11 do NS:SendMessage(MSG.METER_SESSION, { type = i, sessionID = 7 }) end
+    NS:SendMessage(MSG.METER_RESET)
+    assertEqual(built, 0, "a message rebuilt the model synchronously")
+    mocks.__fireTimers()
+    assertEqual(built, 1, "the burst rebuilt the model more than once")
+    assertTrue(NS.InsightsView.state.model ~= nil, "the coalesced refresh did not run")
+    -- The guard reopens once it has run: a later message refreshes again.
+    NS:SendMessage(MSG.METER_SESSION, { type = 0, state = 0 })
+    mocks.__fireTimers()
+    assertEqual(built, 2, "the refresh guard never reopened")
+    -- A hidden window schedules nothing.
+    f:Hide()
+    NS:SendMessage(MSG.METER_SESSION, { type = 0, sessionID = 7 })
+    mocks.__fireTimers()
+    assertEqual(built, 2, "a hidden window rebuilt its model")
+    NS.Insights.Build = real
 end)
 
 test("Insights view: the picker moves Insights to Overall and never the meter window", function()

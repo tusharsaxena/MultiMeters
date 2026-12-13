@@ -27,7 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
-| INSIGHTS-1 to INSIGHTS-9 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down |
+| INSIGHTS-1 to INSIGHTS-10 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-48 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1743,6 +1743,12 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   `/mm perf` capture with it open → it closes; `/mm insights` during the capture is refused with *Insights
   is not available while Multi Meters is turned off.* `/reload` → nothing was saved (no `insights` key in
   `MultiMetersDB`). Result:
+- **INSIGHTS-10. One rebuild when a pull ends (MM-REV, the branch review).** In a group, open Insights on
+  Current and pull a pack, so it says **Available after combat**. `/mm perf start` just before the last
+  mob dies, `/mm perf finish` a few seconds after → the charts come back a moment (about a fifth of a
+  second) after combat ends, in one redraw, with no visible hitch at the end of the pull. Close
+  Insights, end another pull → nothing changes. Fail: the window flickering through several redraws as
+  combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result:
 
 ## COMBAT
 
@@ -2632,3 +2638,6 @@ GRID-39 to GRID-44, each with an empty `Result:`.
 
 Owed (MM-61, the Insights window, issue #61, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
 INSIGHTS-1 to INSIGHTS-9, each with an empty `Result:`.
+
+Owed (MM-REV, the branch's independent review, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+INSIGHTS-10 (the end-of-pull burst coalesced into one Insights rebuild), with an empty `Result:`.

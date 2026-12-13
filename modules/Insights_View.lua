@@ -19,6 +19,12 @@
 -- the pull ends. The bus target is anonymous (core/Namespace.lua), so the stand-down drops it, and
 -- core/LifecycleSetup.lua hides the window; Open refuses while the addon is stood down.
 --
+-- ONE REBUILD PER BURST (MM-REV). A pull's end is RESTRICTION_CHANGED followed by one
+-- DAMAGE_METER_COMBAT_SESSION_UPDATED per stat type, and each rebuild is a full Aggregator.Build over
+-- every stat (twice, with Overall) plus a spell breakdown per hit player. So the bus handlers only
+-- book one refresh REFRESH_DELAY ahead (NS:ScheduleTimer, which the stand-down cancels) and the
+-- burst lands as one rebuild; a hidden window books nothing.
+--
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
 
 local addonName, NS = ...
@@ -43,6 +49,9 @@ local CARD_COLS, CARD_GAP = 4, 8
 local WHEEL_STEP = 40
 local DEATH_RIGHT_W = 150
 local SEP = " \194\183 "
+-- How long a bus message waits before the one refresh it books: long enough to gather a pull's
+-- per-stat burst, short enough to read as immediate (MM-REV).
+local REFRESH_DELAY = 0.2
 
 -- The picker's two synthetic values; a stored segment's value is its session id.
 local CURRENT, OVERALL = "Current", "Overall"
@@ -52,6 +61,9 @@ local state = { sessionType = Const.SESSION_TYPE.Current, sessionID = nil, model
 View.state = state
 
 local frame
+
+-- True while a coalesced refresh is booked (see the header's ONE REBUILD PER BURST).
+local refreshPending = false
 
 local function hasUI() return type(CreateFrame) == "function" end
 
@@ -251,7 +263,7 @@ local function ensureFrame()
 
     local bus = NS.NewBusTarget and NS.NewBusTarget()
     if bus then
-        local function refresh() if f:IsShown() then View.Refresh() end end
+        local function refresh() View.RefreshSoon() end
         bus:RegisterMessage(MSG.RESTRICTION_CHANGED, refresh)
         bus:RegisterMessage(MSG.METER_SESSION, refresh)
         bus:RegisterMessage(MSG.METER_RESET, refresh)
@@ -451,6 +463,21 @@ function View.Refresh()
     return state.model, state.reason
 end
 
+--- Book one refresh of an open window REFRESH_DELAY ahead; every ask until it runs joins it. A
+--- hidden window books nothing, and a client with no timer refreshes at once.
+function View.RefreshSoon()
+    if not (frame and frame:IsShown()) or refreshPending then return end
+    if type(NS.ScheduleTimer) ~= "function" then
+        View.Refresh()
+        return
+    end
+    refreshPending = true
+    NS:ScheduleTimer(function()
+        refreshPending = false
+        if frame and frame:IsShown() then View.Refresh() end
+    end, REFRESH_DELAY)
+end
+
 --- One mouse-wheel notch (`delta` > 0 scrolls up), clamped to the content.
 function View.Scroll(delta)
     local f = frame
@@ -486,6 +513,8 @@ end
 function View.Hide()
     if frame then frame:Hide() end
     state.model = nil
+    -- The stand-down cancels every AceTimer, a booked refresh included, so the guard reopens here.
+    refreshPending = false
 end
 
 --- Whether the window is showing.
