@@ -1783,7 +1783,7 @@ Total.
 - Tooltip channel: a cell rebuilt under a resting cursor speaks once per hover
 - Tooltip channel: a breakdown row under a resting cursor speaks once per hover
 
-### test_row_anim.lua (18)
+### test_row_anim.lua (19)
 
 - Row anim: an animation finishes inside one refresh, capped at MAX_DURATION
 - Row anim: the key is the GUID out of combat, the identity key mid-pull, nothing in a breakdown
@@ -1803,6 +1803,7 @@ Total.
 - Row anim: each switch governs its own animation, and all off builds nothing
 - Row anim: the pulse is off by default and lights only the cell whose figure changed
 - Row anim: HideAll and Suspend stop every group and forget the last pass
+- Schema: every row animation names the scenario that plays it
 
 ### test_targets.lua (28)
 
@@ -3284,7 +3285,7 @@ Total.
 | test_row_namecell.lua | 31 |
 | test_row_cells.lua | 1 |
 | test_row_mouse.lua | 17 |
-| test_row_anim.lua | 18 |
+| test_row_anim.lua | 19 |
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
@@ -3344,4 +3345,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2810** |
+| **Total** | **2811** |

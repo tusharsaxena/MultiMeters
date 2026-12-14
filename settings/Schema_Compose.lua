@@ -909,15 +909,15 @@ local BARS_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
         -- only and is off.
         path = "window.bars.animateRank", type = "bool", default = true,
         label = L["Slide rows to new ranks"],
-        desc = L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."],
+        desc = L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks."],
     }, {
         path = "window.bars.animateFade", type = "bool", default = true,
         label = L["Fade rows in and out"],
-        desc = L["A player who joins the list fades in, and one who leaves it fades out."],
+        desc = L["A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks."],
     }, {
         path = "window.bars.animatePulse", type = "bool", default = false,
         label = L["Flash changed values"],
-        desc = L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."],
+        desc = L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks."],
     } },
 }))
 dress(BARS_BAR_ROWS, {

@@ -1356,8 +1356,9 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
 - **GRID-42. Each animation has its own switch (MM-62).** Untick **Slide rows to new ranks** → a
   reorder jumps, while fades still play. Untick **Fade rows in and out** → rows appear and vanish at
   once. `/mm set window.bars.animateRank true` and `/mm set window.bars.animateFade true` bring both
-  back. With all three unticked the grid behaves exactly as before this change. Fail: a switch that
-  governs the wrong animation, or a Lua error. Result:
+  back. With all three unticked the grid behaves exactly as before this change. Hover each of the three
+  rows → its tooltip ends *Watch it with /mm sim start ranks.* (TS-25, test-sim 2026-12-14). Fail: a
+  switch that governs the wrong animation, a tooltip naming no scenario, or a Lua error. Result:
 - **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim start ranks` (TS-24
   replaced the dungeon scenario here), its first *Pull Trash* → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
   pull under the Combat restriction no cell flashes, and no error is raised. Fail: a flash on an
@@ -2719,4 +2720,5 @@ PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings
 
 Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
 SIM-22, SIM-23, SIM-24 and SIM-25, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new);
-GRID-39, GRID-41 and GRID-43 (still unsigned) now name `/mm sim start ranks`.
+GRID-39, GRID-41 and GRID-43 (still unsigned) now name `/mm sim start ranks`, and GRID-42 (unsigned) checks
+the three row tooltips name it.

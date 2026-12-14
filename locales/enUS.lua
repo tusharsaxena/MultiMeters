@@ -463,16 +463,17 @@ L["Which edge of the cell each bar grows from."] =
 L["Animate bar fills"] = "Animate bar fills"
 L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
     "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
--- The row animations (issue #62, modules/Row_Anim.lua), one switch each.
+-- The row animations (issue #62, modules/Row_Anim.lua), one switch each. Test mode is static, so each
+-- description names the scenario that plays it (test-sim 2026-12-14, TS-25).
 L["Slide rows to new ranks"] = "Slide rows to new ranks"
-L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."] =
-    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."
+L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks."] =
+    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks."
 L["Fade rows in and out"] = "Fade rows in and out"
-L["A player who joins the list fades in, and one who leaves it fades out."] =
-    "A player who joins the list fades in, and one who leaves it fades out."
+L["A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks."] =
+    "A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks."
 L["Flash changed values"] = "Flash changed values"
-L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."] =
-    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."
+L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks."] =
+    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks."
 
 -- ---------------------------------------------------------------------------
 -- Text page

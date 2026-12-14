@@ -69,6 +69,6 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 | TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | 5aaad54 |
 | TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | 91450b2 |
 | TS-23 | P2 | Insights steps in `raid` and `wipe` | Done | 2da0af0 |
-| TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Done | this row's `TS-24:` commit |
-| TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Pending | |
+| TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Done | 6eabba9 |
+| TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Done | this row's `TS-25:` commit |
 | TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Pending | |
