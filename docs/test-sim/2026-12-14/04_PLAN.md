@@ -32,6 +32,12 @@ reviews this bundle and the smoke rows before merge, and can reverse any call be
   and now pins the word. `mm.simWord` follows `sem.info` (0.3, 0.8, 1 under Ka0s Default) and keeps the
   strip's own cyan, 0.35, 0.8, 1, as its Ka0s Default pixel. A session outranks test mode, which a
   session refuses to start under anyway.
+- **TS-23: the wipe's step opens Insights on Current, not on the wipe's segment id.** A window pinned to
+  the wipe's stored id would read *No data for this segment.* after the reset and then stay empty
+  through the re-pull, because the re-pull's segment has a new id. On Current it shows the wipe, the
+  empty segment, *Available after combat* and the refill in turn, as the fix list describes. The step
+  carries `current = true` and its tip says so (one new tip key); the raid's step keeps the dungeon's
+  label and the newest segment.
 
 ## Left for later
 
@@ -50,8 +56,8 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 | TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | d44b21d |
 | TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | 28679bd |
 | TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | 5aaad54 |
-| TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | this row's `TS-22:` commit |
-| TS-23 | P2 | Insights steps in `raid` and `wipe` | Pending | |
+| TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | 91450b2 |
+| TS-23 | P2 | Insights steps in `raid` and `wipe` | Done | this row's `TS-23:` commit |
 | TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Pending | |
 | TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Pending | |
 | TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Pending | |

@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-23 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word |
+| SIM-1 to SIM-24 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2306,6 +2306,15 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   the skin to Obsidian while minimized in a session → the word takes that skin's info color. Fail: a
   minimized window with no word in a session, a word beside the strip, both words at once, a word left
   after the stop, or a Lua error. Result:
+- **SIM-24. Insights in the raid and wipe scenarios (TS-22, TS-23, test-sim 2026-12-14).** `/mm sim
+  start raid` → its last step, *Open Insights on the boss*, opens Insights with twenty players: the
+  Shares bars hold many thin class-colored segments, and the Utility vs output list runs past the
+  window's bottom and scrolls with the wheel. `/mm sim stop`, then `/mm sim start wipe` → its fourth
+  step, *Open Insights on the wipe*, opens it on the wipe with five deaths listed under Deaths. Leave it
+  open: *Reset meter data* empties it (*No data for this segment.*); the re-pull shows **Available after
+  combat** for its whole 10 s, with no figure drawn; when the pull ends the window fills with the Trash
+  segment on its own. Fail: figures mid-pull, a window that stays empty after the re-pull, a list that
+  cannot be scrolled, or a Lua error. Result:
 
 ## SKIN
 
@@ -2697,4 +2706,4 @@ Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sA
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
 
 Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
-SIM-22 and SIM-23, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new).
+SIM-22, SIM-23 and SIM-24, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new).

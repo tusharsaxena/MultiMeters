@@ -1321,7 +1321,7 @@ L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
 
 -- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
--- verb, the segment menu's entry and the dungeon scenario's Insights step.
+-- verb, the segment menu's entry and the dungeon, raid and wipe scenarios' Insights steps.
 L["Available after combat"] = "Available after combat"
 L["Group damage per second: the damage done over the segment's length"] =
     "Group damage per second: the damage done over the segment's length"
@@ -1357,8 +1357,11 @@ L["Explain a window's segment after the pull \226\128\148 /mm insights [window]"
 L["insights is unavailable \226\128\148 modules/Insights_View.lua did not load."] =
     "insights is unavailable \226\128\148 modules/Insights_View.lua did not load."
 L["Open Insights on the boss"] = "Open Insights on the boss"
+L["Open Insights on the wipe"] = "Open Insights on the wipe"
 L["Opens"] = "Opens"
 L["the Insights window on the newest segment"] = "the Insights window on the newest segment"
+L["the Insights window on Current; it stays open through what follows"] =
+    "the Insights window on Current; it stays open through what follows"
 L["unchanged; Insights reads the segment and stores nothing"] =
     "unchanged; Insights reads the segment and stores nothing"
 L["no data"] = "no data"

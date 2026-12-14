@@ -124,12 +124,16 @@ local function reset()
 end
 
 --- Open the Insights window on the newest segment (issue #61): the post-fight view over the fights
---- the scenario just played, out of combat as the real one is.
-local function insights()
-    return { kind = "insights", label = L["Open Insights on the boss"], tip = {
-        { L["Opens"], L["the Insights window on the newest segment"] },
-        { HOLDS, L["unchanged; Insights reads the segment and stores nothing"] },
-    } }
+--- the scenario just played, out of combat as the real one is. `onCurrent` opens it on Current
+--- instead, so a window kept open follows the meter through a reset and a re-pull (the wipe's step,
+--- test-sim 2026-12-14, TS-23), where a stored segment's id would go stale at the reset.
+local function insights(label, onCurrent)
+    return { kind = "insights", label = label or L["Open Insights on the boss"], current = onCurrent or nil,
+        tip = {
+            { L["Opens"], onCurrent and L["the Insights window on Current; it stays open through what follows"]
+                or L["the Insights window on the newest segment"] },
+            { HOLDS, L["unchanged; Insights reads the segment and stores nothing"] },
+        } }
 end
 
 -- ── how a step plays ──────────────────────────────────────────────────────────────────────────
@@ -152,7 +156,7 @@ local PLAY = {
         D.Reset()
         return L["segments cleared"]
     end,
-    insights = function(_, session)
+    insights = function(step, session)
         local V = NS.InsightsView
         local Provider = NS.Provider
         local newest = Provider and Provider.GetAvailableSessions()[1]
@@ -165,7 +169,7 @@ local PLAY = {
         end
         if V then
             V.Open()
-            V.Pick(newest and newest.sessionID or "Current")
+            V.Pick((step.current or not newest) and "Current" or newest.sessionID)
         end
         local model, reason = V and V.state.model, V and V.state.reason
         if not model then return reason or L["no data"] end
@@ -188,10 +192,15 @@ local DEFS = {
         return { form(5), zone("magisters"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss), insights() }
     end },
     raid = { label = L["Raid boss (20)"], timeline = function()
-        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss) }
+        -- Insights at twenty players: stacked bars of twenty segments, a list taller than the window
+        -- (TS-23).
+        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss), insights() }
     end },
     wipe = { label = L["Wipe and reset (5)"], timeline = function()
-        return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), reset(), fight(FIGHTS.wipeRepull) }
+        -- Insights opens on the wipe (every death listed) and stays open: the reset empties it, the
+        -- re-pull says "Available after combat" until it ends, then it fills (TS-23, with TS-22).
+        return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), insights(L["Open Insights on the wipe"], true),
+            reset(), fight(FIGHTS.wipeRepull) }
     end },
     -- One zone step per visibility context (modules/Visibility.lua's seven), solo and with no
     -- fight, so a window's context rules can be watched in turn (test-sim 2026-12-09, TS-7).

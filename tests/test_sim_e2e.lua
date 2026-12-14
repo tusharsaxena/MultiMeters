@@ -374,7 +374,8 @@ CHECK.wipe = function(obs, tag)
     for _, r in ipairs(members(wipe.current)) do
         assertEqual(r.deaths, 1, tag .. ": a member's Deaths after the wipe")
     end
-    local reset = obs[4]
+    -- Step 4 opens Insights on the wipe (test-sim 2026-12-14, TS-23); the reset is step 5.
+    local reset = obs[5]
     assertEqual(#reset.sessions, 0, tag .. ": GetAvailableSessions after the reset")
     assertEqual(reset.current.reason, "no session", tag .. ": the Current window's reason after the reset")
     assertEqual(#reset.current.rows, 0)
@@ -383,7 +384,7 @@ CHECK.wipe = function(obs, tag)
     assertEqual(reset.mmRosterStoreCount, 0, tag .. ": the session roster was not emptied by the reset")
     assertEqual(reset.mmRosterCount, 5, tag .. ": the session roster was not rebuilt after the reset")
     assertEqual(reset.globalRoster, reset.globalBefore, tag .. ": the reset touched db.global.roster")
-    local repull = obs[5]
+    local repull = obs[6]
     assertEqual(#repull.sessions, 1, tag .. ": segments after the re-pull")
     assertEqual(repull.sessions[1].name, "Trash")
 end
@@ -459,7 +460,7 @@ MID = {
         end,
     },
     wipe = {
-        [4] = function(inst, o)
+        [5] = function(inst, o)
             o.globalBefore = inst.globalRoster
             o.globalRoster = S.snapshot({ db = { profile = {}, global = { roster = inst.NS.db.global.roster } } })
         end,

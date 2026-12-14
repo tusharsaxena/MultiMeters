@@ -512,3 +512,54 @@ test("Insights: a simulated pull says 'Available after combat' and reads nothing
     NS.Sim:Stop()
     undo()
 end)
+
+--- Play one step, drain its fight, and let Insights' coalesced refresh land.
+local function stepOnce(NS, clock)
+    assertTrue(NS.Sim:Step() ~= nil, "a step did not play")
+    local guard = 0
+    while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+        clock.advance(NS.SimHost.Drivers.TICK)
+        guard = guard + 1
+    end
+    clock.advance(1)
+end
+
+test("Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset", function()
+    -- test-sim 2026-12-14, TS-23: Insights at twenty players, on a wipe, on an empty segment and
+    -- across a pull. red under: no Insights step in `raid` or `wipe`.
+    local NS, clock, undo = simCase()
+    local V = NS.InsightsView
+    assertTrue(NS.Sim:Start{ scenario = "raid", seed = 7 }, "raid did not start")
+    local steps = NS.Sim:Steps()
+    assertEqual(steps[#steps].kind, "insights", "raid does not end on an Insights step")
+    for _ = 1, #steps do stepOnce(NS, clock) end
+    assertTrue(V.IsShown(), "raid's last step did not open Insights")
+    assertTrue(#V.state.model.players >= 20, "the raid's Insights model is not the twenty")
+    NS.Sim:Stop()
+    undo()
+
+    NS, clock, undo = simCase()
+    V = NS.InsightsView
+    assertTrue(NS.Sim:Start{ scenario = "wipe", seed = 7 }, "wipe did not start")
+    steps = NS.Sim:Steps()
+    assertEqual(steps[4].kind, "insights", "the wipe's fourth step is not Insights")
+    assertEqual(steps[4].label, "Open Insights on the wipe")
+    assertEqual(steps[5].kind, "reset", "the Insights step is not before the reset")
+    for _ = 1, 4 do stepOnce(NS, clock) end
+    assertTrue(V.IsShown() and V.state.model ~= nil, "Insights did not open on the wipe")
+    assertEqual(#V.state.model.deaths, 5, "the wipe's deaths are not all listed")
+    stepOnce(NS, clock)
+    assertEqual(V.NoticeText(), "No data for this segment.", "the reset did not empty the open window")
+    assertTrue(NS.Sim:Step() ~= nil, "the re-pull did not play")
+    clock.advance(0.3)
+    assertEqual(V.NoticeText(), "Available after combat", "the re-pull drew figures mid-fight")
+    local guard = 0
+    while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+        clock.advance(NS.SimHost.Drivers.TICK)
+        guard = guard + 1
+    end
+    clock.advance(1)
+    assertTrue(V.state.model ~= nil and #V.state.model.players > 0, "the window did not fill after the re-pull")
+    NS.Sim:Stop()
+    undo()
+end)
