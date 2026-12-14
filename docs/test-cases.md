@@ -1562,8 +1562,8 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it with no title word
-- Sim strip: with no Widgets library no strip, no reserve, and nothing raises
+- Sim strip: minimized hides it and the title says SIM
+- Sim strip: with no Widgets library no strip, no reserve, the SIM word, and nothing raises
 
 ### test_layers.lua (9)
 
@@ -2196,7 +2196,7 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
-### test_insights.lua (23)
+### test_insights.lua (24)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2221,6 +2221,7 @@ Total.
 - Insights: /mm insights opens it on the named window, and names a missing one
 - Insights: the segment menu ends with an Insights entry that opens it
 - Insights: the dungeon scenario ends on an Insights step
+- Sim: a session's Insights step leaves Insights as it found it
 
 ### test_menu_selected.lua (3)
 
@@ -3287,7 +3288,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
-| test_insights.lua | 23 |
+| test_insights.lua | 24 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3337,4 +3338,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2803** |
+| **Total** | **2804** |

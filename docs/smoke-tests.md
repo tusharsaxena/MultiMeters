@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-22 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it |
+| SIM-1 to SIM-23 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2206,10 +2206,11 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
 - **SIM-9. An export during a simulation (SM-MM-33).** Mid-simulation, Export to Raid → `[sim]` lines
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
-  SIM strip under its title, in its own tint and distinct from the test strip, including a
-  window with its header hidden; no title carries a SIM word; the strip goes at the stop. (The
-  header-hidden case is gone with TB-MM, 2026-12-14: no header can be hidden.)
-  Result: pass (owner-marked 2026-10-23)
+  SIM strip under its title, in its own tint and distinct from the test strip; no expanded window's
+  title carries a SIM word; a minimized window shows no strip and reads `SIM` in cyan after its name
+  (SIM-23); the strip goes at the stop. (The header-hidden case is gone with TB-MM, 2026-12-14: no
+  header can be hidden. Amended by TS-21, test-sim 2026-12-14: the minimized clause is new, so the
+  2026-10-23 pass is cleared.) Result:
 - **SIM-11. The diagnostics sim section (SM-MM-36).** Mid-simulation, `/mm diagnostics` → the report
   has a `-- sim --` section reading `active: yes scenario=<name>` and the current `step: N/M`; after
   `/mm sim stop`, run it again → `active: no` and `last stop: reason=<why>`. Result: pass (owner-marked 2026-10-23)
@@ -2297,6 +2298,14 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   the picker to the boss) and stop → Insights stays open, back on **Overall**, showing live data. Fail:
   a window left open on a simulated segment, a window the player had open closed, its picker left on
   a segment that no longer exists, or a Lua error. Result:
+- **SIM-23. A minimized window says SIM (TS-21, test-sim 2026-12-14).** `/mm sim start dungeon`, then
+  minimize a meter window with its header mark mid-run → the window folds to its title bar, the strip
+  goes with the body, and the title reads the window's name then `SIM` in cyan (the sim strip's color).
+  Expand it → the word goes and the cyan strip is back under the title. Minimize it again and `/mm sim
+  stop` → the word goes. Turn on `/mm test` and minimize → the red `TEST MODE` word, as before. Switch
+  the skin to Obsidian while minimized in a session → the word takes that skin's info color. Fail: a
+  minimized window with no word in a session, a word beside the strip, both words at once, a word left
+  after the stop, or a Lua error. Result:
 
 ## SKIN
 
@@ -2687,5 +2696,5 @@ Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sA
 `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): WIN-63 and PANEL-65, each with an empty `Result:`;
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
 
-Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11
-and SIM-22, each with an empty `Result:`.
+Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
+SIM-22 and SIM-23, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new).

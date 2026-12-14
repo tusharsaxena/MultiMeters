@@ -2,9 +2,10 @@
 --
 -- While a /mm sim session runs, every window shows the LibKa0s sim-flavored strip
 -- (W.TestStrip(parent, { kind = "sim", ... }), LibKa0s Widgets minor 14) in the test strip's slot
--- under the title, and NO window's title carries a SIM word (OWNER_SCOPE A). The strip is
--- not part of the header, so a window with its header hidden is still marked; a minimized window
--- shows no marker during a simulation (docs/scope.md#known-limitations: the step panel marks the run).
+-- under the title, and no expanded window's title carries a SIM word (OWNER_SCOPE A). The strip is
+-- not part of the header, so a window with its header hidden is still marked. A minimized window
+-- hides the strip with its body and says SIM in its title instead, in the `mm.simWord` cyan
+-- (test-sim 2026-12-14, TS-21; preview-mode, *A minimized window keeps a marker*).
 -- The reserve comes from the session state and the library's HEIGHT constant, never off a frame,
 -- and like the test strip it takes its room out of the rows, never out of the window.
 
@@ -95,9 +96,10 @@ test("Sim strip: shown on every window while a session runs, the reserve re-anch
     undo()
 end)
 
-test("Sim strip: minimized hides it with no title word", function()
-    -- red under: the TEST MODE word rule firing for a simulation. (Its header-hidden half went
-    -- with Show title bar, the owner's ruling D3 of 2026-12-14.)
+test("Sim strip: minimized hides it and the title says SIM", function()
+    -- test-sim 2026-12-14, TS-21 (preview-mode, *A minimized window keeps a marker*): a collapsed
+    -- window in a session still says it is simulated. Never the TEST MODE word, never beside the strip.
+    -- red under: an ApplyTitle that writes no word for a simulation (OWNER_SCOPE A's old rule).
     local inst, undo = fresh()
     local a = windows(inst)[1]
     start(inst)
@@ -105,18 +107,28 @@ test("Sim strip: minimized hides it with no title word", function()
     a.config.frame.minimized = true
     a:ApplyMinimized()
     assertFalse(a.simStrip:IsShown(), "the strip goes with the body")
-    assertFalse(titleHasWord(a), "a minimized window shows no SIM word")
+    local text = a.frame.title:GetText() or ""
+    assertTrue(text:find(inst.NS.L["SIM"], 1, true) ~= nil, "a minimized window in a session shows no SIM word")
+    assertTrue(text:find(a.skinLooks.simWord, 1, true) ~= nil, "the SIM word is not in the mm.simWord color")
+    assertTrue(text:find("TEST MODE", 1, true) == nil, "the TEST MODE word in a session")
 
     a.config.frame.minimized = false
     a:ApplyMinimized()
     assertTrue(a.simStrip:IsShown(), "the strip returns on expand")
+    assertFalse(titleHasWord(a), "a word beside the strip")
 
+    a.config.frame.minimized = true
+    a:ApplyMinimized()
     inst.NS.Sim:Stop()
+    assertFalse(titleHasWord(a), "the SIM word outlived the session")
+    a.config.frame.minimized = false
+    a:ApplyMinimized()
     undo()
 end)
 
-test("Sim strip: with no Widgets library no strip, no reserve, and nothing raises", function()
-    -- red under: an unguarded W.TestStrip read for the sim strip.
+test("Sim strip: with no Widgets library no strip, no reserve, the SIM word, and nothing raises", function()
+    -- red under: an unguarded W.TestStrip read for the sim strip. With no strip built the title
+    -- carries the SIM word, as it carries TEST MODE there (test-sim 2026-12-14, TS-21).
     local libs = {}
     for _, path in ipairs(T.libFiles) do
         if not path:find("/Widgets[^/]*%.lua$") then libs[#libs + 1] = path end
@@ -126,8 +138,10 @@ test("Sim strip: with no Widgets library no strip, no reserve, and nothing raise
     for _, w in ipairs(windows(inst)) do
         assertNil(w.simStrip)
         assertEqual(w.layout.stripHeight, 0)
-        assertFalse(titleHasWord(w))
+        assertTrue((w.frame.title:GetText() or ""):find(inst.NS.L["SIM"], 1, true) ~= nil,
+            "no strip and no SIM word: the window is unmarked")
     end
     inst.NS.Sim:Stop()
+    for _, w in ipairs(windows(inst)) do assertFalse(titleHasWord(w), "the SIM word outlived the session") end
     undo()
 end)

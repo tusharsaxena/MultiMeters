@@ -26,6 +26,12 @@ reviews this bundle and the smoke rows before merge, and can reverse any call be
   a player's window back on its target. A closed window is put back on its old target too, so the next
   `/mm insights` with no window named does not open on a simulated segment id. The recorder takes the
   `session` argument the library already passes to `Play`.
+- **TS-21: the SIM word also marks a load without the Widgets library.** The word follows the TEST MODE
+  word's own rule (whenever the strip is not shown), so a session on a degraded install, which builds
+  no strip, is marked too; `tests/test_window_simstrip.lua`'s no-Widgets case pinned the old blank title
+  and now pins the word. `mm.simWord` follows `sem.info` (0.3, 0.8, 1 under Ka0s Default) and keeps the
+  strip's own cyan, 0.35, 0.8, 1, as its Ka0s Default pixel. A session outranks test mode, which a
+  session refuses to start under anyway.
 
 ## Left for later
 
@@ -42,8 +48,8 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
 | TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | d44b21d |
-| TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | this row's `TS-20:` commit |
-| TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Pending | |
+| TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | 28679bd |
+| TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | this row's `TS-21:` commit |
 | TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Pending | |
 | TS-23 | P2 | Insights steps in `raid` and `wipe` | Pending | |
 | TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Pending | |
