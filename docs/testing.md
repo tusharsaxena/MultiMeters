@@ -153,7 +153,9 @@ what the test data must reach: a breakdown spell carrying only what a renderer r
 section, a death clock counted back from now, the self pin under a cap, the Hunter's pet under Merge
 pets, a cross-realm row, and an empty segment list. `tests/test_sim_e2e.lua` plays every scenario,
 the `contexts` walk through the seven visibility contexts among them, stepped and auto-run, and pins
-that each zone and boss is the current season's.
+that each zone and boss is the current season's. The 2026-12-14 re-look (`docs/test-sim/2026-12-14/`)
+covers the 2026-12-13 batch's features: `tests/test_insights.lua` pins the Insights window's test and
+sim strips under its title bar and its redraw when either mode turns.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

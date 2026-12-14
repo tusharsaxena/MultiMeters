@@ -1,0 +1,46 @@
+# Test and sim mode re-look, 2026-12-14: Phase 2b plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data`, executing [03_FIX_LIST.md](03_FIX_LIST.md). Files 01 to 03
+are frozen from this approval on; only the ledger below moves.
+
+## Approval
+
+**Decision: approved, all eight rows (TS-19 to TS-26).** The owner's instruction of 2026-12-14, *"add test
+mode/sim mode data for all the new features you added"*, as the run lead recorded it in 03_FIX_LIST.md's
+*Owner approval*: every P1 row, and every P2 and P3 row that closes a gap on the 2026-12-13 batch's
+features (the row animations, the Insights window, minimize, the always-drawn title bar). The owner
+reviews this bundle and the smoke rows before merge, and can reverse any call below.
+
+| Row | Recommendation | Answer |
+|---|---|---|
+| TS-19, TS-20, TS-21 (P1) | Fix | Take all three |
+| TS-22, TS-23, TS-24 (P2) | Fix | Take all three |
+| TS-25, TS-26 (P3) | Fix | Take both |
+| TS-21 shape | Fix (a SIM word), or a `## Documented deviations` row keeping OWNER_SCOPE A | Fix |
+
+## Claude's calls
+
+03_FIX_LIST.md's *Claude's calls* stand. Calls made during execution are added here as each row lands.
+
+## Left for later
+
+Nothing of this list. The 2026-12-09 carry-overs (TS-11, TS-12 deferred; TS-18 declined) stay as that
+bundle left them.
+
+## Gate
+
+Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585254`: `ka0s-bounded luacheck .`
+0 warnings / 0 errors in 208 files; `ka0s-bounded lua tests/run.lua` 2801 passed, 0 failed, 1 skipped.
+
+## Ledger
+
+| ID | Priority | Fix | Status | Commit |
+|---|---|---|---|---|
+| TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | this row's `TS-19:` commit |
+| TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Pending | |
+| TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Pending | |
+| TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Pending | |
+| TS-23 | P2 | Insights steps in `raid` and `wipe` | Pending | |
+| TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Pending | |
+| TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Pending | |
+| TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Pending | |

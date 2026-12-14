@@ -2196,7 +2196,7 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
-### test_insights.lua (21)
+### test_insights.lua (23)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2215,6 +2215,8 @@ Total.
 - Insights view: the picker moves Insights to Overall and never the meter window
 - Insights view: refused while stood down, and the stand-down hides it
 - Insights view: test mode explains the placeholder group
+- Insights view: test mode shows the amber strip under the title bar, and only then
+- Insights view: a session shows the cyan strip
 - Insights view: every section's rows are plain and drawable
 - Insights: /mm insights opens it on the named window, and names a missing one
 - Insights: the segment menu ends with an Insights entry that opens it
@@ -3285,7 +3287,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
-| test_insights.lua | 21 |
+| test_insights.lua | 23 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3335,4 +3337,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2801** |
+| **Total** | **2803** |

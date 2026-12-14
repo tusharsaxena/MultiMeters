@@ -314,6 +314,57 @@ test("Insights view: test mode explains the placeholder group", function()
     NS.State.SetTestMode(false)
 end)
 
+--- The y offset of a frame's first anchor.
+local function topY(frame) return select(5, frame:GetPoint(1)) end
+
+test("Insights view: test mode shows the amber strip under the title bar, and only then", function()
+    -- test-sim 2026-12-14, TS-19 (preview-mode, *Where the strip sits*; anti-pattern #97).
+    -- red under: an Insights frame with no testStrip, or a bus that ignores TEST_MODE_CHANGED.
+    local _, NS, mocks = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(f.testStrip ~= nil and f.simStrip ~= nil, "the Insights frame builds no strips")
+    assertEqual(f.testStrip.kind, "test")
+    assertEqual(f.simStrip.kind, "sim")
+    assertFalse(f.testStrip:IsShown(), "a strip on live data")
+    local pickerY, scrollY = topY(f.picker), topY(f.scroll)
+
+    NS.State.SetTestMode(true)
+    assertTrue(f.testStrip:IsShown(), "test mode with Insights open shows no strip")
+    assertFalse(f.simStrip:IsShown())
+    assertTrue(select(2, f.testStrip:GetPoint(1)) == f.titleBar, "the strip is not docked under the title bar")
+    assertEqual(topY(f.picker), pickerY - f.testStrip:BodyOffset(), "the picker did not move under the strip")
+    assertEqual(topY(f.scroll), scrollY - f.testStrip:BodyOffset(), "the body did not move under the strip")
+    assertEqual(f.title:GetText(), "Insights", "a title word beside the strip")
+    mocks.__fireTimers()
+    assertTrue(NS.InsightsView.state.model.preview, "the open window did not redraw on the placeholder group")
+
+    NS.State.SetTestMode(false)
+    assertFalse(f.testStrip:IsShown(), "the strip stayed after test mode ended")
+    assertEqual(topY(f.picker), pickerY, "the picker did not move back")
+    mocks.__fireTimers()
+    assertFalse(NS.InsightsView.state.model.preview and true or false, "the window kept the placeholder model")
+end)
+
+test("Insights view: a session shows the cyan strip", function()
+    -- test-sim 2026-12-14, TS-19: a window drawing simulated data says so (Sim document H8).
+    -- red under: an Insights frame with no simStrip, or a bus that ignores SIM_CHANGED.
+    local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local undo = S.inject(inst, { { kind = "noop", label = "One", run = function() end } })
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    assertTrue(f.simStrip:IsShown(), "a session with Insights open shows no strip")
+    assertFalse(f.testStrip:IsShown(), "the test strip beside the sim strip")
+    NS.InsightsView.Hide()
+    f = NS.InsightsView.Open()
+    assertTrue(f.simStrip:IsShown(), "opened mid-session, the window shows no strip")
+    NS.Sim:Stop()
+    assertFalse(f.simStrip:IsShown(), "the sim strip stayed after the stop")
+    assertFalse(f.testStrip:IsShown())
+    undo()
+end)
+
 test("Insights view: every section's rows are plain and drawable", function()
     local _, NS = scene()
     local V = NS.InsightsView

@@ -27,7 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
-| INSIGHTS-1 to INSIGHTS-10 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends |
+| INSIGHTS-1 to INSIGHTS-11 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1764,6 +1764,14 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   second) after combat ends, in one redraw, with no visible hitch at the end of the pull. Close
   Insights, end another pull → nothing changes. Fail: the window flickering through several redraws as
   combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result:
+- **INSIGHTS-11. The test and sim strips (TS-19, test-sim 2026-12-14).** `/mm test`, open Insights → an
+  amber strip sits directly under its title bar, the picker and the cards below it, and the title reads
+  just **Insights**. With it open, untick Settings → General → Master controls → **Test mode** → the strip
+  goes, the picker moves back up and the window redraws on live data (or *No data for this segment.*).
+  `/mm sim start dungeon` and play it to its last step → the Insights window it opens carries a cyan
+  strip under its title bar; `/mm sim stop` → the strip goes. Fail: either mode's figures with no strip,
+  a strip over the picker, a title word beside a strip, a placeholder figure left after test mode ends,
+  or a Lua error. Result:
 
 ## COMBAT
 
@@ -2671,3 +2679,6 @@ debug console's minimize mark and fold, LibKa0s#139), with an empty `Result:`.
 Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sAddonsCommonTasks
 `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): WIN-63 and PANEL-65, each with an empty `Result:`;
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
+
+Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
+with an empty `Result:`.
