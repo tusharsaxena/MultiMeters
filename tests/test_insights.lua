@@ -420,3 +420,65 @@ test("Insights: the dungeon scenario ends on an Insights step", function()
     assertEqual(steps[#steps].kind, "insights")
     assertTrue(NS.SimHost.PLAY.insights ~= nil)
 end)
+
+-- ---------------------------------------------------------------------------
+-- The simulator's Insights steps (test-sim 2026-12-14)
+-- ---------------------------------------------------------------------------
+
+--- A fresh enabled instance listing a "case" scenario of real steps, played by the host's own Play.
+local function simCase(steps)
+    local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
+    local inst = T.load{ enable = true }
+    local Host = inst.NS.SimHost
+    local realPlay = Host.Play
+    local undo = S.inject(inst, steps)
+    Host.Play = realPlay
+    return inst.NS, S.clock(inst.mocks), undo
+end
+
+--- Step the session through every step, draining each fight's booked ticks.
+local function playAll(NS, clock)
+    for _ = 1, #NS.Sim:Steps() do
+        assertTrue(NS.Sim:Step() ~= nil, "a step did not play")
+        local guard = 0
+        while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+            clock.advance(NS.SimHost.Drivers.TICK)
+            guard = guard + 1
+        end
+    end
+end
+
+test("Sim: a session's Insights step leaves Insights as it found it", function()
+    -- test-sim 2026-12-14, TS-20 (preview-mode: a stop leaves the addon exactly as it was).
+    -- red under: a stop that leaves the window the step opened shown, on the simulated segment.
+    local function steps(NS)
+        return { { kind = "fight", fight = NS.SimHost.FIGHTS.dungeonTrash, label = "Pull" },
+                 { kind = "insights", label = "Open Insights" } }
+    end
+    local NS, clock, undo = simCase()
+    NS.SimHost.SCENARIOS.defs.case.timeline = function() return steps(NS) end
+    local V = NS.InsightsView
+    assertFalse(V.IsShown())
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    playAll(NS, clock)
+    assertTrue(V.IsShown(), "the Insights step did not open the window")
+    assertTrue(type(V.TargetValue()) == "number", "the step did not pick the simulated segment")
+    NS.Sim:Stop()
+    assertFalse(V.IsShown(), "the stop left open the window the session opened")
+    assertEqual(V.TargetValue(), "Current", "the stop left the target on a simulated segment")
+    undo()
+
+    -- Open on Overall before the session: still open, on Overall, after it.
+    NS, clock, undo = simCase()
+    NS.SimHost.SCENARIOS.defs.case.timeline = function() return steps(NS) end
+    V = NS.InsightsView
+    V.Open(NS.Database.GetWindows()[1])
+    V.Pick("Overall")
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    playAll(NS, clock)
+    assertTrue(type(V.TargetValue()) == "number")
+    NS.Sim:Stop()
+    assertTrue(V.IsShown(), "the stop closed a window the player had open")
+    assertEqual(V.TargetValue(), "Overall", "the stop did not put the player's target back")
+    undo()
+end)

@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-21 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name |
+| SIM-1 to SIM-22 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2290,6 +2290,13 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   export to chat → the printed `[sim]` lines name *Sampleself*, never your character. `/mm sim stop` →
   your live row reads your real name again. Fail: your character's name or realm anywhere in a sim
   window, tooltip, recap or export, another class color on your row, or a Lua error. Result:
+- **SIM-22. A stop leaves Insights as it found it (TS-20, test-sim 2026-12-14).** With Insights closed,
+  `/mm sim start dungeon` and play it through → its last step opens Insights on the boss segment;
+  `/mm sim stop` → the window closes with the session. Open Insights with `/mm insights` and pick
+  **Overall** in its picker, then `/mm sim start dungeon` again, play it through (the last step moves
+  the picker to the boss) and stop → Insights stays open, back on **Overall**, showing live data. Fail:
+  a window left open on a simulated segment, a window the player had open closed, its picker left on
+  a segment that no longer exists, or a Lua error. Result:
 
 ## SKIN
 
@@ -2680,5 +2687,5 @@ Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sA
 `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): WIN-63 and PANEL-65, each with an empty `Result:`;
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
 
-Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
-with an empty `Result:`.
+Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11
+and SIM-22, each with an empty `Result:`.

@@ -152,10 +152,17 @@ local PLAY = {
         D.Reset()
         return L["segments cleared"]
     end,
-    insights = function()
+    insights = function(_, session)
         local V = NS.InsightsView
         local Provider = NS.Provider
         local newest = Provider and Provider.GetAvailableSessions()[1]
+        -- TS-20 (test-sim 2026-12-14): the first Insights step of a session records how it found
+        -- the window, and modules/Sim.lua's stop puts it back (preview-mode: a stop leaves the addon
+        -- exactly as it was). A host field on the session table, never on the world.
+        if V and type(session) == "table" and session.mmInsights == nil then
+            session.mmInsights = { wasShown = V.IsShown(), sessionType = V.state.sessionType,
+                sessionID = V.state.sessionID }
+        end
         if V then
             V.Open()
             V.Pick(newest and newest.sessionID or "Current")

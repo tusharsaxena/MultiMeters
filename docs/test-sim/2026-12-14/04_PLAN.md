@@ -22,6 +22,11 @@ reviews this bundle and the smoke rows before merge, and can reverse any call be
 
 03_FIX_LIST.md's *Claude's calls* stand. Calls made during execution are added here as each row lands.
 
+- **TS-20: the target goes back in both cases.** The fix list closed a window the session opened and put
+  a player's window back on its target. A closed window is put back on its old target too, so the next
+  `/mm insights` with no window named does not open on a simulated segment id. The recorder takes the
+  `session` argument the library already passes to `Play`.
+
 ## Left for later
 
 Nothing of this list. The 2026-12-09 carry-overs (TS-11, TS-12 deferred; TS-18 declined) stay as that
@@ -36,8 +41,8 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
-| TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | this row's `TS-19:` commit |
-| TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Pending | |
+| TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | d44b21d |
+| TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | this row's `TS-20:` commit |
 | TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Pending | |
 | TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Pending | |
 | TS-23 | P2 | Insights steps in `raid` and `wipe` | Pending | |

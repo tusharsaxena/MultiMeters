@@ -155,7 +155,8 @@ pets, a cross-realm row, and an empty segment list. `tests/test_sim_e2e.lua` pla
 the `contexts` walk through the seven visibility contexts among them, stepped and auto-run, and pins
 that each zone and boss is the current season's. The 2026-12-14 re-look (`docs/test-sim/2026-12-14/`)
 covers the 2026-12-13 batch's features: `tests/test_insights.lua` pins the Insights window's test and
-sim strips under its title bar and its redraw when either mode turns.
+sim strips under its title bar, its redraw when either mode turns, and a stop putting back the
+Insights window a session's step opened or moved.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

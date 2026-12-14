@@ -154,6 +154,14 @@ function View.Pick(value)
     View.Refresh()
 end
 
+--- Point the view at a session type and segment (nil for none) and redraw, or hide the window when
+--- `hide`: the simulator's stop putting back what a session moved (test-sim 2026-12-14, TS-20).
+function View.SetTarget(sessionType, sessionID, hide)
+    state.sessionType = sessionType or Const.SESSION_TYPE.Current
+    state.sessionID = sessionID
+    if hide then View.Hide() else View.Refresh() end
+end
+
 --- The segment a meter window shows: its type and its pinned segment (nil for none).
 function View.TargetOf(win)
     local cfg = type(win) == "table" and (win.config or win) or {}
