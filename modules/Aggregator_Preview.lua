@@ -220,6 +220,29 @@ local PREVIEW_ENEMIES = {
     { creatureID = 299103, name = "Gemellus",          share = 0.2 },
 }
 
+-- OVERALL IS THE SAME GROUP OVER A LONGER RUN (test-sim 2026-12-14, TS-26). Test mode's Overall was a
+-- copy of Current, so Insights' Overall cards repeated the segment's and an Overall window drew
+-- Current's numbers. Overall now answers the same rows, ranks and people at OVERALL_FACTOR times each
+-- total (a count included, deaths excepted: their recap ids are the drill-down's) over OVERALL_FACTOR
+-- times the length, so every rate, and so every DPS card, matches Current's.
+local TEST_LENGTH, OVERALL_FACTOR = 212, 3
+
+--- The test segment's length in seconds: TEST_LENGTH for Current, OVERALL_FACTOR times it for
+--- Overall. modules/Provider.lua's GetSessionDuration answers it under test mode.
+--- @param sessionType number
+--- @return number
+function Aggregator.TestDuration(a, b)
+    local sessionType = a
+    if a == Aggregator then sessionType = b end
+    if sessionType == NS.Constants.SESSION_TYPE.Overall then return TEST_LENGTH * OVERALL_FACTOR end
+    return TEST_LENGTH
+end
+
+--- How many times Current's totals a session type's test column carries.
+local function factorOf(sessionType)
+    return sessionType == NS.Constants.SESSION_TYPE.Overall and OVERALL_FACTOR or 1
+end
+
 --- One member's test total for one stat: the role-shaped falloff TestColumn draws.
 local function memberTotal(index, member, statKey, top)
     local shape = ROLE_SHAPE[member.role] or ROLE_SHAPE.DAMAGER
@@ -230,21 +253,24 @@ end
 
 --- The EnemyDamageTaken column: one source per enemy, a creature id and no GUID,
 --- in the provider's shape.
-local function enemyColumn()
+local function enemyColumn(factor)
     -- Summed in plain locals and only written to the rows: tests/test_compat.lua's
     -- arithmetic scan reads every loaded file, and these numbers are all this file's own.
     local top, sum, most = PREVIEW_SCALE.DamageDone, 0, 0
+    factor = factor or 1
     local column = { stat = "EnemyDamageTaken", sources = {} }
     for _, enemy in ipairs(PREVIEW_ENEMIES) do
         local total = 0
         for index, member in ipairs(PREVIEW_MEMBERS) do
             total = total + math.floor(memberTotal(index, member, "DamageDone", top) * enemy.share)
         end
+        local rate = math.floor(total / 300)
+        total = total * factor
         column.sources[#column.sources + 1] = {
             creatureID        = enemy.creatureID,
             name              = enemy.name,
             totalAmount       = total,
-            amountPerSecond   = math.floor(total / 300),
+            amountPerSecond   = rate,
             classification    = "elite",
             sourceDisplayType = NS.Constants.SOURCE_DISPLAY_TYPE and NS.Constants.SOURCE_DISPLAY_TYPE.Enemy,
         }
@@ -328,12 +354,13 @@ end
 --- @param statKey string
 --- @return table  a provider column
 function Aggregator.TestColumn(a, b, c)
-    local statKey = b
-    if a == Aggregator then statKey = c end
-    if statKey == "EnemyDamageTaken" then return enemyColumn() end
+    local sessionType, statKey = a, b
+    if a == Aggregator then sessionType, statKey = b, c end
+    local factor = factorOf(sessionType)
+    if statKey == "EnemyDamageTaken" then return enemyColumn(factor) end
 
     local top = PREVIEW_SCALE[statKey or ""] or 8
-    local column = { stat = statKey, maxAmount = top, totalAmount = top * 6, sources = {} }
+    local column = { stat = statKey, maxAmount = top * factor, totalAmount = top * 6 * factor, sources = {} }
 
     for index, member in ipairs(PREVIEW_MEMBERS) do
         local shape = ROLE_SHAPE[member.role] or ROLE_SHAPE.DAMAGER
@@ -369,7 +396,7 @@ function Aggregator.TestColumn(a, b, c)
                 classFilename   = member.class,
                 specIconID      = member.spec,
                 isLocalPlayer   = (index == LOCAL_INDEX),
-                totalAmount     = total,
+                totalAmount     = total * factor,
                 amountPerSecond = math.floor(total / 300),
             }
             if index == PET_INDEX and statKey == "DamageDone" then
@@ -378,7 +405,7 @@ function Aggregator.TestColumn(a, b, c)
                     guid            = petGuid(index),
                     name            = member.pet,
                     isLocalPlayer   = false,
-                    totalAmount     = petTotal,
+                    totalAmount     = petTotal * factor,
                     amountPerSecond = math.floor(petTotal / 300),
                 }
             end

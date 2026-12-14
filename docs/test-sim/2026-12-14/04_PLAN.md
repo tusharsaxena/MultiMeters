@@ -49,6 +49,19 @@ reviews this bundle and the smoke rows before merge, and can reverse any call be
   the zone scenario's (the group's last mate, here the newcomer). The two later pulls reuse the zone
   scenario's `zoneTrash` fight. This commit also carries TS-23's test-case count, which a shared
   scratch helper missed.
+- **TS-26: counts scale, deaths and breakdowns do not.** Interrupts and dispels triple with the damage
+  (a longer run kicks more); the Deaths column keeps its rows, because each death's recap id
+  (`100 + index * 10 + n`, n under 10) is the drill-down's key. `TestSourceDetail` takes no session
+  type and stays as it was: its spells never summed to the row. The length lives in the preview file as
+  `Aggregator.TestDuration`, which `Provider.GetSessionDuration` asks under test mode.
+
+## Result
+
+All eight rows landed, each test first and seen red, each gated at 0 warnings / 0 errors and 0 failed
+(Retail, the only client). Final gate: `ka0s-bounded luacheck .` 0 / 0 in 208 files;
+`ka0s-bounded lua tests/run.lua` 2812 passed, 0 failed, 1 skipped (2801 at the baseline). Smoke owed,
+every Result blank: INSIGHTS-11, INSIGHTS-12, SIM-22, SIM-23, SIM-24, SIM-25, and SIM-10 re-opened;
+GRID-39, GRID-41, GRID-42 and GRID-43 (unsigned) reworded around `/mm sim start ranks`.
 
 ## Left for later
 
@@ -70,5 +83,5 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 | TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | 91450b2 |
 | TS-23 | P2 | Insights steps in `raid` and `wipe` | Done | 2da0af0 |
 | TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Done | 6eabba9 |
-| TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Done | this row's `TS-25:` commit |
-| TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Pending | |
+| TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Done | 143e175 |
+| TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Done | this commit |

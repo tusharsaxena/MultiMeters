@@ -27,7 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
-| INSIGHTS-1 to INSIGHTS-11 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar |
+| INSIGHTS-1 to INSIGHTS-12 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1775,6 +1775,13 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   strip under its title bar; `/mm sim stop` → the strip goes. Fail: either mode's figures with no strip,
   a strip over the picker, a title word beside a strip, a placeholder figure left after test mode ends,
   or a Lua error. Result:
+- **INSIGHTS-12. Test mode's Overall is a longer run (TS-26, test-sim 2026-12-14).** `/mm test`, open
+  Insights on Current → the cards read a 3:32 length; the **Overall** cards under the divider read 10:36
+  with the same **Group DPS** and **Group HPS** as the segment's. With two meter windows, one on Current
+  and one on Overall → the same people in the same order, the Overall window's totals three times the
+  Current window's and its per-second figures the same; the session line reads 10:36 on Overall and 3:32
+  on Current. Fail: Overall's cards repeating the segment's length, a different DPS, a reordered grid, or
+  a Lua error. Result:
 
 ## COMBAT
 
@@ -2719,6 +2726,6 @@ Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sA
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
 
 Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
-SIM-22, SIM-23, SIM-24 and SIM-25, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new);
+INSIGHTS-12, SIM-22, SIM-23, SIM-24 and SIM-25, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new);
 GRID-39, GRID-41 and GRID-43 (still unsigned) now name `/mm sim start ranks`, and GRID-42 (unsigned) checks
 the three row tooltips name it.

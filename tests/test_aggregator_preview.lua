@@ -437,3 +437,35 @@ test("Preview: test mode's segment list is empty, so the picker offers Current a
     NS.State.SetTestMode(false)
     assertEqual(#NS.Provider.GetAvailableSessions(), 1, "the real list returns with test mode off")
 end)
+
+test("Preview: Overall is the same group over a longer run", function()
+    -- test-sim 2026-12-14, TS-26: test mode's Overall was a copy of Current, so Insights' Overall
+    -- cards repeated the segment's. Now the same rows at three times each total over three times the
+    -- length: the grid looks the same, the rates match, the totals and the length grow.
+    -- red under: a TestColumn that ignores the session type, or a 212 s answer for every type.
+    local inst = loaded()
+    local NS = inst.NS
+    local ST = NS.Constants.SESSION_TYPE
+    NS.State.SetTestMode(true)
+    local P = NS.Provider
+    assertEqual(P.GetSessionDuration(ST.Current), 212)
+    assertEqual(P.GetSessionDuration(ST.Overall), 636, "Overall's length is Current's")
+    for _, key in ipairs({ "DamageDone", "HealingDone", "Interrupts", "EnemyDamageTaken" }) do
+        local c, o = P.GetColumn(ST.Current, key), P.GetColumn(ST.Overall, key)
+        assertEqual(#o.sources, #c.sources, key .. ": Overall has other rows")
+        assertEqual(o.totalAmount, 3 * c.totalAmount, key .. ": Overall's total is Current's")
+        for i, src in ipairs(c.sources) do
+            assertEqual(o.sources[i].guid, src.guid, key .. ": row " .. i .. " is someone else")
+            assertEqual(o.sources[i].totalAmount, 3 * src.totalAmount, key .. ": row " .. i .. "'s total")
+            assertEqual(o.sources[i].amountPerSecond, src.amountPerSecond, key .. ": row " .. i .. "'s rate moved")
+        end
+    end
+    local cd, od = P.GetColumn(ST.Current, "Deaths"), P.GetColumn(ST.Overall, "Deaths")
+    assertEqual(#od.sources, #cd.sources, "Overall's deaths are not the test group's")
+    local model = NS.Insights.Build(ST.Current, nil)
+    assertEqual(model.cards.length, 212)
+    assertEqual(model.overall.length, 636, "Insights' Overall length repeats the segment's")
+    assertTrue(math.abs(model.overall.dps - model.cards.dps) <= 1e-6 * model.cards.dps,
+        "Overall's DPS card is not the segment's rate")
+    NS.State.SetTestMode(false)
+end)
