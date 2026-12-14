@@ -649,14 +649,17 @@ test("Test mode: the strip is the marker; the red title word only when minimized
     assertFalse(hasWord(), "no word when test mode is off, minimized")
 end)
 
-test("Test mode with the header hidden: the strip shows, the title stays hidden", function()
-    -- Pinned, unchanged: the strip is not part of the header (OWNER_SCOPE G),
-    -- so a header-less window is still marked, and the hidden title stays hidden.
-    -- red under: tying the strip to header.show, or ApplyTitle showing the title.
+test("A stored header.show = false draws the title bar anyway, test strip and all", function()
+    -- The owner's ruling D3 (2026-12-14): the title bar can no longer be hidden. Nothing reads
+    -- the retired key (migrations[29] prunes it), so the title, the band and the drag strip draw.
+    -- red under: ApplyTitle or ApplyHeaderStrip still hiding on `header.show == false`.
     local inst, window = scene{ configure = function(c) c.header.show = false end }
     inst.NS.State.SetTestMode(true)
     assertTrue(window.testStrip ~= nil and window.testStrip:IsShown())
-    assertFalse(window.frame.title:IsShown())
+    assertTrue(window.frame.title:IsShown(), "the title is hidden")
+    assertTrue(window.headerBG:IsShown(), "the title bar's background is hidden")
+    assertTrue(window.dragBar:IsShown(), "the drag strip is hidden")
+    assertEqual(window:TitleBandHeight(), 30, "the band is not the shipped 30px")
 end)
 
 test("Building a window sets no text on a fontless FontString", function()
@@ -1340,21 +1343,6 @@ test("Test mode: strip docked under the title band, column headers and body push
     assertEqual(pointY(window.body), -(top + layout.headerHeight))
 end)
 
-test("Header hidden plus test mode: the strip is at the top of the window and shown", function()
-    -- OWNER_SCOPE G: the test marker must not vanish when the header is hidden.
-    -- red under: strip visibility tied to header.show.
-    local inst, window = scene{ configure = function(cfg) cfg.header.show = false end }
-    inst.NS.State.SetTestMode(true)
-    assertEqual(window.layout.titleHeight, 0)
-    assertTrue(window.testStrip:IsShown())
-    -- AD-88-MM: still docked under the title band, which a hidden header keeps 1 px tall flush
-    -- inside the window's edge, so the strip sits at the window's top edge (was padding + 2).
-    local _, rel, _, _, y = window.testStrip:GetPoint(1)
-    assertTrue(rel == window.headerBand, "docked to the title band")
-    assertEqual(y, 0)
-    -- Flush under the strip, which hangs off the 1 px band (was padding + 18, a gap of 5 - inset px).
-    assertEqual(pointY(window.headerFrame), -(window:HeaderInset() + 1 + 18))
-end)
 
 test("Minimized: the strip hides and comes back on expand", function()
     -- red under: ApplyMinimized leaving the strip out of what it hides, or a toggle that shows

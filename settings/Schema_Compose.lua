@@ -826,28 +826,10 @@ withMode(FRAME_BORDER_ROWS, "window.frame.borderColor", {
     desc = L["What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."],
 })
 
--- ── Header: the title bar's dependent tail (options-ui-§21; LibKa0s#135, MM-RV130-1) ──
--- Every Header row but Show title bar itself draws into the title bar, so with it off they do
--- nothing, and each says so: "Needs Show title bar." on the Title bar tab, plus the location on
--- the Text and Controls tabs. The composed block takes the same words through the composer's
--- `needs`; a composed row whose sentence this file dresses carries them through needsTitleBar,
--- because the dress replaces the composer's tooltip with this addon's own `desc`.
-local TITLE_BAR_NEEDS = { label = L["Show title bar"], where = L["Header > Title bar"] }
-
---- `text` with the title bar's dependent tail.
---- @param text string
---- @param here boolean|nil  true for a row on the Title bar tab itself: no location
---- @return string
-local function needsTitleBar(text, here)
-    local tail = here and L["Needs Show title bar."] or L["Needs Show title bar (Header > Title bar)."]
-    return text .. " " .. tail
-end
-
 -- ── Header > Text (options-ui-§16's font block; "Title text" until the 2026-12-09 rework) ──
 local HEADER_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
     prefix = "window.header.",
     page = "header", group = L["Text"],
-    needs = TITLE_BAR_NEEDS,
     keys = { fontSize = "size", fontColor = "color", fontFlags = "outline", fontShadow = "shadow" },
     omit = { useClassColorFont = true },
     defaults = {
@@ -860,21 +842,21 @@ local HEADER_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
     colorFromSkin = false,
     classColor = { source = "player" },
     extra = { followRow("window.header.shadowFromSkin", L["Use the skin's shadow"],
-        needsTitleBar(L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."])) },
+        L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."]) },
 }))
 dress(HEADER_TEXT_ROWS, {
     ["window.header.font"] = {
         values = lsmValues("font"),
-        desc = needsTitleBar(L["Font for the window's title and the fight name beside it."]),
+        desc = L["Font for the window's title and the fight name beside it."],
     },
-    ["window.header.size"] = { fmt = "%d px", desc = needsTitleBar(L["Text size in pixels."]) },
-    ["window.header.color"] = { desc = needsTitleBar(L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."]) },
+    ["window.header.size"] = { fmt = "%d px", desc = L["Text size in pixels."] },
+    ["window.header.color"] = { desc = L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."] },
     ["window.header.outline"] = {
         values = OUTLINE_VALUES, sorting = OUTLINE_SORT,
-        desc = needsTitleBar(L["Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."]),
+        desc = L["Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."],
     },
     ["window.header.shadow"] = {
-        desc = needsTitleBar(L["Draw a drop shadow behind the header text so it stays readable over a bright backdrop."]),
+        desc = L["Draw a drop shadow behind the header text so it stays readable over a bright backdrop."],
     },
 })
 withMode(HEADER_TEXT_ROWS, "window.header.color", {
@@ -883,7 +865,7 @@ withMode(HEADER_TEXT_ROWS, "window.header.color", {
     page = "header", group = L["Text"],
     label = L["Font color mode"],
     classColorSource = "player",
-    desc = needsTitleBar(L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."]),
+    desc = L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."],
 })
 
 -- ── Bars > Bar: Fill, Background and Border (options-ui-§16) ────────────────
@@ -1421,6 +1403,5 @@ NS.SchemaCompose = {
     expandBlocks         = expandBlocks,
     isNumberIn           = isNumberIn,
     lsmValues            = lsmValues,
-    needsTitleBar        = needsTitleBar,
     refreshVisibility    = refreshVisibility,
 }

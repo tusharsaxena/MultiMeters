@@ -688,17 +688,18 @@ end)
 
 test("Options: a checkbox's set() routes through NS.SetByPath too", function()
     local inst = T.load()
-    -- The HEADER page, whose first tab opens on a checkbox -- so this needs no tab click and is
-    -- not coupled to tab order. (Frame's checkboxes live on its "Size and position" tab, and reaching them
-    -- by index would break silently the day the tabs are reordered.) This is the same control the
-    -- case used before the settings redesign moved it off Frame, now at its new path -- matching
-    -- the file's own idiom above (panelFor, capture `before`, THEN render) rather than showPage,
-    -- which renders before `before` is captured and would leave nothing in widgetsSince.
+    -- The HEADER page, whose first tab (Title bar) carries a checkbox -- so this needs no tab
+    -- click and is not coupled to tab order. (Frame's checkboxes live on its "Size and position"
+    -- tab, and reaching them by index would break silently the day the tabs are reordered.) It
+    -- used Show title bar until that row went (the owner's ruling D3, 2026-12-14); Use the skin's
+    -- background is the tab's checkbox now. The file's own idiom above (panelFor, capture
+    -- `before`, THEN render) rather than showPage, which renders before `before` is captured and
+    -- would leave nothing in widgetsSince.
     showPage(inst, "windows")
     local before = #aceGUI(inst).__created
     assertTrue(inst.NS.Helpers.SelectSection("header"), "the Windows page lists no Header entry")
 
-    local cb = findWidget(widgetsSince(inst, before), "CheckBox", inst.NS.L["Show title bar"])
+    local cb = findWidget(widgetsSince(inst, before), "CheckBox", inst.NS.L["Use the skin's background"])
     assertTrue(cb ~= nil)
 
     local seen = {}
@@ -711,8 +712,8 @@ test("Options: a checkbox's set() routes through NS.SetByPath too", function()
     inst.NS.SetByPath = real
 
     assertEqual(#seen, 1)
-    assertEqual(seen[1], "window.header.show")
-    assertFalse(inst.NS.GetSetting("window.header.show"))
+    assertEqual(seen[1], "window.header.bgColorFromSkin")
+    assertFalse(inst.NS.GetSetting("window.header.bgColorFromSkin"))
 end)
 
 test("Options: applyDefault routes through the write seam, not around it", function()

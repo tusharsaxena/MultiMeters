@@ -441,10 +441,13 @@ test("HeaderControls: the width reserved equals the width occupied", function()
         "the title reserves " .. reserved .. " for a strip only " .. occupied .. " wide")
 end)
 
-test("HeaderControls: no title bar means no strip and no reservation", function()
+test("HeaderControls: a stored header.show = false still draws the strip and reserves its room", function()
+    -- The owner's ruling D3 (2026-12-14): the title bar can no longer be hidden, so nothing reads
+    -- the retired key; migrations[29] prunes it, and a hand edit that puts it back changes nothing.
+    -- red under: WidthUsed answering 0, or Apply hiding the controls, for `header.show == false`.
     local inst, window = scene(function(cfg) cfg.header.show = false end)
-    assertEqual(inst.NS.HeaderControls.WidthUsed(window), 0)
-    assertEqual(window.controls.settings:IsShown(), false)
+    assertTrue(inst.NS.HeaderControls.WidthUsed(window) > 0, "the strip reserves no room")
+    assertTrue(window.controls.settings:IsShown(), "the settings control is hidden")
 end)
 
 -- ---------------------------------------------------------------------------

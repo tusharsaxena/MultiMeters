@@ -193,7 +193,6 @@ local PIN = {
     "window.header.outline|string|@skin|nil|nil|nil|@skin,MONOCHROME,NONE,OUTLINE,THICKOUTLINE|false|false|false",
     "window.header.shadowFromSkin|bool|true|nil|nil|nil|-|false|false|false",
     "window.header.shadow|bool|true|nil|nil|nil|-|false|false|false",
-    "window.header.show|bool|true|nil|nil|nil|-|false|false|false",
     "window.header.size|number|12|6|32|1|-|false|false|false",
     "window.icons.borderFromSkin|bool|true|nil|nil|nil|-|false|false|false",
     "window.icons.position|string|LEFT|nil|nil|nil|LEFT,RIGHT|false|false|false",

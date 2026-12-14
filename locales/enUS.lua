@@ -254,12 +254,6 @@ L["When unlocked you can drag the window to reposition it, and it fills with pla
 L["Keep on screen"] = "Keep on screen"
 L["Prevent the window from being dragged off the edge of the screen."] =
     "Prevent the window from being dragged off the edge of the screen."
-L["Show title bar"] = "Show title bar"
-L["Header > Title bar"] = "Header > Title bar"
-L["Needs Show title bar."] = "Needs Show title bar."
-L["Needs Show title bar (Header > Title bar)."] = "Needs Show title bar (Header > Title bar)."
-L["Draw the title strip along the top of the window."] =
-    "Draw the title strip along the top of the window."
 L["Show close button"] = "Show close button"
 L["Draw a close button in the title bar."] = "Draw a close button in the title bar."
 L["Show close"] = "Show close"

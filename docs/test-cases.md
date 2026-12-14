@@ -290,7 +290,7 @@ Total.
 - Database: the profile a swap lands on is migrated and normalized before anything reads it
 - Database: a profile RESET re-seeds rather than leaving an empty registry
 
-### test_database_migrations.lua (51)
+### test_database_migrations.lua (52)
 
 - Database: RunMigrations stamps and holds the current schema version
 - Database: the schema version is account-wide, not per-profile
@@ -321,7 +321,7 @@ Total.
 - Database v8: a window that was named itself keeps its own name
 - Database v9: the title bar's background mode is pruned, the column strip's is kept
 - Database v10: a stored cursor anchor becomes TOP, and other anchors are left alone
-- Database: v12 -> v13 moves the title-bar toggle onto the header
+- Database: v12 -> v13 prunes the old title-bar toggle, and the bar ends shown
 - Database: v12 -> v13 leaves a window that never stored the toggle alone
 - Database: v12 -> v13 turns the control class-color flags into modes
 - Database v2: the widening uses the window's OWN padding, not the template's
@@ -343,6 +343,7 @@ Total.
 - Database: v23 -> v24 turns a stored window's title alignment off the skin, once
 - Database: v25 -> v26 prunes the title bar divider's four keys from every stored window
 - Database: v26 -> v27 moves every stored tooltip anchor to BESIDE, in every profile
+- Database: v29 -> v30 prunes Show title bar, so a stored off comes back shown, in every profile
 
 ### test_migrations.lua (17)
 
@@ -1387,7 +1388,7 @@ Total.
 - The name column is excluded from the share, and is not sized by the frame
 - The name column is placed first, at x 0, and carries its bar unconditionally
 - A window with every column disabled still lays out
-- Hiding the title bar takes its height out of the layout, not out of the header strip
+- The title bar always takes its height: a stored header.show = false zeroes nothing
 - bodyWidth is the frame minus its padding, whatever the grid inside it costs
 - growUp is a boolean off growthDirection, and nothing else
 - A window too short for even one row still asks the pool for one
@@ -1398,7 +1399,7 @@ Total.
 
 - modules/Window.lua reads geometry back off the anchor and nothing else
 
-### test_window_header.lua (65)
+### test_window_header.lua (64)
 
 - The header carries a lock and a gear, and the padlock shows the state
 - The padlock toggles THIS window only
@@ -1429,7 +1430,7 @@ Total.
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
 - Test mode: the strip is the marker; the red title word only when minimized
-- Test mode with the header hidden: the strip shows, the title stays hidden
+- A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
 - Header art prefers an atlas where the client has one
@@ -1460,7 +1461,6 @@ Total.
 - The Player header is a Button like every other, not a label with a gap beside it
 - The strip background and the per-column ones are mutually exclusive, both ways
 - Test mode: strip docked under the title band, column headers and body pushed down by 18
-- Header hidden plus test mode: the strip is at the top of the window and shown
 - Minimized: the strip hides and comes back on expand
 - A player edge wider than 2 px: the column headers sit flush under the strip, uncovered
 - The headers and the body follow the strip's own show and hide (onOffset)
@@ -1562,7 +1562,7 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it with no title word; a hidden header keeps it
+- Sim strip: minimized hides it with no title word
 - Sim strip: with no Widgets library no strip, no reserve, and nothing raises
 
 ### test_layers.lua (9)
@@ -1599,7 +1599,7 @@ Total.
 - HeaderControls: both flags off is the shipped look, unchanged
 - HeaderControls: control size comes from config
 - HeaderControls: the width reserved equals the width occupied
-- HeaderControls: no title bar means no strip and no reservation
+- HeaderControls: a stored header.show = false still draws the strip and reserves its room
 - HeaderControls: with no atlas the ASCII rung draws
 - HeaderControls: an atlas beats the ASCII rung
 - HeaderControls: an unlocked padlock is drawn at the same weight as its neighbors
@@ -2480,7 +2480,7 @@ Total.
 - Rework: Bars' strip, and Text > Font keeps the three skin companions together, Text opacity last
 - Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
 - Rework: Columns' Column header tab heads its font block Font
-- Layout: every Header row but Show title bar says it needs the title bar
+- Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
 ### test_slash.lua (52)
 
@@ -2911,7 +2911,7 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
-### test_header_buttons.lua (10)
+### test_header_buttons.lua (11)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
 - Header buttons: the meter strip sits HEADER.PAD in from the band's corner, HEADER.GAP apart
@@ -2921,6 +2921,7 @@ Total.
 - Header buttons: a Custom control color survives a skin switch on all seven marks
 - Header buttons: on the ASCII rung a skin switch keeps the glyphs' header font and Custom color
 - Header buttons: a fold keeps the player's Custom color on the minimize mark
+- Header buttons: a config pass that does not fold or expand leaves the minimize mark alone
 - Header buttons: the Export modal is a companion, its title bar reads the close alone
 - Header buttons: the Export modal's close hides it, in every skin
 
@@ -3219,7 +3220,7 @@ Total.
 | test_state.lua | 17 |
 | test_locale.lua | 12 |
 | test_database.lua | 28 |
-| test_database_migrations.lua | 51 |
+| test_database_migrations.lua | 52 |
 | test_migrations.lua | 17 |
 | test_diagnostics.lua | 37 |
 | test_diagnostics_deathrecap.lua | 31 |
@@ -3261,7 +3262,7 @@ Total.
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
 | test_window_static.lua | 1 |
-| test_window_header.lua | 65 |
+| test_window_header.lua | 64 |
 | test_window_header_sort.lua | 17 |
 | test_window_placement.lua | 44 |
 | test_window_lifecycle.lua | 9 |
@@ -3314,7 +3315,7 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
-| test_header_buttons.lua | 10 |
+| test_header_buttons.lua | 11 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
@@ -3334,4 +3335,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2800** |
+| **Total** | **2801** |

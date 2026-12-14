@@ -248,7 +248,6 @@ end
 function HeaderControls.WidthUsed(window)
     local cfg = window.config or {}
     local frameCfg = cfg.frame or {}
-    if (cfg.header or {}).show == false then return 0 end
 
     -- COUNTED, NOT ASSUMED BUILT. Every control in the strip is now ours and
     -- every one is `controlSize` wide, so the reservation is one multiplication
@@ -733,7 +732,6 @@ function HeaderControls:Apply(window)
     local cfg      = window.config
     local frameCfg = cfg.frame or {}
     local size     = controlSize(frameCfg)
-    local visible  = ((cfg.header or {}).show ~= false)
 
     local style = HeaderControls.Style(window)
     HeaderControls:ApplyLevels(window)
@@ -748,9 +746,9 @@ function HeaderControls:Apply(window)
         local on = enabled(frameCfg, control)
 
         if button then
-            button:SetShown(visible and on)
+            button:SetShown(on)
 
-            if visible and on then
+            if on then
                 -- A HIDDEN CONTROL YIELDS ITS INDEX. `slot` counts what is
                 -- actually drawn, so turning one off closes the gap rather than
                 -- leaving a hole, and the controls past it move by exactly one

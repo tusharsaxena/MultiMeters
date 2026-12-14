@@ -295,7 +295,7 @@ local PARTITION = {
     frame      = { { "Size and position", 8 }, { "Quick style", 6 },
                    { "Background and border", 6 }, { "Rows", 10 } },
     -- Header's text tab is "Text" since the 2026-12-09 settings rework (C-3, options-ui-§16).
-    header     = { { "Title bar", 4 }, { "Text", 10 }, { "Controls", 16 } },
+    header     = { { "Title bar", 3 }, { "Text", 10 }, { "Controls", 16 } },
     bars       = { { "Bar", 22 }, { "Text", 14 }, { "Icons", 4 } },
     tooltip    = { { "General", 5 }, { "Contents", 8 }, { "Bar", 17 }, { "Text", 9 } },
     visibility = { { "Rules", 17 } },

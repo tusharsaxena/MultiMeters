@@ -63,11 +63,12 @@ NS.Database = Database
 -- v26 moves every stored tooltip anchor to BESIDE: the tooltip opens beside the window (AD-92-MM).
 -- v27 is retired: it put three swatch companions on the skin (R-2). Its stamp alone climbs.
 -- v28 takes back what v27 wrote, where its record skin.swatchesFollow stands (owner, 2026-11-23).
+-- v30 (migrations[29]) prunes header.show: the title bar always draws (owner's ruling D3, 2026-12-14).
 --
 -- The defaults declare `global.schemaVersion = 0`, which means UNSTAMPED: a fresh
 -- install or an account from before the runner stamped anything. It is never the
 -- current version (savedvariables-§1); see defaults/Profile.lua for why.
-local CURRENT_DB_VERSION = 29
+local CURRENT_DB_VERSION = 30
 
 --- The runner's target, published under the name savedvariables-§1 gives it.
 --- Raising it means registering the step that reaches it; the defaults' 0 never moves.

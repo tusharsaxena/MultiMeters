@@ -609,11 +609,11 @@ test("Database v10: a stored cursor anchor becomes TOP, and other anchors are le
     assertEqual(inst.NS.db.global.schemaVersion, inst.NS.SCHEMA_VERSION)
 end)
 
-test("Database: v12 -> v13 moves the title-bar toggle onto the header", function()
-    -- The control moved to the Header page, and a path naming `frame` for a row on the Header
-    -- page misleads the next reader and reads wrong in `/mm set`. Carried across rather than
-    -- dropped: a player who turned their title bar OFF must not log in to it back on.
-    -- red under: writing the default instead of the stored value, or forgetting the prune.
+test("Database: v12 -> v13 prunes the old title-bar toggle, and the bar ends shown", function()
+    -- The v13 step used to carry `frame.titleBar` onto `header.show`; since the owner's ruling D3
+    -- (2026-12-14) the title bar always draws and v29 -> v30 prunes `header.show`, so a stored
+    -- off walks the whole ladder to a title bar that draws.
+    -- red under: forgetting the prune, or a ladder that leaves a stored off behind.
     local inst = preSeeded({
         profiles = { Default = { windows = { { id = 1, name = "Mine",
             frame = { titleBar = false } } } } },
@@ -622,24 +622,23 @@ test("Database: v12 -> v13 moves the title-bar toggle onto the header", function
     local w = inst.NS.Database.FindWindow(1)
 
     assertEqual(inst.NS.db.global.schemaVersion, inst.NS.SCHEMA_VERSION)
-    assertFalse(w.header.show, "the stored value carried across")
+    assertNil(w.header.show, "the retired switch is gone")
     assertNil(w.frame.titleBar,
         "AceDB merges defaults in and never removes what they stopped naming")
 end)
 
 test("Database: v12 -> v13 leaves a window that never stored the toggle alone", function()
     -- An absent key means "never changed from the default", and writing one during a migration
-    -- would freeze today's default into every profile -- so the default could never move again.
-    -- The merge fills it from the template afterwards, which is a different thing: what this
-    -- pins is that the MIGRATION did not decide the value.
-    -- red under: unconditionally assigning header.show inside the step.
+    -- would freeze today's default into every profile. The template ships no `header.show` since
+    -- the owner's ruling D3 (2026-12-14), so nothing writes one at all.
+    -- red under: a step or a template that writes header.show.
     local inst = preSeeded({
         profiles = { Default = { windows = { { id = 1, name = "Mine", frame = {} } } } },
         global   = { schemaVersion = 12 },
     })
     local w = inst.NS.Database.FindWindow(1)
     assertNil(w.frame.titleBar, "nothing to carry, nothing left behind")
-    assertEqual(w.header.show, true, "the shipped default arrived through the merge, not the step")
+    assertNil(w.header.show, "neither the step nor the merge wrote the retired switch")
 end)
 
 test("Database: v12 -> v13 turns the control class-color flags into modes", function()
@@ -822,11 +821,10 @@ test("Database v5: EVERY profile lifts from its OWN first window", function()
 end)
 
 test("Database: v12 -> v13 keeps the rest of an existing header block", function()
-    -- The `type(w.header) ~= "table"` arm builds a header when there is none; the
-    -- other arm has to leave the one that is there alone apart from `show`. A step
-    -- that assigned `w.header = { show = frame.titleBar }` would take every font,
-    -- color and height the player set on their title bar with it.
-    -- red under: replacing the header table instead of writing one key into it.
+    -- The header block the player set must survive the ladder: v13 prunes the old toggle and
+    -- v29 -> v30 prunes `header.show` (the owner's ruling D3, 2026-12-14), and neither may take
+    -- the fonts, colors and heights stored beside it.
+    -- red under: replacing the header table instead of pruning one key from it.
     local inst = preSeeded({
         profiles = { Default = { nextWindowId = 3, windows = {
             { id = 1, name = "A", header = { show = true, fontSize = 17 },
@@ -837,12 +835,9 @@ test("Database: v12 -> v13 keeps the rest of an existing header block", function
     })
     local w1, w2 = inst.NS.Database.FindWindow(1), inst.NS.Database.FindWindow(2)
 
-    assertEqual(w1.header.fontSize, 17, "the rest of the header block must survive the move")
-    -- And the moved value WINS over whatever `header.show` already held. The two
-    -- keys are the same switch at two addresses for exactly one release, and the
-    -- one the player's Frame page was writing is the one that means something.
-    assertFalse(w1.header.show, "the stored frame.titleBar beat the stale header.show")
-    assertTrue(w2.header.show, "and a stored true carries across as readily as a false")
+    assertEqual(w1.header.fontSize, 17, "the rest of the header block must survive the ladder")
+    assertNil(w1.header.show, "the retired switch is gone, whatever the frame held")
+    assertNil(w2.header.show, "and a stored off comes back shown")
     assertNil(w1.frame.titleBar)
     assertNil(w2.frame.titleBar)
 end)
@@ -899,7 +894,8 @@ test("Database: v12 -> v13 leaves a window with no frame block at all alone", fu
     local w = inst.NS.Database.FindWindow(1)
 
     assertEqual(inst.NS.db.global.schemaVersion, inst.NS.SCHEMA_VERSION)
-    assertTrue(w.header.show, "the shipped default arrived through the merge")
+    assertEqual(w.header.height, inst.NS.WINDOW_TEMPLATE.header.height,
+        "the header arrived through the merge")
     assertEqual(w.frame.controlColorMode, inst.NS.WINDOW_TEMPLATE.frame.controlColorMode,
         "and so did the mode, not from the step")
 end)
@@ -919,7 +915,7 @@ test("Database: v12 -> v13 walks every saved profile, not just the active one", 
     })
     local raid = inst.NS.db.sv.profiles.Raid.windows[1]
 
-    assertFalse(raid.header.show, "the inactive profile's title bar stayed off")
+    assertNil(raid.header and raid.header.show, "the inactive profile's title bar draws")
     assertEqual(raid.frame.controlColorMode, "class")
     assertNil(raid.frame.titleBar)
 end)
@@ -1074,8 +1070,8 @@ test("Database: v26 -> v27 moves every stored tooltip anchor to BESIDE, in every
         global = { schemaVersion = 26 },
     })
     local ns = inst.NS
-    assertEqual(ns.SCHEMA_VERSION, 29)
-    assertEqual(ns.db.global.schemaVersion, 29)
+    assertEqual(ns.SCHEMA_VERSION, 30)
+    assertEqual(ns.db.global.schemaVersion, 30)
     local a = ns.Database.FindWindow(1).tooltip
     assertEqual(a.anchor, "BESIDE")
     assertEqual(a.offsetX, 25, "the horizontal nudge was not kept")
@@ -1085,4 +1081,40 @@ test("Database: v26 -> v27 moves every stored tooltip anchor to BESIDE, in every
     assertEqual(raid[3].tooltip.anchor, "BESIDE", "Raid: a stored CURSOR survived")
     assertEqual(raid[4].tooltip.anchor, "BESIDE", "Raid: a junk anchor survived")
     assertEqual(raid[2].tooltip, "junk", "a tooltip block that is not a table was touched")
+end)
+
+test("Database: v29 -> v30 prunes Show title bar, so a stored off comes back shown, in every profile", function()
+    -- The owner's ruling D3 (2026-12-14, Ka0sAddonsCommonTasks M6_MINIMIZE_ROLLOUT.md): "I never
+    -- want the title bar to be hidden". Show title bar is gone, so every stored `header.show`,
+    -- whatever it held, is pruned; the rest of the header block stays, a junk window or header is
+    -- skipped, and the window lays out with its title bar.
+    -- red under: no v29 -> v30 step, one that walks only the active profile, one that trips on a
+    -- junk window or header, or one that replaces the header block.
+    local inst = preSeeded({
+        profiles = {
+            Default = { windows = {
+                { id = 1, name = "A", header = { show = false, height = 30, size = 15 } },
+                { id = 2, name = "B", header = { show = true } },
+            } },
+            Raid    = { windows = { "junk", { id = 7, name = "R", header = "junk" },
+                { id = 8, name = "S", header = { show = false } } } },
+        },
+        global = { schemaVersion = 29 },
+    })
+    local ns = inst.NS
+    assertEqual(ns.SCHEMA_VERSION, 30)
+    assertEqual(ns.db.global.schemaVersion, 30)
+    local a = ns.Database.FindWindow(1).header
+    assertNil(a.show, "a stored off survived")
+    assertEqual(a.height, 30, "the header block lost the player's height")
+    assertEqual(a.size, 15, "the header block lost the player's text size")
+    assertNil(ns.Database.FindWindow(2).header.show, "a stored on survived")
+    local raid = ns.db.sv.profiles.Raid.windows
+    assertNil(raid[3].header.show, "Raid: the inactive profile kept its off")
+    assertEqual(raid[2].header, "junk", "a header block that is not a table was touched")
+    -- And the window it reaches draws its title bar.
+    local window = ns.Window.New(ns.Database.FindWindow(1))
+    window:ApplyConfig()
+    assertTrue(window.layout.titleHeight > 0, "the migrated window has no title bar")
+    assertTrue(window.frame.title:IsShown(), "the migrated window's title is hidden")
 end)

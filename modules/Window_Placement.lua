@@ -235,12 +235,10 @@ end
 
 --- A collapsed window's height: EXACTLY THE BAND AND ITS EDGES (R5-MM1), the
 --- band plus the edge above and below it, so no strip of the window's fill shows
---- under a collapsed bar. With the header hidden, the padding's own collapsed
---- state stands.
+--- under a collapsed bar. The bar always draws (the owner's ruling D3), so there is
+--- no header-less collapsed height.
 local function collapsedHeight(win)
-    local band = win:TitleBandHeight()
-    if band > 0 then return band + 2 * win:HeaderInset() end
-    return win.layout.padding * 2 + win.layout.titleHeight
+    return win:TitleBandHeight() + 2 * win:HeaderInset()
 end
 
 --- What the fold leaves to this window, run after every lay-out.

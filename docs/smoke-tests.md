@@ -19,10 +19,10 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-64 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails |
+| PANEL-1 to PANEL-65 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-62 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold |
+| WIN-1 to WIN-63 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
@@ -359,7 +359,7 @@ right. Open the panel with `/mm config`.
   Alternating background); it opens on General, where *Font outline (all surfaces)* shows **None**
   on a fresh profile. **Bars**: Bar, Background, Border, Text content, Text style, Icons; none of the
   Row rows above appears on Bars (their paths are `window.rows.*`, and `/mm get window.rows.height`
-  answers). **Header**: Title bar (Show title bar, Alignment, Header height, Header background, Use
+  answers). **Header**: Title bar (Show title bar (gone since TB-MM, 2026-12-14; PANEL-65), Alignment, Header height, Header background, Use
   the skin's background; the divider rows are gone since R4-SEP), Title text (the face the window's name is drawn in: Font, Font size, Text color,
   Text color mode, Font outline, Text shadow; the name itself is typed on Windows → General), Controls,
   Button style (an *Icon* heading with Reveal controls on hover beside Control size; a *Color* heading
@@ -612,7 +612,7 @@ right. Open the panel with `/mm config`.
   2026-12-09 settings rework: Size and position's headings are *Size*, *Position* and *Layer*, and
   Highlight on mouseover is last under *Highlighting*.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-54. Header (item 020).** The strip reads Title bar, Title text, Controls. Title bar → *Layout*
-  shows Show title bar | **Title bar height**, and *Background* shows **Title bar background**, then
+  shows Show title bar | **Title bar height** (Show title bar gone since TB-MM, 2026-12-14; PANEL-65), and *Background* shows **Title bar background**, then
   **Use the skin's background** on its own line, ticked (the swatch is not grayed). Title
   text → Font, Font size, **Font color** | **Font color mode**, **Font flags** | **Font shadow**, then
   **Text alignment** alone on the last line, with **Use the skin's font** on its own line after the
@@ -730,7 +730,14 @@ right. Open the panel with `/mm config`.
   and both opacity sliders) → each ends *Needs Show title bar (Header > Title bar).*, once. Untick Show
   title bar → the title, its text and every control are gone from the window, as the tooltips say; tick
   it again. Fail: a Header row with no tail, a tail twice, the wrong form for its tab, or a Lua error.
-  Result:
+  (Withdrawn by TB-MM, 2026-12-14: Show title bar and every tail it gave are gone, the owner's ruling
+  D3; PANEL-65 checks the page now.) Result:
+- **PANEL-65. No Show title bar row, and no row says it needs one (TB-MM, the owner's ruling D3).**
+  Windows → Header → Title bar: *Layout* holds **Title bar height (px)** alone, with no **Show title
+  bar** row; *Background* is unchanged. Hover every row on the Title bar, Text and Controls tabs → no
+  tooltip mentions *Show title bar*. `/mm set window.header.show false` → refused (no such setting), and
+  the title bar stays. Fail: a Show title bar row, a tooltip naming it, a write that
+  hides the title bar, or a Lua error. Result:
 
 ## PROFILE
 
@@ -999,7 +1006,7 @@ right. Open the panel with `/mm config`.
   2026-11-17: the session-line *Test* goes while the strip shows, preview-mode's *Where the strip
   sits*, MUST v2.110.0; it passed 2026-10-23 with the word still there.) Result:
 - **WIN-41. The strip with the header hidden.** Hide the header (Settings → Header), then `/mm test` →
-  the strip is at the very top of the window, so the window is still marked as test data. (Amended by AD-88-MM, 2026-11-17: flush inside the window's top edge; WIN-59.) Result: pass (owner-marked 2026-10-23)
+  the strip is at the very top of the window, so the window is still marked as test data. (Amended by AD-88-MM, 2026-11-17: flush inside the window's top edge; WIN-59. Superseded by WIN-63, TB-MM 2026-12-14: the header can no longer be hidden.) Result: pass (owner-marked 2026-10-23)
 - **WIN-42. A narrow window.** Make a window narrow → the strip text truncates with *...* inside the
   frame and never spills past the window edge. Result: pass (owner-marked 2026-10-23)
 - **WIN-43. Test mode off.** `/mm test off` → the strip goes, the column headers and rows move back up,
@@ -1137,6 +1144,14 @@ right. Open the panel with `/mm config`.
   a second window → only the clicked one changes. Fail: two tooltips, a moved title bar, anything
   left drawn under a collapsed bar, a gray control under Custom, a grip on a locked or collapsed
   window, a lost height, or a Lua error. Result:
+- **WIN-63. The title bar always draws (TB-MM, the owner's ruling D3 of 2026-12-14).** Before updating,
+  untick Header → Title bar → **Show title bar** on one window and `/logout` (or take a SavedVariables
+  copy from an older build that has it off). Log in on this build → that window has its title bar
+  back: the band, the window's name and every control, at the height Title bar height (px) says, and
+  the rows sit under it as on any other window. Click that window's minimize mark → it
+  folds to the bar; expand → back at its height. `/mm test` → the test strip sits under the bar.
+  Fail: a window with no title bar, a title or control missing, rows drawn over the bar, or a Lua error.
+  Result:
 
 ## VIS
 
@@ -2184,7 +2199,8 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
   SIM strip under its title, in its own tint and distinct from the test strip, including a
-  window with its header hidden; no title carries a SIM word; the strip goes at the stop.
+  window with its header hidden; no title carries a SIM word; the strip goes at the stop. (The
+  header-hidden case is gone with TB-MM, 2026-12-14: no header can be hidden.)
   Result: pass (owner-marked 2026-10-23)
 - **SIM-11. The diagnostics sim section (SM-MM-36).** Mid-simulation, `/mm diagnostics` → the report
   has a `-- sim --` section reading `active: yes scenario=<name>` and the current `step: N/M`; after
@@ -2651,3 +2667,7 @@ INSIGHTS-10 (the end-of-pull burst coalesced into one Insights rebuild), with an
 
 Owed (RV133-MM, the LibKa0s v1.133.0 re-vendor, `docs/revendor/2026-12-14-v1.133.0/`): DIAG-49 (the
 debug console's minimize mark and fold, LibKa0s#139), with an empty `Result:`.
+
+Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): WIN-63 and PANEL-65, each with an empty `Result:`;
+PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.

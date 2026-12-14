@@ -330,7 +330,7 @@ function WindowProto:BuildLayout()
         padding     = pad,
         rowHeight   = rowHeight,
         rowSpacing  = spacing,
-        titleHeight = (header.show ~= false) and (header.height or 26) or 0,
+        titleHeight = header.height or 26,
         headerHeight = rowHeight * HEADER_ROW_FACTOR,
         growUp      = (rows.growthDirection == "UP"),
         columns     = columns,

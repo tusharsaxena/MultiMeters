@@ -23,7 +23,7 @@ Everything below is about `MultiMetersDB`.
 
 ```lua
 db.global = {
-    schemaVersion = 29,    -- as stored; the runner's target, NS.SCHEMA_VERSION (the default is 0)
+    schemaVersion = 30,    -- as stored; the runner's target, NS.SCHEMA_VERSION (the default is 0)
     roster = { byGuid = {}, pets = {} },   -- the remembered roster; learned data (+ count, stored)
     minimap = { hide = false },            -- LibDBIcon-1.0 owns this table's shape
     skinNotice = nil,      -- written on first use only; no AceDB default (named non-setting state)
@@ -69,8 +69,8 @@ safe because every step is idempotent against a fresh default profile. A step ne
 the runner advances it to N+1 only after `migrations[N]` returned, so a step that raises leaves the
 stamp where it was and the next load retries it. `tests/test_migrations.lua` pins all of this.
 
-**Twenty-eight steps are wired today**, `migrations[1]` through `migrations[28]`, walking an account from
-the shipped v1 shape to v29. Each is one line of the header block at the top of
+**Twenty-nine steps are wired today**, `migrations[1]` through `migrations[29]`, walking an account from
+the shipped v1 shape to v30. Each is one line of the header block at the top of
 `core/Database.lua`, the version's home, and each is named where the key it moved is documented below:
 
 | Step | What it does |
@@ -86,7 +86,7 @@ the shipped v1 shape to v29. Each is one line of the header block at the top of
 | v9 → v10 | the `CURSOR` tooltip anchor is retired |
 | v10 → v11 | the color mode comes off the title bar's text |
 | v11 → v12 | the column array stops being a chosen subset and becomes the full catalog, ticked |
-| v12 → v13 | the title-bar toggle moves onto the header, and the two control color booleans become modes |
+| v12 → v13 | the old title-bar toggle `frame.titleBar` is pruned (it moved onto `header.show` until v29 → v30 retired that key), and the two control color booleans become modes |
 | v13 → v14 | the addon-wide `master.locked` is carried onto every window's own `frame.locked` (a stored `true` locks every window) and pruned from every profile; see [`master`](#master--the-addon-wide-master-controls) |
 | v14 → v15 | LibDBIcon's `minimap` table moves from the profile to the global store, carrying `hide` **and** `minimapPos` so an adopted button keeps the angle the player dragged it to; the profile key is pruned. See [`minimap`](#minimap--and-it-lives-under-global) |
 | v15 → v16 | every window of every profile moves its two collapse keys onto the US spelling, `frame.minimized` and `frame.showMinimize`; a US key already stored wins, and the old keys are pruned |
@@ -103,12 +103,13 @@ the shipped v1 shape to v29. Each is one line of the header block at the top of
 | v26 → v27 | the tooltip opens beside the window (AD-92-MM, the owner's ruling of 2026-11-17, option A): `tooltip.anchor` offers only `BESIDE` and `BESIDE_LEFT`, so every stored window of every profile has its anchor, whatever it held (the eight 3×3 boxes, a `CURSOR` that escaped v10, junk), set to `BESIDE`. The offsets are kept. See [`tooltip`](#tooltip) |
 | v27 → v28 | retired (the owner, 2026-11-23): the stamp alone climbs. From 2026-11-20 until then, never released, it put the cell and tooltip swatches on the skin and recorded `skin.swatchesFollow`. |
 | v28 → v29 | what that step wrote goes back, in every profile carrying the record: `bars.customColorFromSkin`, `bars.bgColorFromSkin` and `tooltip.barColorFromSkin` go off where on beside a shipped swatch (on beside a pick stays), and the record is cleared. |
+| v29 → v30 | the title bar always draws (TB-MM, the owner's ruling D3 of 2026-12-14: "I never want the title bar to be hidden"): Show title bar is gone, so every stored window of every profile has `header.show` pruned, whatever it held, and a window stored with it off comes back shown. The rest of the header block stays. See [`header`](#header--the-strip-above-the-rows) |
 
-Adding a v30 is two edits and no bootstrap change:
+Adding a v31 is two edits and no bootstrap change:
 
 ```lua
-migrations[29] = function(db) ... end       -- core/Database_Migrations.lua; the runner stamps the version
-local CURRENT_DB_VERSION = 30               -- core/Database.lua
+migrations[30] = function(db) ... end       -- core/Database_Migrations.lua; the runner stamps the version
+local CURRENT_DB_VERSION = 31               -- core/Database.lua
 ```
 
 **Bump the version only for a non-additive change** — a rename, a restructure, a type change.
@@ -656,7 +657,7 @@ verb and goes straight to `modules/WindowManager.lua`, which owns re-anchoring a
 
 ### `header` — the strip above the rows
 
-`show = true` · `font = "Ka0s Prototype"` · `fontFromSkin = true` · `size = 12` ·
+`font = "Ka0s Prototype"` · `fontFromSkin = true` · `size = 12` ·
 `outline = "@skin"` · `shadow = true` · `color = { r=1, g=0.82, b=0, a=1 }` · `colorMode = "skin"` ·
 `align = "LEFT"` · `height = 26` · `bgColor = { r=0, g=0, b=0, a=0.5 }` · `bgColorFromSkin = true`.
 
@@ -696,11 +697,12 @@ from 62 to 70. That floor (the title bar, the column labels and one row) also ho
 it (the Height slider still goes down to 60) is drawn at the floor while the stored value is left as
 it is. A Height of 60 to 69 therefore looks the same as 70 with the shipped header.
 
-**`show` moved here from `window.frame.titleBar` at `schemaVersion` 12 → 13** (`window.header.show`,
-not `window.frame.titleBar` — a path naming `frame` for the Header entry's own master switch misled
-the next reader and read wrong in `/mm set`). `migrations[12]` in `core/Database_Migrations.lua` copies a stored
-`frame.titleBar` into `header.show` and deletes the old key; a profile saved before this branch opens
-with its title bar exactly as it was.
+**The title bar always draws; there is no `show` key** (TB-MM, the owner's ruling D3 of 2026-12-14:
+"I never want the title bar to be hidden"). Show title bar lived on `window.frame.titleBar` until
+`schemaVersion` 12 → 13 moved it here as `window.header.show`; `migrations[29]` (v29 → v30) prunes that
+key from every stored window, so a window saved with it off opens with its title bar. `migrations[12]`
+now only prunes the old `frame.titleBar`. Nothing reads either key, and `/mm set window.header.show` is
+refused like any path that is not a setting.
 
 **Four keys lived here and are gone**, and each of them said something already on screen: `title`
 (a second name for a window that has one), `showSessionName` ("Overall" beside a window the player

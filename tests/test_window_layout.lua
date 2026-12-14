@@ -312,14 +312,13 @@ test("A window with every column disabled still lays out", function()
         "an empty grid still reserves one column's worth of floor")
 end)
 
-test("Hiding the title bar takes its height out of the layout, not out of the header strip", function()
-    -- `header.show == false` is the one arm that zeroes a height, and the column
-    -- strip is NOT part of it — the labels above the grid stay whatever the row
-    -- height says. Both numbers feed minHeight and the body's top offset, so a
-    -- peel that conflated them would either float the grid or overlap it.
+test("The title bar always takes its height: a stored header.show = false zeroes nothing", function()
+    -- The owner's ruling D3 (2026-12-14): the title bar can no longer be hidden. `header.show`
+    -- was the one arm that zeroed a height; the layout no longer reads it, so a stored false
+    -- (pruned by migrations[29], or put back by a hand edit) lays the window out unchanged.
+    -- red under: BuildLayout still zeroing titleHeight for `header.show == false`.
     local _, window, cfg = scene()
     cfg.rows.height   = 16
-    cfg.header.show   = true
     cfg.header.height = 18
 
     local shown = window:BuildLayout()
@@ -327,11 +326,9 @@ test("Hiding the title bar takes its height out of the layout, not out of the he
     assertEqual(shown.headerHeight, 16, "the column strip is one row tall")
 
     cfg.header.show = false
-    local hidden = window:BuildLayout()
-    assertEqual(hidden.titleHeight, 0)
-    assertEqual(hidden.headerHeight, 16, "hiding the title bar does not hide the labels")
-    assertEqual(shown.minHeight - hidden.minHeight, 18,
-        "and the floor drops by exactly the bar that went away")
+    local stale = window:BuildLayout()
+    assertEqual(stale.titleHeight, 18, "the stale key took the bar's height away")
+    assertEqual(stale.minHeight, shown.minHeight, "and the floor did not move")
 end)
 
 test("bodyWidth is the frame minus its padding, whatever the grid inside it costs", function()

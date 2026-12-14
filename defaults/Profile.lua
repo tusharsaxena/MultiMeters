@@ -143,8 +143,8 @@ local WINDOW_TEMPLATE = {
         -- Seven keys, one per control that this addon builds. `closeButton` is
         -- the odd one out and deliberately keeps its old name: renaming it to
         -- `showClose` for symmetry would migrate every stored profile in exchange
-        -- for a consistency nobody can see. It sits here rather than up beside
-        -- `header.show` because what it draws is a header control.
+        -- for a consistency nobody can see. It sits here rather than in `header`
+        -- because what it draws is a header control.
         closeButton     = true,
         showMinimize    = true,
         showLock        = true,
@@ -228,7 +228,6 @@ local WINDOW_TEMPLATE = {
     -- holding the same figure per player. The header draws `window.name` now, so
     -- renaming a window renames its header.
     header = {
-        show            = true,
         font            = "Ka0s Prototype",
         fontFromSkin    = true,   -- the skin's `hud.font` (FOLLOWING THE SKIN, above)
         -- GameFontNormal, SPELLED OUT: Friz Quadrata at 12px, no outline, a 1/-1

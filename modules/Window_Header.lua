@@ -365,12 +365,13 @@ end
 --- BAR_INSET. 6 padding + 26 bar - 2 = 30 shipped, LootHistory's bar and Ka0s DPS
 --- Race's `TITLE_BAR_H` (only at the shipped settings: the player's Padding and
 --- Header height move it). One number for the band, the row's center and the drag
---- strip, so none can disagree about where the bar ends. 0 with the header hidden.
+--- strip, so none can disagree about where the bar ends. The bar always draws
+--- (the owner's ruling D3, 2026-12-14), and Header height's floor of 8 keeps it
+--- above 0.
 ---
 --- @return number
 function WindowProto:TitleBandHeight(layout)
     layout = layout or self.layout
-    if layout.titleHeight <= 0 then return 0 end
     return layout.padding + layout.titleHeight - BAR_INSET
 end
 
@@ -398,9 +399,7 @@ function WindowProto:HeaderRightInset()
 end
 
 --- Whether the strip is drawn: test mode reserved it, and the window is not
---- collapsed. NOT tied to `header.show` -- a window with its header hidden is
---- still marked as test data (OWNER_SCOPE G). Minimized with the header hidden is
---- the rule's carved-out collapsed state.
+--- collapsed. Minimized is the rule's carved-out collapsed state.
 local function stripShown(self)
     return self.layout.stripHeight > 0
         and not ((self.config.frame or {}).minimized and true or false)
@@ -459,7 +458,6 @@ function WindowProto:ApplyTitle()
             .. L["TEST MODE"] .. "|r"
     end
     frame.title:SetText(title)
-    frame.title:SetShown((cfg.header or {}).show ~= false)
 
     -- THE TITLE IS HEADER TEXT, and it now takes the header's color like the
     -- session line beside it. It used to be left to ApplySkin -- frame.title is
@@ -478,7 +476,6 @@ end
 --- The tinted block behind the header, and the drag strip over it.
 function WindowProto:ApplyHeaderStrip()
     local header = self.config.header or {}
-    local layout = self.layout
     local frame  = self.frame
 
     -- THE TITLE BAR ONLY. It used to cover both header rows — the title bar and
@@ -506,12 +503,11 @@ function WindowProto:ApplyHeaderStrip()
     band:ClearAllPoints()
     band:SetPoint("TOPLEFT", frame, "TOPLEFT", e, -e)
     band:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -e, -e)
-    band:SetHeight(height > 0 and height or 1)
+    band:SetHeight(height)
 
     self.headerBG:ClearAllPoints()
     self.headerBG:SetAllPoints(band)
     self:PaintHeaderStrip(header)
-    self.headerBG:SetShown(layout.titleHeight > 0)
 
     -- The drag strip covers exactly the band. It used to be `titleHeight` tall,
     -- which left the bottom `padding - BAR_INSET` pixels of the bar (4 shipped)
@@ -520,8 +516,7 @@ function WindowProto:ApplyHeaderStrip()
     self.dragBar:ClearAllPoints()
     self.dragBar:SetPoint("TOPLEFT", band, "TOPLEFT", 0, 0)
     self.dragBar:SetPoint("TOPRIGHT", band, "TOPRIGHT", 0, 0)
-    self.dragBar:SetHeight(height > 0 and height or 1)
-    self.dragBar:SetShown(layout.titleHeight > 0)
+    self.dragBar:SetHeight(height)
 
     -- NO LINE UNDER THE TITLE BAR (R4-SEP, the owner's 2026-11-03 sign-off: every
     -- window of every Ka0s addon, like the Ka0s Skin Tester's showroom). The
