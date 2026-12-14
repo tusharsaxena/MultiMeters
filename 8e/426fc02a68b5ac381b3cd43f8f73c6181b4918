@@ -1,0 +1,8 @@
+TS review (feat/2026-12-14-test-sim, TS-0..TS-26): PASS_AFTER_FIX
+Gate (Retail, the only client): ka0s-bounded luacheck . 0/0 in 208 files; ka0s-bounded lua tests/run.lua 2812 passed, 0 failed, 1 skipped.
+- FIXED 8e426fc: docs/ARCHITECTURE.md said 'The five scenarios' while listing six (ranks added by TS-24).
+- OK: new data reaches the render path (Provider.GetColumn/GetSessionDuration test branch -> Aggregator.TestColumn/TestDuration; sim surge/join via SimWorld totals behind the seam), not the bus or SavedVariables.
+- OK: markers: Insights carries amber/cyan strips (TS-19); a minimized meter window says SIM in mm.simWord (TS-21); Insights never minimizes.
+- OK: builders deterministic (seeded pool, fixed surge ticks; 12 seeds tested); join takes the next SampleCrowd pool member; no new spell/creature ids; Retail only, nothing to gate.
+- OK: each new case carries a red-under line and asserts the new data; smoke rows INSIGHTS-11/12, SIM-22..25, SIM-10 blank; doc counts match (2812); no libs/ or tests/_kit/ edits; CRLF intact; all files under 1500 lines.
+- NIT (not fixed): with Widgets absent but Charts present, the Insights window draws test/sim data with no title word (the meter window has one); a configuration the vendored library never ships.
