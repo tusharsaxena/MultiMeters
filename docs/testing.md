@@ -159,7 +159,10 @@ sim strips under its title bar, its redraw when either mode turns, and a stop pu
 Insights window a session's step opened or moved; `tests/test_window_simstrip.lua` pins a minimized
 window's SIM word in a session, and `tests/test_insights.lua` a simulated pull reading nothing until it
 ends and the raid and wipe scenarios' Insights steps (`tests/test_sim_e2e.lua`'s wipe observations
-moved one step on).
+moved one step on). `tests/test_sim_world.lua` and `tests/test_sim_drivers.lua` pin the `ranks`
+scenario's surge (`World.Surge`, and the tank passing every damage dealer and falling back on twelve
+seeds), and `tests/test_sim_e2e.lua` plays `ranks`, stepped and auto-run, with one row more after the join
+and one fewer after the leave.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

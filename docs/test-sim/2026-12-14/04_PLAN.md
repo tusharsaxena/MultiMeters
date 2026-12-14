@@ -38,6 +38,17 @@ reviews this bundle and the smoke rows before merge, and can reverse any call be
   empty segment, *Available after combat* and the refill in turn, as the fix list describes. The step
   carries `current = true` and its tip says so (one new tip key); the raid's step keeps the dungeon's
   label and the newest segment.
+- **TS-24: the surge is the tank's, 6x then 0.1x, not the lowest damage dealer's 3x.** Meter rows rank
+  on running totals, and a four-player group holds only one damage-dealer mate, so a 3x surge on ticks 5
+  to 12 passes the others and can never fall back by tick 21. The tank (0.36 to 0.54 of a damage dealer's
+  base damage, against 0.8 to 1.2) at 6x on ticks 5 to 8 passes every damage dealer by tick 8 on any seed,
+  and at 0.1x from tick 9 falls below at least one again by tick 21; `tests/test_sim_drivers.lua` checks
+  both bounds on twelve seeds. The surge spec is `{ from, to, role, factor }` on the first living mate of
+  the role (the deaths' rule), with no `rank` field. The join is its own step kind, *A mate joins the
+  group* (`D.Join`, the crowd's next person), rather than a second *Form a 5-player group*; the leave is
+  the zone scenario's (the group's last mate, here the newcomer). The two later pulls reuse the zone
+  scenario's `zoneTrash` fight. This commit also carries TS-23's test-case count, which a shared
+  scratch helper missed.
 
 ## Left for later
 
@@ -57,7 +68,7 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 | TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | 28679bd |
 | TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | 5aaad54 |
 | TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | 91450b2 |
-| TS-23 | P2 | Insights steps in `raid` and `wipe` | Done | this row's `TS-23:` commit |
-| TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Pending | |
+| TS-23 | P2 | Insights steps in `raid` and `wipe` | Done | 2da0af0 |
+| TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Done | this row's `TS-24:` commit |
 | TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Pending | |
 | TS-26 | P3 | Test mode's Overall is the same group over a longer run (3x totals, 636 s) | Pending | |

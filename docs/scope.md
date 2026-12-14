@@ -58,8 +58,10 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Test mode** (the General page's Master controls box, or `/mm test`; combat ends it) and an
   unlock/drag cycle, so a window can be laid out anywhere between pulls.
 - **A simulator** (`/mm sim`, the Master controls **Sim mode** box or the launcher's Sim mode entry, LibKa0s-Sim-1.0, [issue #60](https://github.com/tusharsaxena/MultiMeters/issues/60)):
-  a scripted fight through the real meter engine, solo and outside an instance, in five scenarios
-  (`dungeon`, `raid`, `wipe`, `zone`, and `contexts`, which walks the seven visibility contexts with
+  a scripted fight through the real meter engine, solo and outside an instance, in six scenarios
+  (`dungeon`, `raid`, `wipe`, `zone`, `ranks`, which plays the row animations on purpose: a tank
+  surging past the damage dealers and falling back, a mate joining and a mate leaving, and `contexts`,
+  which walks the seven visibility contexts with
   no fight) with a step panel and a sim strip on every window. The group, the numbers and the
   current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is

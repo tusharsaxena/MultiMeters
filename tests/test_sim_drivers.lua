@@ -222,3 +222,37 @@ test("SimDrivers: with no world, every driver changes and fires nothing", functi
     assertEqual(D.Fight(FIGHT), nil)
     for key, n in pairs(seen) do assertEqual(n, 0, key) end
 end)
+
+test("SimDrivers: the ranks scenario's surge re-ranks the group with nobody dead", function()
+    -- test-sim 2026-12-14, TS-24: the tank climbs past every damage dealer and falls back below one,
+    -- on any seed, so a row slides up and down with no death to explain it.
+    -- red under: no surges in the fight shape (the ranksSurge fight, a World.Surge).
+    for seed = 1, 12 do
+        local inst, D, w, _, done = session(seed)
+        local fight = inst.NS.SimHost.FIGHTS.ranksSurge
+        assertTrue(fight and fight.surges, "no ranksSurge fight with surges")
+        D.FormGroup(4)
+        local tank, dps = nil, {}
+        for _, m in ipairs(w.members) do
+            if m.role == "TANK" and not m.isLocalPlayer and not tank then tank = m end
+            if m.role == "DAMAGER" then dps[#dps + 1] = m end
+        end
+        assertTrue(tank ~= nil and #dps > 0, "seed " .. seed .. ": the group has no tank or no damage dealer")
+        local function dd(m) return w.current.totals.DamageDone[m.guid] or 0 end
+        local function above()
+            local n = 0
+            for _, m in ipairs(dps) do if dd(tank) > dd(m) then n = n + 1 end end
+            return n
+        end
+        D.Pull(fight)
+        while w.tick < 4 do D.Tick(fight) end
+        assertEqual(above(), 0, "seed " .. seed .. ": the tank leads a damage dealer before the surge")
+        while w.tick < 8 do D.Tick(fight) end
+        assertEqual(above(), #dps, "seed " .. seed .. ": the surge did not carry the tank past every damage dealer")
+        while w.tick < fight.ticks do D.Tick(fight) end
+        assertTrue(above() < #dps, "seed " .. seed .. ": the tank never fell back below a damage dealer")
+        assertEqual(#w.current.deaths, 0, "seed " .. seed .. ": a death in the surge fight")
+        D.EndFight(fight)
+        done()
+    end
+end)

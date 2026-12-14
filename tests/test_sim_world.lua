@@ -382,3 +382,25 @@ test("SimWorld: solo, the player's role is left to the spec read, as the client'
     assertEqual(kind, "none")
     done()
 end)
+
+test("SimWorld: a surge multiplies one member's damage and clearing it puts the rate back", function()
+    -- test-sim 2026-12-14, TS-24: the one world edit the ranks scenario's surge makes.
+    -- red under: no World.Surge.
+    local W = World()
+    assertTrue(type(W.Surge) == "function", "no World.Surge")
+    local w = W.New(5, PLAYER)
+    W.SetGroup(w, 5)
+    local m = w.members[2]
+    W.OpenSegment(w, "Trash")
+    W.Tick(w, 1)
+    local one = w.current.totals.DamageDone[m.guid]
+    W.Surge(w, m.guid, 3)
+    W.Tick(w, 1)
+    local surged = w.current.totals.DamageDone[m.guid] - one
+    assertTrue(math.abs(surged - 3 * one) < 1e-6, "the surge did not triple the member's damage")
+    local healing = w.current.totals.HealingDone[m.guid]
+    assertTrue(math.abs(healing - 2 * m.rates.HealingDone) < 1e-6, "the surge moved a stat other than damage")
+    W.Surge(w, nil)
+    W.Tick(w, 1)
+    assertTrue(math.abs(w.current.totals.DamageDone[m.guid] - one * 5) < 1e-6, "clearing the surge kept it")
+end)

@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-24 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios |
+| SIM-1 to SIM-25 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -1334,7 +1334,8 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   Lua error. Result: pass (owner-marked 2026-12-10)
 - **GRID-39. Rows slide to a new rank (MM-62, issue #62).** Windows → Bars → Bar: under **Animate bar
   fills** there are three new boxes, **Slide rows to new ranks** and **Fade rows in and out** ticked,
-  **Flash changed values** unticked. `/mm sim`, play the raid scenario → whenever the order changes,
+  **Flash changed values** unticked. `/mm sim start ranks`, its first *Pull Trash* (the tank surges past
+  the damage dealers and falls back; TS-24 replaced the raid scenario here) → whenever the order changes,
   each row glides from its old place to its new one in well under half a second and ends exactly in
   line with the rows around it, with no one-frame flash at the new place before the glide starts.
   Set Windows → Frame → Rows growth to **Up** → the glide still runs the right way. Scroll the wheel
@@ -1345,8 +1346,9 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   glide. At the moment combat starts and at the moment it ends, no row slides or fades: the grid
   switches between its two builds in one step. Fail: every row fading or sliding at the start or end
   of combat, a duplicate pair gliding into each other's place, or a Lua error. Result:
-- **GRID-41. Rows fade in and out (MM-62).** `/mm sim`, the zone change scenario (someone leaves the
-  group) and the raid scenario (a group forms) → a player who joins the list fades in at their slot,
+- **GRID-41. Rows fade in and out (MM-62).** `/mm sim start ranks` (TS-24 replaced the zone and raid
+  scenarios here): its second *Pull Trash*, after *A mate joins the group*, and its third, after *A mate
+  leaves the group* → a player who joins the list fades in at their slot,
   and one who leaves fades out where they were while the rows below glide up. A fading-out row shows
   no tooltip and ignores clicks, and nothing is left behind once it has faded. Fail: a row that
   vanishes or appears instantly, a ghost row that stays on screen or answers the mouse, or a Lua
@@ -1356,8 +1358,8 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   once. `/mm set window.bars.animateRank true` and `/mm set window.bars.animateFade true` bring both
   back. With all three unticked the grid behaves exactly as before this change. Fail: a switch that
   governs the wrong animation, or a Lua error. Result:
-- **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim`, the dungeon
-  scenario → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
+- **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim start ranks` (TS-24
+  replaced the dungeon scenario here), its first *Pull Trash* → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
   pull under the Combat restriction no cell flashes, and no error is raised. Fail: a flash on an
   unchanged cell, a flash in a real pull, or a Lua error. Result:
 - **GRID-44. Nothing is left running (MM-62).** While rows are sliding and fading in a simulation,
@@ -2315,6 +2317,16 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   combat** for its whole 10 s, with no figure drawn; when the pull ends the window fills with the Trash
   segment on its own. Fail: figures mid-pull, a window that stays empty after the re-pull, a list that
   cannot be scrolled, or a Lua error. Result:
+- **SIM-25. The ranks scenario (TS-24, test-sim 2026-12-14).** With the row animations at their defaults
+  (*Slide rows to new ranks* and *Fade rows in and out* ticked), `/mm sim start ranks` → seven steps:
+  *Form a 4-player group*, *Enter Magisters' Terrace*, *Pull Trash (10 s)*, *A mate joins the group*,
+  *Pull Trash (10 s)*, *A mate leaves the group*, *Pull Trash (10 s)*. In the first pull the tank's row
+  glides up past every damage dealer about two to four seconds in, then slides back down below at least
+  one before the pull ends, with nobody dead. At the second pull a fifth row fades in at its slot among
+  the four. At the third the newcomer's row fades out where it was and the rows below glide up. Hover
+  the first *Pull* row in the step panel → its tip has a *Re-ranks* line. Fail: a row that jumps rather
+  than glides, a death in the first pull, a newcomer or leaver that appears or vanishes instantly, or a
+  Lua error. Result:
 
 ## SKIN
 
@@ -2706,4 +2718,5 @@ Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sA
 PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.
 
 Owed (the 2026-12-14 test and sim re-look, `docs/test-sim/2026-12-14/`, TS-19 to TS-26): INSIGHTS-11,
-SIM-22, SIM-23 and SIM-24, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new).
+SIM-22, SIM-23, SIM-24 and SIM-25, each with an empty `Result:`; SIM-10 re-opened (its minimized clause is new);
+GRID-39, GRID-41 and GRID-43 (still unsigned) now name `/mm sim start ranks`.

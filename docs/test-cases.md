@@ -677,7 +677,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (19)
+### test_sim_world.lua (20)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -698,8 +698,9 @@ Total.
 - SimWorld: every wrapped key that is not guarded has a provider
 - SimWorld: during a session every meter read answers from the world, never the client
 - SimWorld: solo, the player's role is left to the spec read, as the client's is
+- SimWorld: a surge multiplies one member's damage and clearing it puts the rate back
 
-### test_sim_drivers.lua (9)
+### test_sim_drivers.lua (10)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
 - SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
@@ -710,6 +711,7 @@ Total.
 - SimDrivers: Reset empties the segments and reaches DAMAGE_METER_RESET through the dispatch
 - SimDrivers: no driver reaches the mock's C_DamageMeter
 - SimDrivers: with no world, every driver changes and fires nothing
+- SimDrivers: the ranks scenario's surge re-ranks the group with nobody dead
 
 ### test_sim_session.lua (26)
 
@@ -740,9 +742,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (16)
+### test_sim_e2e.lua (18)
 
-- Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -751,6 +753,8 @@ Total.
 - Sim e2e: wipe by run
 - Sim e2e: zone by step
 - Sim e2e: zone by run
+- Sim e2e: ranks by step
+- Sim e2e: ranks by run
 - Sim e2e: contexts by step
 - Sim e2e: contexts by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
@@ -2196,7 +2200,7 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
-### test_insights.lua (25)
+### test_insights.lua (26)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2223,6 +2227,7 @@ Total.
 - Insights: the dungeon scenario ends on an Insights step
 - Sim: a session's Insights step leaves Insights as it found it
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
+- Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 
 ### test_menu_selected.lua (3)
 
@@ -3238,10 +3243,10 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 19 |
-| test_sim_drivers.lua | 9 |
+| test_sim_world.lua | 20 |
+| test_sim_drivers.lua | 10 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 16 |
+| test_sim_e2e.lua | 18 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
@@ -3289,7 +3294,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
-| test_insights.lua | 25 |
+| test_insights.lua | 26 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3339,4 +3344,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2805** |
+| **Total** | **2810** |
