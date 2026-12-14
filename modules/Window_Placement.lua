@@ -198,9 +198,16 @@ end
 -- ONE LibKa0s FOLD PER WINDOW (LibKa0s-Widgets-1.0's `Fold`, WidgetsHeader 5). The
 -- collapse was this addon's own until LibKa0s#137 moved it into the library, opt-in,
 -- with Multi Meters as its first host. The fold owns the generic half: the body and
--- the column-header strip hidden, the grip handed over with the lock (`gripShown`),
--- the header's minimize mark turned to its expand face. `onFold` below owns what is
--- this window's alone.
+-- the column-header strip hidden, the grip handed over with the lock (`gripShown`).
+-- `onFold` below owns what is this window's alone, the minimize mark's face included.
+--
+-- THE MARK IS NOT ATTACHED TO THE FOLD. An attached fold turns the mark's face on
+-- every lay, and every ApplyConfig lays: the library's SetMinimized repainted the
+-- mark in the skin's `icon.tint`, and onFold then redrew it in the player's control
+-- color, two paints of a mark HeaderControls:Apply had drawn right a moment before.
+-- That doubled draw was the whole of the applyConfig regression in tests/perf.lua
+-- (26668 to 27844 bytes/iter at 863591b). onFold turns the face itself, only when
+-- the state changed (`changed`), which is also when the mark's tip must change.
 --
 -- APPLIED FROM CONFIG AT THE TAIL OF ApplyConfig, not from the click. Any
 -- CONFIG_CHANGED re-runs ApplyConfig, which unconditionally restores the body's
@@ -242,7 +249,7 @@ end
 --- are the fold's `body`, the grip its `grip`, and the notice and the empty state are
 --- hidden here -- Refresh re-shows the notice whenever there is nothing to draw, and
 --- checks the same flag.
-local function onFold(win, down)
+local function onFold(win, down, changed)
     local frame = win.frame
     frame:ClearAllPoints()
     frame:SetPoint("TOPLEFT", win.anchor, "TOPLEFT", 0, 0)
@@ -262,14 +269,20 @@ local function onFold(win, down)
         if win.notice then win.notice:Hide() end
         if win.empty then win.empty:Hide() end
     end
-    -- The fold turned the mark's face with the library's own paint (the skin's
-    -- `icon.tint`); this window's control color and art ladder go back over it.
-    local HC = NS.HeaderControls
-    if HC and HC.RedrawControl then HC.RedrawControl(win, "minimize") end
+    -- The mark's face and tip turn only on a change (see the header above). The
+    -- library's SetMinimized repaints it in the skin's `icon.tint`, so this window's
+    -- control color and art ladder go back over it. An unchanged lay leaves the mark
+    -- as HeaderControls:Apply drew it earlier in the same ApplyConfig.
+    local mark = win.foldMark
+    if changed and mark then
+        mark:SetMinimized(down)
+        local HC = NS.HeaderControls
+        if HC and HC.RedrawControl then HC.RedrawControl(win, "minimize") end
+    end
 end
 
 --- Build this window's fold, once, after the body, the column-header strip and the
---- grip exist (the tail of BuildFrame), and hand it the header's minimize mark.
+--- grip exist (the tail of BuildFrame), and keep the header's minimize mark for onFold.
 --- Answers the fold, or nil on a load without LibKa0s-Widgets-1.0's `Fold`.
 function WindowProto:BuildFold()
     if self.fold then return self.fold end
@@ -290,7 +303,7 @@ function WindowProto:BuildFold()
         onFold    = onFold,
     })
     local mark = self.headerButtons and self.headerButtons.minimize
-    if self.fold and mark then self.fold:Attach(mark) end
+    if self.fold and mark and type(mark.SetMinimized) == "function" then self.foldMark = mark end
     return self.fold
 end
 

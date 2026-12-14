@@ -582,8 +582,8 @@ end
 --- `minimise` / `expand` faces and the "Minimize window" / "Expand window" tips the library turns
 --- for it. Its click is this file's dispatch (`onClick`), so a click still brings the window to
 --- the front and writes `frame.minimized` through the settings seam; the window's LibKa0s fold
---- (WindowProto:BuildFold, modules/Window_Placement.lua) lays the collapse from that write and
---- turns the mark's face. `shown` is not passed: Apply shows and hides every mark from
+--- (WindowProto:BuildFold, modules/Window_Placement.lua) lays the collapse from that write, and
+--- its onFold turns the mark's face when the state changed. `shown` is not passed: Apply shows and hides every mark from
 --- `showMinimize` and the header's own switch, as it does the extras.
 local function buildWithLibrary(window, frame)
     local W = widgets()
@@ -976,9 +976,9 @@ end
 
 --- Redraw one control's art and tint from config, without re-laying the strip.
 ---
---- For the minimize mark (MM-137): the window's fold turns the mark's face with the library's own
---- SetMinimized, which repaints it in the skin's `icon.tint`. The fold's onFold (which runs after
---- that turn) calls this, so the player's control color and the ladder's rung come back on top.
+--- For the minimize mark (MM-137): on a fold or an expand, the window's onFold turns the mark's
+--- face with the library's own SetMinimized, which repaints it in the skin's `icon.tint`, then calls
+--- this, so the player's control color and the ladder's rung come back on top.
 --- A control that was never drawn (hidden, or the header off) is left alone.
 ---
 --- @param window table

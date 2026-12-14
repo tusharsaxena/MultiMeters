@@ -593,6 +593,9 @@ end)
 -- client's C setters do not allocate, so the rise was harness: more calls recorded,
 -- each one a table. SetPoint's records are recycled now, and the strips' placement
 -- no longer builds three tables a pass, which is what this ceiling measures.
+-- MM-137 (863591b) took it to 27844 by repainting the minimize mark twice on every pass,
+-- the window's fold turning it and onFold redrawing it; the mark now turns only on a fold or
+-- an expand (26764, 2026-12-14), pinned by tests/test_header_buttons.lua.
 local APPLY_CONFIG_BYTES_CEILING = 27100   -- measured 26194.5 over 3 runs, 2026-10-31, +3.5%
 assert_(applyConfig.bytesPerIter <= APPLY_CONFIG_BYTES_CEILING,
     ("a config pass allocated %.0f bytes/iter, over the %d-byte ceiling — one ApplyConfig "

@@ -230,6 +230,29 @@ test("Header buttons: a fold keeps the player's Custom color on the minimize mar
     sameColor(window.controls.minimize.tex.__vertexColor or {}, CUSTOM, "minimize, expanded")
 end)
 
+test("Header buttons: a config pass that does not fold or expand leaves the minimize mark alone", function()
+    -- Every ApplyConfig lays the fold, and HeaderControls:Apply has already drawn the mark right by
+    -- then. red under: the fold attached to the mark (SetMinimized and a redraw on every lay, the
+    -- applyConfig perf regression of 863591b).
+    local _, _, window = customScene()
+    local mark = window.headerButtons.minimize
+    local turns = 0
+    local real = mark.SetMinimized
+    mark.SetMinimized = function(self, on)
+        turns = turns + 1
+        return real(self, on)
+    end
+    window:ApplyConfig()
+    window:ApplyConfig()
+    assertEqual(turns, 0, "an unchanged pass turned the mark")
+    window.config.frame.minimized = true
+    window:ApplyConfig()
+    assertEqual(turns, 1, "a fold did not turn the mark once")
+    window:ApplyConfig()
+    assertEqual(turns, 1, "a second folded pass turned the mark again")
+    sameColor(window.controls.minimize.tex.__vertexColor or {}, CUSTOM, "minimize, folded twice")
+end)
+
 -- ── the Export modal ─────────────────────────────────────────────────────────────────────────
 
 local function modalScene(skin)
