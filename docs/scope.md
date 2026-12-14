@@ -48,7 +48,7 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Cell drill-down** into a player's per-spell breakdown, rendered through the same row path as the
   grid, plus a hand-off to Blizzard's own death recap from the Deaths column.
 - **Pet folding** into owners, best-effort — see the caveat below.
-- **A three-page settings panel** (General, Windows, Profiles) driven by one 205-row schema, with
+- **A three-page settings panel** (General, Windows, Profiles) driven by one 208-row schema, with
   full `/mm` CLI parity for every schema-shaped operation.
 - **Visibility rules** per window — **show everywhere, hide nowhere** out of the box. Seven contexts
   (dungeon, raid, arena, battleground, delve, scenario, open world), all on by default; ten hide
@@ -114,6 +114,11 @@ data layer:
 1. **Out of combat / post-run.** Between packs in a key the restriction is inactive and values are
    plain numbers, so a score computed at the end of a run — or between pulls — is ordinary Lua. This
    is the likely shape.
+   **The Insights window (issue #61) is this shape's first tenant**: `modules/Insights.lua` sums,
+   divides and ranks a finished segment only when `Insights.Available()` says the restriction is
+   inactive, asked once before anything is read. Restricted, it reads nothing and the window says
+   *Available after combat*; past the gate every value still passes `Secrets.CanAccess`, so a
+   restriction that lands mid-build blanks a figure rather than raising. It persists nothing.
 2. **Expressed through `C_CurveUtil` curve objects**, which evaluate natively the way the numeric
    formatter formats natively. Whether the available curve surface can express a weighted sum across
    four independent inputs has not been established.

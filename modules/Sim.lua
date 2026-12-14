@@ -193,12 +193,31 @@ end
 
 -- ── the start (the descriptor's prepare) ──────────────────────────────────────────────────────
 
+--- The name the sim draws for the player: the library's sample "you" (LibKa0s#138, Sim minor 9),
+--- never the real character's name, so no sim capture shows it. Only the label is swapped: the
+--- GUID stays the real one (the world's "is this me" key), and the class and spec stay the
+--- player's own (the owner's ruling, 2026-12-13). Without the sample row there is no name, and
+--- World.New draws its placeholder.
+--- @param classFilename string|nil  the player's real class file
+--- @param spec number|nil           the player's active spec index
+--- @return string|nil
+local function sampleYouName(classFilename, spec)
+    local SimLib = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    if not (SimLib and type(SimLib.SampleYouAs) == "function") then return nil end
+    local specID = spec and NS.Compat.GetSpecializationInfo(spec)
+    if type(specID) ~= "number" then specID = nil end
+    if type(classFilename) ~= "string" then classFilename = nil end
+    local ok, row = pcall(SimLib.SampleYouAs, nil, classFilename, specID)
+    return ok and type(row) == "table" and row.name or nil
+end
+
 local function realPlayer()
     local C = NS.Compat
     local _, classFilename = C.UnitClass("player")
     local spec = C.GetSpecialization and C.GetSpecialization()
     local role = spec and C.GetSpecializationRole and C.GetSpecializationRole(spec) or nil
-    return { guid = C.UnitGUID("player"), name = C.UnitName("player"), classFilename = classFilename, role = role }
+    return { guid = C.UnitGUID("player"), name = sampleYouName(classFilename, spec),
+        classFilename = classFilename, role = role }
 end
 
 local function snapshotPins()

@@ -123,6 +123,15 @@ local function reset()
     } }
 end
 
+--- Open the Insights window on the newest segment (issue #61): the post-fight view over the fights
+--- the scenario just played, out of combat as the real one is.
+local function insights()
+    return { kind = "insights", label = L["Open Insights on the boss"], tip = {
+        { L["Opens"], L["the Insights window on the newest segment"] },
+        { HOLDS, L["unchanged; Insights reads the segment and stores nothing"] },
+    } }
+end
+
 -- ── how a step plays ──────────────────────────────────────────────────────────────────────────
 
 local PLAY = {
@@ -143,6 +152,18 @@ local PLAY = {
         D.Reset()
         return L["segments cleared"]
     end,
+    insights = function()
+        local V = NS.InsightsView
+        local Provider = NS.Provider
+        local newest = Provider and Provider.GetAvailableSessions()[1]
+        if V then
+            V.Open()
+            V.Pick(newest and newest.sessionID or "Current")
+        end
+        local model, reason = V and V.state.model, V and V.state.reason
+        if not model then return reason or L["no data"] end
+        return L["%d players"]:format(#model.players)
+    end,
 }
 Host.PLAY = PLAY
 
@@ -157,7 +178,7 @@ end
 
 local DEFS = {
     dungeon = { label = L["Dungeon: pull and boss (5)"], timeline = function()
-        return { form(5), zone("magisters"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss) }
+        return { form(5), zone("magisters"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss), insights() }
     end },
     raid = { label = L["Raid boss (20)"], timeline = function()
         return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss) }

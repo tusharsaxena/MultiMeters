@@ -235,7 +235,7 @@ test("Swatches: an account at v27 is never put on the skin, active or parked", f
         -- red under: the v28 step still moving, or a backfill of true
         for _, path in ipairs(COMPANIONS) do assertTrue(at(w, path) ~= true, path) end
     end
-    assertEqual(inst.NS.db.global.schemaVersion, 29)
+    assertEqual(inst.NS.db.global.schemaVersion, 30)
 end)
 
 test("Swatches: v29 takes back what v28 wrote, in every profile it reached", function()

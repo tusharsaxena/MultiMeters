@@ -593,6 +593,9 @@ end)
 -- client's C setters do not allocate, so the rise was harness: more calls recorded,
 -- each one a table. SetPoint's records are recycled now, and the strips' placement
 -- no longer builds three tables a pass, which is what this ceiling measures.
+-- MM-137 (863591b) took it to 27844 by repainting the minimize mark twice on every pass,
+-- the window's fold turning it and onFold redrawing it; the mark now turns only on a fold or
+-- an expand (26764, 2026-12-14), pinned by tests/test_header_buttons.lua.
 local APPLY_CONFIG_BYTES_CEILING = 27100   -- measured 26194.5 over 3 runs, 2026-10-31, +3.5%
 assert_(applyConfig.bytesPerIter <= APPLY_CONFIG_BYTES_CEILING,
     ("a config pass allocated %.0f bytes/iter, over the %d-byte ceiling — one ApplyConfig "
@@ -854,6 +857,105 @@ do
             :format(spellOff.bytesPerIter))
     assert_(spellOff.apiPerIter == 0 and spellOn.apiPerIter == 0,
         "a cast reached the meter API -- the feign check must never read C_DamageMeter")
+end
+
+-- ── 8. A FULL RE-RANK EVERY TICK (issue #62) ────────────────────────────────
+--
+-- The worst case for the row animations (modules/Row_Anim.lua): the sort column
+-- flips end to end on every refresh, so every drawn row slides on every pass. The
+-- window is made tall enough to draw all twenty, so the flip is twenty slides and
+-- not ten leavers and ten arrivals. Two arms, the animations on and off, over the
+-- same flip.
+--
+-- What is asserted is deterministic: every drawn row slides once per pass; no
+-- AnimationGroup is created after the first passes (the pool owns them, a pass
+-- builds none); and the animations allocate nothing per pass -- the two arms'
+-- bytes differ by at most a rounding sliver, because the snapshots, the residual
+-- array and the groups are all reused. Last so no other scenario inherits the
+-- tall layout.
+
+do
+    local DMG = NS.Constants.STAT_BY_KEY.DamageDone.enumValue
+    local ladder = mocks.buildSession{ count = MEMBERS, top = 4200000 }
+    -- The same twenty players, order and totals reversed: under provider order
+    -- and value order alike the ranking flips end to end.
+    local flipped = {
+        combatSources = {}, maxAmount = ladder.maxAmount,
+        totalAmount = ladder.totalAmount, durationSeconds = ladder.durationSeconds,
+    }
+    for i, s in ipairs(ladder.combatSources) do
+        local mirror = ladder.combatSources[MEMBERS + 1 - i]
+        local c = {}
+        for k, v in pairs(s) do c[k] = v end
+        c.totalAmount, c.amountPerSecond = mirror.totalAmount, mirror.amountPerSecond
+        flipped.combatSources[MEMBERS + 1 - i] = c
+    end
+
+    local savedHeight, savedMax = window.frame.height, window.rows.maxRows
+    window.frame.height, window.rows.maxRows = 2000, 0
+    inst:ApplyConfig()
+
+    -- THE TICK ENDS EVERY SLIDE. An animation is shorter than the throttle, so by
+    -- the next pass the client has finished it; the mock has no clock, so the
+    -- scenario finishes them by hand. Without this the flip-back would find
+    -- every row still a full slide away from home, which is exactly where its
+    -- new slot is -- a correct retarget to zero, and no slide at all.
+    local function endTick()
+        for _, row in ipairs(inst.pool.all) do
+            local s = row.__slide
+            if s then s.group:_finish() end
+        end
+    end
+    local function rerank(i)
+        endTick()
+        mocks.setSession(SESSION, DMG, (i % 2 == 0) and ladder or flipped)
+        inst.dirty = true
+        inst:Refresh()
+    end
+    local function census()
+        local plays, groups = 0, 0
+        for _, row in ipairs(inst.pool.all) do
+            local s = row.__slide
+            if s then plays = plays + s.group.__plays end
+            groups = groups + #(row.frame.__animGroups or {})
+        end
+        return plays, groups
+    end
+
+    -- Build the pool and every group once, ending on the ladder so the first
+    -- measured pass (odd: the flip) is a real re-rank.
+    rerank(1); rerank(2)
+    local drawn = #inst.pool.active
+    local plays0, groups0 = census()
+    local on = measure("rerank20", ITERS, rerank)
+    local plays1, groups1 = census()
+
+    local bars = window.bars
+    local rank, fade = bars.animateRank, bars.animateFade
+    bars.animateRank, bars.animateFade = false, false
+    rerank(1)
+    local off = measure("rerank20NoAnim", ITERS, rerank)
+    bars.animateRank, bars.animateFade = rank, fade
+
+    window.frame.height, window.rows.maxRows = savedHeight, savedMax
+    inst:ApplyConfig()
+    mocks.setSession(SESSION, DMG, ladder)
+
+    assert_(drawn == MEMBERS,
+        ("the tall window drew %d rows, not %d -- the flip would measure arrivals, not slides")
+            :format(drawn, MEMBERS))
+    assert_(plays1 - plays0 == ITERS * drawn,
+        ("%d slides over %d full re-ranks of %d rows -- expected exactly one per row per pass")
+            :format(plays1 - plays0, ITERS, drawn))
+    assert_(groups1 == groups0,
+        ("%d AnimationGroups were created during the re-rank -- the pool owns them, a pass "
+         .. "must build none"):format(groups1 - groups0))
+    assert_(on.bytesPerIter - off.bytesPerIter <= 64,
+        ("the row animations allocated %.1f bytes per pass over the same re-rank without "
+         .. "them -- the snapshots and the residual array must be reused")
+            :format(on.bytesPerIter - off.bytesPerIter))
+    assert_(on.columnsPerIter == COLUMNS,
+        "a re-ranking refresh must still read each column exactly once")
 end
 
 -- ── report ──────────────────────────────────────────────────────────────────

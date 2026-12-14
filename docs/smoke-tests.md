@@ -19,18 +19,19 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-63 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat |
+| PANEL-1 to PANEL-65 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-61 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode |
+| WIN-1 to WIN-63 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
-| GRID-1 to GRID-38 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode |
+| GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
+| INSIGHTS-1 to INSIGHTS-10 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-47 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable |
+| DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-20 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game |
+| SIM-1 to SIM-21 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -358,7 +359,7 @@ right. Open the panel with `/mm config`.
   Alternating background); it opens on General, where *Font outline (all surfaces)* shows **None**
   on a fresh profile. **Bars**: Bar, Background, Border, Text content, Text style, Icons; none of the
   Row rows above appears on Bars (their paths are `window.rows.*`, and `/mm get window.rows.height`
-  answers). **Header**: Title bar (Show title bar, Alignment, Header height, Header background, Use
+  answers). **Header**: Title bar (Show title bar (gone since TB-MM, 2026-12-14; PANEL-65), Alignment, Header height, Header background, Use
   the skin's background; the divider rows are gone since R4-SEP), Title text (the face the window's name is drawn in: Font, Font size, Text color,
   Text color mode, Font outline, Text shadow; the name itself is typed on Windows → General), Controls,
   Button style (an *Icon* heading with Reveal controls on hover beside Control size; a *Color* heading
@@ -611,7 +612,7 @@ right. Open the panel with `/mm config`.
   2026-12-09 settings rework: Size and position's headings are *Size*, *Position* and *Layer*, and
   Highlight on mouseover is last under *Highlighting*.) Result: pass (owner-marked 2026-10-30)
 - **PANEL-54. Header (item 020).** The strip reads Title bar, Title text, Controls. Title bar → *Layout*
-  shows Show title bar | **Title bar height**, and *Background* shows **Title bar background**, then
+  shows Show title bar | **Title bar height** (Show title bar gone since TB-MM, 2026-12-14; PANEL-65), and *Background* shows **Title bar background**, then
   **Use the skin's background** on its own line, ticked (the swatch is not grayed). Title
   text → Font, Font size, **Font color** | **Font color mode**, **Font flags** | **Font shadow**, then
   **Text alignment** alone on the last line, with **Use the skin's font** on its own line after the
@@ -720,6 +721,23 @@ right. Open the panel with `/mm config`.
   popup opens, **Yes** changes nothing and the extra window survives. Out of combat both still act. Fail:
   a window deleted or the profile reset mid-pull, a combat sentence in other words beside the gray line,
   or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **PANEL-64. Every Header row says it needs the title bar (RV-MM, LibKa0s#135 MM-RV130-1;
+  options-ui-§21).** Windows → Header → Title bar: hover **Title bar height (px)**, **Title bar
+  background** and **Use the skin's background** → each tooltip ends *Needs Show title bar.*; **Show
+  title bar** itself has no such tail. On the Text tab hover every row (Font, Font size, Font color, its
+  mode, Font flags, Font shadow, the three *Use the skin's ...* rows, Text alignment) and on the Controls
+  tab every row (the eight *Show ...* rows, the four color rows, Control size, Reveal controls on hover
+  and both opacity sliders) → each ends *Needs Show title bar (Header > Title bar).*, once. Untick Show
+  title bar → the title, its text and every control are gone from the window, as the tooltips say; tick
+  it again. Fail: a Header row with no tail, a tail twice, the wrong form for its tab, or a Lua error.
+  (Withdrawn by TB-MM, 2026-12-14: Show title bar and every tail it gave are gone, the owner's ruling
+  D3; PANEL-65 checks the page now.) Result:
+- **PANEL-65. No Show title bar row, and no row says it needs one (TB-MM, the owner's ruling D3).**
+  Windows → Header → Title bar: *Layout* holds **Title bar height (px)** alone, with no **Show title
+  bar** row; *Background* is unchanged. Hover every row on the Title bar, Text and Controls tabs → no
+  tooltip mentions *Show title bar*. `/mm set window.header.show false` → refused (no such setting), and
+  the title bar stays. Fail: a Show title bar row, a tooltip naming it, a write that
+  hides the title bar, or a Lua error. Result:
 
 ## PROFILE
 
@@ -988,7 +1006,7 @@ right. Open the panel with `/mm config`.
   2026-11-17: the session-line *Test* goes while the strip shows, preview-mode's *Where the strip
   sits*, MUST v2.110.0; it passed 2026-10-23 with the word still there.) Result:
 - **WIN-41. The strip with the header hidden.** Hide the header (Settings → Header), then `/mm test` →
-  the strip is at the very top of the window, so the window is still marked as test data. (Amended by AD-88-MM, 2026-11-17: flush inside the window's top edge; WIN-59.) Result: pass (owner-marked 2026-10-23)
+  the strip is at the very top of the window, so the window is still marked as test data. (Amended by AD-88-MM, 2026-11-17: flush inside the window's top edge; WIN-59. Superseded by WIN-63, TB-MM 2026-12-14: the header can no longer be hidden.) Result: pass (owner-marked 2026-10-23)
 - **WIN-42. A narrow window.** Make a window narrow → the strip text truncates with *...* inside the
   frame and never spills past the window edge. Result: pass (owner-marked 2026-10-23)
 - **WIN-43. Test mode off.** `/mm test off` → the strip goes, the column headers and rows move back up,
@@ -1112,6 +1130,28 @@ right. Open the panel with `/mm config`.
   `/mm test`, then open a window's segment picker → it offers Current and Overall only, none of the real
   fights. `/mm test` off → the real fights are listed again, and a segment pinned before test mode is
   still pinned. Fail: a real fight offered in test mode, a pin lost, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **WIN-62. Minimize on the library's mark and fold (MM-137, LibKa0s#137, `W.Fold`).** The minimize
+  control and the collapse now come from LibKa0s (WidgetsHeader 5); nothing a player sees should have
+  changed. On an unlocked window with rows, hover minimize → one tooltip, *Minimize window*, above it
+  (never two stacked). Click it → the window shrinks to its title bar, the top edge does not move, the
+  rows, the column headers, the notice and the resize grip all go, the control turns to the expand
+  art and its tooltip reads *Expand window*. With Header → Button style's control color set to
+  **Custom** (a blue), minimize and expand → the control stays blue both ways, never the skin's gray.
+  Lock the window, expand it → no grip; unlock it while collapsed (`/mm lock off`) → still no grip;
+  expand → the grip is back. Collapse, `/reload` → still collapsed, and expanding gives back the exact
+  height the window had. Collapse in combat → it folds (the meter hosts no secure frames). With
+  `/mm test` on, collapse → the test strip goes and the red title word shows; expand → back. Repeat on
+  a second window → only the clicked one changes. Fail: two tooltips, a moved title bar, anything
+  left drawn under a collapsed bar, a gray control under Custom, a grip on a locked or collapsed
+  window, a lost height, or a Lua error. Result:
+- **WIN-63. The title bar always draws (TB-MM, the owner's ruling D3 of 2026-12-14).** Before updating,
+  untick Header → Title bar → **Show title bar** on one window and `/logout` (or take a SavedVariables
+  copy from an older build that has it off). Log in on this build → that window has its title bar
+  back: the band, the window's name and every control, at the height Title bar height (px) says, and
+  the rows sit under it as on any other window. Click that window's minimize mark → it
+  folds to the bar; expand → back at its height. `/mm test` → the test strip sits under the bar.
+  Fail: a window with no title bar, a title or control missing, rows drawn over the bar, or a Lua error.
+  Result:
 
 ## VIS
 
@@ -1292,6 +1332,39 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   field (they are from another realm than *Sampleiron*, marked as you), the rest carry none, as
   EXPORT-31 has it live. Fail: a realm on the grid, a cross-realm row's CSV name without its realm, or a
   Lua error. Result: pass (owner-marked 2026-12-10)
+- **GRID-39. Rows slide to a new rank (MM-62, issue #62).** Windows → Bars → Bar: under **Animate bar
+  fills** there are three new boxes, **Slide rows to new ranks** and **Fade rows in and out** ticked,
+  **Flash changed values** unticked. `/mm sim`, play the raid scenario → whenever the order changes,
+  each row glides from its old place to its new one in well under half a second and ends exactly in
+  line with the rows around it, with no one-frame flash at the new place before the glide starts.
+  Set Windows → Frame → Rows growth to **Up** → the glide still runs the right way. Scroll the wheel
+  over a long grid → the rows move at once, with no slide. Fail: a row that jumps, slides the wrong
+  way, flickers at its new slot first, ends a pixel off its neighbors, or a Lua error. Result:
+- **GRID-40. The slide mid-pull (MM-62).** In a real group pull, under the Combat restriction → rows
+  still glide when the live ranking reorders. Two players of the same class and spec jump rather than
+  glide. At the moment combat starts and at the moment it ends, no row slides or fades: the grid
+  switches between its two builds in one step. Fail: every row fading or sliding at the start or end
+  of combat, a duplicate pair gliding into each other's place, or a Lua error. Result:
+- **GRID-41. Rows fade in and out (MM-62).** `/mm sim`, the zone change scenario (someone leaves the
+  group) and the raid scenario (a group forms) → a player who joins the list fades in at their slot,
+  and one who leaves fades out where they were while the rows below glide up. A fading-out row shows
+  no tooltip and ignores clicks, and nothing is left behind once it has faded. Fail: a row that
+  vanishes or appears instantly, a ghost row that stays on screen or answers the mouse, or a Lua
+  error. Result:
+- **GRID-42. Each animation has its own switch (MM-62).** Untick **Slide rows to new ranks** → a
+  reorder jumps, while fades still play. Untick **Fade rows in and out** → rows appear and vanish at
+  once. `/mm set window.bars.animateRank true` and `/mm set window.bars.animateFade true` bring both
+  back. With all three unticked the grid behaves exactly as before this change. Fail: a switch that
+  governs the wrong animation, or a Lua error. Result:
+- **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim`, the dungeon
+  scenario → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
+  pull under the Combat restriction no cell flashes, and no error is raised. Fail: a flash on an
+  unchanged cell, a flash in a real pull, or a Lua error. Result:
+- **GRID-44. Nothing is left running (MM-62).** While rows are sliding and fading in a simulation,
+  `/mm disable`, then `/mm enable`; minimize a window and expand it; hide it with `/mm toggle` and show
+  it → every row sits on its own slot afterwards, with no half-faded row, no row stuck between slots
+  and no leftover ghost. `/mm perf` over a sim raid with the animations on and off (A/B) → no
+  meaningful difference in the addon's buckets. Fail: a stuck or ghost row, or a Lua error. Result:
 
 ## TIP
 
@@ -1634,6 +1707,63 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   lines, and the whisper never arrives. `/mm test` off, Print to Chat on Party → the lines reach the group
   again. Fail: a line that reached anyone in test mode, a missing `[test]` prefix, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
+
+## INSIGHTS
+
+The Insights window (issue #61): one finished segment explained, out of combat only. Run it after a
+pull with a group, at a dummy, or in `/mm sim start dungeon`.
+
+- **INSIGHTS-1. It opens from the segment menu.** Out of combat after a pull, open a window's segment
+  control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
+  opens in the middle of the screen, titled **Insights**, with a close mark and no gear, and its picker
+  reads the segment that window shows. Fail: no entry, a tick on it, a gear, or a Lua error.
+  Result:
+- **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
+  panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
+  'Nowhere'.` in chat. With the addon disabled, `/mm insights` is refused with the disabled line.
+  Result:
+- **INSIGHTS-3. The cards add up.** On a finished segment, compare the cards with a meter window on the
+  same segment showing every column → **Damage** is the column's group total, **Group DPS** is it over
+  **Length**, **Group HPS** the healing over the length, and **Interrupts**, **Dispels**, **Deaths** and
+  **Avoidable damage** are the column totals. Hover a card → what it counts. Fail: a figure that does
+  not match the column, a blank card with data, or a Lua error.
+  Result:
+- **INSIGHTS-4. Overall beside a pull.** On Current or a stored segment → an **Overall** divider and
+  four cards (DPS, HPS, Length, Deaths) for the whole run under the segment's cards. Pick **Overall** in
+  the Insights picker → those four go and the cards are Overall's. The meter window's own segment does
+  not move. Result:
+- **INSIGHTS-5. The sections.** **Shares**: a stacked bar each for Damage, Healing and Interrupts, one
+  segment per player in their class color, hover a segment → the player, the amount and their share.
+  **Utility vs output**: everyone with an interrupt or a dispel, most first, each with "Damage rank N"
+  under the name. **Avoidable damage**: by player, hover → their top spells; then the **Avoidable
+  spells** list for the group. **Deaths**: one row per death, "Name, death N" with the killing blow's
+  caster and spell, oldest first. Fail: a section with data missing, a wrong class color, or a Lua error.
+  Result:
+- **INSIGHTS-6. In combat it computes nothing.** Open Insights, then pull a dummy → the charts go and the
+  window says **Available after combat**; no Lua error through the whole pull (`/mm debug on` shows no
+  Insights line). Open it mid-pull from the segment menu or `/mm insights` → the same sentence. Leave
+  combat → the charts come back by themselves, on the finished segment. Fail: any figure drawn
+  mid-pull, a Lua error, or a window that stays on the sentence after combat.
+  Result:
+- **INSIGHTS-7. The picker and refreshes.** The picker lists the stored segments newest first, then
+  Current and Overall. Pick an older segment → the cards and sections change to it. Finish another pull
+  with Insights open on Current → it redraws on its own. Reset the meter → it redraws empty, *No data for
+  this segment.* Result:
+- **INSIGHTS-8. Test mode and the simulator.** `/mm test`, open Insights → the sample group's numbers,
+  in the same sections. `/mm sim start dungeon`, play it through → its last step, *Open Insights on the
+  boss*, opens Insights on the boss segment with the sample group and the dead damage dealer's killing
+  blow under Deaths. Result:
+- **INSIGHTS-9. Skins, Escape and the stand-down.** Switch the skin with Insights open → its frame,
+  title bar, picker, cards and bars repaint. Escape closes it, and so does its close mark. Start a
+  `/mm perf` capture with it open → it closes; `/mm insights` during the capture is refused with *Insights
+  is not available while Multi Meters is turned off.* `/reload` → nothing was saved (no `insights` key in
+  `MultiMetersDB`). Result:
+- **INSIGHTS-10. One rebuild when a pull ends (MM-REV, the branch review).** In a group, open Insights on
+  Current and pull a pack, so it says **Available after combat**. `/mm perf start` just before the last
+  mob dies, `/mm perf finish` a few seconds after → the charts come back a moment (about a fifth of a
+  second) after combat ends, in one redraw, with no visible hitch at the end of the pull. Close
+  Insights, end another pull → nothing changes. Fail: the window flickering through several redraws as
+  combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result:
 
 ## COMBAT
 
@@ -1978,6 +2108,17 @@ stayed empty; "no errors" from a dummy is not evidence here.
   then `/mm probe recap` → the report, no refusal line; `/mm enable`. Fail: `probe` missing from the
   help, a report differing from its `/mm debug` alias, an unknown word toggling the console, a refusal
   while disabled, or a Lua error. Result:
+- **DIAG-48. A perf capture names its client (RV-MM, LibKa0s v1.132.0 Perf minor 19, LibKa0s#136).**
+  `/mm perf start`, wait a few seconds, `/mm perf finish` → the report's context block opens with a
+  `client:` line reading *Retail (120107)* (the build's interface number), before the `who:` line, which
+  still reads `Name-Realm`. Fail: no `client:` line, another client named, or a Lua error. Result:
+- **DIAG-49. The debug console folds to its title bar (RV133-MM, LibKa0s v1.133.0 DebugLogWindow minor 6,
+  LibKa0s#139).** `/mm debug` to open the console → its title bar reads, right to left, close, settings, a
+  minimize mark (*Minimize window*), Clear, Copy. Click the mark → the log, the scrollbar, the footer and the
+  resize grip hide, the title bar stays where it was, and the mark turns to expand (*Expand window*); click
+  again → the console comes back at the height it had, a size the grip set included. Fold it, close it, open
+  it → still folded; `/reload` → it opens expanded. Fail: a mark missing or out of order, the title bar
+  moving, a lost height, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2058,7 +2199,8 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   print in chat and nothing is sent to the group. Result: pass (owner-marked 2026-10-23)
 - **SIM-10. The sim strip on every window (SM-MM-34).** During a simulation every window shows the
   SIM strip under its title, in its own tint and distinct from the test strip, including a
-  window with its header hidden; no title carries a SIM word; the strip goes at the stop.
+  window with its header hidden; no title carries a SIM word; the strip goes at the stop. (The
+  header-hidden case is gone with TB-MM, 2026-12-14: no header can be hidden.)
   Result: pass (owner-marked 2026-10-23)
 - **SIM-11. The diagnostics sim section (SM-MM-36).** Mid-simulation, `/mm diagnostics` → the report
   has a `-- sim --` section reading `active: yes scenario=<name>` and the current `step: N/M`; after
@@ -2115,7 +2257,9 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   following the Merge pets setting. `/mm sim start raid` → every row but yours carries such a name, with no
   duplicate. None of the old invented names (*Aldrenna*, *Brakthar*, *Quorra* and the rest) appears. Your
   own row is your character, and your own pet (on a Hunter or Warlock) still reads *Wolf* or *Imp*. Fail: a
-  name off the convention, a five-player group with no pet row, or a Lua error. Result:
+  name off the convention, a five-player group with no pet row, or a Lua error. (Amended by RV-MM,
+  2026-12-13, LibKa0s#138: your own row now wears the sample name *Sampleself* in your class color, not
+  your character's name; SIM-21 checks it.) Result:
 - **SIM-19. The contexts scenario walks every visibility context (TS-7, test-sim 2026-12-09).** On one
   window, Windows → Visibility → untick **Arena** and **Delve**. `/mm sim start contexts` → seven steps,
   no fight: *Leave to Harandar (open world)*, *Enter Magisters' Terrace*, *Enter The Voidspire*, *Enter
@@ -2131,6 +2275,13 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   `/mm sim start raid`, and after the boss hover every class's Damage and Healing cells, a pet's Damage
   cell and a Damage Taken cell → the same. Fail: a `#<id>` caption, a question-mark icon or *Unknown
   spell* anywhere, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **SIM-21. The simulator never shows your character's name (RV-MM, LibKa0s#138, Sim minor 9).**
+  `/mm sim start dungeon` and play it through → your own row reads *Sampleself*, in your class color with
+  your spec's icon, and sits where Always show yourself pins you; its tooltip, its drill-down and a
+  death's recap line name *Sampleself* too. `/mm sim start raid` → the same in the raid grid. Mid-run
+  export to chat → the printed `[sim]` lines name *Sampleself*, never your character. `/mm sim stop` →
+  your live row reads your real name again. Fail: your character's name or realm anywhere in a sim
+  window, tooltip, recap or export, another class color on your row, or a Lua error. Result:
 
 ## SKIN
 
@@ -2497,3 +2648,26 @@ season's (SIM-8 also by TS-16, a mate leaving), with their passes cleared.
 Owed: PANEL-63 (LG, the Delete window and Reset all settings confirmations refused at the accept in
 combat through LibKa0s v1.130.0's `O.RefuseInCombat`; `docs/revendor/2026-12-09-v1.130.0/`), with an
 empty `Result:`.
+
+Owed (RV-MM, the LibKa0s v1.132.0 re-vendor, `docs/revendor/2026-12-13-v1.132.0/`): SIM-21 (the sample
+"you", LibKa0s#138), PANEL-64 (the Header rows' title bar tails, LibKa0s#135 MM-RV130-1) and DIAG-48
+(the perf capture's client line), each with an empty `Result:`; SIM-18 amended for your own row's name.
+
+Owed (MM-137, the minimize mark and the collapse on LibKa0s' `W.Fold`, LibKa0s#137,
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): WIN-62, with an empty `Result:`.
+
+Owed (MM-62, the row animations, issue #62, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+GRID-39 to GRID-44, each with an empty `Result:`.
+
+Owed (MM-61, the Insights window, issue #61, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+INSIGHTS-1 to INSIGHTS-9, each with an empty `Result:`.
+
+Owed (MM-REV, the branch's independent review, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+INSIGHTS-10 (the end-of-pull burst coalesced into one Insights rebuild), with an empty `Result:`.
+
+Owed (RV133-MM, the LibKa0s v1.133.0 re-vendor, `docs/revendor/2026-12-14-v1.133.0/`): DIAG-49 (the
+debug console's minimize mark and fold, LibKa0s#139), with an empty `Result:`.
+
+Owed (TB-MM, the title bar can no longer be hidden, the owner's ruling D3, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): WIN-63 and PANEL-65, each with an empty `Result:`;
+PANEL-64 withdrawn, WIN-41, SIM-10, PANEL-54 and the Header line of the settings tree check annotated.

@@ -7,7 +7,7 @@
 -- now READS. The cases at the end pin the 2026-12-09 settings rework, one per page it changed.
 
 local T = _G.MULTIMETERS_TEST
-local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
 
 local function rowOf(NS, path)
     local row = NS.FindSchemaRow(path)
@@ -125,7 +125,8 @@ test("Layout: the relabels of the pass", function()
         if r.path == "window.header.align" then align = r end
     end
     assertTrue(align.startsLine, "Text alignment does not open its own line")
-    -- L07, L29: the tooltips that described the wrong surface or a removed click target.
+    -- L07, L29: the tooltips that described the wrong surface or a removed click target. No
+    -- title bar tail since Show title bar went (the owner's ruling D3, 2026-12-14).
     assertEqual(rowOf(NS, "window.header.font").desc, L["Font for the window's title and the fight name beside it."])
     assertTrue(rowOf(NS, "window.frame.showSegment").desc:find("turned on and off by Show fight name", 1, true) ~= nil)
     -- L28: the fade toggle opens its own line under Control size, and the pair below it opens
@@ -301,4 +302,20 @@ test("Rework: Columns' Column header tab heads its font block Font", function()
         end
     end
     assertEqual(table.concat(heads, "|"), L["Font"] .. "|" .. L["Background"])
+end)
+
+test("Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar", function()
+    -- The owner's ruling D3 (2026-12-14, Ka0sAddonsCommonTasks M6_MINIMIZE_ROLLOUT.md): "I never want
+    -- the title bar to be hidden". Show title bar is gone, so the options-ui-§21 tail every Header row
+    -- carried for it (LibKa0s#135, MM-RV130-1) went with it.
+    -- red under: the `window.header.show` row left in the schema, or a row keeping its tail.
+    local NS = T.load().NS
+    assertNil(NS.FindSchemaRow("window.header.show"), "Show title bar is still a row")
+    local checked = 0
+    for _, r in ipairs(NS.SchemaForPage("header")) do
+        local tip = (r.tooltip or "") .. (r.desc or "") .. (r.label or "")
+        assertNil(tip:find("Show title bar", 1, true), r.path .. " still names Show title bar: " .. tip)
+        checked = checked + 1
+    end
+    assertTrue(checked >= 25, "the Header page lost rows: " .. checked)
 end)

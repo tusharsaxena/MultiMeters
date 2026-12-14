@@ -858,6 +858,7 @@ If you are adding to the data path, these are the only files that may know anyth
 | Is the restriction active? | `NS.Secrets.IsRestricted()` | `InCombatLockdown()` |
 | What state is it in? | `NS.Secrets.GetRestrictionState()` — `Activating` is the last legal read | a boolean |
 | May I compare these two? | `NS.Secrets.CanCompare2(a, b)` | `a < b` and hope |
+| Did this figure change? | `NS.Secrets.Changed(a, b)` — a secret or a nil reads "no change" (the row pulse, issue #62) | `a ~= b` |
 | Is this flag set? | `NS.Secrets.PlainTruth(v)` — an inaccessible flag reads `false` | `if v then`, `v == true` |
 | May I walk this array? | `NS.Secrets.SafeIterate(t, fn)` | `ipairs`, `#t` |
 | How long is it? | `NS.Secrets.SafeCount(t)` — returns `nil`, not `0`, when it cannot see | `#t` |

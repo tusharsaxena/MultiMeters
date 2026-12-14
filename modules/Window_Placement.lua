@@ -31,6 +31,9 @@ local _, NS = ...
 
 local WindowProto = NS.WindowProto
 
+-- Defined with the fold below; ApplyLock asks it too.
+local isFolded
+
 -- ---------------------------------------------------------------------------
 -- Stacking among peer windows (frame-layering-§3, §4)
 -- ---------------------------------------------------------------------------
@@ -161,10 +164,10 @@ function WindowProto:ApplyLock()
     local locked = self.locked
     -- MINIMIZE IS THE GRIP'S OTHER AUTHOR, so this has to agree with it or
     -- `/mm lock off` resurrects a grip over a collapsed window. Whichever of the
-    -- two runs last wins, so both ask the same question.
+    -- two runs last wins, so both ask the same question: this one asks the fold,
+    -- and the fold's `gripShown` asks the lock.
     if self.grip then
-        local down = (self.config.frame or {}).minimized and true or false
-        self.grip:SetShown(not locked and not down)
+        self.grip:SetShown(not locked and not isFolded(self))
     end
 
     for _, row in ipairs(self.pool.all) do
@@ -186,6 +189,138 @@ function WindowProto:ApplyLock()
     -- OnEnter and modules/HeaderControls.lua's reveal is dead in its commonest
     -- case.
     self.dragBar:EnableMouse(true)
+end
+
+-- ---------------------------------------------------------------------------
+-- Minimize: the window folded to its title bar (MM-137, LibKa0s#137)
+-- ---------------------------------------------------------------------------
+--
+-- ONE LibKa0s FOLD PER WINDOW (LibKa0s-Widgets-1.0's `Fold`, WidgetsHeader 5). The
+-- collapse was this addon's own until LibKa0s#137 moved it into the library, opt-in,
+-- with Multi Meters as its first host. The fold owns the generic half: the body and
+-- the column-header strip hidden, the grip handed over with the lock (`gripShown`).
+-- `onFold` below owns what is this window's alone, the minimize mark's face included.
+--
+-- THE MARK IS NOT ATTACHED TO THE FOLD. An attached fold turns the mark's face on
+-- every lay, and every ApplyConfig lays: the library's SetMinimized repainted the
+-- mark in the skin's `icon.tint`, and onFold then redrew it in the player's control
+-- color, two paints of a mark HeaderControls:Apply had drawn right a moment before.
+-- That doubled draw was the whole of the applyConfig regression in tests/perf.lua
+-- (26668 to 27844 bytes/iter at 863591b). onFold turns the face itself, only when
+-- the state changed (`changed`), which is also when the mark's tip must change.
+--
+-- APPLIED FROM CONFIG AT THE TAIL OF ApplyConfig, not from the click. Any
+-- CONFIG_CHANGED re-runs ApplyConfig, which unconditionally restores the body's
+-- anchors and the window's size -- so a collapse driven only from the button would
+-- be silently undone by the next unrelated setting change. `frame.minimized` is the
+-- one truth: the fold's `get` reads it, its `set` writes it through the settings
+-- seam, and ApplyMinimized lays it (`fold:Apply()`).
+--
+-- `resize = false`: THE ANCHOR IS NOT RESIZED. Shrinking it fires onSizeChanged,
+-- which writes pendingWidth/pendingHeight, and SaveSize persists whatever is pending
+-- on the next resize-stop -- so a collapsed height would leak into `frame.height`
+-- and the window would never come back to the size the player chose. The visible
+-- frame is unpinned from the anchor's bottom instead and given the title bar's own
+-- height; expanding re-pins it. That is `onFold`'s first job.
+--
+-- No secure children: the window folds in combat (`secure` is left unset).
+
+--- Whether this window is collapsed: the fold's answer, or the stored flag where
+--- there is no fold. `and true or false`, never `~= false`: a profile stored before
+--- minimize existed has no key at all, and `~= false` would collapse every one.
+isFolded = function(win)
+    if win.fold then return win.fold:IsFolded() end
+    return ((win.config or {}).frame or {}).minimized and true or false
+end
+
+--- A collapsed window's height: EXACTLY THE BAND AND ITS EDGES (R5-MM1), the
+--- band plus the edge above and below it, so no strip of the window's fill shows
+--- under a collapsed bar. The bar always draws (the owner's ruling D3), so there is
+--- no header-less collapsed height.
+local function collapsedHeight(win)
+    return win:TitleBandHeight() + 2 * win:HeaderInset()
+end
+
+--- What the fold leaves to this window, run after every lay-out.
+---
+--- Four things hang below the title, not one: the body and the column-header strip
+--- are the fold's `body`, the grip its `grip`, and the notice and the empty state are
+--- hidden here -- Refresh re-shows the notice whenever there is nothing to draw, and
+--- checks the same flag.
+local function onFold(win, down, changed)
+    local frame = win.frame
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", win.anchor, "TOPLEFT", 0, 0)
+    if down then
+        frame:SetPoint("TOPRIGHT", win.anchor, "TOPRIGHT", 0, 0)
+        frame:SetHeight(collapsedHeight(win))
+    else
+        frame:SetPoint("BOTTOMRIGHT", win.anchor, "BOTTOMRIGHT", 0, 0)
+    end
+    -- The test-mode strip goes with the body and comes back on expand, if test mode
+    -- still reserves it (PlaceTestStrip asks the same question). The red title word
+    -- follows the strip: it shows exactly while the strip cannot, so a collapse or
+    -- expand on any path rewrites the title.
+    win:PlaceTestStrip()
+    win:ApplyTitle()
+    if down then
+        if win.notice then win.notice:Hide() end
+        if win.empty then win.empty:Hide() end
+    end
+    -- The mark's face and tip turn only on a change (see the header above). The
+    -- library's SetMinimized repaints it in the skin's `icon.tint`, so this window's
+    -- control color and art ladder go back over it. An unchanged lay leaves the mark
+    -- as HeaderControls:Apply drew it earlier in the same ApplyConfig.
+    local mark = win.foldMark
+    if changed and mark then
+        mark:SetMinimized(down)
+        local HC = NS.HeaderControls
+        if HC and HC.RedrawControl then HC.RedrawControl(win, "minimize") end
+    end
+end
+
+--- Build this window's fold, once, after the body, the column-header strip and the
+--- grip exist (the tail of BuildFrame), and keep the header's minimize mark for onFold.
+--- Answers the fold, or nil on a load without LibKa0s-Widgets-1.0's `Fold`.
+function WindowProto:BuildFold()
+    if self.fold then return self.fold end
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if not (self.frame and W and type(W.Fold) == "function") then return nil end
+    self.fold = W.Fold(self.frame, {
+        host      = self,
+        header    = collapsedHeight,
+        body      = { self.body, self.headerFrame },
+        grip      = self.grip,
+        gripShown = function(win) return not win.locked end,
+        get       = function(win) return ((win.config or {}).frame or {}).minimized and true or false end,
+        set       = function(win, down)
+            local HC = NS.HeaderControls
+            if HC and HC.WriteFrame then HC.WriteFrame(win, "minimized", down) end
+        end,
+        resize    = false,
+        onFold    = onFold,
+    })
+    local mark = self.headerButtons and self.headerButtons.minimize
+    if self.fold and mark and type(mark.SetMinimized) == "function" then self.foldMark = mark end
+    return self.fold
+end
+
+--- Lay the collapse out from `frame.minimized`. Called at the tail of ApplyConfig.
+---
+--- The fold's Apply where there is one. On a load without the Widgets library the
+--- same layout is laid by hand: the body, the column headers and the grip (which
+--- the library would hide), then onFold.
+function WindowProto:ApplyMinimized()
+    local fold = self.fold or self:BuildFold()
+    if fold then
+        fold:Apply()
+        return
+    end
+    local down = isFolded(self)
+    if self.body then self.body:SetShown(not down) end
+    if self.headerFrame then self.headerFrame:SetShown(not down) end
+    if self.grip then self.grip:SetShown(not down and not self.locked) end
+    onFold(self, down)
 end
 
 -- ---------------------------------------------------------------------------

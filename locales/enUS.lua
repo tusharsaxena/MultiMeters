@@ -254,9 +254,6 @@ L["When unlocked you can drag the window to reposition it, and it fills with pla
 L["Keep on screen"] = "Keep on screen"
 L["Prevent the window from being dragged off the edge of the screen."] =
     "Prevent the window from being dragged off the edge of the screen."
-L["Show title bar"] = "Show title bar"
-L["Draw the title strip along the top of the window."] =
-    "Draw the title strip along the top of the window."
 L["Show close button"] = "Show close button"
 L["Draw a close button in the title bar."] = "Draw a close button in the title bar."
 L["Show close"] = "Show close"
@@ -466,6 +463,16 @@ L["Which edge of the cell each bar grows from."] =
 L["Animate bar fills"] = "Animate bar fills"
 L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
     "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
+-- The row animations (issue #62, modules/Row_Anim.lua), one switch each.
+L["Slide rows to new ranks"] = "Slide rows to new ranks"
+L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."] =
+    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."
+L["Fade rows in and out"] = "Fade rows in and out"
+L["A player who joins the list fades in, and one who leaves it fades out."] =
+    "A player who joins the list fades in, and one who leaves it fades out."
+L["Flash changed values"] = "Flash changed values"
+L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."] =
+    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."
 
 -- ---------------------------------------------------------------------------
 -- Text page
@@ -1309,3 +1316,47 @@ L["one member fewer; the segments keep what they did"] = "one member fewer; the 
 L["no segments; Blizzard's own meter is not touched"] = "no segments; Blizzard's own meter is not touched"
 L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
+
+-- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
+-- verb, the segment menu's entry and the dungeon scenario's Insights step.
+L["Available after combat"] = "Available after combat"
+L["Group damage per second: the damage done over the segment's length"] =
+    "Group damage per second: the damage done over the segment's length"
+L["Group healing per second: the healing done over the segment's length"] =
+    "Group healing per second: the healing done over the segment's length"
+L["The segment's length"] = "The segment's length"
+L["Interrupts by the group"] = "Interrupts by the group"
+L["Dispels by the group"] = "Dispels by the group"
+L["Deaths in the group"] = "Deaths in the group"
+L["Avoidable damage the group took"] = "Avoidable damage the group took"
+L["Damage done by the group"] = "Damage done by the group"
+L["Insights"] = "Insights"
+L["Shares"] = "Shares"
+L["Utility vs output"] = "Utility vs output"
+L["Avoidable damage"] = "Avoidable damage"
+L["Avoidable spells"] = "Avoidable spells"
+L["Damage rank %d"] = "Damage rank %d"
+L["%d int"] = "%d int"
+L["%d disp"] = "%d disp"
+L["%d players hit"] = "%d players hit"
+L["unknown"] = "unknown"
+L["%s, death %d"] = "%s, death %d"
+L["Killing blow: %s"] = "Killing blow: %s"
+L["The Insights charts need LibKa0s."] = "The Insights charts need LibKa0s."
+L["No data for this segment."] = "No data for this segment."
+L["Insights is not available while Multi Meters is turned off."] =
+    "Insights is not available while Multi Meters is turned off."
+L["Group DPS"] = "Group DPS"
+L["Group HPS"] = "Group HPS"
+L["Length"] = "Length"
+L["Explain a window's segment after the pull \226\128\148 /mm insights [window]"] =
+    "Explain a window's segment after the pull \226\128\148 /mm insights [window]"
+L["insights is unavailable \226\128\148 modules/Insights_View.lua did not load."] =
+    "insights is unavailable \226\128\148 modules/Insights_View.lua did not load."
+L["Open Insights on the boss"] = "Open Insights on the boss"
+L["Opens"] = "Opens"
+L["the Insights window on the newest segment"] = "the Insights window on the newest segment"
+L["unchanged; Insights reads the segment and stores nothing"] =
+    "unchanged; Insights reads the segment and stores nothing"
+L["no data"] = "no data"
+L["%d players"] = "%d players"

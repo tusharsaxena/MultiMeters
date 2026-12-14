@@ -105,6 +105,11 @@ end
 --    The windows already on screen go in step 4: WindowManager:Suspend re-runs
 --    each window's own RefreshVisibility, which NS.ShouldShow's latch step now
 --    refuses, and that same step keeps them down.
+local function standDownInsights()
+    local view = NS.InsightsView
+    if view and view.Hide then view.Hide() end
+end
+
 local function standDownVisibility()
     local vis = mod("Visibility")
     if vis and vis.Refresh then vis:Refresh() end
@@ -151,6 +156,7 @@ local function standDown()
     standDownWindows()
     standDownProvider()
     standDownExport()
+    standDownInsights()
     standDownVisibility()
 end
 

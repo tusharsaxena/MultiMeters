@@ -427,17 +427,20 @@ local function pickSegmentRow(rows, n)
     rows[n].onClick(rows[n].value, rows[n])
 end
 
-test("Segment menu: a title, stored segments first, a divider, then Current/Overall", function()
+test("Segment menu: a title, stored segments first, a divider, Current/Overall, then Insights", function()
     -- The reason to open this menu at all is almost always to look back at a
     -- fight that just ended, so the fights come first.
     local inst, window = withSegments()
     local rows = openRows(inst, window)
-    assertEqual(#rows, 6)
+    assertEqual(#rows, 8)
     assertEqual(rows[1].title, true, "the row naming the menu")
     assertEqual(rows[1].label, inst.NS.L["Segment"])
     assertEqual(rows[4].divider, true)
     assertEqual(rows[5].label, inst.NS.L["Current"])
     assertEqual(rows[6].label, inst.NS.L["Overall"])
+    -- Issue #61: a divider, then the Insights action on this window's segment.
+    assertEqual(rows[7].divider, true)
+    assertEqual(rows[8].label, inst.NS.L["Insights"])
 end)
 
 test("Segment menu: without the library the client's menu keeps its title and divider", function()
@@ -454,7 +457,7 @@ test("Segment menu: without the library the client's menu keeps its title and di
     local menu = inst.mocks.__lastMenu
     local kinds = {}
     for _, e in ipairs(menu.entries) do kinds[#kinds + 1] = e.kind end
-    assertEqual(table.concat(kinds, ","), "title,button,button,divider,button,button")
+    assertEqual(table.concat(kinds, ","), "title,button,button,divider,button,button,divider,button")
     menu:Nth("button", 2).callback()
 end)
 
@@ -646,14 +649,17 @@ test("Test mode: the strip is the marker; the red title word only when minimized
     assertFalse(hasWord(), "no word when test mode is off, minimized")
 end)
 
-test("Test mode with the header hidden: the strip shows, the title stays hidden", function()
-    -- Pinned, unchanged: the strip is not part of the header (OWNER_SCOPE G),
-    -- so a header-less window is still marked, and the hidden title stays hidden.
-    -- red under: tying the strip to header.show, or ApplyTitle showing the title.
+test("A stored header.show = false draws the title bar anyway, test strip and all", function()
+    -- The owner's ruling D3 (2026-12-14): the title bar can no longer be hidden. Nothing reads
+    -- the retired key (migrations[29] prunes it), so the title, the band and the drag strip draw.
+    -- red under: ApplyTitle or ApplyHeaderStrip still hiding on `header.show == false`.
     local inst, window = scene{ configure = function(c) c.header.show = false end }
     inst.NS.State.SetTestMode(true)
     assertTrue(window.testStrip ~= nil and window.testStrip:IsShown())
-    assertFalse(window.frame.title:IsShown())
+    assertTrue(window.frame.title:IsShown(), "the title is hidden")
+    assertTrue(window.headerBG:IsShown(), "the title bar's background is hidden")
+    assertTrue(window.dragBar:IsShown(), "the drag strip is hidden")
+    assertEqual(window:TitleBandHeight(), 30, "the band is not the shipped 30px")
 end)
 
 test("Building a window sets no text on a fontless FontString", function()
@@ -919,6 +925,51 @@ test("A collapsed window keeps the notice hidden", function()
     window:Refresh()
     assertEqual(window.notice:IsShown(), false, "the notice came back over a collapsed window")
     assertFalse(window.empty ~= nil and window.empty:IsShown(), "the empty state came back over a collapsed window")
+end)
+
+-- The grip has two authors, the lock (ApplyLock) and the collapse, and whichever runs last
+-- wins, so both ask the same question. Pinned before the collapse moved onto LibKa0s' fold
+-- (MM-137, LibKa0s#137), so the handover keeps its behavior on the library's helper.
+
+test("Minimize and the lock agree on the grip, whichever runs last", function()
+    -- red under: ApplyLock showing the grip for an unlocked window without asking about the
+    -- collapse, or an expand showing it without asking about the lock.
+    local _, window, cfg = scene()
+    cfg.frame.locked = false
+    window:ApplyConfig()
+    assertTrue(window.grip ~= nil, "the window has no grip to hand over")
+    assertEqual(window.grip:IsShown(), true, "an unlocked, expanded window shows its grip")
+
+    cfg.frame.minimized = true
+    window:ApplyConfig()
+    assertEqual(window.grip:IsShown(), false, "a collapse leaves the grip")
+    window:ApplyLock()
+    assertEqual(window.grip:IsShown(), false, "the lock's pass brought the grip back over a collapse")
+
+    cfg.frame.locked = true
+    cfg.frame.minimized = false
+    window:ApplyConfig()
+    assertEqual(window.grip:IsShown(), false, "expanding a locked window showed its grip")
+    window:ApplyMinimized()
+    assertEqual(window.grip:IsShown(), false, "a second expand pass showed a locked window's grip")
+end)
+
+test("Minimize keeps the window's anchor and top edge where they were", function()
+    -- The collapse unpins the frame from the anchor's bottom, never from its top: the title bar
+    -- must not move. red under: a fold resizing the anchor, or re-pinning from the bottom.
+    local _, window, cfg = scene()
+    window:ApplyConfig()
+    local w, h = window.anchor:GetSize()
+    cfg.frame.minimized = true
+    window:ApplyConfig()
+    local w2, h2 = window.anchor:GetSize()
+    assertEqual(w2, w, "the collapse resized the anchor's width")
+    assertEqual(h2, h, "the collapse resized the anchor's height")
+    local top = false
+    for _, p in ipairs(window.frame.__points or {}) do
+        if p.point == "TOPLEFT" then top = true end
+    end
+    assertTrue(top, "the collapsed frame lost its top-left pin")
 end)
 
 -- ---------------------------------------------------------------------------
@@ -1292,21 +1343,6 @@ test("Test mode: strip docked under the title band, column headers and body push
     assertEqual(pointY(window.body), -(top + layout.headerHeight))
 end)
 
-test("Header hidden plus test mode: the strip is at the top of the window and shown", function()
-    -- OWNER_SCOPE G: the test marker must not vanish when the header is hidden.
-    -- red under: strip visibility tied to header.show.
-    local inst, window = scene{ configure = function(cfg) cfg.header.show = false end }
-    inst.NS.State.SetTestMode(true)
-    assertEqual(window.layout.titleHeight, 0)
-    assertTrue(window.testStrip:IsShown())
-    -- AD-88-MM: still docked under the title band, which a hidden header keeps 1 px tall flush
-    -- inside the window's edge, so the strip sits at the window's top edge (was padding + 2).
-    local _, rel, _, _, y = window.testStrip:GetPoint(1)
-    assertTrue(rel == window.headerBand, "docked to the title band")
-    assertEqual(y, 0)
-    -- Flush under the strip, which hangs off the 1 px band (was padding + 18, a gap of 5 - inset px).
-    assertEqual(pointY(window.headerFrame), -(window:HeaderInset() + 1 + 18))
-end)
 
 test("Minimized: the strip hides and comes back on expand", function()
     -- red under: ApplyMinimized leaving the strip out of what it hides, or a toggle that shows

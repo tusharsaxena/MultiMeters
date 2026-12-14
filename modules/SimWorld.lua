@@ -23,7 +23,9 @@ local _, NS = ...
 -- the active world from NS.SimHost.world at call time and answers fallback(...) when there is none.
 --
 -- THE LOCAL PLAYER IS THE REAL PLAYER. World.New takes `player = { guid, name, classFilename, role }`,
--- read by the caller inside NS.SimSeam:Live, `role` from the player's live specialization role. In a
+-- read by the caller inside NS.SimSeam:Live, `role` from the player's live specialization role, and
+-- `name` the library's sample "you" (LibKa0s#138), never the real character's name: the GUID, class
+-- and role are the player's own, only the drawn label is the sample's (modules/Sim.lua). In a
 -- group the player's member answers that role through UnitGroupRolesAssigned; solo it answers "NONE",
 -- as the client does, and modules/Roster.lua then takes the role from the pure
 -- GetSpecializationRole, which is the same live spec role. Either way the read Roster uses agrees.

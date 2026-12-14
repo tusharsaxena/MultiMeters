@@ -537,6 +537,74 @@ function FRAME.CreateFontString(self, _name, layer, template)
     r.__template = template
     return r
 end
+-- ── animation groups (issue #62) ──────────────────────────────────────────
+--
+-- Recorded, never clocked. modules/Row_Anim.lua slides, fades and pulses rows
+-- through the client's AnimationGroups, and the base's blanket stub answers
+-- `CreateAnimationGroup()` with THE FRAME ITSELF, so `group:IsPlaying()` would be
+-- a truthy table and every "is a slide running" branch would take the wrong arm.
+-- So a group is its own object: Play/Stop flip `__playing` and count, each
+-- animation records what it was set to, and a suite moves time by hand --
+-- `anim.__progress` is what GetSmoothProgress answers, and `group:_finish()`
+-- ends a play the way the client does (OnFinished, never OnStop).
+local ANIM = {}
+ANIM.__index = ANIM
+function ANIM:SetOffset(x, y) self.__x, self.__y = x, y; return self end
+function ANIM:GetOffset() return self.__x, self.__y end
+function ANIM:SetDuration(d) self.__duration = d; return self end
+function ANIM:GetDuration() return self.__duration end
+function ANIM:SetOrder(o) self.__order = o; return self end
+function ANIM:SetSmoothing(s) self.__smoothing = s; return self end
+function ANIM:SetFromAlpha(a) self.__from = a; return self end
+function ANIM:SetToAlpha(a) self.__to = a; return self end
+function ANIM:SetStartDelay(d) self.__delay = d; return self end
+function ANIM:GetProgress() return self.__progress or 0 end
+function ANIM:GetSmoothProgress() return self.__progress or 0 end
+
+local GROUP = {}
+GROUP.__index = GROUP
+function GROUP:CreateAnimation(kind)
+    local a = setmetatable({ __kind = kind, __group = self }, ANIM)
+    self.__anims[#self.__anims + 1] = a
+    return a
+end
+function GROUP:Play()
+    self.__playing = true
+    self.__plays = self.__plays + 1
+    for _, a in ipairs(self.__anims) do a.__progress = 0 end
+    return self
+end
+function GROUP:Stop()
+    if not self.__playing then return self end
+    self.__playing = false
+    self.__stops = self.__stops + 1
+    local fn = self.__scripts.OnStop
+    if fn then fn(self) end
+    return self
+end
+function GROUP:IsPlaying() return self.__playing end
+function GROUP:SetToFinalAlpha(v) self.__finalAlpha = v and true or false; return self end
+function GROUP:SetScript(which, fn) self.__scripts[which] = fn; return self end
+function GROUP:GetScript(which) return self.__scripts[which] end
+function GROUP:GetParent() return self.__parent end
+--- The test's clock: end a running play as the client does, through OnFinished.
+function GROUP:_finish()
+    if not self.__playing then return end
+    self.__playing = false
+    local fn = self.__scripts.OnFinished
+    if fn then fn(self) end
+end
+
+function FRAME.CreateAnimationGroup(self)
+    local g = setmetatable({
+        __parent = self, __anims = {}, __scripts = {},
+        __playing = false, __plays = 0, __stops = 0,
+    }, GROUP)
+    self.__animGroups = self.__animGroups or {}
+    self.__animGroups[#self.__animGroups + 1] = g
+    return g
+end
+
 function FRAME.CreateLine(self) return createRegion(self, "Line", nil) end
 function FRAME.CreateMaskTexture(self) return createRegion(self, "MaskTexture", nil) end
 function FRAME.GetRegions(self) return unpack(self.__regions) end

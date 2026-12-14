@@ -158,6 +158,9 @@ modules\Row_Cells.lua
 # The name cell, peeled out of Row.lua (layout-§1). LOAD-BEARING POSITION: it resolves the
 # Cell prototype and two of Row.lua's file-locals at FILE SCOPE, so it must follow it.
 modules\Row_NameCell.lua
+# The row animations of issue #62 (rank slide, enter/leave fades, change pulse). LOAD-BEARING
+# POSITION: it resolves NS.RowInternals.RowProto and NS.WindowProto at FILE SCOPE.
+modules\Row_Anim.lua
 modules\Targets.lua
 modules\Tooltip.lua
 # The pooled line and its draw, peeled off modules\Tooltip.lua (layout-§1). LOAD-BEARING POSITION: it
@@ -171,6 +174,11 @@ modules\Export.lua
 # The export modal, peeled off modules\Export.lua for layout-§1. LOAD-BEARING POSITION:
 # it resolves that file's three published file-locals at FILE SCOPE, so it must load after it.
 modules\Export_Modal.lua
+# The Insights view (issue #61): the pure half, a segment's plain model built out of combat only.
+modules\Insights.lua
+# The Insights window. LOAD-BEARING POSITION: it captures NS.Insights (modules\Insights.lua) at FILE
+# SCOPE, so it must load after it.
+modules\Insights_View.lua
 modules\Visibility.lua
 # The simulator's session host (MultiMeters#60). LOAD-BEARING POSITION: it builds NS.Sim with the
 # host's own tables (NS.SimHost.SCENARIOS and PANEL), which modules\SimWorld.lua, modules\SimDrivers.lua

@@ -104,12 +104,17 @@ end)
 
 test("Title bar: the two state controls say what a click does, and change their words with the state", function()
     -- red under: fixed words on the lock or the minimize, which then lie in one of their two states.
+    -- The minimize mark is LibKa0s' stock mark since MM-137: its words follow the face the window's
+    -- fold lays from `frame.minimized`, so the state is applied (as every write's CONFIG_CHANGED
+    -- does) before it is read.
     local inst, _, window = windowScene("ka0s")
     local cfg = window.config.frame
     cfg.locked, cfg.minimized = false, false
+    window:ApplyConfig()
     local lockOff = hoverTip(inst, window.controls.lock).text
     local minOff = hoverTip(inst, window.controls.minimize).text
     cfg.locked, cfg.minimized = true, true
+    window:ApplyConfig()
     local lockOn = hoverTip(inst, window.controls.lock).text
     local minOn = hoverTip(inst, window.controls.minimize).text
     assertEqual(lockOff, "Lock window")

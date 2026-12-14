@@ -72,9 +72,13 @@ test("Header buttons: the meter window's seven marks are HeaderButtons', extras 
     assertTrue(hb.close ~= nil and window.controls.close == hb.close, "the close is not HeaderButtons'")
     assertTrue(hb.settings ~= nil and window.controls.settings == hb.settings,
         "the settings mark is not HeaderButtons'")
-    for _, key in ipairs({ "export", "reset", "segment", "lock", "minimize" }) do
+    for _, key in ipairs({ "export", "reset", "segment", "lock" }) do
         assertTrue(hb.extras[key] ~= nil and window.controls[key] == hb.extras[key], key .. " is not an extra")
     end
+    -- MM-137 (LibKa0s#137): minimize is the library's stock mark, not an extra.
+    assertTrue(hb.minimize ~= nil and window.controls.minimize == hb.minimize,
+        "the minimize mark is not HeaderButtons' stock mark")
+    assertEqual(hb.extras.minimize, nil, "minimize is still built as an extra")
     assertTrue(hb.optOut == nil, "the meter window opted out of its settings mark")
 end)
 
@@ -107,6 +111,49 @@ test("Header buttons: the meter window's settings mark opens the settings on its
     window.headerButtons.settings:_run("OnClick")
     assertEqual(opened, 1, "the settings mark opened nothing")
     assertEqual(activeAtOpen, window.id, "the panel opened on another window")
+end)
+
+-- ── the minimize mark and the fold (MM-137, LibKa0s#137) ───────────────────────────────────────
+--
+-- The collapse was this addon's own (ApplyMinimized and a hand-built two-state control). Both moved
+-- into LibKa0s-Widgets-1.0 (WidgetsHeader 5): one W.Fold per window lays the collapse from
+-- `frame.minimized`, and HeaderButtons' stock minimize mark wears the face the fold gives it.
+
+test("Header buttons: one W.Fold per window folds it from frame.minimized and turns the mark", function()
+    -- red under: no window.fold, a fold that is not the library's, or a mark whose face does not
+    -- follow the stored state.
+    local _, NS, window = windowScene()
+    local fold, mark = window.fold, window.headerButtons.minimize
+    assertTrue(type(fold) == "table" and rawget(fold, "__isFold") == true, "the window has no library fold")
+    assertEqual(fold:IsFolded(), false, "a fresh window reads folded")
+    assertEqual(mark:GetMinimized(), false, "a fresh window's mark shows the expand face")
+
+    window.config.frame.minimized = true
+    window:ApplyConfig()
+    assertEqual(fold:IsFolded(), true, "the fold does not read frame.minimized")
+    assertEqual(mark:GetMinimized(), true, "the mark did not turn to its expand face")
+    assertEqual(mark.__tip, NS.L["Expand window"], "the folded mark's tip")
+    assertEqual(window.body:IsShown(), false, "the fold left the rows up")
+
+    window.config.frame.minimized = false
+    window:ApplyConfig()
+    assertEqual(mark:GetMinimized(), false, "the mark did not turn back")
+    assertEqual(mark.__tip, NS.L["Minimize window"], "the expanded mark's tip")
+    assertEqual(window.body:IsShown(), true, "expanding did not bring the rows back")
+end)
+
+test("Header buttons: a click on the minimize mark writes frame.minimized and folds the window", function()
+    -- Through the window's own dispatch (BringToFront, the settings seam), never the fold's own
+    -- toggle. red under: the mark built without this file's onClick.
+    local _, _, window = windowScene()
+    local mark = window.headerButtons.minimize
+    mark:_run("OnClick")
+    assertEqual(window.config.frame.minimized, true, "the click wrote nothing")
+    assertEqual(window.fold:IsFolded(), true, "the window did not fold")
+    assertEqual(window.body:IsShown(), false, "the rows stayed up")
+    mark:_run("OnClick")
+    assertEqual(window.config.frame.minimized, false, "the second click did not expand")
+    assertEqual(window.body:IsShown(), true, "the rows did not come back")
 end)
 
 -- ── a skin switch keeps the player's control colors (AD-86-MM review) ─────────────────────────
@@ -169,6 +216,41 @@ test("Header buttons: on the ASCII rung a skin switch keeps the glyphs' header f
     inst.mocks.LibStub("LibKa0s-Skin-1.0"):SetChoice(OWNER, "ka0s", "obsidian")
     style = NS.HeaderControls.Style(window)
     check("after the switch")
+end)
+
+test("Header buttons: a fold keeps the player's Custom color on the minimize mark", function()
+    -- The mark's own face turn repaints it in the skin's icon.tint; the fold's onFold re-lays it.
+    -- red under: onFold not redrawing the mark after the library's SetMinimized.
+    local _, _, window = customScene()
+    window.config.frame.minimized = true
+    window:ApplyConfig()
+    sameColor(window.controls.minimize.tex.__vertexColor or {}, CUSTOM, "minimize, folded")
+    window.config.frame.minimized = false
+    window:ApplyConfig()
+    sameColor(window.controls.minimize.tex.__vertexColor or {}, CUSTOM, "minimize, expanded")
+end)
+
+test("Header buttons: a config pass that does not fold or expand leaves the minimize mark alone", function()
+    -- Every ApplyConfig lays the fold, and HeaderControls:Apply has already drawn the mark right by
+    -- then. red under: the fold attached to the mark (SetMinimized and a redraw on every lay, the
+    -- applyConfig perf regression of 863591b).
+    local _, _, window = customScene()
+    local mark = window.headerButtons.minimize
+    local turns = 0
+    local real = mark.SetMinimized
+    mark.SetMinimized = function(self, on)
+        turns = turns + 1
+        return real(self, on)
+    end
+    window:ApplyConfig()
+    window:ApplyConfig()
+    assertEqual(turns, 0, "an unchanged pass turned the mark")
+    window.config.frame.minimized = true
+    window:ApplyConfig()
+    assertEqual(turns, 1, "a fold did not turn the mark once")
+    window:ApplyConfig()
+    assertEqual(turns, 1, "a second folded pass turned the mark again")
+    sameColor(window.controls.minimize.tex.__vertexColor or {}, CUSTOM, "minimize, folded twice")
 end)
 
 -- ── the Export modal ─────────────────────────────────────────────────────────────────────────

@@ -498,19 +498,14 @@ local V13_CONTROL_COLOR_KEYS = {
     { flag = "controlHoverClassColor", mode = "controlHoverColorMode" },
 }
 
---- Move the title-bar toggle off the frame and onto the header block.
+--- Take the title-bar toggle off the frame.
 ---
---- An ABSENT `frame.titleBar` is left absent, because absent means "never
---- changed from the default" — writing one here would freeze today's default
---- into every stored profile and the default could never move again.
----
---- The header block is MUTATED IN PLACE, never replaced: the fonts, colors and
---- heights already stored on it must survive. A present `titleBar` OVERWRITES
---- whatever `header.show` held, since it is the value the player last set.
-local function v13MoveTitleBarToHeader(w, frame)
-    if frame.titleBar == nil then return end
-    if type(w.header) ~= "table" then w.header = {} end
-    w.header.show = frame.titleBar
+--- It used to move a stored `frame.titleBar` onto `header.show`. That switch is
+--- retired (the owner's ruling D3, 2026-12-14: the title bar always draws, and
+--- migrations[29] prunes `header.show`), so carrying the value across would only
+--- write a key the next step deletes. The old key is pruned and the header block
+--- is left as it was.
+local function v13PruneTitleBar(frame)
     frame.titleBar = nil
 end
 
@@ -542,10 +537,9 @@ end
 --- the Header page whose path says `frame` misleads the next reader of the schema and reads
 --- wrong in `/mm set window.frame.titleBar`.
 ---
---- Carried across rather than defaulted: a player who turned their title bar off must not log
---- in to it back on. An ABSENT key is left absent, because absent means "never changed from the
---- default" -- writing one here would freeze today's default into every stored profile and the
---- default could never move again.
+--- It used to carry a stored value across onto `header.show`; since the owner's ruling D3
+--- (2026-12-14) the title bar always draws and migrations[29] prunes that key, so this step now
+--- only prunes the old one.
 ---
 --- The two `controlClassColor` / `controlHoverClassColor` booleans get the same redesign every
 --- other colorable surface already has: a mode dropdown. A stored `true` becomes "class"; a
@@ -560,7 +554,7 @@ migrations[12] = function(db)
         for _, w in ipairs(type(profile.windows) == "table" and profile.windows or {}) do
             local frame = type(w) == "table" and w.frame
             if type(frame) == "table" then
-                v13MoveTitleBarToHeader(w, frame)
+                v13PruneTitleBar(frame)
                 v13LiftControlColorModes(frame)
             end
         end
@@ -1118,6 +1112,19 @@ migrations[28] = function(db)
             eachWindow(profile, restoreSwatches)
             profile.skin.swatchesFollow = nil
         end
+    end
+end
+
+--- v29 -> v30: THE TITLE BAR ALWAYS DRAWS (the owner's ruling D3 of 2026-12-14, Ka0sAddonsCommonTasks
+--- `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`: "I never want the title bar to be hidden").
+--- Show title bar is gone, so every stored window's `header.show` is pruned, whatever it held: a
+--- stored false comes back shown, and nothing reads the key any more. The rest of the header block
+--- stays. Every profile, a junk window or header skipped. Idempotent.
+migrations[29] = function(db)
+    for _, profile in ipairs(allProfiles(db)) do
+        eachWindow(profile, function(w)
+            if type(w.header) == "table" then w.header.show = nil end
+        end)
     end
 end
 

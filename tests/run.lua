@@ -337,6 +337,8 @@ local SUITES = {
     "test_sim_start_panel",
     -- Every named sample person comes from the library (FB2-MM-01, LibKa0s#104).
     "test_sample_names",
+    -- The sim draws the sample "you", never the player's real name (LibKa0s#138, Sim minor 9).
+    "test_sim_sample_you",
     "test_launchersetup",
     "test_launcher_skin_entry",
     "test_lifecycle",
@@ -375,6 +377,7 @@ local SUITES = {
     "test_row_namecell",
     "test_row_cells",
     "test_row_mouse",
+    "test_row_anim",
     "test_targets",
     "test_tooltip",
     "test_tooltip_lines",
@@ -384,6 +387,8 @@ local SUITES = {
     "test_drilldown",
     "test_export",
     "test_export_modal",
+    -- The Insights view (issue #61): nothing read in combat, the model, the window and its entries.
+    "test_insights",
     -- A menu's selected row reads apart from its plain rows (FB2-MM-01, WidgetsDropdown minor 4).
     "test_menu_selected",
     "test_visibility",

@@ -190,7 +190,7 @@ test("A2: the segment picker is the shared context menu, titled, the active entr
     assertTrue(got.menu ~= nil and got.menu:IsShown(), "no menu on screen")
     assertEqual(got.opts.owner, OWNER, "the menu must wear this addon's skin")
     local rows = got.rows
-    assertEqual(#rows, 5)
+    assertEqual(#rows, 7, "the title, the segment, a divider, Current, Overall, a divider, Insights")
     assertEqual(rows[1].title, true)
     assertEqual(rows[1].label, inst.NS.L["Segment"])
     assertEqual(rows[2].label, "Guard   0:22")

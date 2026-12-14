@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2753%2F2753_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2801%2F2801_passing-green)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2390/666/multimeters-showcase-gif.gif)
 
@@ -57,6 +57,10 @@ For a second window, click **New window** beside the window picker at the top of
 To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of five scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
 
 Multi Meters wears one of nine skins, and a picker asks you to choose one the first time you log in on a profile. `/mm skin` opens that picker again: hover or select a skin to preview it on the windows, press **Apply** to keep it, or close it to put everything back. The eye in its header turns test mode on or off so the preview has rows to paint. General → Skin holds the same choice plus the font, bar texture, **Font outline**, **Ignore fonts** (keep every font your own), a button to copy your skin to your other Ka0s addons, and EllesmereUI's look if you have it. Each window font, bar texture and border follows the skin while its **Use the skin's** box is ticked; untick it to bring your own pick back.
+
+Rows slide to their new place when the order changes, and fade in and out as players join and leave the list. Windows → Bars → Bar has a switch for each, next to the one for the bar fill slide, and **Flash changed values** (off to start with) briefly lights a cell whose number changed. That one works out of combat only, because in combat the game hides the numbers from addons.
+
+To see why a fight went the way it did, open a window's segment control and pick **Insights** at the bottom, or type `/mm insights`. A window opens on that segment with the group's DPS and HPS, the fight's length, interrupts, dispels, deaths and avoidable damage, each player's share of the damage, healing and interrupts, who kicked and dispelled next to where they placed on damage, the avoidable spells that hurt most, and what killed each player. Its own picker switches between fights without moving the meter. The game hides combat numbers from addons until the fight ends, so in combat it just says *Available after combat* and fills in when you drop out. Nothing is saved.
 
 Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it. `/mm help` prints the full command list.
 

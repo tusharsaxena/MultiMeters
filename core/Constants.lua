@@ -640,6 +640,24 @@ Constants.POOL_GROW_STEP = 5
 -- config cannot ask the pool for thousands of frames.
 Constants.MAX_ROWS = 40
 
+-- The row animations of issue #62 (modules/Row_Anim.lua): the rank slide, the
+-- enter and leave fades, and the change pulse.
+--
+-- EVERY ONE FINISHES INSIDE ONE REFRESH. A window redraws every `data.throttle`
+-- seconds (0.25 by default, 0.05 at the floor), so an animation is the shorter
+-- of MAX_DURATION and TICK_SHARE of the throttle: the next pass then finds it
+-- done, and only a pass the clock did not drive (a wheel scroll, a click into a
+-- breakdown) ever has to retarget one in flight.
+--
+-- MIN_SLIDE_PX: a retargeted slide shorter than this is dropped as a snap rather
+-- than played as a twitch. PULSE_ALPHA is the peak opacity of the change wash.
+Constants.ROW_ANIM = {
+    MAX_DURATION = 0.2,
+    TICK_SHARE   = 0.8,
+    MIN_SLIDE_PX = 0.5,
+    PULSE_ALPHA  = 0.3,
+}
+
 -- ---------------------------------------------------------------------------
 -- Frame layering (frame-layering-§5)
 -- ---------------------------------------------------------------------------

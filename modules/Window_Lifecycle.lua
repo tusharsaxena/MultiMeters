@@ -207,6 +207,9 @@ end
 --- a window that had torn them down would never hear it.
 function WindowProto:Suspend()
     if self.frame then self.frame:SetScript("OnUpdate", nil) end
+    -- Nothing left running at stand-down (issue #62): every row animation stops
+    -- and the last pass is forgotten, so Resume's first draw animates nothing.
+    if self.StopRowAnims then self:StopRowAnims() end
 end
 
 function WindowProto:Resume()

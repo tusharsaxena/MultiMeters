@@ -365,12 +365,13 @@ end
 --- BAR_INSET. 6 padding + 26 bar - 2 = 30 shipped, LootHistory's bar and Ka0s DPS
 --- Race's `TITLE_BAR_H` (only at the shipped settings: the player's Padding and
 --- Header height move it). One number for the band, the row's center and the drag
---- strip, so none can disagree about where the bar ends. 0 with the header hidden.
+--- strip, so none can disagree about where the bar ends. The bar always draws
+--- (the owner's ruling D3, 2026-12-14), and Header height's floor of 8 keeps it
+--- above 0.
 ---
 --- @return number
 function WindowProto:TitleBandHeight(layout)
     layout = layout or self.layout
-    if layout.titleHeight <= 0 then return 0 end
     return layout.padding + layout.titleHeight - BAR_INSET
 end
 
@@ -398,9 +399,7 @@ function WindowProto:HeaderRightInset()
 end
 
 --- Whether the strip is drawn: test mode reserved it, and the window is not
---- collapsed. NOT tied to `header.show` -- a window with its header hidden is
---- still marked as test data (OWNER_SCOPE G). Minimized with the header hidden is
---- the rule's carved-out collapsed state.
+--- collapsed. Minimized is the rule's carved-out collapsed state.
 local function stripShown(self)
     return self.layout.stripHeight > 0
         and not ((self.config.frame or {}).minimized and true or false)
@@ -459,7 +458,6 @@ function WindowProto:ApplyTitle()
             .. L["TEST MODE"] .. "|r"
     end
     frame.title:SetText(title)
-    frame.title:SetShown((cfg.header or {}).show ~= false)
 
     -- THE TITLE IS HEADER TEXT, and it now takes the header's color like the
     -- session line beside it. It used to be left to ApplySkin -- frame.title is
@@ -478,7 +476,6 @@ end
 --- The tinted block behind the header, and the drag strip over it.
 function WindowProto:ApplyHeaderStrip()
     local header = self.config.header or {}
-    local layout = self.layout
     local frame  = self.frame
 
     -- THE TITLE BAR ONLY. It used to cover both header rows — the title bar and
@@ -506,12 +503,11 @@ function WindowProto:ApplyHeaderStrip()
     band:ClearAllPoints()
     band:SetPoint("TOPLEFT", frame, "TOPLEFT", e, -e)
     band:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -e, -e)
-    band:SetHeight(height > 0 and height or 1)
+    band:SetHeight(height)
 
     self.headerBG:ClearAllPoints()
     self.headerBG:SetAllPoints(band)
     self:PaintHeaderStrip(header)
-    self.headerBG:SetShown(layout.titleHeight > 0)
 
     -- The drag strip covers exactly the band. It used to be `titleHeight` tall,
     -- which left the bottom `padding - BAR_INSET` pixels of the bar (4 shipped)
@@ -520,8 +516,7 @@ function WindowProto:ApplyHeaderStrip()
     self.dragBar:ClearAllPoints()
     self.dragBar:SetPoint("TOPLEFT", band, "TOPLEFT", 0, 0)
     self.dragBar:SetPoint("TOPRIGHT", band, "TOPRIGHT", 0, 0)
-    self.dragBar:SetHeight(height > 0 and height or 1)
-    self.dragBar:SetShown(layout.titleHeight > 0)
+    self.dragBar:SetHeight(height)
 
     -- NO LINE UNDER THE TITLE BAR (R4-SEP, the owner's 2026-11-03 sign-off: every
     -- window of every Ka0s addon, like the Ka0s Skin Tester's showroom). The
@@ -883,79 +878,6 @@ function WindowProto:ApplyTestStrip()
     self:ApplyResizeBounds()
 end
 
---- A collapsed window's height: EXACTLY THE BAND AND ITS EDGES (R5-MM1), the
---- band plus the edge above and below it, so no strip of the window's fill shows
---- under a collapsed bar. With the header hidden, the padding's own collapsed
---- state stands.
-local function collapsedHeight(win)
-    local band = win:TitleBandHeight()
-    if band > 0 then return band + 2 * win:HeaderInset() end
-    return win.layout.padding * 2 + win.layout.titleHeight
-end
-
---- Show or hide everything below the title bar, per `frame.minimized`.
----
---- APPLIED FROM CONFIG AT THE TAIL OF ApplyConfig, not from the click. Any
---- CONFIG_CHANGED re-runs ApplyConfig, which unconditionally restores the body's
---- anchors and the window's size -- so a collapse driven only from the button
---- would be silently undone by the next unrelated setting change.
----
---- THE ANCHOR IS NOT RESIZED. Shrinking it fires onSizeChanged, which writes
---- pendingWidth/pendingHeight, and SaveSize persists whatever is pending on the
---- next resize-stop -- so a collapsed height would leak into `frame.height` and
---- the window would never come back to the size the player chose. Hiding the
---- children is the whole collapse.
----
---- Four things hang below the title, not one: the body carries the rows, but the
---- column-header strip, the notice and the grip are parented to the FRAME and
---- would go on drawing over a collapsed window.
-function WindowProto:ApplyMinimized()
-    local frameCfg = self.config.frame or {}
-    -- `and true or false`, never `~= false`: a profile stored before this
-    -- existed has no key at all, and `~= false` would collapse every one of them.
-    local down = frameCfg.minimized and true or false
-
-    -- THE WINDOW ACTUALLY SHRINKS. Hiding the children alone left a full-height
-    -- empty frame sitting there, which is not what "collapse to the title bar"
-    -- means to anybody looking at it.
-    --
-    -- The ANCHOR is left alone -- resizing it fires onSizeChanged, which writes
-    -- pendingWidth/pendingHeight, and SaveSize persists whatever is pending on
-    -- the next resize-stop, so the collapsed height would leak into
-    -- frame.height and the window would never come back to the size the player
-    -- chose. The visible frame is unpinned from the anchor's bottom instead and
-    -- given the title bar's own height; expanding re-pins it.
-    local frame = self.frame
-    if down then
-        frame:ClearAllPoints()
-        frame:SetPoint("TOPLEFT", self.anchor, "TOPLEFT", 0, 0)
-        frame:SetPoint("TOPRIGHT", self.anchor, "TOPRIGHT", 0, 0)
-        frame:SetHeight(collapsedHeight(self))
-    else
-        frame:ClearAllPoints()
-        frame:SetPoint("TOPLEFT", self.anchor, "TOPLEFT", 0, 0)
-        frame:SetPoint("BOTTOMRIGHT", self.anchor, "BOTTOMRIGHT", 0, 0)
-    end
-
-    if self.body then self.body:SetShown(not down) end
-    if self.headerFrame then self.headerFrame:SetShown(not down) end
-    -- The test-mode strip goes with the body and comes back on expand, if test
-    -- mode still reserves it (PlaceTestStrip asks the same question).
-    self:PlaceTestStrip()
-    -- The red title word follows the strip: it shows exactly while the strip
-    -- cannot, so a collapse or expand on any path rewrites the title.
-    self:ApplyTitle()
-    -- The notice is re-shown by Refresh whenever there is nothing to draw, so
-    -- hiding it here is not enough on its own -- Refresh checks the same flag.
-    if self.notice and down then self.notice:Hide() end
-    if self.empty and down then self.empty:Hide() end
-    -- ApplyLock is the grip's other author, so expanding must not resurrect a
-    -- grip the lock had hidden.
-    if self.grip then
-        self.grip:SetShown(not down and not (frameCfg.locked and true or false))
-    end
-end
-
 --- Title, session line, and the column headers — the whole header strip, in the
 --- order it is stacked on screen.
 function WindowProto:ApplyHeader()
@@ -1221,6 +1143,11 @@ function WindowProto:OpenSkinnedSegmentMenu(sessions)
     rows[#rows + 1] = { divider = true }
     add(SEGMENT_CURRENT, L["Current"])
     add(SEGMENT_OVERALL, L["Overall"])
+    -- Insights on the segment this window shows (issue #61, modules/Insights_View.lua): an action
+    -- row, never ticked, so it carries no radio.
+    rows[#rows + 1] = { divider = true }
+    rows[#rows + 1] = { value = "insights", label = L["Insights"],
+        onClick = function() if NS.InsightsView then NS.InsightsView.Open(self) end end }
 
     W.ContextMenu(segmentAnchor(self), rows, { owner = NS.name, width = SESSION_LINE_WIDTH })
     return true
@@ -1265,6 +1192,10 @@ function WindowProto:OpenSegmentMenu()
         end)
         root:CreateButton(L["Overall"], function()
             self:SetSessionType(Const.SESSION_TYPE.Overall)
+        end)
+        root:CreateDivider()
+        root:CreateButton(L["Insights"], function()
+            if NS.InsightsView then NS.InsightsView.Open(self) end
         end)
         -- Plain buttons, no mark: the shown segment's tick is the skinned menu's alone. This menu
         -- serves only the Combat restriction and an install without the library, and stays as it is.

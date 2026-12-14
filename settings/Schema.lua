@@ -484,21 +484,15 @@ NS.Schema = {
     -- Columns page it labels -- see the note there.
 
     -- ── Title bar ────────────────────────────────────────────────
-    -- Whether it draws, and its shape: height and background. This
-    -- toggle is the header page's master switch, so its path moved with it:
-    -- `window.header.show`, not `window.frame.titleBar` -- a path naming `frame`
-    -- for a row on the Header page misleads the next reader and reads wrong in
-    -- `/mm set`.
+    -- Its shape: height and background. It always draws: Show title bar
+    -- (`window.header.show`) is gone, the owner's ruling D3 of 2026-12-14 ("I never
+    -- want the title bar to be hidden"), and migrations[29] prunes what a profile
+    -- stored for it.
     -- THREE KINDS OF CONTROL ON ONE TAB, so three subsection headings
     -- (options-ui-§7): the strip's own shape, the fill behind it, and the hairline
     -- under it. The rows are re-ordered to make each block contiguous -- a heading
     -- is emitted when `subgroup` CHANGES, so an interleaved block would print one
     -- of them twice -- and nothing stored moved.
-    {
-        path = "window.header.show", type = "bool", default = true,
-        page = "header", group = L["Title bar"], subgroup = L["Layout"],
-        label = L["Show title bar"], desc = L["Draw the title strip along the top of the window."],
-    },
     {
         path = "window.header.height", type = "number", default = 26,
         min = 8, max = 48, step = 1, fmt = "%d px",

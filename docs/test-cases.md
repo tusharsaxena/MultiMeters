@@ -290,7 +290,7 @@ Total.
 - Database: the profile a swap lands on is migrated and normalized before anything reads it
 - Database: a profile RESET re-seeds rather than leaving an empty registry
 
-### test_database_migrations.lua (51)
+### test_database_migrations.lua (52)
 
 - Database: RunMigrations stamps and holds the current schema version
 - Database: the schema version is account-wide, not per-profile
@@ -321,7 +321,7 @@ Total.
 - Database v8: a window that was named itself keeps its own name
 - Database v9: the title bar's background mode is pruned, the column strip's is kept
 - Database v10: a stored cursor anchor becomes TOP, and other anchors are left alone
-- Database: v12 -> v13 moves the title-bar toggle onto the header
+- Database: v12 -> v13 prunes the old title-bar toggle, and the bar ends shown
 - Database: v12 -> v13 leaves a window that never stored the toggle alone
 - Database: v12 -> v13 turns the control class-color flags into modes
 - Database v2: the widening uses the window's OWN padding, not the template's
@@ -343,6 +343,7 @@ Total.
 - Database: v23 -> v24 turns a stored window's title alignment off the skin, once
 - Database: v25 -> v26 prunes the title bar divider's four keys from every stored window
 - Database: v26 -> v27 moves every stored tooltip anchor to BESIDE, in every profile
+- Database: v29 -> v30 prunes Show title bar, so a stored off comes back shown, in every profile
 
 ### test_migrations.lua (17)
 
@@ -792,6 +793,11 @@ Total.
 - Sample names: without the library test mode draws ten rows named by their class
 - Sample names: no Sample*/Mock* name literal lives outside tests/ (D1)
 - Sample names: the literal scan is falsifiable
+
+### test_sim_sample_you.lua (2)
+
+- Sim sample you: the sim's player wears the sample name, the real GUID and the real class
+- Sim sample you: a sim run draws no real name in any row, the player's included
 
 ### test_launchersetup.lua (57)
 
@@ -1382,7 +1388,7 @@ Total.
 - The name column is excluded from the share, and is not sized by the frame
 - The name column is placed first, at x 0, and carries its bar unconditionally
 - A window with every column disabled still lays out
-- Hiding the title bar takes its height out of the layout, not out of the header strip
+- The title bar always takes its height: a stored header.show = false zeroes nothing
 - bodyWidth is the frame minus its padding, whatever the grid inside it costs
 - growUp is a boolean off growthDirection, and nothing else
 - A window too short for even one row still asks the pool for one
@@ -1393,7 +1399,7 @@ Total.
 
 - modules/Window.lua reads geometry back off the anchor and nothing else
 
-### test_window_header.lua (63)
+### test_window_header.lua (64)
 
 - The header carries a lock and a gear, and the padlock shows the state
 - The padlock toggles THIS window only
@@ -1410,7 +1416,7 @@ Total.
 - The header line carries no 'Test' while the strip shows (the strip is the marker)
 - Test data never reaches the provider
 - UNLOCKING A WINDOW NO LONGER TURNS TEST DATA ON
-- Segment menu: a title, stored segments first, a divider, then Current/Overall
+- Segment menu: a title, stored segments first, a divider, Current/Overall, then Insights
 - Segment menu: without the library the client's menu keeps its title and divider
 - Segment menu: an entry is labeled with its name AND its duration
 - Segment menu: picking a segment pins it and marks the window dirty
@@ -1424,7 +1430,7 @@ Total.
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
 - Test mode: the strip is the marker; the red title word only when minimized
-- Test mode with the header hidden: the strip shows, the title stays hidden
+- A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
 - Header art prefers an atlas where the client has one
@@ -1437,6 +1443,8 @@ Total.
 - Minimize leaves the STORED height alone, so expanding restores it
 - A collapsed window does not aggregate or render
 - A collapsed window keeps the notice hidden
+- Minimize and the lock agree on the grip, whichever runs last
+- Minimize keeps the window's anchor and top edge where they were
 - Header ships GameFontNormal spelled out: 12px, flags From skin, a 1/-1 shadow
 - Header shadow reaches every line of the strip
 - Column header shadow is its OWN setting, not the header's
@@ -1453,7 +1461,6 @@ Total.
 - The Player header is a Button like every other, not a label with a gap beside it
 - The strip background and the per-column ones are mutually exclusive, both ways
 - Test mode: strip docked under the title band, column headers and body pushed down by 18
-- Header hidden plus test mode: the strip is at the top of the window and shown
 - Minimized: the strip hides and comes back on expand
 - A player edge wider than 2 px: the column headers sit flush under the strip, uncovered
 - The headers and the body follow the strip's own show and hide (onOffset)
@@ -1555,7 +1562,7 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it with no title word; a hidden header keeps it
+- Sim strip: minimized hides it with no title word
 - Sim strip: with no Widgets library no strip, no reserve, and nothing raises
 
 ### test_layers.lua (9)
@@ -1592,7 +1599,7 @@ Total.
 - HeaderControls: both flags off is the shipped look, unchanged
 - HeaderControls: control size comes from config
 - HeaderControls: the width reserved equals the width occupied
-- HeaderControls: no title bar means no strip and no reservation
+- HeaderControls: a stored header.show = false still draws the strip and reserves its room
 - HeaderControls: with no atlas the ASCII rung draws
 - HeaderControls: an atlas beats the ASCII rung
 - HeaderControls: an unlocked padlock is drawn at the same weight as its neighbors
@@ -1771,6 +1778,27 @@ Total.
 - Cells register for BOTH buttons, or the right click never arrives
 - Tooltip channel: a cell rebuilt under a resting cursor speaks once per hover
 - Tooltip channel: a breakdown row under a resting cursor speaks once per hover
+
+### test_row_anim.lua (18)
+
+- Row anim: an animation finishes inside one refresh, capped at MAX_DURATION
+- Row anim: the key is the GUID out of combat, the identity key mid-pull, nothing in a breakdown
+- Row anim: a duplicated key animates for neither copy, and is not new next pass
+- Row anim: fates are read from SLOT NUMBERS, and the snapshot is reused in place
+- Row anim: a pass is animated only against a compatible one
+- Row anim: the slide starts at the old slot, both growth directions, plus the residual
+- Row anim: Secrets.Changed answers no change for a secret, a nil or an equal figure
+- Row anim: the first pass animates nothing
+- Row anim: a re-rank slides each row from its old slot, on the widget bound to its new one
+- Row anim: a slide caught mid-flight is RETARGETED from where it visibly is
+- Row anim: an arrival fades in; a row that kept its place is left alone
+- Row anim: a leaver fades out on a FREE row, mouse off, then goes back blank
+- Row anim: a ghost the pool hands out again ends first and is drawn normally
+- Row anim: mid-pull, a duplicated class and spec neither slides nor fades
+- Row anim: entering combat swaps keys and animates nothing
+- Row anim: each switch governs its own animation, and all off builds nothing
+- Row anim: the pulse is off by default and lights only the cell whose figure changed
+- Row anim: HideAll and Suspend stop every group and forget the last pass
 
 ### test_targets.lua (28)
 
@@ -2168,6 +2196,30 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
+### test_insights.lua (21)
+
+- Insights: while restricted, Build reads nothing and answers 'Available after combat'
+- Insights: Plain answers nil for a secret, never a guess
+- Insights: an identity pass (the restriction landed after the gate) is refused whole
+- Insights: the cards are the group totals over the segment's length
+- Insights: players are ranked by damage, each with their rank
+- Insights: Overall's cards ride along on a Current segment, and not on Overall itself
+- Insights: shares sum to one, largest first, and skip a player with none
+- Insights: utility vs output lists who kicked or dispelled, with their damage rank
+- Insights: avoidable spells per player and for the group, ranked and named
+- Insights: every death, oldest first, names its killing blow
+- Insights: nothing is written to the saved variables
+- Insights view: opens on the window's segment and draws the cards
+- Insights view: in combat it says 'Available after combat', then fills when the restriction lifts
+- Insights view: the end-of-pull burst of meter messages rebuilds the model once
+- Insights view: the picker moves Insights to Overall and never the meter window
+- Insights view: refused while stood down, and the stand-down hides it
+- Insights view: test mode explains the placeholder group
+- Insights view: every section's rows are plain and drawable
+- Insights: /mm insights opens it on the named window, and names a missing one
+- Insights: the segment menu ends with an Insights entry that opens it
+- Insights: the dungeon scenario ends on an Insights step
+
 ### test_menu_selected.lua (3)
 
 - Menu selected: the segment menu's shown segment reads apart in every skin (D3)
@@ -2415,7 +2467,7 @@ Total.
 - Settings pin: the schema holds exactly the pinned rows, keys and defaults unchanged
 - Settings pin: the row count is the pinned count
 
-### test_settings_layout.lua (11)
+### test_settings_layout.lua (12)
 
 - Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
 - Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
@@ -2428,6 +2480,7 @@ Total.
 - Rework: Bars' strip, and Text > Font keeps the three skin companions together, Text opacity last
 - Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
 - Rework: Columns' Column header tab heads its font block Font
+- Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
 ### test_slash.lua (52)
 
@@ -2858,13 +2911,17 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
-### test_header_buttons.lua (7)
+### test_header_buttons.lua (11)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
 - Header buttons: the meter strip sits HEADER.PAD in from the band's corner, HEADER.GAP apart
 - Header buttons: the meter window's settings mark opens the settings on its own window
+- Header buttons: one W.Fold per window folds it from frame.minimized and turns the mark
+- Header buttons: a click on the minimize mark writes frame.minimized and folds the window
 - Header buttons: a Custom control color survives a skin switch on all seven marks
 - Header buttons: on the ASCII rung a skin switch keeps the glyphs' header font and Custom color
+- Header buttons: a fold keeps the player's Custom color on the minimize mark
+- Header buttons: a config pass that does not fold or expand leaves the minimize mark alone
 - Header buttons: the Export modal is a companion, its title bar reads the close alone
 - Header buttons: the Export modal's close hides it, in every skin
 
@@ -3163,7 +3220,7 @@ Total.
 | test_state.lua | 17 |
 | test_locale.lua | 12 |
 | test_database.lua | 28 |
-| test_database_migrations.lua | 51 |
+| test_database_migrations.lua | 52 |
 | test_migrations.lua | 17 |
 | test_diagnostics.lua | 37 |
 | test_diagnostics_deathrecap.lua | 31 |
@@ -3184,6 +3241,7 @@ Total.
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
+| test_sim_sample_you.lua | 2 |
 | test_launchersetup.lua | 57 |
 | test_launcher_skin_entry.lua | 2 |
 | test_lifecycle.lua | 40 |
@@ -3204,7 +3262,7 @@ Total.
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
 | test_window_static.lua | 1 |
-| test_window_header.lua | 63 |
+| test_window_header.lua | 64 |
 | test_window_header_sort.lua | 17 |
 | test_window_placement.lua | 44 |
 | test_window_lifecycle.lua | 9 |
@@ -3217,6 +3275,7 @@ Total.
 | test_row_namecell.lua | 31 |
 | test_row_cells.lua | 1 |
 | test_row_mouse.lua | 17 |
+| test_row_anim.lua | 18 |
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
@@ -3226,6 +3285,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
+| test_insights.lua | 21 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3234,7 +3294,7 @@ Total.
 | test_schema_batch.lua | 13 |
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
-| test_settings_layout.lua | 11 |
+| test_settings_layout.lua | 12 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3255,7 +3315,7 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
-| test_header_buttons.lua | 7 |
+| test_header_buttons.lua | 11 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
@@ -3275,4 +3335,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2753** |
+| **Total** | **2801** |

@@ -902,6 +902,22 @@ local BARS_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
         path = "window.bars.animate", type = "bool", default = true,
         label = L["Animate bar fills"],
         desc = L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."],
+    }, {
+        -- The row animations (issue #62, modules/Row_Anim.lua), each its own
+        -- switch beside the fill slide. The rank slide and the fades are on by
+        -- default; the pulse compares two values, so it works out of combat
+        -- only and is off.
+        path = "window.bars.animateRank", type = "bool", default = true,
+        label = L["Slide rows to new ranks"],
+        desc = L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."],
+    }, {
+        path = "window.bars.animateFade", type = "bool", default = true,
+        label = L["Fade rows in and out"],
+        desc = L["A player who joins the list fades in, and one who leaves it fades out."],
+    }, {
+        path = "window.bars.animatePulse", type = "bool", default = false,
+        label = L["Flash changed values"],
+        desc = L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."],
     } },
 }))
 dress(BARS_BAR_ROWS, {

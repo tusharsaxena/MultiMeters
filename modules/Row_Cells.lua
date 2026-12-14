@@ -65,6 +65,10 @@ end
 --- player it was drawing. Every cell is blanked, the hidden ones included —
 --- this runs only when a row leaves the screen, not on a refresh.
 function RowProto:Release()
+    -- A pooled row never carries an animation into its next player (issue #62,
+    -- modules/Row_Anim.lua). StopAnims calls back here for a ghost, after
+    -- clearing the flag, so this cannot recurse.
+    if self.StopAnims then self:StopAnims() end
     self.entry = nil
     self.index = nil
     self.frame:Hide()

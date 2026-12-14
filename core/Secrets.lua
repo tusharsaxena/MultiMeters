@@ -219,6 +219,25 @@ function Secrets.CanCompare2(a, b)
     return Secrets.CanAccess(a) and Secrets.CanAccess(b)
 end
 
+--- Whether a figure CHANGED between two passes: true only when both are present,
+--- both may be compared right now, and they differ.
+---
+--- The change pulse (issue #62, modules/Row_Anim.lua) asks this, and it is the
+--- one comparison of two meter values outside a sort. It lives here for R1: the
+--- caller hands over two opaque handles and gets a plain boolean back. Either
+--- operand secret, or either one missing, answers "no change", so the pulse
+--- simply does not fire mid-pull rather than raising on the comparison. The
+--- `== nil` tests are the permitted nil check on a non-boolean secret.
+---
+--- @param a any  the earlier figure
+--- @param b any  the current one
+--- @return boolean
+function Secrets.Changed(a, b)
+    if a == nil or b == nil then return false end
+    if not Secrets.CanCompare2(a, b) then return false end
+    return a ~= b
+end
+
 --- Whether `v` may be used as a TABLE KEY right now.
 ---
 --- The addon joins everything on GUIDs, on the strength of a design note that

@@ -95,12 +95,11 @@ test("Sim strip: shown on every window while a session runs, the reserve re-anch
     undo()
 end)
 
-test("Sim strip: minimized hides it with no title word; a hidden header keeps it", function()
-    -- red under: the TEST MODE word rule firing for a simulation, or tying the strip to header.show.
+test("Sim strip: minimized hides it with no title word", function()
+    -- red under: the TEST MODE word rule firing for a simulation. (Its header-hidden half went
+    -- with Show title bar, the owner's ruling D3 of 2026-12-14.)
     local inst, undo = fresh()
-    local a, b = windows(inst)[1], windows(inst)[2]
-    b.config.header.show = false
-    b:ApplyConfig()
+    local a = windows(inst)[1]
     start(inst)
 
     a.config.frame.minimized = true
@@ -111,9 +110,6 @@ test("Sim strip: minimized hides it with no title word; a hidden header keeps it
     a.config.frame.minimized = false
     a:ApplyMinimized()
     assertTrue(a.simStrip:IsShown(), "the strip returns on expand")
-
-    assertTrue(b.simStrip:IsShown(), "a header-less window is still marked")
-    assertFalse(b.frame.title:IsShown(), "the hidden title stays hidden")
 
     inst.NS.Sim:Stop()
     undo()
