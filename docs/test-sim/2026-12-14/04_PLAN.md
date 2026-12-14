@@ -49,8 +49,8 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `d585
 |---|---|---|---|---|
 | TS-19 | P1 | Insights window: amber and cyan strips under its title bar, redrawn on TEST_MODE_CHANGED and SIM_CHANGED | Done | d44b21d |
 | TS-20 | P1 | A session's Insights step leaves Insights as it found it at stop | Done | 28679bd |
-| TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | this row's `TS-21:` commit |
-| TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Pending | |
+| TS-21 | P1 | A minimized window says SIM in its title during a session (`mm.simWord`) | Done | 5aaad54 |
+| TS-22 | P2 | Insights gates on the player's combat too, so a simulated pull says *Available after combat* | Done | this row's `TS-22:` commit |
 | TS-23 | P2 | Insights steps in `raid` and `wipe` | Pending | |
 | TS-24 | P2 | New `ranks` scenario: a surge re-rank, a join, a leave | Pending | |
 | TS-25 | P3 | The three row-animation descriptions name `/mm sim start ranks` | Pending | |

@@ -34,14 +34,14 @@ a subscriber's nil-index again. The table below names messages by key.
 | `ZONE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `ENTERING_WORLD` | `core/MultiMeters.lua` | `Provider`, `Roster`, `Feign`, `Visibility`, every `Window` | `{ isLogin, isReload }` |
 | `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export_Modal.lua`), the Insights window (`modules/Insights_View.lua`) | `{ type, state }` |
-| `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
+| `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window`, the Insights window (TS-22: its gate reads the player's combat) | — |
 | `PLAYER_STATE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
 | `CONFIG_CHANGED` | `settings/Schema_Paths.lua` (`NS.SetByPath`, and once per batch from `NS.SetByPaths`) | `Format`, every `Window` | `{ section, windowId }` |
 | `WINDOWS_CHANGED` | `modules/WindowManager.lua` (`announce`) | `DrillDown`; the settings panel repaints on the same registry actions through `NS.RefreshOptionsPanel`, by direct call rather than by subscription | `{ windowId, action }` |
-| `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`) | `{ enabled }` |
+| `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19) | `{ enabled }` |
 | `DRILLDOWN_CHANGED` | `modules/DrillDown.lua` (`announce`) | the addressed `Window` | `{ windowId, active }` |
-| `SIM_CHANGED` | `modules/Sim.lua` (the start's `Host.Prepare`, and the stop's sixth step) | every `Window` (`ApplyTestStrip`, the sim strip; never `ApplyConfig`) | `{ active }` |
+| `SIM_CHANGED` | `modules/Sim.lua` (the start's `Host.Prepare`, and the stop's seventh step) | every `Window` (`ApplyTestStrip`, the sim strip; never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19) | `{ active }` |
 
 ## Two dispatch paths for `METER_RESET`
 

@@ -2196,7 +2196,7 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
-### test_insights.lua (24)
+### test_insights.lua (25)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2222,6 +2222,7 @@ Total.
 - Insights: the segment menu ends with an Insights entry that opens it
 - Insights: the dungeon scenario ends on an Insights step
 - Sim: a session's Insights step leaves Insights as it found it
+- Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 
 ### test_menu_selected.lua (3)
 
@@ -3288,7 +3289,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
-| test_insights.lua | 24 |
+| test_insights.lua | 25 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3338,4 +3339,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2804** |
+| **Total** | **2805** |

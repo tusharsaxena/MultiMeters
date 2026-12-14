@@ -15,8 +15,8 @@
 --
 -- IN COMBAT IT SAYS "Available after combat" AND COMPUTES NOTHING. Refresh asks Insights.Build,
 -- which reads nothing while the restriction holds; the charts are released and the notice shows.
--- RESTRICTION_CHANGED, METER_SESSION and METER_RESET refresh an open window, so it fills itself when
--- the pull ends. The bus target is anonymous (core/Namespace.lua), so the stand-down drops it, and
+-- RESTRICTION_CHANGED, COMBAT_CHANGED, METER_SESSION and METER_RESET refresh an open window, so it
+-- fills itself when the pull ends. The bus target is anonymous (core/Namespace.lua), so the stand-down drops it, and
 -- core/LifecycleSetup.lua hides the window; Open refuses while the addon is stood down.
 --
 -- ONE REBUILD PER BURST (MM-REV). A pull's end is RESTRICTION_CHANGED followed by one
@@ -337,6 +337,9 @@ local function ensureFrame()
         bus:RegisterMessage(MSG.RESTRICTION_CHANGED, refresh)
         bus:RegisterMessage(MSG.METER_SESSION, refresh)
         bus:RegisterMessage(MSG.METER_RESET, refresh)
+        -- TS-22: the gate also reads the player's combat, so its edges refill (or blank) the window
+        -- where no restriction edge fires: a simulated pull.
+        bus:RegisterMessage(MSG.COMBAT_CHANGED, refresh)
         -- TS-19: the mode's strip, and the other mode's model never left drawn.
         local function mode() View.PlaceStrips(); View.RefreshSoon() end
         bus:RegisterMessage(MSG.TEST_MODE_CHANGED, mode)

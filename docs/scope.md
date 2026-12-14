@@ -116,7 +116,9 @@ data layer:
    is the likely shape.
    **The Insights window (issue #61) is this shape's first tenant**: `modules/Insights.lua` sums,
    divides and ranks a finished segment only when `Insights.Available()` says the restriction is
-   inactive, asked once before anything is read. Restricted, it reads nothing and the window says
+   inactive and the player is out of combat (`NS.Compat.UnitAffectingCombat("player")`, which a `/mm
+   sim` session answers from its simulated pull: test-sim 2026-12-14, TS-22), asked once before
+   anything is read. Restricted or in combat, it reads nothing and the window says
    *Available after combat*; past the gate every value still passes `Secrets.CanAccess`, so a
    restriction that lands mid-build blanks a figure rather than raising. It persists nothing.
 2. **Expressed through `C_CurveUtil` curve objects**, which evaluate natively the way the numeric

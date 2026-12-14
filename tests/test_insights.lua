@@ -433,7 +433,7 @@ local function simCase(steps)
     local realPlay = Host.Play
     local undo = S.inject(inst, steps)
     Host.Play = realPlay
-    return inst.NS, S.clock(inst.mocks), undo
+    return inst.NS, S.clock(inst.mocks), undo, inst.mocks
 end
 
 --- Step the session through every step, draining each fight's booked ticks.
@@ -480,5 +480,35 @@ test("Sim: a session's Insights step leaves Insights as it found it", function()
     NS.Sim:Stop()
     assertTrue(V.IsShown(), "the stop closed a window the player had open")
     assertEqual(V.TargetValue(), "Overall", "the stop did not put the player's target back")
+    undo()
+end)
+
+test("Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end", function()
+    -- test-sim 2026-12-14, TS-22: the gate also refuses while the player is in combat, read through
+    -- NS.Compat (which the sim seam answers from the world's combat flag), so a simulated pull shows
+    -- what a live one does. red under: a gate that asks only the restriction, which no session sets.
+    local NS, _, undo, mocks = simCase()
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    local D, F = NS.SimHost.Drivers, NS.SimHost.FIGHTS
+    local V = NS.InsightsView
+    D.FormGroup(5)
+    D.Pull(F.dungeonTrash)
+    D.Tick(F.dungeonTrash)
+    local built = 0
+    local real = NS.Aggregator.Build
+    NS.Aggregator.Build = function(...) built = built + 1 return real(...) end
+    local model, reason = NS.Insights.Build(CURRENT, nil)
+    assertNil(model, "Insights built a model mid-pull")
+    assertEqual(reason, "Available after combat")
+    assertEqual(built, 0, "the aggregate was built mid-pull")
+    local f = V.Open()
+    assertEqual(f.notice:GetText(), "Available after combat")
+    D.EndFight(F.dungeonTrash)
+    mocks.__fireTimers()
+    NS.Aggregator.Build = real
+    assertTrue(V.state.model ~= nil, "the window did not fill itself when the pull ended")
+    assertFalse(f.notice:IsShown(), "the notice outlived the pull")
+    assertTrue(#V.state.model.players >= 5, "the refilled model is not the simulated group")
+    NS.Sim:Stop()
     undo()
 end)
