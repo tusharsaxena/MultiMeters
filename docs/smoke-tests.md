@@ -29,7 +29,7 @@ secret-value rules the checks refer to.
 | EXPORT-1 to EXPORT-59 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only |
 | INSIGHTS-1 to INSIGHTS-10 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-48 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line |
+| DIAG-1 to DIAG-49 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-21 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the five scenarios (the contexts walk among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
@@ -2097,6 +2097,13 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `/mm perf start`, wait a few seconds, `/mm perf finish` → the report's context block opens with a
   `client:` line reading *Retail (120107)* (the build's interface number), before the `who:` line, which
   still reads `Name-Realm`. Fail: no `client:` line, another client named, or a Lua error. Result:
+- **DIAG-49. The debug console folds to its title bar (RV133-MM, LibKa0s v1.133.0 DebugLogWindow minor 6,
+  LibKa0s#139).** `/mm debug` to open the console → its title bar reads, right to left, close, settings, a
+  minimize mark (*Minimize window*), Clear, Copy. Click the mark → the log, the scrollbar, the footer and the
+  resize grip hide, the title bar stays where it was, and the mark turns to expand (*Expand window*); click
+  again → the console comes back at the height it had, a size the grip set included. Fold it, close it, open
+  it → still folded; `/reload` → it opens expanded. Fail: a mark missing or out of order, the title bar
+  moving, a lost height, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2641,3 +2648,6 @@ INSIGHTS-1 to INSIGHTS-9, each with an empty `Result:`.
 
 Owed (MM-REV, the branch's independent review, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
 INSIGHTS-10 (the end-of-pull burst coalesced into one Insights rebuild), with an empty `Result:`.
+
+Owed (RV133-MM, the LibKa0s v1.133.0 re-vendor, `docs/revendor/2026-12-14-v1.133.0/`): DIAG-49 (the
+debug console's minimize mark and fold, LibKa0s#139), with an empty `Result:`.
