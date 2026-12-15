@@ -299,6 +299,20 @@ function WindowProto:BuildFold()
         end,
         resize    = false,
         onFold    = onFold,
+        -- THE FOLDED MODE MARKER (LibKa0s v1.134.0 WidgetsHeader 6, plan call C6, FF-3): while
+        -- folded in test mode or a session, the fold says TEST MODE or SIM in the title bar, in
+        -- the strip's own color (this addon's skin `strip.test` / `strip.sim`), and keeps both
+        -- strips hidden; expanded the word goes and the strip is the marker (PlaceTestStrip).
+        -- ApplyTitle refreshes it on every mode edge and lays it beside the name (PlaceFoldMarker,
+        -- modules/Window_Header.lua). It replaced the title suffix ApplyTitle used to write.
+        owner     = NS.name,
+        marker    = {
+            mode   = function(win) return win:FoldMode() end,
+            word   = function(win, kind) return win:FoldWord(kind) end,
+            anchor = self.frame.title,
+            strips = { self.testStrip, self.simStrip },
+            place  = function(fs, win) win:PlaceFoldMarker(fs) end,
+        },
     })
     local mark = self.headerButtons and self.headerButtons.minimize
     if self.fold and mark and type(mark.SetMinimized) == "function" then self.foldMark = mark end

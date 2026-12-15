@@ -74,6 +74,10 @@ local BAR_INSET = 2
 -- so the number only has to be wide enough for the longest string it can hold.
 local SESSION_LINE_WIDTH = 220
 
+-- The space between the window's name and the fold's mode marker (FF-3): about the three spaces the
+-- old title suffix put there ("Name   TEST MODE").
+local FOLD_MARKER_GAP = 12
+
 -- The shared skinned menu (LibKa0s-Widgets-1.0), for the segment picker. Nil without the library.
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -436,12 +440,16 @@ function WindowProto:ApplyTitle()
         or header.align or "LEFT")
     NS.SkinHudFont(frame.title, path, size, flags, header.shadow, header.shadowFromSkin,
         self.skinLooks and self.skinLooks.keptShadow)
-    -- THE RED TEST MODE WORD marks test mode only where the strip does not: a
-    -- minimized window (the strip goes with the body) or a load without the
-    -- Widgets library (no strip is built). Test mode fills the grid with numbers
-    -- that look exactly like real ones, so a label saying otherwise must always be
-    -- on screen -- but once, not twice: with the strip showing, the title saying
-    -- it too was the same word repeated (OWNER_SCOPE 2026-10-23).
+    -- THE MODE WORD marks test mode or a simulation only where the strip does not.
+    -- Test mode fills the grid with numbers that look exactly like real ones, so a
+    -- label saying otherwise must always be on screen -- but once, not twice: with
+    -- the strip showing, the title saying it too was the same word repeated
+    -- (OWNER_SCOPE 2026-10-23). On a MINIMIZED window (the strip goes with the body)
+    -- the word is the fold's mode marker (LibKa0s v1.134.0 WidgetsHeader 6, plan call
+    -- C6, FF-3): BuildFold passes `spec.marker`, this function refreshes it and
+    -- places it beside the name, and the title text never carries it. Only a load
+    -- without the Widgets library -- no strip, no fold, so no marker -- writes the
+    -- word into the title, in the red `mm.testWord` (or cyan `mm.simWord`).
     -- THE WINDOW'S NAME, ALWAYS. `header.title` was a second name for a window
     -- that already has one, and two names for one thing is two things that can
     -- disagree -- a window renamed in the picker kept whatever its header had been
@@ -452,7 +460,7 @@ function WindowProto:ApplyTitle()
     -- preview-mode's *A minimized window keeps a marker*; OWNER_SCOPE A's "never a
     -- SIM word" predates that rule). Never both words: a session outranks test mode.
     local title = cfg.name or L["Multi Meters"]
-    if not stripShown(self) then
+    if not self.fold and not stripShown(self) then
         -- Each word's color is this addon's owner token (core/SkinSetup.lua), today's
         -- pixel under Ka0s Default and the skin's role color under every other,
         -- cached on ApplyConfig (RefreshUpvalues) rather than read per title pass.
@@ -477,6 +485,57 @@ function WindowProto:ApplyTitle()
     -- calls ApplyHeader, so the library still owns the backdrop and the accents
     -- and this owns the one FontString the settings claim to govern.
     frame.title:SetTextColor(headerColor(header, self.skinLooks))
+
+    -- The fold's marker follows the mode and the name: re-read here, so a test-mode or session
+    -- edge (ApplyTestStrip) and a rename or font change all reach it, then laid beside the name.
+    if self.fold and self.fold.RefreshMarker then
+        self.fold:RefreshMarker()
+        self:PlaceFoldMarker()
+    end
+end
+
+--- The mode a minimized window's title bar names (the fold's `marker.mode`, FF-3): "sim" while a
+--- `/mm sim` session runs, else "test" in test mode, else nil. A session outranks test mode, as the
+--- strip slot does (PlaceTestStrip).
+--- @return string|nil
+function WindowProto.FoldMode(_)
+    if simRunning() then return "sim" end
+    if NS.State and NS.State.testMode then return "test" end
+    return nil
+end
+
+--- The fold marker's word for `kind`, in this addon's locale.
+--- @return string
+function WindowProto.FoldWord(_, kind)
+    return kind == "sim" and L["SIM"] or L["TEST MODE"]
+end
+
+--- Lay the fold's marker (FF-3) beside the window's name, in the title's font. The title spans the
+--- band, justified by `header.align`, so the word follows where the NAME ends rather than the span:
+--- after it (LEFT), after the centered name (CENTER), or, RIGHT-justified, before it, so the word
+--- never runs under the controls. The width read is the name's own string (plain text, never a
+--- meter value; R3 forbids reading back a frame that held one). Re-run on every ApplyTitle, and
+--- handed to the fold as its `place`. A nil `fs` reads the fold's marker; none built yet, nothing.
+function WindowProto:PlaceFoldMarker(fs)
+    fs = fs or (self.fold and self.fold.Marker and self.fold:Marker())
+    local title = self.frame and self.frame.title
+    if not (fs and title) then return end
+    local path, size, flags = title:GetFont()
+    if type(path) == "string" and type(size) == "number" then fs:SetFont(path, size, flags) end
+    local width = title:GetStringWidth()
+    if type(width) ~= "number" or (NS.Secrets and NS.Secrets.IsSecret and NS.Secrets.IsSecret(width)) then
+        width = 0
+    end
+    local gap = FOLD_MARKER_GAP
+    local justify = title:GetJustifyH()
+    fs:ClearAllPoints()
+    if justify == "RIGHT" then
+        fs:SetPoint("RIGHT", title, "RIGHT", -(width + gap), 0)
+    elseif justify == "CENTER" then
+        fs:SetPoint("LEFT", title, "CENTER", width / 2 + gap, 0)
+    else
+        fs:SetPoint("LEFT", title, "LEFT", width + gap, 0)
+    end
 end
 
 --- The tinted block behind the header, and the drag strip over it.

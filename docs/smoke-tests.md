@@ -22,7 +22,7 @@ secret-value rules the checks refer to.
 | PANEL-1 to PANEL-66 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-64 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade |
+| WIN-1 to WIN-65 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
@@ -1032,7 +1032,8 @@ right. Open the panel with `/mm config`.
 - **WIN-47. One marker in test mode (SM-MM-01).** `/mm test` with the header shown → the amber strip
   sits under the title and the title text has NO red TEST MODE. Result: pass (owner-marked 2026-10-23)
 - **WIN-48. The title word while minimized (SM-MM-02).** Minimize a window in test mode → the title
-  shows the red TEST MODE; expand → the word goes and the strip returns. Result: pass (owner-marked 2026-10-23)
+  shows the red TEST MODE; expand → the word goes and the strip returns. (Amended by FF-3, 2026-12-15: the
+  word is the fold's marker now, in the test strip's amber; WIN-65 checks it.) Result: pass (owner-marked 2026-10-23)
 - **WIN-49. The title matches DPS Race's (2026-10-24).** On a profile that never changed Header →
   Text (a window that existed before the update included: the v17 step moves it, INSTALL-12),
   open a Multi Meters window beside Ka0s DPS Race's HUD → *Multi Meters #1* and the
@@ -1150,7 +1151,7 @@ right. Open the panel with `/mm config`.
   Lock the window, expand it → no grip; unlock it while collapsed (`/mm lock off`) → still no grip;
   expand → the grip is back. Collapse, `/reload` → still collapsed, and expanding gives back the exact
   height the window had. Collapse in combat → it folds (the meter hosts no secure frames). With
-  `/mm test` on, collapse → the test strip goes and the red title word shows; expand → back. Repeat on
+  `/mm test` on, collapse → the test strip goes and the amber TEST MODE word shows (FF-3, WIN-65); expand → back. Repeat on
   a second window → only the clicked one changes. Fail: two tooltips, a moved title bar, anything
   left drawn under a collapsed bar, a gray control under Custom, a grip on a locked or collapsed
   window, a lost height, or a Lua error. Result:
@@ -1173,6 +1174,18 @@ right. Open the panel with `/mm config`.
   fades, and nothing is left drawn after. Fail: a window that pops instead of fading at the defaults, one
   that fades to full under a lower opacity, a blink on the double press, a fade at 0 s or with the fade off,
   an empty window fading out, or a Lua error. Result:
+
+- **WIN-65. The folded window's mode word is the fold's (FF-3, LibKa0s v1.134.0 WidgetsHeader 6, plan
+  call C6).** `/mm test`, minimize a window → it folds to its title bar and reads its name, a short gap,
+  then `TEST MODE` in the test strip's amber (no longer red); expand → the word goes and the amber strip is
+  back; `/mm test` off while minimized → the word goes. `/mm sim start dungeon`, minimize → `SIM` in the sim
+  strip's cyan, never `TEST MODE` beside it; `/mm sim stop` → gone. Set Header → Text → Text alignment to
+  Center → the word sits right after the centered name; Right → the word sits just before the name, never
+  under the controls. Rename the window while minimized in test mode → the word moves with the name's end.
+  Change the header font size → the word takes the new size. Switch the skin to Obsidian while minimized →
+  the word takes that skin's strip color. Fail: no word on a minimized window in a mode, a word on an
+  expanded one or beside a strip, both words, a word over the name or under the controls, or a Lua
+  error. Result:
 
 ## VIS
 
@@ -2352,8 +2365,9 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   minimize a meter window with its header mark mid-run → the window folds to its title bar, the strip
   goes with the body, and the title reads the window's name then `SIM` in cyan (the sim strip's color).
   Expand it → the word goes and the cyan strip is back under the title. Minimize it again and `/mm sim
-  stop` → the word goes. Turn on `/mm test` and minimize → the red `TEST MODE` word, as before. Switch
-  the skin to Obsidian while minimized in a session → the word takes that skin's info color. Fail: a
+  stop` → the word goes. Turn on `/mm test` and minimize → the `TEST MODE` word in the test strip's amber
+  (FF-3: the fold's marker, which was red before). Switch the skin to Obsidian while minimized in a
+  session → the word takes that skin's sim strip color. Fail: a
   minimized window with no word in a session, a word beside the strip, both words at once, a word left
   after the stop, or a Lua error. Result:
 - **SIM-24. Insights in the raid and wipe scenarios (TS-22, TS-23, test-sim 2026-12-14).** `/mm sim
@@ -2424,7 +2438,8 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   step panel and the settings pages, turn test mode off on an empty segment, and hover a cell, a name
   and a Deaths cell → every color is as before the rollout: tooltip headings gold, values white, the
   *and N more* / *Click for details* / *No data yet* hints 60% gray; the restricted notes on the
-  session line the same gray; the TEST MODE word (a minimized window in test mode) the same red; the
+  session line the same gray; the TEST MODE word (a minimized window in test mode) the same red (amber
+  since FF-3, 2026-12-15: the fold's marker, WIN-65); the
   rows' white hover wash and stripe and the gold self edge; the column blocks' labels gold when shown
   and gray when not. The export modal moves a little, as DECISIONS D8 accepts: a darker band under
   its title, its buttons' fill a touch lighter, their icons a touch dimmer and a disabled button's
@@ -2773,3 +2788,6 @@ the three row tooltips name it.
 Owed (FF-1 and FF-2, the LibKa0s v1.134.0 re-vendor and the window fade, LibKa0s#98, Ka0sAddonsCommonTasks
 `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`): PANEL-66, WIN-64, INSIGHTS-13, EXPORT-60 and DIAG-50, each with an
 empty `Result:`; PANEL-62's quoted Defaults tooltip amended.
+
+Owed (FF-3, the folded mode marker on the library's fold, plan call C6): WIN-65, with an empty `Result:`;
+WIN-48, WIN-62, SIM-23 and SKIN-2 amended for the amber word.

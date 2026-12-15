@@ -1434,7 +1434,7 @@ Total.
 - Segment: with no provider the pin is left alone rather than rewritten
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
-- Test mode: the strip is the marker; the red title word only when minimized
+- Test mode: the strip is the marker; the fold's TEST MODE word only when minimized
 - A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
@@ -1567,7 +1567,7 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it and the title says SIM
+- Sim strip: minimized hides it and the title bar says SIM
 - Sim strip: with no Widgets library no strip, no reserve, the SIM word, and nothing raises
 
 ### test_layers.lua (9)

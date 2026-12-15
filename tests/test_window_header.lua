@@ -599,22 +599,30 @@ test("Column headers are BUTTONS carrying the full stat label, left-aligned", fu
     assertTrue(damage:GetScript("OnClick") ~= nil, "a header has to be clickable to sort")
 end)
 
-test("Test mode: the strip is the marker; the red title word only when minimized", function()
+test("Test mode: the strip is the marker; the fold's TEST MODE word only when minimized", function()
     -- OWNER_SCOPE 2026-10-23: the amber strip under the title says TEST MODE, so
-    -- the title saying it too was the same word twice. The red title word stays
-    -- only where the strip cannot be seen: a minimized window (the strip goes with
-    -- the body) or a load without the Widgets library (tests/test_window.lua).
-    -- red under: ApplyTitle writing the word without asking stripShown, or
-    -- ApplyMinimized not re-running ApplyTitle itself after a collapse or expand.
+    -- the title saying it too was the same word twice. The word stays only where
+    -- the strip cannot be seen: a minimized window (the strip goes with the body),
+    -- where it is the fold's mode marker (LibKa0s v1.134.0 WidgetsHeader 6, plan call C6,
+    -- FF-3), in the strip's own color; and a load without the Widgets library
+    -- (tests/test_window.lua), where the title still carries it.
+    -- red under: no `spec.marker` on the window's fold, a marker whose mode ignores test mode,
+    -- or a title that still carries the word beside the marker.
     local inst, window, cfg = scene()
-    local function hasWord()
+    local NS = inst.NS
+    local function inTitle()
         return window.frame.title:GetText():find("TEST MODE", 1, true) ~= nil
     end
+    local function hasWord()
+        return window.fold:MarkerShown()
+    end
+    assertTrue(window.fold ~= nil, "the window has a fold")
     assertFalse(hasWord())
 
     inst.NS.State.SetTestMode(true)
     assertTrue(window.testStrip ~= nil and window.testStrip:IsShown(), "the strip is the marker")
     assertFalse(hasWord(), "the title repeated the strip's word")
+    assertFalse(inTitle())
 
     -- ApplyMinimized ALONE, with the config written directly. The minimize
     -- control writes through NS.SetByPath, whose CONFIG_CHANGED re-runs
@@ -624,8 +632,13 @@ test("Test mode: the strip is the marker; the red title word only when minimized
     window:ApplyMinimized()
     assertFalse(window.testStrip:IsShown(), "the strip goes with the body")
     assertTrue(hasWord(), "a minimized window in test mode must still say so")
-    assertTrue(window.frame.title:GetText():find("|cffff2020", 1, true) ~= nil,
-        "and it must be red")
+    local marker = window.fold:Marker()
+    assertEqual(marker:GetText(), NS.L["TEST MODE"], "the word")
+    assertFalse(inTitle(), "the word is the fold's, never the title's")
+    local r, g, b, a = marker:GetTextColor()
+    local tr, tg, tb = NS.Skin.Color("strip.test")
+    assertTrue(math.abs(r - tr) < 1e-6 and math.abs(g - tg) < 1e-6 and math.abs(b - tb) < 1e-6 and a == 1,
+        "and it must be the test strip's own color, at full strength")
 
     cfg.frame.minimized = false
     window:ApplyMinimized()

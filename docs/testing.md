@@ -157,7 +157,7 @@ that each zone and boss is the current season's. The 2026-12-14 re-look (`docs/t
 covers the 2026-12-13 batch's features: `tests/test_insights.lua` pins the Insights window's test and
 sim strips under its title bar, its redraw when either mode turns, and a stop putting back the
 Insights window a session's step opened or moved; `tests/test_window_simstrip.lua` pins a minimized
-window's SIM word in a session, and `tests/test_insights.lua` a simulated pull reading nothing until it
+window's SIM word in a session (the fold's mode marker since FF-3, as `tests/test_window_header.lua` pins the folded TEST MODE word, its text and its strip color), and `tests/test_insights.lua` a simulated pull reading nothing until it
 ends and the raid and wipe scenarios' Insights steps (`tests/test_sim_e2e.lua`'s wipe observations
 moved one step on). `tests/test_sim_world.lua` and `tests/test_sim_drivers.lua` pin the `ranks`
 scenario's surge (`World.Surge`, and the tank passing every damage dealer and falling back on twelve
