@@ -248,7 +248,7 @@ staying in chat, and the stub streaming to chat.
 
 ### The kit's own suites
 
-The vendored kit is revision 75 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.133.0).
+The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.134.0).
 Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
 `test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
 two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision

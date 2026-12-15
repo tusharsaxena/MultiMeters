@@ -464,7 +464,10 @@ if not lib then
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end
-    Helpers.__pages   = function() return {} end
+    -- The General > Window tab's three fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9,
+    -- O.FadeRows; LibKa0s#98). No library, no fader and no tab to draw them on: an empty row list.
+    Helpers.FadeRows       = function() return {} end
+    Helpers.__pages  = function() return {} end
     Helpers.__panels   = function() return {} end
     Helpers.__panelFor = function() return nil end
 
