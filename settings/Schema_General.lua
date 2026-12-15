@@ -385,6 +385,49 @@ for _, stat in ipairs(Const.STATS) do
 end
 
 -- ---------------------------------------------------------------------------
+-- The fade (General -> Window; LibKa0s#98)
+-- ---------------------------------------------------------------------------
+--
+-- THE LIBRARY'S THREE ROWS (LibKa0s-Options-1.0's FadeRows, OptionsAppearance minor 9): Fade
+-- windows and displays, Fade-in duration (s), Fade-out duration (s), on a tab named Window, the
+-- library's words and range (0 to 1 s in 0.05 s steps, 0 = no fade) over this addon's paths
+-- (`general.*`, defaults/Profile.lua). The two sliders are disabled while the fade is off, read
+-- through the fader's config for NS.FADE_OWNER, which core/Namespace.lua registers.
+--
+-- AFTER Statistic colors and BEFORE settings/Schema_Skin.lua's rows, so the strip reads Master
+-- controls, Behavior, Statistic colors, Window, then Skin and Keybindings: the Window tab follows
+-- the page's schema-drawn tabs and precedes Skin (options-ui, standard v2.133.0). Resolved from the
+-- library table at load, because NS.Helpers (settings/OptionsSetup.lua) is built after this file;
+-- a load without the library has no fader and draws no tab, so it declares no row.
+do
+    local Options = LibStub and LibStub("LibKa0s-Options-1.0", true)
+    local rows = Options and type(Options.FadeRows) == "function"
+        and Options.FadeRows({
+            base = "general", owner = NS.FADE_OWNER,
+            strings = {
+                TAB          = L["Window"],
+                FADE         = L["Fade windows and displays"],
+                FADE_TIP     = L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."],
+                FADE_IN      = L["Fade-in duration (s)"],
+                FADE_IN_TIP  = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
+                FADE_OUT     = L["Fade-out duration (s)"],
+                FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
+            },
+        }) or {}
+    for _, row in ipairs(rows) do
+        -- COMPOSED, as every library-built block is (settings/Schema_Compose.lua's expandBlocks
+        -- stamp): a load without the library declares none of them, and tests/test_degraded.lua
+        -- reads the stamp to tell them from the hand-written rows.
+        row.composed = true
+        if row.type == "number" then
+            row.fmt      = "%.2fs"
+            row.validate = isNumberIn(row.min, row.max)
+        end
+        NS.Schema[#NS.Schema + 1] = row
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- The two passes over the finished array
 -- ---------------------------------------------------------------------------
 

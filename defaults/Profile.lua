@@ -857,6 +857,13 @@ NS.defaults = {
         -- merges it into every stored profile and no migration is owed for it.
         sim          = { stepDelay = 1 },
 
+        -- THE FADE (LibKa0s#98, the General page's Window tab): every window and HUD display this
+        -- addon builds fades in on show and out on hide, the library's defaults (on, 0.2 s, 0.2 s;
+        -- LibKa0s-Options-1.0's FadeDefaults). The library reads these three through
+        -- NS.RegisterFade (core/Namespace.lua). New keys with defaults, so AceDB merges them into
+        -- every stored profile and no migration is owed for them.
+        general      = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+
         -- ONE COLOR PER STATISTIC, addon-wide, and the palette every surface that
         -- wears one reads through NS.StatColor. Per-window would be the wrong
         -- shape twice over: the palette's whole job is telling one column from

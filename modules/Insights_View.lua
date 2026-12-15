@@ -189,12 +189,12 @@ local function makeTitleBar(f)
     caption:SetText(L["Insights"])
     f.title = caption
     local hb = W and type(W.HeaderButtons) == "function" and W.HeaderButtons(bar, {
-        owner = addonName, frame = f, companion = true, close = function() f:Hide() end,
+        owner = addonName, frame = f, companion = true, close = function() NS.FadeHide(f) end,
     }) or nil
     if hb then
         f.closeButton = hb.close
     elseif NS.MakeCloseButton then
-        local close = NS.MakeCloseButton(bar, function() f:Hide() end)
+        local close = NS.MakeCloseButton(bar, function() NS.FadeHide(f) end)
         if close then close:SetPoint("RIGHT", bar, "RIGHT", -6, 0) end
         f.closeButton = close
     end
@@ -543,7 +543,7 @@ end
 --- Book one refresh of an open window REFRESH_DELAY ahead; every ask until it runs joins it. A
 --- hidden window books nothing, and a client with no timer refreshes at once.
 function View.RefreshSoon()
-    if not (frame and frame:IsShown()) or refreshPending then return end
+    if not (frame and NS.FadeShown(frame)) or refreshPending then return end
     if type(NS.ScheduleTimer) ~= "function" then
         View.Refresh()
         return
@@ -551,7 +551,7 @@ function View.RefreshSoon()
     refreshPending = true
     NS:ScheduleTimer(function()
         refreshPending = false
-        if frame and frame:IsShown() then View.Refresh() end
+        if frame and NS.FadeShown(frame) then View.Refresh() end
     end, REFRESH_DELAY)
 end
 
@@ -582,20 +582,22 @@ function View.Open(win)
     View.PlaceStrips()
     View.Refresh()
     if not f then return nil end
-    f:Show()
+    -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed. Every show of this
+    -- frame goes through the fader, the close mark's hide too (makeTitleBar).
+    NS.FadeShow(f)
     f:Raise()
     return f
 end
 
---- Hide the window (the stand-down's step, and a no-op before the first open).
+--- Hide the window with a fade-out (the stand-down's step, and a no-op before the first open).
 function View.Hide()
-    if frame then frame:Hide() end
+    if frame then NS.FadeHide(frame) end
     state.model = nil
     -- The stand-down cancels every AceTimer, a booked refresh included, so the guard reopens here.
     refreshPending = false
 end
 
---- Whether the window is showing.
+--- Whether the window is showing, LOGICALLY: false from the start of a fade-out (LibKa0s#98).
 function View.IsShown()
-    return frame ~= nil and frame:IsShown() and true or false
+    return frame ~= nil and NS.FadeShown(frame)
 end

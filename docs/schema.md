@@ -405,6 +405,23 @@ carry: the seconds `/mm sim` waits between two steps as it plays. `NS.SimHost.St
 when the stored value is not one the slider can make (`NS.SimHost.ValidStepDelay`, the row's validator).
 New with a default, so AceDB's merge supplies it and no `schemaVersion` step is owed.
 
+### `general` — the fade (General > Window)
+
+| Path | Type | Default | Control |
+|---|---|---|---|
+| `general.fade` | bool | `true` | checkbox on `general` > Window, *Fade windows and displays* |
+| `general.fadeIn` | number | `0.2` | slider on `general` > Window, *Fade-in duration (s)*, 0 .. 1, step 0.05; disabled while the fade is off |
+| `general.fadeOut` | number | `0.2` | slider on `general` > Window, *Fade-out duration (s)*, 0 .. 1, step 0.05; disabled while the fade is off |
+
+LibKa0s#98 (LibKa0s v1.134.0). The three rows are the library's (`LibKa0s-Options-1.0`'s `FadeRows`,
+declared in `settings/Schema_General.lua` and stamped `composed`, so a load without the library declares
+none), over this addon's paths; the words are passed back through `L`. `NS.RegisterFade`
+(`core/Namespace.lua`) points `LibKa0s-Widgets-1.0`'s fader at `db.profile.general`, read at every show and
+hide, so a write or a profile switch takes at once. 0 s is no fade. Every meter window, the Insights
+window and the Export modal fade in on show and out on hide; the library's own windows (the debug
+console, the copy windows, the perf and sim panels) follow the same three keys. New with defaults, so
+AceDB's merge supplies them and no `schemaVersion` step is owed.
+
 ### `export` — the remembered export choices
 
 | Path | Type | Default | Control |
@@ -1344,10 +1361,10 @@ The runtime's `resolveRoot` resolves that prefix against the window id a caller 
 none, against the session's **active window** — `NS.State.activeWindowId`, which the settings
 panel's window picker moves. Global rows keep absolute paths and resolve against `db.profile` — all
 but one: `global.minimap.shown` names its store because `launcher-§3` puts LibDBIcon's table in the
-global one, and its own get/set pair reaches it. There are thirty-two of them:
+global one, and its own get/set pair reaches it. There are thirty-five of them:
 `enabled`, `global.minimap.shown`, the four `master.*` controls (`options-ui-§15`'s addon-wide visibility, scale and alpha, and Lock frame,
 the session-only view over every window's own `frame.locked`), `data.mergePets`, `data.throttle`,
-`sim.stepDelay`, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
+`sim.stepDelay`, the three `general.*` fade rows, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
 the three composed `sessionOnly` rows `state.testMode`, `state.sim` and `state.debugConsole`. Those three and
 `master.locked` are the four session rows, whose own `get`/`set` are the whole of their storage. The
 other 173 rows are window rows.

@@ -99,7 +99,9 @@ test("Skin HUD: the eight companions ship on, as rows defaulted on, each governi
     end
     -- No swatch and no font size is governed; a thickness beside a bar-family border is.
     for _, row in ipairs(NS.Schema) do
-        if row.disabledIf ~= nil then
+        -- The fade's two sliders (LibKa0s#98, General > Window) are governed by the fade switch, not
+        -- by a skin companion: the library's FadeRows predicate.
+        if row.disabledIf ~= nil and row.path ~= "general.fadeIn" and row.path ~= "general.fadeOut" then
             assertTrue(row.type ~= "color", row.path .. ": a swatch stays live beside its companion")
             assertTrue(row.type ~= "number" or row.path:lower():find("border", 1, true) ~= nil,
                 row.path .. " follows the skin, but a font size never does")

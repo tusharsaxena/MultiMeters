@@ -163,6 +163,8 @@ local function initStore(NS)
     -- The profile's skin, right after the store exists, as OnInitialize applies it
     -- (core/SkinSetup.lua): the owner registered at file load and wore Ka0s Default until now.
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
+    -- The fade's durations, as OnInitialize registers them right after the skin (LibKa0s#98).
+    if NS.RegisterFade then NS.RegisterFade() end
     if NS.RunMigrations then NS:RunMigrations() end
     -- AFTER the store exists, as OnInitialize does it: LibDBIcon keeps the button's position
     -- in the table it is registered against, and a registration ahead of AceDB would hand it
@@ -389,6 +391,8 @@ local SUITES = {
     "test_export_modal",
     -- The Insights view (issue #61): nothing read in combat, the model, the window and its entries.
     "test_insights",
+    -- The window fade (LibKa0s#98): meter windows, Insights and the Export modal, General > Window.
+    "test_fade",
     -- A menu's selected row reads apart from its plain rows (FB2-MM-01, WidgetsDropdown minor 4).
     "test_menu_selected",
     "test_visibility",

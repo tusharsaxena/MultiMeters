@@ -258,9 +258,9 @@ local function onFold(win, down, changed)
         frame:SetPoint("BOTTOMRIGHT", win.anchor, "BOTTOMRIGHT", 0, 0)
     end
     -- The test-mode strip goes with the body and comes back on expand, if test mode
-    -- still reserves it (PlaceTestStrip asks the same question). The red title word
-    -- follows the strip: it shows exactly while the strip cannot, so a collapse or
-    -- expand on any path rewrites the title.
+    -- still reserves it (PlaceTestStrip asks the same question). The mode word (the
+    -- fold's marker, FF-3) shows exactly while the strip cannot, so a collapse or
+    -- expand on any path re-runs ApplyTitle, which refreshes and places it.
     win:PlaceTestStrip()
     win:ApplyTitle()
     if down then
@@ -299,6 +299,20 @@ function WindowProto:BuildFold()
         end,
         resize    = false,
         onFold    = onFold,
+        -- THE FOLDED MODE MARKER (LibKa0s v1.134.0 WidgetsHeader 6, plan call C6, FF-3): while
+        -- folded in test mode or a session, the fold says TEST MODE or SIM in the title bar, in
+        -- the strip's own color (this addon's skin `strip.test` / `strip.sim`), and keeps both
+        -- strips hidden; expanded the word goes and the strip is the marker (PlaceTestStrip).
+        -- ApplyTitle refreshes it on every mode edge and lays it beside the name (PlaceFoldMarker,
+        -- modules/Window_Header.lua). It replaced the title suffix ApplyTitle used to write.
+        owner     = NS.name,
+        marker    = {
+            mode   = function(win) return win:FoldMode() end,
+            word   = function(win, kind) return win:FoldWord(kind) end,
+            anchor = self.frame.title,
+            strips = { self.testStrip, self.simStrip },
+            place  = function(fs, win) win:PlaceFoldMarker(fs) end,
+        },
     })
     local mark = self.headerButtons and self.headerButtons.minimize
     if self.fold and mark and type(mark.SetMinimized) == "function" then self.foldMark = mark end
@@ -418,8 +432,12 @@ function WindowProto:RefreshVisibility()
     show, reason = self:ApplyForcedShow(show, reason)
 
     if show then
-        if not self.frame:IsShown() then
-            self.frame:Show()
+        -- LOGICAL, so a window fading out that the ladder now wants is shown again by reversing
+        -- the fade, never left to finish its Hide (LibKa0s#98).
+        if not self:IsShown() then
+            self.releaseOnHide = nil
+            if self.anchor then self.anchor:Show() end
+            NS.FadeShow(self.frame)
             self:MarkDirty()
             self.elapsed = self.throttle   -- draw on the next tick, not in 0.25s
         end
@@ -445,7 +463,11 @@ function WindowProto:Show()
     -- hidden). Invisible is not hidden, and a rule written about what is on screen
     -- is not the rule this one is.
     if self.anchor then self.anchor:Show() end
-    self.frame:Show()
+    -- THE FADE (LibKa0s#98): in from transparent to the window's opacity, or a fade-out under way
+    -- reversed from the alpha it reached. Every show of this frame goes through the fader: a plain
+    -- Show during a fade-out is invisible to it, and that fade-out would still end in a Hide.
+    self.releaseOnHide = nil
+    NS.FadeShow(self.frame)
     self:MarkDirty()
     -- THE SAME CLOCK NUDGE RefreshVisibility GIVES ITS OWN SHOW BRANCH, and it
     -- has to be repeated here because this path never goes through that one: it
@@ -468,19 +490,31 @@ end
 
 function WindowProto:Hide(reason)
     if not self.frame then return end
-    if self.frame:IsShown() and NS.State and NS.State.debug then
+    if self:IsShown() and NS.State and NS.State.debug then
         NS.Debug("Window", "%d hidden (%s)", self.id, tostring(reason or "?"))
     end
     -- A DELIBERATE hide cancels a deliberate show. Closing the window with the X
     -- or with `/mm toggle` and having it reappear on the next settings edit would
     -- be the same bug pointed the other way.
     if reason == "closed" or reason == "toggled" then self.forcedShow = nil end
-    self.frame:Hide()
+    -- THE FADE (LibKa0s#98): out, then the real Hide. The rows stay while it fades and go at that
+    -- Hide (BuildFrame's OnHide hook); a window already hidden, or one the fader hid at once (0 s,
+    -- the fade off, no library), releases them here. The anchor draws nothing and goes at once.
+    if self.frame:IsShown() then
+        self.releaseOnHide = true
+        NS.FadeHide(self.frame)
+    end
     if self.anchor then self.anchor:Hide() end
-    self:HideAll()
+    if not self.frame:IsShown() then
+        self.releaseOnHide = nil
+        self:HideAll()
+    end
 end
 
+--- Whether the window is on screen, LOGICALLY: false from the moment a fade-out starts, though
+--- the frame stays shown until the fade ends (LibKa0s#98, C5). Every toggle reads this, so a
+--- second press during a fade-out reverses it rather than re-hiding.
 function WindowProto:IsShown()
-    return self.frame and self.frame:IsShown() and true or false
+    return self.frame ~= nil and NS.FadeShown(self.frame)
 end
 

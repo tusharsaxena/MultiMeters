@@ -157,7 +157,7 @@ that each zone and boss is the current season's. The 2026-12-14 re-look (`docs/t
 covers the 2026-12-13 batch's features: `tests/test_insights.lua` pins the Insights window's test and
 sim strips under its title bar, its redraw when either mode turns, and a stop putting back the
 Insights window a session's step opened or moved; `tests/test_window_simstrip.lua` pins a minimized
-window's SIM word in a session, and `tests/test_insights.lua` a simulated pull reading nothing until it
+window's SIM word in a session (the fold's mode marker since FF-3, as `tests/test_window_header.lua` pins the folded TEST MODE word, its text and its strip color), and `tests/test_insights.lua` a simulated pull reading nothing until it
 ends and the raid and wipe scenarios' Insights steps (`tests/test_sim_e2e.lua`'s wipe observations
 moved one step on). `tests/test_sim_world.lua` and `tests/test_sim_drivers.lua` pin the `ranks`
 scenario's surge (`World.Surge`, and the tank passing every damage dealer and falling back on twelve
@@ -214,6 +214,16 @@ declining while the Combat restriction is active is not enough on its own. Every
 function of its arguments stays in `tests/test_export.lua`, which is why that suite needs no frame at
 all.
 
+`tests/test_fade.lua` pins the window fade (LibKa0s#98, LibKa0s v1.134.0): the General page's Window tab
+(the library's three rows over `general.*`, and `NS.RegisterFade` handing them to the fader), and each
+routed family, the meter window, the Insights window and the Export modal, fading in, fading out to a
+real Hide, and turning a fade-out around when shown again. The kit runs every fade instantly
+(`LIBKA0S_FADE_MODE`, kit revision 76), so every other suite asserts end states unchanged; this one
+switches the fader to `live`, steps it with `W.FadeStep` and puts the mode back with an explicit
+`W.FadeMode(nil)`. The meter window's cases pin its resting alpha (Window opacity times Master opacity),
+its LOGICAL `IsShown` (false from the start of a fade-out, so `/mm toggle` reverses one) and its rows
+released at the real Hide rather than at the start of the fade.
+
 `tests/test_schema_paths.lua` covers the path machinery and `NS.SetByPath`, the one seam a schema-row
 write belongs to, so the case that matters there is not "a path reads a value" but "the **same**
 path reads a **different** window's value once the active window moves". Its instance-argument cases
@@ -248,7 +258,7 @@ staying in chat, and the stub streaming to chat.
 
 ### The kit's own suites
 
-The vendored kit is revision 75 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.133.0).
+The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.134.0).
 Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
 `test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
 two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision

@@ -95,8 +95,8 @@ function WindowProto:RegisterBus()
     end)
     bus:RegisterMessage(MSG.TEST_MODE_CHANGED, function()
         -- ApplyTestStrip as well as MarkDirty: the test-mode strip takes room
-        -- under the title and the red TEST MODE title word (shown only while the
-        -- strip is not) lives in the title, and both are otherwise only redrawn
+        -- under the title and the folded mode word (the fold's marker, shown only
+        -- while the strip is not) sits in the title bar, and both are otherwise only redrawn
         -- on a config change. NARROW, never the
         -- full ApplyConfig: combat start toggles this (M:EndTestModeForCombat),
         -- and a re-position, re-scale or re-skin then would make the window jump

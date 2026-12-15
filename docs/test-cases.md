@@ -1434,7 +1434,7 @@ Total.
 - Segment: with no provider the pin is left alone rather than rewritten
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
-- Test mode: the strip is the marker; the red title word only when minimized
+- Test mode: the strip is the marker; the fold's TEST MODE word only when minimized
 - A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
@@ -1567,7 +1567,7 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it and the title says SIM
+- Sim strip: minimized hides it and the title bar says SIM
 - Sim strip: with no Widgets library no strip, no reserve, the SIM word, and nothing raises
 
 ### test_layers.lua (9)
@@ -2230,6 +2230,19 @@ Total.
 - Sim: a session's Insights step leaves Insights as it found it
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
+
+### test_fade.lua (10)
+
+- Fade: General > Window holds the library's three rows, on, 0.2 s and 0.2 s
+- Fade: the library reads this profile's three keys, live, through NS.RegisterFade
+- Fade: a meter window fades in on show, to its opacity setting
+- Fade: a meter window fades out on hide; logically hidden at once, its rows released at the real hide
+- Fade: a meter window shown again during its fade-out reverses it, never hiding
+- Fade: /mm toggle during a fade-out reverses it (the toggle reads the logical state)
+- Fade: 0 s is instant, and the fade switched off shows and hides at once
+- Fade: an opacity change while shown moves the resting alpha
+- Fade: the Insights window fades in on open and out on hide, its IsShown logical
+- Fade: the Export modal fades in on open and out from its close mark
 
 ### test_menu_selected.lua (3)
 
@@ -3297,6 +3310,7 @@ Total.
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_insights.lua | 26 |
+| test_fade.lua | 10 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3346,4 +3360,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2812** |
+| **Total** | **2822** |

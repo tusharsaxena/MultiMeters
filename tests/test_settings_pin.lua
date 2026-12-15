@@ -73,6 +73,10 @@ end
 -- path|type|default|min|max|step|value keys|sessionOnly|hidden|invert
 local PIN = {
     "data.mergePets|bool|false|nil|nil|nil|-|false|false|false",
+    -- The fade (LibKa0s#98, General > Window): three rows, added with defaults, no schema step.
+    "general.fade|bool|true|nil|nil|nil|-|false|false|false",
+    "general.fadeIn|number|0.2|0|1|0.05|-|false|false|false",
+    "general.fadeOut|number|0.2|0|1|0.05|-|false|false|false",
     "data.throttle|number|0.25|0.05|2|0.05|-|false|false|false",
     "enabled|bool|true|nil|nil|nil|-|false|false|false",
     "export.channel|string|SELF|nil|nil|nil|GUILD,INSTANCE_CHAT,PARTY,RAID,SAY,SELF,TARGET,WHISPER|false|true|false",

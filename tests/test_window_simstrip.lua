@@ -4,8 +4,10 @@
 -- (W.TestStrip(parent, { kind = "sim", ... }), LibKa0s Widgets minor 14) in the test strip's slot
 -- under the title, and no expanded window's title carries a SIM word (OWNER_SCOPE A). The strip is
 -- not part of the header, so a window with its header hidden is still marked. A minimized window
--- hides the strip with its body and says SIM in its title instead, in the `mm.simWord` cyan
--- (test-sim 2026-12-14, TS-21; preview-mode, *A minimized window keeps a marker*).
+-- hides the strip with its body and says SIM in its title bar instead: the fold's mode marker
+-- (LibKa0s v1.134.0 WidgetsHeader 6, FF-3), in the sim strip's own cyan (test-sim 2026-12-14,
+-- TS-21; preview-mode, *A minimized window keeps a marker*). Without the Widgets library there is
+-- no fold, and the title itself carries the word.
 -- The reserve comes from the session state and the library's HEIGHT constant, never off a frame,
 -- and like the test strip it takes its room out of the rows, never out of the window.
 
@@ -37,9 +39,12 @@ local function windows(inst)
     return all
 end
 
+--- A mode word on the window's title bar: in the title text (the library-absent path), or the
+--- fold's marker shown.
 local function titleHasWord(window)
     local text = window.frame.title:GetText() or ""
-    return text:find("SIM", 1, true) ~= nil or text:find("TEST MODE", 1, true) ~= nil
+    if text:find("SIM", 1, true) ~= nil or text:find("TEST MODE", 1, true) ~= nil then return true end
+    return window.fold ~= nil and window.fold:MarkerShown()
 end
 
 test("Sim strip: built hidden on every window, sim-flavored, with the localized line", function()
@@ -96,10 +101,11 @@ test("Sim strip: shown on every window while a session runs, the reserve re-anch
     undo()
 end)
 
-test("Sim strip: minimized hides it and the title says SIM", function()
+test("Sim strip: minimized hides it and the title bar says SIM", function()
     -- test-sim 2026-12-14, TS-21 (preview-mode, *A minimized window keeps a marker*): a collapsed
     -- window in a session still says it is simulated. Never the TEST MODE word, never beside the strip.
-    -- red under: an ApplyTitle that writes no word for a simulation (OWNER_SCOPE A's old rule).
+    -- red under: a marker mode that does not answer "sim" while a session runs (the fold would say
+    -- TEST MODE or nothing), or a session that never refreshes the marker.
     local inst, undo = fresh()
     local a = windows(inst)[1]
     start(inst)
@@ -107,10 +113,14 @@ test("Sim strip: minimized hides it and the title says SIM", function()
     a.config.frame.minimized = true
     a:ApplyMinimized()
     assertFalse(a.simStrip:IsShown(), "the strip goes with the body")
-    local text = a.frame.title:GetText() or ""
-    assertTrue(text:find(inst.NS.L["SIM"], 1, true) ~= nil, "a minimized window in a session shows no SIM word")
-    assertTrue(text:find(a.skinLooks.simWord, 1, true) ~= nil, "the SIM word is not in the mm.simWord color")
-    assertTrue(text:find("TEST MODE", 1, true) == nil, "the TEST MODE word in a session")
+    assertTrue(a.fold:MarkerShown(), "a minimized window in a session shows no SIM word")
+    local marker = a.fold:Marker()
+    assertEqual(marker:GetText(), inst.NS.L["SIM"], "the word is SIM, never TEST MODE")
+    local r, g, b = marker:GetTextColor()
+    local sr, sg, sb = inst.NS.Skin.Color("strip.sim")
+    assertTrue(math.abs(r - sr) < 1e-6 and math.abs(g - sg) < 1e-6 and math.abs(b - sb) < 1e-6,
+        "the SIM word is not in the sim strip's color")
+    assertTrue((a.frame.title:GetText() or ""):find("SIM", 1, true) == nil, "the word is the fold's, not the title's")
 
     a.config.frame.minimized = false
     a:ApplyMinimized()

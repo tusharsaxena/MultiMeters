@@ -58,8 +58,9 @@ Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 202
   skin's title gradient (`title.bgTop` to `title.bgBottom`) while the companion is on and flat for a
   flat skin or the swatch. Every header child is anchored by its middle to the band at y 0 (R5-WIN),
   and a collapsed window is the band plus its two edges. The HUD's colors and shadows follow through their own companions (below). The notice, the
-  empty state, the session line's dim notes (`mm.dim`) and the TEST MODE and SIM words of a minimized window (`mm.testWord`, `mm.simWord`) read
-  tokens, and both mode strips are handed the owner. The rows' hover wash (`mm.rowHover`), their
+  empty state, the session line's dim notes (`mm.dim`) and the TEST MODE and SIM title words of a load without the Widgets library (`mm.testWord`, `mm.simWord`) read
+  tokens, and both mode strips are handed the owner, as is each window's fold, whose marker (a minimized
+  window's TEST MODE or SIM word, FF-3) wears the skin's `strip.test` / `strip.sim`. The rows' hover wash (`mm.rowHover`), their
   alternating stripe (`mm.rowStripe`), the self edge (`text.accent`) and a classless name
   (`text.highlight`) follow the skin too, each Ka0s Default's old pixel, except the hover wash and
   the stripe: AD-82-MM raised them to white .15 and .08 (were .10 and .05) to clear LibKa0s#82 and
