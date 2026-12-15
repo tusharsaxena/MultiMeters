@@ -58,8 +58,10 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Test mode** (the General page's Master controls box, or `/mm test`; combat ends it) and an
   unlock/drag cycle, so a window can be laid out anywhere between pulls.
 - **A simulator** (`/mm sim`, the Master controls **Sim mode** box or the launcher's Sim mode entry, LibKa0s-Sim-1.0, [issue #60](https://github.com/tusharsaxena/MultiMeters/issues/60)):
-  a scripted fight through the real meter engine, solo and outside an instance, in five scenarios
-  (`dungeon`, `raid`, `wipe`, `zone`, and `contexts`, which walks the seven visibility contexts with
+  a scripted fight through the real meter engine, solo and outside an instance, in six scenarios
+  (`dungeon`, `raid`, `wipe`, `zone`, `ranks`, which plays the row animations on purpose: a tank
+  surging past the damage dealers and falling back, a mate joining and a mate leaving, and `contexts`,
+  which walks the seven visibility contexts with
   no fight) with a step panel and a sim strip on every window. The group, the numbers and the
   current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is
@@ -116,7 +118,9 @@ data layer:
    is the likely shape.
    **The Insights window (issue #61) is this shape's first tenant**: `modules/Insights.lua` sums,
    divides and ranks a finished segment only when `Insights.Available()` says the restriction is
-   inactive, asked once before anything is read. Restricted, it reads nothing and the window says
+   inactive and the player is out of combat (`NS.Compat.UnitAffectingCombat("player")`, which a `/mm
+   sim` session answers from its simulated pull: test-sim 2026-12-14, TS-22), asked once before
+   anything is read. Restricted or in combat, it reads nothing and the window says
    *Available after combat*; past the gate every value still passes `Secrets.CanAccess`, so a
    restriction that lands mid-build blanks a figure rather than raising. It persists nothing.
 2. **Expressed through `C_CurveUtil` curve objects**, which evaluate natively the way the numeric
@@ -431,11 +435,6 @@ default to total and rate.
 - **A `/reload` mid-simulation leaves a simulated pin behind.** A window pinned to a simulated segment
   keeps that id in the profile; the next refresh finds no such session and `DropStaleSegment` clears
   it. Nothing else a session touches persists.
-- **A minimized window shows no simulation marker.** While a `/mm sim` session runs, the sim strip
-  under the title is the window's only marker, and it goes with the body when the window is
-  collapsed; there is no SIM title word to stand in for it (MultiMeters#60, by the owner's
-  call). The step panel marks the run, so a simulation is never unannounced. With no
-  `LibKa0s-Widgets-1.0` no strip is built at all, and the step panel is the only marker.
 - Debug logging is session-only (`NS.State.debug`) and resets on every `/reload`.
 - **A refresh pass logs on change, not on every pass.** The `[Aggregator]`, `[Render]`,
   `[Visibility]`, `[Roster]` and `[DrillDown]` pass lines go through `NS.DebugSteady`, which emits a

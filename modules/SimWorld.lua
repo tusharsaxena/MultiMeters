@@ -306,14 +306,30 @@ local function add(bucket, guid, amount)
 end
 
 local function tickMember(seg, m, seconds)
-    for _, stat in ipairs(RATE_STATS) do add(seg.totals[stat], m.guid, m.rates[stat] * seconds) end
-    local dealt = m.rates.DamageDone * seconds
+    local surge = m.surge or 1
+    for _, stat in ipairs(RATE_STATS) do
+        add(seg.totals[stat], m.guid, m.rates[stat] * seconds * (stat == "DamageDone" and surge or 1))
+    end
+    local dealt = m.rates.DamageDone * seconds * surge
     if m.pet then
         local petDealt = dealt * PET_SHARE
         add(seg.totals.DamageDone, m.pet.guid, petDealt)
         dealt = dealt + petDealt
     end
     return dealt
+end
+
+--- Multiply one member's damage rate by `factor` from the next tick on (test-sim 2026-12-14, TS-24:
+--- the ranks scenario's surge, a re-rank with nobody dead). A nil or 1 factor clears it; a nil `guid`
+--- clears every member's. Damage only (a pet's quarter follows its owner's); the seeded rates stay as
+--- drawn, so a replay of one seed surges the same way.
+function World.Surge(w, guid, factor)
+    if guid == nil then
+        for _, m in pairs(w.known) do m.surge = nil end
+        return
+    end
+    local m = w.known[guid]
+    if m then m.surge = (factor and factor ~= 1) and factor or nil end
 end
 
 --- Grow every living member's numbers by rate x seconds; the enemy takes the group's damage.

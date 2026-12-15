@@ -833,8 +833,12 @@ end
 function Provider.GetSessionDuration(a, b, c)
     local sessionType, sessionID = args(a, b, c)
     -- A fixed, plausible duration, so the header reads the same shape it will
-    -- with real data.
-    if NS.State and NS.State.testMode then return 212 end
+    -- with real data: 212 s, and three times it for Overall, whose test column
+    -- carries three times the totals (test-sim 2026-12-14, TS-26).
+    if NS.State and NS.State.testMode then
+        local A = NS.Aggregator
+        return (A and A.TestDuration) and A.TestDuration(sessionType) or 212
+    end
     if suspended then return nil end
 
     if sessionID == nil then

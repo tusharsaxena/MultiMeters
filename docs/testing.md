@@ -153,7 +153,18 @@ what the test data must reach: a breakdown spell carrying only what a renderer r
 section, a death clock counted back from now, the self pin under a cap, the Hunter's pet under Merge
 pets, a cross-realm row, and an empty segment list. `tests/test_sim_e2e.lua` plays every scenario,
 the `contexts` walk through the seven visibility contexts among them, stepped and auto-run, and pins
-that each zone and boss is the current season's.
+that each zone and boss is the current season's. The 2026-12-14 re-look (`docs/test-sim/2026-12-14/`)
+covers the 2026-12-13 batch's features: `tests/test_insights.lua` pins the Insights window's test and
+sim strips under its title bar, its redraw when either mode turns, and a stop putting back the
+Insights window a session's step opened or moved; `tests/test_window_simstrip.lua` pins a minimized
+window's SIM word in a session, and `tests/test_insights.lua` a simulated pull reading nothing until it
+ends and the raid and wipe scenarios' Insights steps (`tests/test_sim_e2e.lua`'s wipe observations
+moved one step on). `tests/test_sim_world.lua` and `tests/test_sim_drivers.lua` pin the `ranks`
+scenario's surge (`World.Surge`, and the tank passing every damage dealer and falling back on twelve
+seeds), and `tests/test_sim_e2e.lua` plays `ranks`, stepped and auto-run, with one row more after the join
+and one fewer after the leave; `tests/test_row_anim.lua` pins that each row-animation setting names
+that scenario, and `tests/test_aggregator_preview.lua` that test mode's Overall is the same group at
+three times the totals over three times the length.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

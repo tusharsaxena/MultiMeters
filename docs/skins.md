@@ -10,8 +10,9 @@ Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 202
 
 - **The seam.** `core/SkinSetup.lua` registers the owner `"MultiMeters"` (the folder name) at file load
   with its read and write seams (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through the schema seam)
-  and its ten owner tokens (`NS.SKIN_TOKENS`: `mm.rowHover`, `mm.rowStripe`, `mm.tipHint`, `mm.dim`,
-  `mm.testWord`, `mm.warn`, `mm.tipBarBg`, `mm.hudShadow`, `mm.skinStripe`, `mm.skinSelfEdge`), each holding the exact pixel Ka0s Default drew before and following the
+  and its twelve owner tokens (`NS.SKIN_TOKENS`: `mm.rowHover`, `mm.rowStripe`, `mm.tipHint`, `mm.dim`,
+  `mm.testWord`, `mm.simWord`, `mm.warn`, `mm.tipBarBg`, `mm.hudShadow`, `mm.skinStripe`, `mm.skinSelfEdge`,
+  `mm.barNeutral`), each holding the exact pixel Ka0s Default drew before and following the
   nearest library role token under every other skin (X1, X2, X12). It publishes `NS.Skin` (the owner's
   facade) and the call-site helpers `NS.SkinColor`, `NS.SkinEscape`, `NS.SkinWindowLooks`, `NS.SkinMediaKey`,
   `NS.SkinPaintAce` and `NS.SkinPaintAceTree`. Its degraded arm answers every facade name, its colors
@@ -57,7 +58,7 @@ Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 202
   skin's title gradient (`title.bgTop` to `title.bgBottom`) while the companion is on and flat for a
   flat skin or the swatch. Every header child is anchored by its middle to the band at y 0 (R5-WIN),
   and a collapsed window is the band plus its two edges. The HUD's colors and shadows follow through their own companions (below). The notice, the
-  empty state, the session line's dim notes (`mm.dim`) and the TEST MODE word (`mm.testWord`) read
+  empty state, the session line's dim notes (`mm.dim`) and the TEST MODE and SIM words of a minimized window (`mm.testWord`, `mm.simWord`) read
   tokens, and both mode strips are handed the owner. The rows' hover wash (`mm.rowHover`), their
   alternating stripe (`mm.rowStripe`), the self edge (`text.accent`) and a classless name
   (`text.highlight`) follow the skin too, each Ka0s Default's old pixel, except the hover wash and

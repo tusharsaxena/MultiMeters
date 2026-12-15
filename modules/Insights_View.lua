@@ -15,8 +15,8 @@
 --
 -- IN COMBAT IT SAYS "Available after combat" AND COMPUTES NOTHING. Refresh asks Insights.Build,
 -- which reads nothing while the restriction holds; the charts are released and the notice shows.
--- RESTRICTION_CHANGED, METER_SESSION and METER_RESET refresh an open window, so it fills itself when
--- the pull ends. The bus target is anonymous (core/Namespace.lua), so the stand-down drops it, and
+-- RESTRICTION_CHANGED, COMBAT_CHANGED, METER_SESSION and METER_RESET refresh an open window, so it
+-- fills itself when the pull ends. The bus target is anonymous (core/Namespace.lua), so the stand-down drops it, and
 -- core/LifecycleSetup.lua hides the window; Open refuses while the addon is stood down.
 --
 -- ONE REBUILD PER BURST (MM-REV). A pull's end is RESTRICTION_CHANGED followed by one
@@ -24,6 +24,14 @@
 -- every stat (twice, with Overall) plus a spell breakdown per hit player. So the bus handlers only
 -- book one refresh REFRESH_DELAY ahead (NS:ScheduleTimer, which the stand-down cancels) and the
 -- burst lands as one rebuild; a hidden window books nothing.
+--
+-- TEST MODE AND A SIMULATION ARE MARKED UNDER THE TITLE BAR (test-sim 2026-12-14, TS-19;
+-- preview-mode, *Where the strip sits*). The window draws the placeholder group under test mode and a
+-- simulated segment in a session, so it builds the library's two strips exactly as the meter window
+-- does (modules/Window_Frame.lua): amber for test mode, cyan for a session, docked under the title bar,
+-- the picker and the body moved down by the shown strip's BodyOffset. The title carries no word (one
+-- marker per mode). TEST_MODE_CHANGED and SIM_CHANGED place the strips and book a refresh, so an open
+-- window never keeps the other mode's model. Nothing in this companion minimizes.
 --
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
 
@@ -146,6 +154,14 @@ function View.Pick(value)
     View.Refresh()
 end
 
+--- Point the view at a session type and segment (nil for none) and redraw, or hide the window when
+--- `hide`: the simulator's stop putting back what a session moved (test-sim 2026-12-14, TS-20).
+function View.SetTarget(sessionType, sessionID, hide)
+    state.sessionType = sessionType or Const.SESSION_TYPE.Current
+    state.sessionID = sessionID
+    if hide then View.Hide() else View.Refresh() end
+end
+
 --- The segment a meter window shows: its type and its pinned segment (nil for none).
 function View.TargetOf(win)
     local cfg = type(win) == "table" and (win.config or win) or {}
@@ -185,21 +201,74 @@ local function makeTitleBar(f)
     f.titleBar = bar
 end
 
+--- How far the shown strip pushes everything under the title bar down (0 with none shown).
+local function stripOffset(f)
+    for _, s in ipairs({ f.simStrip, f.testStrip }) do
+        if s and s:IsShown() and s.BodyOffset then return s:BodyOffset() or 0 end
+    end
+    return 0
+end
+
+--- Anchor the picker, the scroll frame and the notice under the title bar and any shown strip.
+local function placeBody(f)
+    local off = stripOffset(f)
+    if f.picker then
+        f.picker:ClearAllPoints()
+        f.picker:SetPoint("TOPLEFT", PAD, -(TITLEBAR_H + 6 + off))
+    end
+    local top = TITLEBAR_H + PICKER_H + 12 + off
+    if f.scroll then
+        f.scroll:ClearAllPoints()
+        f.scroll:SetPoint("TOPLEFT", 0, -top)
+        f.scroll:SetPoint("BOTTOMRIGHT", 0, PAD)
+    end
+    if f.notice then
+        f.notice:ClearAllPoints()
+        f.notice:SetPoint("TOP", f, "TOP", 0, -(top + 40))
+    end
+end
+
+--- The test-mode and simulation strips (TS-19), the meter window's keys and docking. Born hidden.
+local function makeStrips(f)
+    if not (W and W.TestStrip) then return end
+    local function relay() placeBody(f) end
+    f.testStrip = W.TestStrip(f, {
+        dock = "title", titleBar = f.titleBar, window = f, onOffset = relay,
+        text = L["TEST MODE: placeholder numbers, not your fight. Combat ends it."],
+        icon = NS.Icon and NS.Icon("info"), owner = NS.name,
+        onEnd = function() NS.WindowManager:SetTestMode(false) end,
+    })
+    f.simStrip = W.TestStrip(f, {
+        kind = "sim", dock = "title", titleBar = f.titleBar, window = f, onOffset = relay,
+        text = L["SIM: a scripted fight, not your data. /mm sim stop ends it."],
+        icon = NS.Icon and NS.Icon("info"), owner = NS.name, sim = NS.Sim,
+    })
+end
+
+--- Show the strip the mode in force calls for (the sim strip while a session runs, else the test
+--- strip under test mode, else none) and re-anchor the body under it.
+function View.PlaceStrips()
+    local f = frame
+    if not f then return end
+    local sim = (NS.Sim and NS.Sim:IsActive()) and true or false
+    local test = (NS.State and NS.State.testMode) and true or false
+    if f.simStrip then f.simStrip:SetShown(sim) end
+    if f.testStrip then f.testStrip:SetShown(test and not sim) end
+    placeBody(f)
+end
+
 local function makePicker(f)
     if not (W and W.Dropdown) then return end
     local dd = W.Dropdown(f, PICKER_W, { chevron = NS.Icon and NS.Icon("chevron-down"), owner = NS.name })
     dd:SetHeight(PICKER_H)
-    dd:SetPoint("TOPLEFT", PAD, -(TITLEBAR_H + 6))
     dd.onSelect = function(v) View.Pick(v) end
     f.picker = dd
 end
 
---- The scroll frame, its content, the notice, and the chart context with its chrome.
+--- The scroll frame, its content, the notice, and the chart context with its chrome. placeBody
+--- anchors the scroll frame and the notice.
 local function makeBody(f)
-    local top = TITLEBAR_H + PICKER_H + 12
     local scroll = CreateFrame("ScrollFrame", nil, f)
-    scroll:SetPoint("TOPLEFT", 0, -top)
-    scroll:SetPoint("BOTTOMRIGHT", 0, PAD)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(WIDTH, 1)
     scroll:SetScrollChild(content)
@@ -208,7 +277,6 @@ local function makeBody(f)
     f.scroll, f.content = scroll, content
 
     local notice = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    notice:SetPoint("TOP", f, "TOP", 0, -(top + 40))
     notice:SetWidth(WIDTH - PAD * 4)
     notice:SetWordWrap(true)
     f.notice = notice
@@ -257,6 +325,8 @@ local function ensureFrame()
     makeTitleBar(f)
     makePicker(f)
     makeBody(f)
+    makeStrips(f)
+    placeBody(f)
     paint(f)
     f:Hide()
     if W and W.CloseMenu then f:SetScript("OnHide", function() W.CloseMenu() end) end
@@ -267,6 +337,13 @@ local function ensureFrame()
         bus:RegisterMessage(MSG.RESTRICTION_CHANGED, refresh)
         bus:RegisterMessage(MSG.METER_SESSION, refresh)
         bus:RegisterMessage(MSG.METER_RESET, refresh)
+        -- TS-22: the gate also reads the player's combat, so its edges refill (or blank) the window
+        -- where no restriction edge fires: a simulated pull.
+        bus:RegisterMessage(MSG.COMBAT_CHANGED, refresh)
+        -- TS-19: the mode's strip, and the other mode's model never left drawn.
+        local function mode() View.PlaceStrips(); View.RefreshSoon() end
+        bus:RegisterMessage(MSG.TEST_MODE_CHANGED, mode)
+        bus:RegisterMessage(MSG.SIM_CHANGED, mode)
     end
     f.bus = bus
 
@@ -502,6 +579,7 @@ function View.Open(win)
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end
     local f = ensureFrame()
+    View.PlaceStrips()
     View.Refresh()
     if not f then return nil end
     f:Show()

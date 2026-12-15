@@ -373,3 +373,21 @@ test("Row anim: HideAll and Suspend stop every group and forget the last pass", 
         assertNil(row.entry)
     end
 end)
+
+test("Schema: every row animation names the scenario that plays it", function()
+    -- test-sim 2026-12-14, TS-25 (preview-mode, *Kept current*, Coverage: a feature only a scenario
+    -- draws names that scenario on its setting). Test mode is static, so these rows say where to look.
+    -- red under: descriptions that name no scenario.
+    local NS = T.load().NS
+    local want = { ["window.bars.animateRank"] = true, ["window.bars.animateFade"] = true,
+        ["window.bars.animatePulse"] = true }
+    local seen = 0
+    for _, row in ipairs(NS.Schema) do
+        if want[row.path] then
+            seen = seen + 1
+            assertTrue(type(row.desc) == "string" and row.desc:find("/mm sim start ranks", 1, true) ~= nil,
+                row.path .. "'s description names no scenario")
+        end
+    end
+    assertEqual(seen, 3, "the three row-animation rows")
+end)

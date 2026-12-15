@@ -677,7 +677,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (19)
+### test_sim_world.lua (20)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -698,8 +698,9 @@ Total.
 - SimWorld: every wrapped key that is not guarded has a provider
 - SimWorld: during a session every meter read answers from the world, never the client
 - SimWorld: solo, the player's role is left to the spec read, as the client's is
+- SimWorld: a surge multiplies one member's damage and clearing it puts the rate back
 
-### test_sim_drivers.lua (9)
+### test_sim_drivers.lua (10)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
 - SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
@@ -710,6 +711,7 @@ Total.
 - SimDrivers: Reset empties the segments and reaches DAMAGE_METER_RESET through the dispatch
 - SimDrivers: no driver reaches the mock's C_DamageMeter
 - SimDrivers: with no world, every driver changes and fires nothing
+- SimDrivers: the ranks scenario's surge re-ranks the group with nobody dead
 
 ### test_sim_session.lua (26)
 
@@ -740,9 +742,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (16)
+### test_sim_e2e.lua (18)
 
-- Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -751,6 +753,8 @@ Total.
 - Sim e2e: wipe by run
 - Sim e2e: zone by step
 - Sim e2e: zone by run
+- Sim e2e: ranks by step
+- Sim e2e: ranks by run
 - Sim e2e: contexts by step
 - Sim e2e: contexts by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
@@ -1276,7 +1280,7 @@ Total.
 - Certain: another player's Deaths tooltip shows no correlated death mid-fight
 - Certain: the pass counts every row whose cells wait for the end of combat
 
-### test_aggregator_preview.lua (19)
+### test_aggregator_preview.lua (20)
 
 - Test mode substitutes the DATA, and the render path stays one path
 - A test row's tooltip finds a breakdown, because it goes to the provider
@@ -1297,6 +1301,7 @@ Total.
 - Preview: Merge pets folds the test pet into its Hunter
 - Preview: a Mockrealm row reaches the grid with its realm and draws without it
 - Preview: test mode's segment list is empty, so the picker offers Current and Overall only
+- Preview: Overall is the same group over a longer run
 
 ### test_aggregator_sort.lua (20)
 
@@ -1562,8 +1567,8 @@ Total.
 
 - Sim strip: built hidden on every window, sim-flavored, with the localized line
 - Sim strip: shown on every window while a session runs, the reserve re-anchors the chrome
-- Sim strip: minimized hides it with no title word
-- Sim strip: with no Widgets library no strip, no reserve, and nothing raises
+- Sim strip: minimized hides it and the title says SIM
+- Sim strip: with no Widgets library no strip, no reserve, the SIM word, and nothing raises
 
 ### test_layers.lua (9)
 
@@ -1779,7 +1784,7 @@ Total.
 - Tooltip channel: a cell rebuilt under a resting cursor speaks once per hover
 - Tooltip channel: a breakdown row under a resting cursor speaks once per hover
 
-### test_row_anim.lua (18)
+### test_row_anim.lua (19)
 
 - Row anim: an animation finishes inside one refresh, capped at MAX_DURATION
 - Row anim: the key is the GUID out of combat, the identity key mid-pull, nothing in a breakdown
@@ -1799,6 +1804,7 @@ Total.
 - Row anim: each switch governs its own animation, and all off builds nothing
 - Row anim: the pulse is off by default and lights only the cell whose figure changed
 - Row anim: HideAll and Suspend stop every group and forget the last pass
+- Schema: every row animation names the scenario that plays it
 
 ### test_targets.lua (28)
 
@@ -2196,7 +2202,7 @@ Total.
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
 
-### test_insights.lua (21)
+### test_insights.lua (26)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2215,10 +2221,15 @@ Total.
 - Insights view: the picker moves Insights to Overall and never the meter window
 - Insights view: refused while stood down, and the stand-down hides it
 - Insights view: test mode explains the placeholder group
+- Insights view: test mode shows the amber strip under the title bar, and only then
+- Insights view: a session shows the cyan strip
 - Insights view: every section's rows are plain and drawable
 - Insights: /mm insights opens it on the named window, and names a missing one
 - Insights: the segment menu ends with an Insights entry that opens it
 - Insights: the dungeon scenario ends on an Insights step
+- Sim: a session's Insights step leaves Insights as it found it
+- Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
+- Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 
 ### test_menu_selected.lua (3)
 
@@ -3234,10 +3245,10 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 19 |
-| test_sim_drivers.lua | 9 |
+| test_sim_world.lua | 20 |
+| test_sim_drivers.lua | 10 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 16 |
+| test_sim_e2e.lua | 18 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 6 |
@@ -3257,7 +3268,7 @@ Total.
 | test_aggregator.lua | 70 |
 | test_aggregator_identity.lua | 32 |
 | test_aggregator_certain.lua | 13 |
-| test_aggregator_preview.lua | 19 |
+| test_aggregator_preview.lua | 20 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
@@ -3275,7 +3286,7 @@ Total.
 | test_row_namecell.lua | 31 |
 | test_row_cells.lua | 1 |
 | test_row_mouse.lua | 17 |
-| test_row_anim.lua | 18 |
+| test_row_anim.lua | 19 |
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
@@ -3285,7 +3296,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
-| test_insights.lua | 21 |
+| test_insights.lua | 26 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3335,4 +3346,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2801** |
+| **Total** | **2812** |

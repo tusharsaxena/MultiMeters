@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2801%2F2801_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2812%2F2812_passing-green)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2390/666/multimeters-showcase-gif.gif)
 
@@ -54,7 +54,7 @@ Setting a window up comes down to four things, mostly on the Windows page, where
 
 For a second window, click **New window** beside the window picker at the top of the Windows page, or run `/mm window new`, then use Copy settings from instead of building it twice. `/mm toggle` shows or hides every window, or one by name. The minimap button opens the settings on a left-click; a right-click gives you Enabled, Locked, Test mode, Sim mode and Show window, plus Open settings and Open skin selector. You can also bind a key to *Toggle meter windows* under Options → Keybindings → Ka0s Multi Meters (or General → Keybindings here); none is set for you.
 
-To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of five scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
+To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of six scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
 
 Multi Meters wears one of nine skins, and a picker asks you to choose one the first time you log in on a profile. `/mm skin` opens that picker again: hover or select a skin to preview it on the windows, press **Apply** to keep it, or close it to put everything back. The eye in its header turns test mode on or off so the preview has rows to paint. General → Skin holds the same choice plus the font, bar texture, **Font outline**, **Ignore fonts** (keep every font your own), a button to copy your skin to your other Ka0s addons, and EllesmereUI's look if you have it. Each window font, bar texture and border follows the skin while its **Use the skin's** box is ticked; untick it to bring your own pick back.
 

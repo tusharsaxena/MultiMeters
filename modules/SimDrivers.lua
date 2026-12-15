@@ -15,7 +15,10 @@ local _, NS = ...
 --
 -- A FIGHT is a plain table the scenarios declare (modules/SimScenario.lua):
 --   { name, enemy = { creatureID, name }|nil, ticks, secondsPerTick, ends = boolean,
---     deaths = { { tick, guid = <guid> | role = <role> | all = true }, ... }|nil }
+--     deaths = { { tick, guid = <guid> | role = <role> | all = true }, ... }|nil,
+--     surges = { { from, to, role, factor }, ... }|nil }
+-- A surge multiplies the damage of the first mate of `role` (never the player) by `factor` on ticks
+-- from..to, through World.Surge (test-sim 2026-12-14, TS-24); every surge clears at the pull.
 -- The tick counter lives on the world (w.tick), never on the fight: a scenario's fight table is
 -- shared by every run of that scenario.
 --
@@ -54,6 +57,15 @@ function D.Disband()
     fire("GROUP_ROSTER_UPDATE")
 end
 
+--- One mate joins: the crowd's next person (the seeded pool's order), from the next pull on
+--- (test-sim 2026-12-14, TS-24).
+function D.Join()
+    local w = world()
+    if not w or w.group.size >= #w.pool + 1 then return end
+    World.SetGroup(w, math.max(1, w.group.size) + 1, w.group.inRaid)
+    fire("GROUP_ROSTER_UPDATE")
+end
+
 --- One mate leaves: the group's last member goes, the rest stay (test-sim 2026-12-09, TS-16).
 --- The segments keep what that mate did, as the client's do.
 function D.Leave()
@@ -89,6 +101,27 @@ local function victims(w, death)
     return out
 end
 
+--- The mate a surge names: the first of its role, never the player.
+local function surger(w, surge)
+    for _, m in ipairs(w.members) do
+        if m.role == surge.role and not m.isLocalPlayer then return m end
+    end
+end
+
+--- Set this tick's surges: every one the fight names is cleared, then those whose range holds the
+--- tick are set, so two ranges on one mate hand over cleanly.
+local function runSurges(w, fight)
+    if not fight.surges then return end
+    for _, s in ipairs(fight.surges) do
+        local m = surger(w, s)
+        if m then World.Surge(w, m.guid, nil) end
+    end
+    for _, s in ipairs(fight.surges) do
+        local m = surger(w, s)
+        if m and w.tick >= s.from and w.tick <= s.to then World.Surge(w, m.guid, s.factor) end
+    end
+end
+
 local function runDeaths(w, fight)
     for _, death in ipairs(fight.deaths or {}) do
         if death.tick == w.tick then
@@ -103,6 +136,7 @@ function D.Tick(fight)
     local w = world()
     if not w then return end
     w.tick = (w.tick or 0) + 1
+    runSurges(w, fight)
     World.Tick(w, fight.secondsPerTick or 1)
     runDeaths(w, fight)
     fire("DAMAGE_METER_CURRENT_SESSION_UPDATED")
@@ -115,6 +149,7 @@ function D.Pull(fight)
     local w = world()
     if not w then return end
     World.OpenSegment(w, fight.name, fight.enemy)
+    World.Surge(w, nil)
     w.tick = 0
     w.combat = true
     fire("PLAYER_REGEN_DISABLED")

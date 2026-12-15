@@ -447,15 +447,21 @@ function WindowProto:ApplyTitle()
     -- disagree -- a window renamed in the picker kept whatever its header had been
     -- set to, with no way to tell from the header which window you were looking
     -- at. Renaming a window renames its header now.
-    -- A simulation never writes a title word, minimized or not: its marker is
-    -- the sim strip alone, and the step panel marks the run (OWNER_SCOPE A).
+    -- A simulation writes its own word, SIM in the `mm.simWord` cyan, on the same
+    -- terms: only while the sim strip is folded away (test-sim 2026-12-14, TS-21,
+    -- preview-mode's *A minimized window keeps a marker*; OWNER_SCOPE A's "never a
+    -- SIM word" predates that rule). Never both words: a session outranks test mode.
     local title = cfg.name or L["Multi Meters"]
-    if NS.State and NS.State.testMode and not stripShown(self) and not simRunning() then
-        -- The word's red is this addon's owner token (core/SkinSetup.lua), today's
-        -- pixel under Ka0s Default and the skin's test-mode red under every other,
+    if not stripShown(self) then
+        -- Each word's color is this addon's owner token (core/SkinSetup.lua), today's
+        -- pixel under Ka0s Default and the skin's role color under every other,
         -- cached on ApplyConfig (RefreshUpvalues) rather than read per title pass.
-        title = title .. "   " .. ((self.skinLooks or {}).testWord or "")
-            .. L["TEST MODE"] .. "|r"
+        local looks = self.skinLooks or {}
+        if simRunning() then
+            title = title .. "   " .. (looks.simWord or "") .. L["SIM"] .. "|r"
+        elseif NS.State and NS.State.testMode then
+            title = title .. "   " .. (looks.testWord or "") .. L["TEST MODE"] .. "|r"
+        end
     end
     frame.title:SetText(title)
 

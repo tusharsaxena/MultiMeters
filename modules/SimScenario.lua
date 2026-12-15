@@ -1,5 +1,5 @@
 local _, NS = ...
--- modules/SimScenario.lua — the simulator's five scenarios, their steps and how each step plays
+-- modules/SimScenario.lua — the simulator's six scenarios, their steps and how each step plays
 -- (MultiMeters#60; Ka0sAddonsCommonTasks docs/2026-10-23-SIM_PREVIEW_MODE_STRIPS/inputs/design-mm-sim.md §2.7).
 --
 -- WHAT IT FILLS. modules/Sim.lua builds NS.Sim with NS.SimHost.SCENARIOS and hands the library
@@ -29,8 +29,9 @@ local World = assert(Host.World, "modules/SimScenario.lua loads after modules/Si
 
 -- ── the fights ────────────────────────────────────────────────────────────────────────────────
 --
--- modules/SimDrivers.lua's fight shape: { name, enemy, ticks, secondsPerTick, ends, deaths }.
--- A death names a role (the first living mate of that role, never the player), or `all`.
+-- modules/SimDrivers.lua's fight shape: { name, enemy, ticks, secondsPerTick, ends, deaths, surges }.
+-- A death names a role (the first living mate of that role, never the player), or `all`; a surge
+-- names a role and a tick range and multiplies that mate's damage over it.
 --
 -- WALL TIME (R4-MM1, Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4). Every fight plays for
 -- FIGHT_SECONDS of wall time: the pull and tick 1 at once, then a tick every D.TICK, so TICKS =
@@ -63,6 +64,15 @@ local FIGHTS = {
             { tick = TICKS, all = true } } },
     wipeRepull = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true },
     zoneTrash = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true },
+    -- THE SURGE (test-sim 2026-12-14, TS-24): a re-rank with nobody dead. Meter rows rank on running
+    -- totals, so a climb has to be steep and a fall back needs a slump. The tank (a damage shape of
+    -- 0.36 to 0.54 of a damage dealer's base, against 0.8 to 1.2) deals 6x on ticks 5 to 8, which
+    -- carries it past every damage dealer by tick 8 on any seed, then 0.1x to the end, which drops it
+    -- below at least one again by tick 21 (tests/test_sim_drivers.lua checks twelve seeds).
+    ranksSurge = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true, surges = {
+        { from = 5, to = 8, role = "TANK", factor = 6 },
+        { from = 9, to = TICKS, role = "TANK", factor = 0.1 },
+    } },
 }
 Host.FIGHTS = FIGHTS
 
@@ -88,6 +98,13 @@ local function zone(key)
     } }
 end
 
+local function join()
+    return { kind = "join", label = L["A mate joins the group"], tip = {
+        { FIRES, "GROUP_ROSTER_UPDATE" },
+        { HOLDS, L["one member more; they fight from the next pull"] },
+    } }
+end
+
 local function leave()
     return { kind = "leave", label = L["A mate leaves the group"], tip = {
         { FIRES, "GROUP_ROSTER_UPDATE" },
@@ -105,15 +122,19 @@ local function deathsOf(fight)
 end
 
 --- The fight step. The label shows the step's wall duration ("Pull Trash (10 s)"); the tip says
---- how the ticks map to the segment's simulated length.
+--- how the ticks map to the segment's simulated length, and a surge fight says what moves.
 local function fight(f)
     local wall = math.floor((f.ticks - 1) * D.TICK + 0.5)
-    return { kind = "fight", fight = f, label = L["Pull %s (%d s)"]:format(f.name, wall), tip = {
-            { L["Plays"], L["%d meter ticks in %d s, a %d s fight"]:format(f.ticks, wall, f.ticks * f.secondsPerTick) },
-            { FIRES, "PLAYER_REGEN_DISABLED, DAMAGE_METER_CURRENT_SESSION_UPDATED" },
-            { L["Ends with"], "PLAYER_REGEN_ENABLED, DAMAGE_METER_COMBAT_SESSION_UPDATED" },
-            { HOLDS, L["a new segment, %s; %s"]:format(f.name, deathsOf(f)) },
-        } }
+    local tip = {
+        { L["Plays"], L["%d meter ticks in %d s, a %d s fight"]:format(f.ticks, wall, f.ticks * f.secondsPerTick) },
+        { FIRES, "PLAYER_REGEN_DISABLED, DAMAGE_METER_CURRENT_SESSION_UPDATED" },
+        { L["Ends with"], "PLAYER_REGEN_ENABLED, DAMAGE_METER_COMBAT_SESSION_UPDATED" },
+        { HOLDS, L["a new segment, %s; %s"]:format(f.name, deathsOf(f)) },
+    }
+    if f.surges then
+        table.insert(tip, 2, { L["Re-ranks"], L["the tank surges past the damage dealers, then falls back"] })
+    end
+    return { kind = "fight", fight = f, label = L["Pull %s (%d s)"]:format(f.name, wall), tip = tip }
 end
 
 local function reset()
@@ -124,12 +145,16 @@ local function reset()
 end
 
 --- Open the Insights window on the newest segment (issue #61): the post-fight view over the fights
---- the scenario just played, out of combat as the real one is.
-local function insights()
-    return { kind = "insights", label = L["Open Insights on the boss"], tip = {
-        { L["Opens"], L["the Insights window on the newest segment"] },
-        { HOLDS, L["unchanged; Insights reads the segment and stores nothing"] },
-    } }
+--- the scenario just played, out of combat as the real one is. `onCurrent` opens it on Current
+--- instead, so a window kept open follows the meter through a reset and a re-pull (the wipe's step,
+--- test-sim 2026-12-14, TS-23), where a stored segment's id would go stale at the reset.
+local function insights(label, onCurrent)
+    return { kind = "insights", label = label or L["Open Insights on the boss"], current = onCurrent or nil,
+        tip = {
+            { L["Opens"], onCurrent and L["the Insights window on Current; it stays open through what follows"]
+                or L["the Insights window on the newest segment"] },
+            { HOLDS, L["unchanged; Insights reads the segment and stores nothing"] },
+        } }
 end
 
 -- ── how a step plays ──────────────────────────────────────────────────────────────────────────
@@ -144,6 +169,10 @@ local PLAY = {
         return World.ZONES[step.zone][3]
     end,
     fight = function(step, session) return D.Fight(step.fight, session) end,
+    join = function()
+        D.Join()
+        return L["%d members"]:format(Host.world and Host.world.group.size or 1)
+    end,
     leave = function()
         D.Leave()
         return L["%d members"]:format(Host.world and Host.world.group.size or 1)
@@ -152,13 +181,20 @@ local PLAY = {
         D.Reset()
         return L["segments cleared"]
     end,
-    insights = function()
+    insights = function(step, session)
         local V = NS.InsightsView
         local Provider = NS.Provider
         local newest = Provider and Provider.GetAvailableSessions()[1]
+        -- TS-20 (test-sim 2026-12-14): the first Insights step of a session records how it found
+        -- the window, and modules/Sim.lua's stop puts it back (preview-mode: a stop leaves the addon
+        -- exactly as it was). A host field on the session table, never on the world.
+        if V and type(session) == "table" and session.mmInsights == nil then
+            session.mmInsights = { wasShown = V.IsShown(), sessionType = V.state.sessionType,
+                sessionID = V.state.sessionID }
+        end
         if V then
             V.Open()
-            V.Pick(newest and newest.sessionID or "Current")
+            V.Pick((step.current or not newest) and "Current" or newest.sessionID)
         end
         local model, reason = V and V.state.model, V and V.state.reason
         if not model then return reason or L["no data"] end
@@ -181,13 +217,24 @@ local DEFS = {
         return { form(5), zone("magisters"), fight(FIGHTS.dungeonTrash), fight(FIGHTS.dungeonBoss), insights() }
     end },
     raid = { label = L["Raid boss (20)"], timeline = function()
-        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss) }
+        -- Insights at twenty players: stacked bars of twenty segments, a list taller than the window
+        -- (TS-23).
+        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidBoss), insights() }
     end },
     wipe = { label = L["Wipe and reset (5)"], timeline = function()
-        return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), reset(), fight(FIGHTS.wipeRepull) }
+        -- Insights opens on the wipe (every death listed) and stays open: the reset empties it, the
+        -- re-pull says "Available after combat" until it ends, then it fills (TS-23, with TS-22).
+        return { form(5), zone("magisters"), fight(FIGHTS.wipeBoss), insights(L["Open Insights on the wipe"], true),
+            reset(), fight(FIGHTS.wipeRepull) }
     end },
     -- One zone step per visibility context (modules/Visibility.lua's seven), solo and with no
     -- fight, so a window's context rules can be watched in turn (test-sim 2026-12-09, TS-7).
+    -- The row animations on purpose (test-sim 2026-12-14, TS-24): a re-rank with nobody dead, a
+    -- newcomer fading in among drawn rows, a leaver fading out with the rows below gliding up.
+    ranks = { label = L["Rank changes, joins and leaves (5)"], timeline = function()
+        return { form(4), zone("magisters"), fight(FIGHTS.ranksSurge), join(), fight(FIGHTS.zoneTrash), leave(),
+            fight(FIGHTS.zoneTrash) }
+    end },
     contexts = { label = L["Every visibility context (solo)"], timeline = function()
         return { zone("harandar"), zone("magisters"), zone("voidspire"), zone("cage"), zone("slayers"),
             zone("enclave"), zone("daggerspine") }
@@ -200,7 +247,7 @@ local DEFS = {
 }
 
 local SC = Host.SCENARIOS
-for _, name in ipairs({ "dungeon", "raid", "wipe", "zone", "contexts" }) do
+for _, name in ipairs({ "dungeon", "raid", "wipe", "zone", "ranks", "contexts" }) do
     SC.names[#SC.names + 1] = name
     SC.defs[name] = DEFS[name]
 end

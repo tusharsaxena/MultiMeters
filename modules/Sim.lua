@@ -43,6 +43,8 @@ local _, NS = ...
 -- The library's two-phase stop runs STOP_STEPS with the seam already off, each under pcall. The
 -- resync goes through ENTERING_WORLD, METER_SESSION and COMBAT_CHANGED and NEVER through
 -- METER_RESET: that message makes Roster.Forget wipe the REAL db.global.roster once the seam is off.
+-- An Insights window a step opened closes, and one the player had open goes back to its own target
+-- (session.mmInsights, recorded by modules/SimScenario.lua's insights play; test-sim 2026-12-14, TS-20).
 
 NS.SimHost = NS.SimHost or {}
 local Host = NS.SimHost
@@ -280,6 +282,15 @@ local STOP_STEPS = {
     function()
         local D = NS.DrillDown
         if D and D.OnMeterReset then D:OnMeterReset() end
+    end,
+    -- TS-20 (test-sim 2026-12-14): Insights as the session's first Insights step found it. Its
+    -- target goes back either way; a window the session opened closes, one the player had open
+    -- redraws on that target.
+    function(session)
+        local rec, V = session.mmInsights, NS.InsightsView
+        if not (rec and V) then return end
+        session.mmInsights = nil
+        V.SetTarget(rec.sessionType, rec.sessionID, not rec.wasShown)
     end,
     function() NS:SendMessage(MSG.SIM_CHANGED, { active = false }) end,
     function(session, reason)

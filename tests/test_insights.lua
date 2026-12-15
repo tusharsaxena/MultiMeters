@@ -314,6 +314,57 @@ test("Insights view: test mode explains the placeholder group", function()
     NS.State.SetTestMode(false)
 end)
 
+--- The y offset of a frame's first anchor.
+local function topY(frame) return select(5, frame:GetPoint(1)) end
+
+test("Insights view: test mode shows the amber strip under the title bar, and only then", function()
+    -- test-sim 2026-12-14, TS-19 (preview-mode, *Where the strip sits*; anti-pattern #97).
+    -- red under: an Insights frame with no testStrip, or a bus that ignores TEST_MODE_CHANGED.
+    local _, NS, mocks = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(f.testStrip ~= nil and f.simStrip ~= nil, "the Insights frame builds no strips")
+    assertEqual(f.testStrip.kind, "test")
+    assertEqual(f.simStrip.kind, "sim")
+    assertFalse(f.testStrip:IsShown(), "a strip on live data")
+    local pickerY, scrollY = topY(f.picker), topY(f.scroll)
+
+    NS.State.SetTestMode(true)
+    assertTrue(f.testStrip:IsShown(), "test mode with Insights open shows no strip")
+    assertFalse(f.simStrip:IsShown())
+    assertTrue(select(2, f.testStrip:GetPoint(1)) == f.titleBar, "the strip is not docked under the title bar")
+    assertEqual(topY(f.picker), pickerY - f.testStrip:BodyOffset(), "the picker did not move under the strip")
+    assertEqual(topY(f.scroll), scrollY - f.testStrip:BodyOffset(), "the body did not move under the strip")
+    assertEqual(f.title:GetText(), "Insights", "a title word beside the strip")
+    mocks.__fireTimers()
+    assertTrue(NS.InsightsView.state.model.preview, "the open window did not redraw on the placeholder group")
+
+    NS.State.SetTestMode(false)
+    assertFalse(f.testStrip:IsShown(), "the strip stayed after test mode ended")
+    assertEqual(topY(f.picker), pickerY, "the picker did not move back")
+    mocks.__fireTimers()
+    assertFalse(NS.InsightsView.state.model.preview and true or false, "the window kept the placeholder model")
+end)
+
+test("Insights view: a session shows the cyan strip", function()
+    -- test-sim 2026-12-14, TS-19: a window drawing simulated data says so (Sim document H8).
+    -- red under: an Insights frame with no simStrip, or a bus that ignores SIM_CHANGED.
+    local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local undo = S.inject(inst, { { kind = "noop", label = "One", run = function() end } })
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    assertTrue(f.simStrip:IsShown(), "a session with Insights open shows no strip")
+    assertFalse(f.testStrip:IsShown(), "the test strip beside the sim strip")
+    NS.InsightsView.Hide()
+    f = NS.InsightsView.Open()
+    assertTrue(f.simStrip:IsShown(), "opened mid-session, the window shows no strip")
+    NS.Sim:Stop()
+    assertFalse(f.simStrip:IsShown(), "the sim strip stayed after the stop")
+    assertFalse(f.testStrip:IsShown())
+    undo()
+end)
+
 test("Insights view: every section's rows are plain and drawable", function()
     local _, NS = scene()
     local V = NS.InsightsView
@@ -368,4 +419,147 @@ test("Insights: the dungeon scenario ends on an Insights step", function()
     local steps = SC.defs.dungeon.timeline(SC.defs.dungeon, {})
     assertEqual(steps[#steps].kind, "insights")
     assertTrue(NS.SimHost.PLAY.insights ~= nil)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The simulator's Insights steps (test-sim 2026-12-14)
+-- ---------------------------------------------------------------------------
+
+--- A fresh enabled instance listing a "case" scenario of real steps, played by the host's own Play.
+local function simCase(steps)
+    local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
+    local inst = T.load{ enable = true }
+    local Host = inst.NS.SimHost
+    local realPlay = Host.Play
+    local undo = S.inject(inst, steps)
+    Host.Play = realPlay
+    return inst.NS, S.clock(inst.mocks), undo, inst.mocks
+end
+
+--- Step the session through every step, draining each fight's booked ticks.
+local function playAll(NS, clock)
+    for _ = 1, #NS.Sim:Steps() do
+        assertTrue(NS.Sim:Step() ~= nil, "a step did not play")
+        local guard = 0
+        while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+            clock.advance(NS.SimHost.Drivers.TICK)
+            guard = guard + 1
+        end
+    end
+end
+
+test("Sim: a session's Insights step leaves Insights as it found it", function()
+    -- test-sim 2026-12-14, TS-20 (preview-mode: a stop leaves the addon exactly as it was).
+    -- red under: a stop that leaves the window the step opened shown, on the simulated segment.
+    local function steps(NS)
+        return { { kind = "fight", fight = NS.SimHost.FIGHTS.dungeonTrash, label = "Pull" },
+                 { kind = "insights", label = "Open Insights" } }
+    end
+    local NS, clock, undo = simCase()
+    NS.SimHost.SCENARIOS.defs.case.timeline = function() return steps(NS) end
+    local V = NS.InsightsView
+    assertFalse(V.IsShown())
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    playAll(NS, clock)
+    assertTrue(V.IsShown(), "the Insights step did not open the window")
+    assertTrue(type(V.TargetValue()) == "number", "the step did not pick the simulated segment")
+    NS.Sim:Stop()
+    assertFalse(V.IsShown(), "the stop left open the window the session opened")
+    assertEqual(V.TargetValue(), "Current", "the stop left the target on a simulated segment")
+    undo()
+
+    -- Open on Overall before the session: still open, on Overall, after it.
+    NS, clock, undo = simCase()
+    NS.SimHost.SCENARIOS.defs.case.timeline = function() return steps(NS) end
+    V = NS.InsightsView
+    V.Open(NS.Database.GetWindows()[1])
+    V.Pick("Overall")
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    playAll(NS, clock)
+    assertTrue(type(V.TargetValue()) == "number")
+    NS.Sim:Stop()
+    assertTrue(V.IsShown(), "the stop closed a window the player had open")
+    assertEqual(V.TargetValue(), "Overall", "the stop did not put the player's target back")
+    undo()
+end)
+
+test("Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end", function()
+    -- test-sim 2026-12-14, TS-22: the gate also refuses while the player is in combat, read through
+    -- NS.Compat (which the sim seam answers from the world's combat flag), so a simulated pull shows
+    -- what a live one does. red under: a gate that asks only the restriction, which no session sets.
+    local NS, _, undo, mocks = simCase()
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    local D, F = NS.SimHost.Drivers, NS.SimHost.FIGHTS
+    local V = NS.InsightsView
+    D.FormGroup(5)
+    D.Pull(F.dungeonTrash)
+    D.Tick(F.dungeonTrash)
+    local built = 0
+    local real = NS.Aggregator.Build
+    NS.Aggregator.Build = function(...) built = built + 1 return real(...) end
+    local model, reason = NS.Insights.Build(CURRENT, nil)
+    assertNil(model, "Insights built a model mid-pull")
+    assertEqual(reason, "Available after combat")
+    assertEqual(built, 0, "the aggregate was built mid-pull")
+    local f = V.Open()
+    assertEqual(f.notice:GetText(), "Available after combat")
+    D.EndFight(F.dungeonTrash)
+    mocks.__fireTimers()
+    NS.Aggregator.Build = real
+    assertTrue(V.state.model ~= nil, "the window did not fill itself when the pull ended")
+    assertFalse(f.notice:IsShown(), "the notice outlived the pull")
+    assertTrue(#V.state.model.players >= 5, "the refilled model is not the simulated group")
+    NS.Sim:Stop()
+    undo()
+end)
+
+--- Play one step, drain its fight, and let Insights' coalesced refresh land.
+local function stepOnce(NS, clock)
+    assertTrue(NS.Sim:Step() ~= nil, "a step did not play")
+    local guard = 0
+    while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+        clock.advance(NS.SimHost.Drivers.TICK)
+        guard = guard + 1
+    end
+    clock.advance(1)
+end
+
+test("Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset", function()
+    -- test-sim 2026-12-14, TS-23: Insights at twenty players, on a wipe, on an empty segment and
+    -- across a pull. red under: no Insights step in `raid` or `wipe`.
+    local NS, clock, undo = simCase()
+    local V = NS.InsightsView
+    assertTrue(NS.Sim:Start{ scenario = "raid", seed = 7 }, "raid did not start")
+    local steps = NS.Sim:Steps()
+    assertEqual(steps[#steps].kind, "insights", "raid does not end on an Insights step")
+    for _ = 1, #steps do stepOnce(NS, clock) end
+    assertTrue(V.IsShown(), "raid's last step did not open Insights")
+    assertTrue(#V.state.model.players >= 20, "the raid's Insights model is not the twenty")
+    NS.Sim:Stop()
+    undo()
+
+    NS, clock, undo = simCase()
+    V = NS.InsightsView
+    assertTrue(NS.Sim:Start{ scenario = "wipe", seed = 7 }, "wipe did not start")
+    steps = NS.Sim:Steps()
+    assertEqual(steps[4].kind, "insights", "the wipe's fourth step is not Insights")
+    assertEqual(steps[4].label, "Open Insights on the wipe")
+    assertEqual(steps[5].kind, "reset", "the Insights step is not before the reset")
+    for _ = 1, 4 do stepOnce(NS, clock) end
+    assertTrue(V.IsShown() and V.state.model ~= nil, "Insights did not open on the wipe")
+    assertEqual(#V.state.model.deaths, 5, "the wipe's deaths are not all listed")
+    stepOnce(NS, clock)
+    assertEqual(V.NoticeText(), "No data for this segment.", "the reset did not empty the open window")
+    assertTrue(NS.Sim:Step() ~= nil, "the re-pull did not play")
+    clock.advance(0.3)
+    assertEqual(V.NoticeText(), "Available after combat", "the re-pull drew figures mid-fight")
+    local guard = 0
+    while (NS.SimHost.world.pending or 0) > 0 and guard < 100 do
+        clock.advance(NS.SimHost.Drivers.TICK)
+        guard = guard + 1
+    end
+    clock.advance(1)
+    assertTrue(V.state.model ~= nil and #V.state.model.players > 0, "the window did not fill after the re-pull")
+    NS.Sim:Stop()
+    undo()
 end)

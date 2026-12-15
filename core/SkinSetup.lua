@@ -151,6 +151,10 @@ NS.SKIN_TOKENS = {
     -- The red TEST MODE word in a window title (modules/Window_Header.lua), |cffff2020 today:
     -- `sem.modeTest` is 1, 0.15, 0.15, four levels off, so it keeps its own pixel (X1).
     ["mm.testWord"]  = { default = { 1, 0x20 / 255, 0x20 / 255, 1 }, follow = "sem.modeTest" },
+    -- The SIM word in a MINIMIZED window's title while a /mm sim session runs (test-sim 2026-12-14,
+    -- TS-21): the cyan of the library's sim strip (Widgets' STRIP_FILL.sim, opaque), following
+    -- `sem.info`, the nearest role (0.3, 0.8, 1 under Ka0s Default).
+    ["mm.simWord"]   = { default = { 0.35, 0.80, 1, 1 }, follow = "sem.info" },
     -- The export modal's refusal line (modules/Export_Modal.lua): 0.9, 0.25, 0.25 where `sem.off`
     -- is 0.9, 0.3, 0.3.
     ["mm.warn"]      = { default = { 0.9, 0.25, 0.25, 1 }, follow = "sem.off" },
@@ -320,7 +324,7 @@ end
 --- table it keeps and hands back, so a repaint allocates nothing). WindowProto:RefreshUpvalues
 --- calls it, which ApplyConfig runs and WindowManager:Reskin re-runs on every OnLooksChanged, so
 --- no row and no refresh pass reads a token (R2). Each color is { r, g, b, a }; `dim` and
---- `testWord` are the `mm.dim` and `mm.testWord` escapes. The chrome's fields are nil without a
+--- `testWord` and `simWord` are the `mm.dim`, `mm.testWord` and `mm.simWord` escapes. The chrome's fields are nil without a
 --- live skin (CHROME_LOOKS).
 function NS.SkinWindowLooks(into)
     into = into or {}
@@ -333,6 +337,7 @@ function NS.SkinWindowLooks(into)
     end
     into.dim = NS.SkinEscape("mm.dim") or NS.GRAY
     into.testWord = NS.SkinEscape("mm.testWord") or ""
+    into.simWord = NS.SkinEscape("mm.simWord") or ""
     return into
 end
 

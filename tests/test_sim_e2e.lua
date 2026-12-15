@@ -1,4 +1,4 @@
--- tests/test_sim_e2e.lua — the four /mm sim scenarios end to end (modules/SimScenario.lua).
+-- tests/test_sim_e2e.lua — the six /mm sim scenarios end to end (modules/SimScenario.lua).
 --
 -- MM-16 (MultiMeters#60). Every scenario runs twice on a fresh, enabled instance, through the host's
 -- REAL refusal and prepare:
@@ -374,7 +374,8 @@ CHECK.wipe = function(obs, tag)
     for _, r in ipairs(members(wipe.current)) do
         assertEqual(r.deaths, 1, tag .. ": a member's Deaths after the wipe")
     end
-    local reset = obs[4]
+    -- Step 4 opens Insights on the wipe (test-sim 2026-12-14, TS-23); the reset is step 5.
+    local reset = obs[5]
     assertEqual(#reset.sessions, 0, tag .. ": GetAvailableSessions after the reset")
     assertEqual(reset.current.reason, "no session", tag .. ": the Current window's reason after the reset")
     assertEqual(#reset.current.rows, 0)
@@ -383,7 +384,7 @@ CHECK.wipe = function(obs, tag)
     assertEqual(reset.mmRosterStoreCount, 0, tag .. ": the session roster was not emptied by the reset")
     assertEqual(reset.mmRosterCount, 5, tag .. ": the session roster was not rebuilt after the reset")
     assertEqual(reset.globalRoster, reset.globalBefore, tag .. ": the reset touched db.global.roster")
-    local repull = obs[5]
+    local repull = obs[6]
     assertEqual(#repull.sessions, 1, tag .. ": segments after the re-pull")
     assertEqual(repull.sessions[1].name, "Trash")
 end
@@ -415,6 +416,43 @@ CHECK.zone = function(obs, tag)
     assertTrue(kept ~= nil and kept.dd > 0, tag .. ": Overall dropped the departed mate's row")
     assertEqual(kept.name, last.world.known[gone].name, tag .. ": the departed mate's Overall row lost its name")
     assertTrue(rowOf(last.bySegment[last.sessions[1].id], gone) == nil, tag .. ": the departed mate fought the second pull")
+end
+
+-- The ranks scenario (test-sim 2026-12-14, TS-24): the row animations on purpose. Four, a surge fight
+-- (asserted per tick in tests/test_sim_drivers.lua), a mate joins and the next pull has one row the
+-- last lacked, a mate leaves and the next has one fewer.
+-- red under: no `ranks` scenario.
+local function memberGuids(g)
+    local out = {}
+    for _, r in ipairs(members(g)) do out[r.guid] = true end
+    return out
+end
+
+local function countKeys(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    return n
+end
+
+CHECK.ranks = function(obs, tag)
+    assertGroup(obs[1], 4, tag)
+    assertEqual(obs[2].context, "dungeon", tag .. ": context after the zone step")
+    local surge = memberGuids(obs[3].current)
+    assertEqual(countKeys(surge), 4, tag .. ": the surge pull's member rows")
+    assertEqual(#obs[3].world.segments[1].deaths, 0, tag .. ": a death in the surge pull")
+    assertGroup(obs[4], 5, tag .. " after the join")
+    local joined = memberGuids(obs[5].current)
+    assertEqual(countKeys(joined), 5, tag .. ": the pull after the join has five member rows")
+    local new = 0
+    for guid in pairs(joined) do if not surge[guid] then new = new + 1 end end
+    assertEqual(new, 1, tag .. ": exactly one row the last pull lacked")
+    assertGroup(obs[6], 4, tag .. " after the leave")
+    local left = memberGuids(obs[7].current)
+    assertEqual(countKeys(left), 4, tag .. ": the pull after the leave has four member rows")
+    local gone = 0
+    for guid in pairs(joined) do if not left[guid] then gone = gone + 1 end end
+    assertEqual(gone, 1, tag .. ": exactly one row the last pull had is gone")
+    assertEqual(#obs[7].sessions, 3, tag .. ": three segments")
 end
 
 -- The contexts scenario (test-sim 2026-12-09, TS-7): one zone step per visibility context, solo
@@ -459,16 +497,16 @@ MID = {
         end,
     },
     wipe = {
-        [4] = function(inst, o)
+        [5] = function(inst, o)
             o.globalBefore = inst.globalRoster
             o.globalRoster = S.snapshot({ db = { profile = {}, global = { roster = inst.NS.db.global.roster } } })
         end,
     },
 }
 
-local NAMES = { "dungeon", "raid", "wipe", "zone", "contexts" }
+local NAMES = { "dungeon", "raid", "wipe", "zone", "ranks", "contexts" }
 
-test("Sim e2e: SimScenario lists the five scenarios, each with labeled, tipped steps", function()
+test("Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps", function()
     local inst = T.load{ enable = true }
     local SC = inst.NS.SimHost.SCENARIOS
     for i, name in ipairs(NAMES) do
@@ -598,7 +636,7 @@ test("Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the sam
             assertTrue(death.tick <= f.ticks, key .. ": a death after the last tick")
         end
     end
-    assertEqual(n, 6, "the six fights")
+    assertEqual(n, 7, "the seven fights (ranksSurge since TS-24)")
     assertTrue(Host.FIGHTS.wipeBoss.deaths[3].all, "the wipe's last death is everyone")
 end)
 
@@ -617,7 +655,7 @@ test("Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10
             end
         end
     end
-    assertEqual(fights, 7, "every scenario's fight steps")
+    assertEqual(fights, 10, "every scenario's fight steps (the ranks scenario's three since TS-24)")
 end)
 
 -- One scenario's recorded fights, each held to the 10 s / 21-tick pace: the gate still shut at

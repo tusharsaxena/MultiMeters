@@ -7,7 +7,8 @@
 -- avoidable spells, each death's killing blow, and the same cards for Overall. modules/Insights_View.lua
 -- draws the model on LibKa0s-Charts-1.0; nothing here builds a frame.
 --
--- OUT OF COMBAT ONLY, AND THAT IS THE GATE, NOT A FALLBACK. While the `Combat` restriction is active
+-- OUT OF COMBAT ONLY, AND THAT IS THE GATE, NOT A FALLBACK. While the player is in combat (TS-22,
+-- test-sim 2026-12-14: a simulated pull is combat without the restriction) or the `Combat` restriction is active
 -- every meter number is secret, and a sum, a division or a sort on one raises (docs/scope.md,
 -- *Deferred: scoring*). So Insights.Available() asks core/Secrets.lua ONCE, before anything is read,
 -- and a restricted Build answers nil with the reason and reads NOTHING: no aggregate, no column, no
@@ -50,11 +51,18 @@ Insights.GROUP_SPELLS = 10
 Insights.CARD_KEYS = { "dps", "hps", "length", "interrupts", "dispels", "deaths", "avoidable", "damage" }
 Insights.OVERALL_CARD_KEYS = { "dps", "hps", "length", "deaths" }
 
---- Whether Insights may read the meter right now: false while the Combat restriction is active.
+--- Whether Insights may read the meter right now: false while the Combat restriction is active, and
+--- while the player is in combat. Live the two coincide; in a /mm sim session the seam answers the
+--- combat read from the world, which never simulates the restriction, so a simulated pull says what a
+--- live one says (test-sim 2026-12-14, TS-22). Read through NS.Compat at call time, never a sim flag.
 --- @return boolean ok, string|nil reason
 function Insights.Available()
     local Secrets = NS.Secrets
     if Secrets and Secrets.IsRestricted() then return false, Insights.AFTER_COMBAT end
+    local Compat = NS.Compat
+    if Compat and Compat.UnitAffectingCombat and Compat.UnitAffectingCombat("player") then
+        return false, Insights.AFTER_COMBAT
+    end
     return true, nil
 end
 

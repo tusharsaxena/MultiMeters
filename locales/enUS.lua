@@ -463,16 +463,17 @@ L["Which edge of the cell each bar grows from."] =
 L["Animate bar fills"] = "Animate bar fills"
 L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
     "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
--- The row animations (issue #62, modules/Row_Anim.lua), one switch each.
+-- The row animations (issue #62, modules/Row_Anim.lua), one switch each. Test mode is static, so each
+-- description names the scenario that plays it (test-sim 2026-12-14, TS-25).
 L["Slide rows to new ranks"] = "Slide rows to new ranks"
-L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."] =
-    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide."
+L["When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks."] =
+    "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks."
 L["Fade rows in and out"] = "Fade rows in and out"
-L["A player who joins the list fades in, and one who leaves it fades out."] =
-    "A player who joins the list fades in, and one who leaves it fades out."
+L["A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks."] =
+    "A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks."
 L["Flash changed values"] = "Flash changed values"
-L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."] =
-    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed."
+L["Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks."] =
+    "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks."
 
 -- ---------------------------------------------------------------------------
 -- Text page
@@ -986,9 +987,12 @@ L["TEST MODE"] = "TEST MODE"
 L["TEST MODE: placeholder numbers, not your fight. Combat ends it."] =
     "TEST MODE: placeholder numbers, not your fight. Combat ends it."
 -- The simulation strip in the same slot (W.TestStrip kind "sim", MultiMeters#60),
--- shown while a /mm sim session runs. There is no SIM title word.
+-- shown while a /mm sim session runs.
 L["SIM: a scripted fight, not your data. /mm sim stop ends it."] =
     "SIM: a scripted fight, not your data. /mm sim stop ends it."
+-- The cyan marker in a MINIMIZED window's title while a /mm sim session runs, where the
+-- strip is folded away with the body (test-sim 2026-12-14, TS-21). The strip's own word.
+L["SIM"] = "SIM"
 
 -- ---------------------------------------------------------------------------
 -- Export window
@@ -1293,6 +1297,7 @@ L["Dungeon: pull and boss (5)"] = "Dungeon: pull and boss (5)"
 L["Raid boss (20)"] = "Raid boss (20)"
 L["Wipe and reset (5)"] = "Wipe and reset (5)"
 L["Zone change between segments (5)"] = "Zone change between segments (5)"
+L["Rank changes, joins and leaves (5)"] = "Rank changes, joins and leaves (5)"
 L["Every visibility context (solo)"] = "Every visibility context (solo)"
 L["Form a %d-player group"] = "Form a %d-player group"
 L["Form a %d-player raid"] = "Form a %d-player raid"
@@ -1302,6 +1307,10 @@ L["Pull %s (%d s)"] = "Pull %s (%d s)"
 L["%d meter ticks in %d s, a %d s fight"] = "%d meter ticks in %d s, a %d s fight"
 L["Reset meter data"] = "Reset meter data"
 L["A mate leaves the group"] = "A mate leaves the group"
+L["A mate joins the group"] = "A mate joins the group"
+L["Re-ranks"] = "Re-ranks"
+L["the tank surges past the damage dealers, then falls back"] =
+    "the tank surges past the damage dealers, then falls back"
 L["Fires"] = "Fires"
 L["Ends with"] = "Ends with"
 L["World"] = "World"
@@ -1313,12 +1322,13 @@ L["everyone dies"] = "everyone dies"
 L["no deaths"] = "no deaths"
 L["%d deaths"] = "%d deaths"
 L["one member fewer; the segments keep what they did"] = "one member fewer; the segments keep what they did"
+L["one member more; they fight from the next pull"] = "one member more; they fight from the next pull"
 L["no segments; Blizzard's own meter is not touched"] = "no segments; Blizzard's own meter is not touched"
 L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
 
 -- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
--- verb, the segment menu's entry and the dungeon scenario's Insights step.
+-- verb, the segment menu's entry and the dungeon, raid and wipe scenarios' Insights steps.
 L["Available after combat"] = "Available after combat"
 L["Group damage per second: the damage done over the segment's length"] =
     "Group damage per second: the damage done over the segment's length"
@@ -1354,8 +1364,11 @@ L["Explain a window's segment after the pull \226\128\148 /mm insights [window]"
 L["insights is unavailable \226\128\148 modules/Insights_View.lua did not load."] =
     "insights is unavailable \226\128\148 modules/Insights_View.lua did not load."
 L["Open Insights on the boss"] = "Open Insights on the boss"
+L["Open Insights on the wipe"] = "Open Insights on the wipe"
 L["Opens"] = "Opens"
 L["the Insights window on the newest segment"] = "the Insights window on the newest segment"
+L["the Insights window on Current; it stays open through what follows"] =
+    "the Insights window on Current; it stays open through what follows"
 L["unchanged; Insights reads the segment and stores nothing"] =
     "unchanged; Insights reads the segment and stores nothing"
 L["no data"] = "no data"
