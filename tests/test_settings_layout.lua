@@ -188,7 +188,7 @@ test("Rework: General's strip, and Behavior heads its two data rows Meter data o
     local NS = T.load().NS
     local L = NS.L
     assertEqual(stripOf(NS, "general"), table.concat({ L["Master controls"], L["Behavior"],
-        L["Statistic colors"], NS.SKIN_TAB }, "|"))
+        L["Statistic colors"], L["Window"], NS.SKIN_TAB }, "|"))
     assertEqual(tabOf(NS, "general", L["Behavior"]), table.concat({
         under(L["Meter data"], { "data.mergePets", "data.throttle" }),
         under(L["Simulator"], { "sim.stepDelay" }) }, ","))

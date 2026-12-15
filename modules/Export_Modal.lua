@@ -216,7 +216,7 @@ local function makeTitleBar(frame, text)
     -- settings mark, and no waiver reason owed.
     local hb = W and type(W.HeaderButtons) == "function" and W.HeaderButtons(bar, {
         owner = addonName, frame = frame, companion = true,
-        close = function() frame:Hide() end,
+        close = function() NS.FadeHide(frame) end,
     }) or nil
     if hb then
         frame.closeButton = hb.close
@@ -225,7 +225,7 @@ local function makeTitleBar(frame, text)
         -- one wrapper. Two guards, not one: the helper may be absent on a degraded
         -- install, and it answers nil on a client with no CreateFrame. Anchoring is
         -- ours because the library hands the button back unanchored on purpose.
-        local close = NS.MakeCloseButton(bar, function() frame:Hide() end)
+        local close = NS.MakeCloseButton(bar, function() NS.FadeHide(frame) end)
         if close then close:SetPoint("RIGHT", bar, "RIGHT", -6, 0) end
         frame.closeButton = close
     end
@@ -920,7 +920,9 @@ function Export.Open(a, b)
 
     refreshModal()
     centerOnWindow(frame, win)
-    frame:Show()
+    -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed; the close mark fades it
+    -- out (makeTitleBar). Escape (UISpecialFrames) still hides it at once.
+    NS.FadeShow(frame)
     frame:Raise()
 
     return frame

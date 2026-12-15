@@ -1,0 +1,271 @@
+-- tests/test_fade.lua — the window fade (LibKa0s#98, LibKa0s v1.134.0's WidgetsFade).
+--
+-- Every window and HUD display this addon builds fades in on show and out on hide, through the
+-- library's one fader, at the durations the General page's Window tab sets (`general.fade`,
+-- `general.fadeIn`, `general.fadeOut`; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
+-- calls C1-C5, C8). The routed families: each meter window, the Insights window and the Export modal.
+-- A toggle reads the LOGICAL state (false from the start of a fade-out), so a second press during a
+-- fade-out reverses it (C5). The meter window states its opacity (Window opacity times Master
+-- opacity) as the resting alpha, so a fade ends where the setting says.
+--
+-- The kit runs every fade instantly (LIBKA0S_FADE_MODE, kit revision 76), so every other suite
+-- asserts end states unchanged. These cases switch the fader to "live" and drive it with
+-- W.FadeStep, then put the mode back with an explicit W.FadeMode(nil).
+
+local T = _G.MULTIMETERS_TEST
+local test, assertEqual, assertTrue, assertFalse =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse
+
+local function near(a, b) return type(a) == "number" and math.abs(a - b) < 1e-6 end
+
+local function widgets(inst) return inst.mocks.LibStub("LibKa0s-Widgets-1.0", true) end
+
+--- Run `fn(W)` with the fader live, and always put the mode back.
+local function live(inst, fn)
+    local W = widgets(inst)
+    W.FadeMode("live")
+    local ok, err = pcall(fn, W)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+--- A loaded instance and ONE meter window, shown and settled, at Window opacity 0.8 under a Master
+--- opacity of 0.5: its resting alpha is 0.4.
+local function windowScene()
+    local inst = T.load()
+    local NS = inst.NS
+    NS.db.profile.master.alpha = 0.5
+    local cfg = NS.Database.GetWindows()[1]
+    cfg.frame.locked = true
+    cfg.frame.alpha  = 0.8
+    cfg.visibility   = { dungeon = true, raid = true, arena = true, battleground = true, world = true,
+                         hideWhenSolo = false, hideInVehicle = false }
+    local window = NS.Window.New(cfg)
+    window:ApplyConfig()
+    window:Show()
+    return inst, window, cfg
+end
+
+-- ---------------------------------------------------------------------------
+-- The Window tab
+-- ---------------------------------------------------------------------------
+
+test("Fade: General > Window holds the library's three rows, on, 0.2 s and 0.2 s", function()
+    -- red under: no FadeRows on the General page, or rows under another tab or path.
+    local inst = T.load()
+    local NS, L = inst.NS, inst.NS.L
+    local want = { ["general.fade"] = true, ["general.fadeIn"] = 0.2, ["general.fadeOut"] = 0.2 }
+    local seen = 0
+    for _, row in ipairs(NS.Schema) do
+        if want[row.path] ~= nil then
+            seen = seen + 1
+            assertEqual(row.page, "general", row.path)
+            assertEqual(row.group, L["Window"], row.path)
+            assertEqual(row.default, want[row.path], row.path)
+            if row.type == "number" then
+                assertEqual(row.min, 0, row.path)
+                assertEqual(row.max, 1, row.path)
+                assertEqual(row.step, 0.05, row.path)
+            end
+        end
+    end
+    assertEqual(seen, 3, "the three fade rows")
+    assertEqual(NS.db.profile.general.fade, true)
+    assertEqual(NS.db.profile.general.fadeIn, 0.2)
+    assertEqual(NS.db.profile.general.fadeOut, 0.2)
+end)
+
+test("Fade: the library reads this profile's three keys, live, through NS.RegisterFade", function()
+    -- red under: no W.RegisterFade call in OnInitialize (the fader keeps the library defaults, so a
+    -- write here would not reach it), or one registered under another owner than the folder name.
+    local inst = T.load()
+    local NS = inst.NS
+    local W = widgets(inst)
+    assertTrue(NS.SetByPath("general.fadeIn", 0.5))
+    assertTrue(NS.SetByPath("general.fadeOut", 0.35))
+    local on, fin, fout = W.FadeConfig(NS.FADE_OWNER)
+    assertEqual(on, true)
+    assertTrue(near(fin, 0.5), "fade-in " .. tostring(fin))
+    assertTrue(near(fout, 0.35), "fade-out " .. tostring(fout))
+    assertTrue(NS.SetByPath("general.fade", false))
+    assertEqual((W.FadeConfig(NS.FADE_OWNER)), false, "the switch reaches the fader")
+end)
+
+-- ---------------------------------------------------------------------------
+-- The meter window
+-- ---------------------------------------------------------------------------
+
+test("Fade: a meter window fades in on show, to its opacity setting", function()
+    -- red under: a plain frame:Show() in WindowProto:Show (no fade), or an ApplyConfig SetAlpha
+    -- the fader is not told about (the fade would end at 1, not at Window x Master opacity).
+    local inst, window = windowScene()
+    local frame = window.frame
+    assertTrue(near(frame:GetAlpha(), 0.4), "settled at 0.8 x 0.5")
+    window:Hide("closed")
+    assertFalse(frame:IsShown())
+    live(inst, function(W)
+        assertTrue(window:Show())
+        assertTrue(frame:IsShown(), "the frame is shown at once")
+        assertEqual(W.FadeIsFading(frame), "in")
+        assertTrue(near(frame:GetAlpha(), 0), "from transparent")
+        assertTrue(window:IsShown(), "logically shown while fading in")
+        W.FadeStep(0.1)
+        assertTrue(frame:GetAlpha() > 0 and frame:GetAlpha() < 0.4, "half way")
+        W.FadeStep(1)
+        assertEqual(W.FadeIsFading(frame), nil)
+        assertTrue(near(frame:GetAlpha(), 0.4), "ends at the resting alpha, got " .. tostring(frame:GetAlpha()))
+    end)
+end)
+
+test("Fade: a meter window fades out on hide; logically hidden at once, its rows released at the real hide", function()
+    -- red under: a plain frame:Hide() in WindowProto:Hide, an IsShown that reads the frame, or rows
+    -- released before the fade-out ends (an empty window fading out).
+    local inst, window = windowScene()
+    local frame = window.frame
+    window.pool.active[1] = window.pool.active[1] or { Release = function() end, Hide = function() end }
+    live(inst, function(W)
+        window:Hide("closed")
+        assertFalse(window:IsShown(), "logically hidden from the start of the fade-out")
+        assertTrue(frame:IsShown(), "still on screen while it fades")
+        assertEqual(W.FadeIsFading(frame), "out")
+        assertTrue(#window.pool.active > 0, "the rows stay while it fades")
+        W.FadeStep(1)
+        assertFalse(frame:IsShown(), "the real Hide at the end")
+        assertEqual(#window.pool.active, 0, "the rows released at the real hide")
+        assertTrue(near(frame:GetAlpha(), 0.4), "the resting alpha put back on the hidden frame")
+    end)
+end)
+
+test("Fade: a meter window shown again during its fade-out reverses it, never hiding", function()
+    -- red under: a Show that tests frame:IsShown() (it would answer true and leave the fade-out
+    -- running to its Hide), or a Show that restarts from 0.
+    local inst, window = windowScene()
+    local frame = window.frame
+    live(inst, function(W)
+        window:Hide("toggled")
+        W.FadeStep(0.1)
+        local mid = frame:GetAlpha()
+        assertTrue(mid > 0 and mid < 0.4, "half way out")
+        window:Show()
+        assertEqual(W.FadeIsFading(frame), "in", "reversed")
+        assertTrue(near(frame:GetAlpha(), mid), "from the alpha it had")
+        W.FadeStep(1)
+        assertTrue(frame:IsShown(), "never hidden")
+        assertTrue(near(frame:GetAlpha(), 0.4))
+    end)
+end)
+
+test("Fade: /mm toggle during a fade-out reverses it (the toggle reads the logical state)", function()
+    -- red under: WindowManager reading frame:IsShown(), which stays true until the real Hide, so a
+    -- second toggle would re-hide a window already fading out.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local WM = NS.WindowManager
+    local win = WM.All()[1]
+    assertTrue(win ~= nil, "a managed window")
+    win:Show()
+    local frame = win.frame
+    live(inst, function(W)
+        assertTrue(WM:Toggle())
+        assertEqual(W.FadeIsFading(frame), "out")
+        assertFalse(WM:AnyShown(), "a window fading out is not shown")
+        assertTrue(WM:Toggle())
+        assertEqual(W.FadeIsFading(frame), "in", "the second press reversed the fade-out")
+        W.FadeStep(1)
+        assertTrue(frame:IsShown())
+        assertTrue(win:IsShown())
+    end)
+end)
+
+test("Fade: 0 s is instant, and the fade switched off shows and hides at once", function()
+    -- red under: the window ignoring the owner's config (the library defaults would still fade).
+    local inst, window = windowScene()
+    local NS, frame = inst.NS, window.frame
+    live(inst, function(W)
+        assertTrue(NS.SetByPath("general.fadeOut", 0))
+        window:Hide("closed")
+        assertFalse(frame:IsShown(), "0 s out hides at once")
+        assertEqual(W.FadeIsFading(frame), nil)
+        assertTrue(NS.SetByPath("general.fade", false))
+        window:Show()
+        assertTrue(frame:IsShown())
+        assertEqual(W.FadeIsFading(frame), nil, "off: no fade-in")
+        assertTrue(near(frame:GetAlpha(), 0.4), "at the resting alpha at once")
+    end)
+end)
+
+test("Fade: an opacity change while shown moves the resting alpha", function()
+    -- red under: a bare SetAlpha the fader is not told about (the next fade would end at the old
+    -- opacity).
+    local inst, window, cfg = windowScene()
+    local frame = window.frame
+    cfg.frame.alpha = 0.6
+    window:ApplyConfig()
+    assertTrue(near(frame:GetAlpha(), 0.3), "0.6 x 0.5 at once")
+    live(inst, function(W)
+        window:Hide("closed")
+        W.FadeStep(1)
+        window:Show()
+        W.FadeStep(1)
+        assertTrue(near(frame:GetAlpha(), 0.3), "the next fade ends at the new opacity")
+    end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The Insights window
+-- ---------------------------------------------------------------------------
+
+test("Fade: the Insights window fades in on open and out on hide, its IsShown logical", function()
+    -- red under: a plain f:Show() in View.Open or frame:Hide() in View.Hide, or a View.IsShown
+    -- that reads the frame.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local View = NS.InsightsView
+    live(inst, function(W)
+        local f = View.Open(NS.Database.GetWindows()[1])
+        assertTrue(f ~= nil, "Insights opened")
+        assertEqual(W.FadeIsFading(f), "in")
+        assertTrue(View.IsShown())
+        W.FadeStep(1)
+        assertTrue(near(f:GetAlpha(), 1))
+        View.Hide()
+        assertFalse(View.IsShown(), "logically hidden while it fades out")
+        assertTrue(f:IsShown())
+        assertEqual(W.FadeIsFading(f), "out")
+        View.Open()
+        assertEqual(W.FadeIsFading(f), "in", "an open during the fade-out reverses it")
+        W.FadeStep(1)
+        assertTrue(f:IsShown())
+        View.Hide()
+        W.FadeStep(1)
+        assertFalse(f:IsShown(), "hidden at the end of the fade-out")
+    end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The Export modal
+-- ---------------------------------------------------------------------------
+
+test("Fade: the Export modal fades in on open and out from its close mark", function()
+    -- red under: a plain frame:Show() in Export.Open, or a close mark that hides at once.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    live(inst, function(W)
+        local modal = NS.Export.Open({})
+        assertTrue(modal ~= nil, "the modal opened")
+        assertEqual(W.FadeIsFading(modal), "in")
+        W.FadeStep(1)
+        assertTrue(near(modal:GetAlpha(), 1))
+        modal.closeButton:_run("OnClick")
+        assertTrue(modal:IsShown(), "still on screen while it fades")
+        assertEqual(W.FadeIsFading(modal), "out")
+        assertFalse(NS.FadeShown(modal))
+        NS.Export.Open({})
+        assertEqual(W.FadeIsFading(modal), "in", "reopened during the fade-out: reversed")
+        W.FadeStep(1)
+        modal.closeButton:_run("OnClick")
+        W.FadeStep(1)
+        assertFalse(modal:IsShown())
+    end)
+end)

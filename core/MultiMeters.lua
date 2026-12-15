@@ -77,6 +77,11 @@ function NS:OnInitialize()
     -- window or settings page is built, so the first paint is already the profile's skin.
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
 
+    -- The fade's durations (LibKa0s#98, General > Window): the library reads this profile's
+    -- `general.*` keys at every show and hide, so a write or a profile switch takes at once.
+    -- Before any window is shown, so the first show already fades at the profile's speed.
+    if NS.RegisterFade then NS.RegisterFade() end
+
     -- THE `disabled` HOLD, re-taken from the stored path the moment there is a
     -- store to read it from (slash-commands-§7). Surviving a /reload is the
     -- entire point of that setting, and this is where it does: before OnEnable,

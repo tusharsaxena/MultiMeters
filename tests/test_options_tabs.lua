@@ -460,7 +460,7 @@ test("Keybindings: the General page's strip ends in a Keybindings tab, after eve
         if kid.__ka0sTabTipLabel then labels[#labels + 1] = kid.__ka0sTabTipLabel end
     end
     assertEqual(table.concat(labels, " | "),
-        table.concat({ L["Master controls"], L["Behavior"], L["Statistic colors"], "Skin",
+        table.concat({ L["Master controls"], L["Behavior"], L["Statistic colors"], L["Window"], "Skin",
             "Keybindings" }, " | "))
 end)
 
@@ -551,7 +551,7 @@ test("Defaults: the General page's tooltip names what the press does beyond the 
     local inst = T.load()
     local NS = inst.NS
     local tip = panelFor(inst, "general").panel.defaultsTooltip
-    for _, words in ipairs({ "Master controls, Behavior, Statistic colors and Skin",
+    for _, words in ipairs({ "Master controls, Behavior, Statistic colors, Window and Skin",
                              "unlocks every window", "ends Test mode and Sim mode",
                              "Minimap button is kept." }) do
         assertTrue(tip:find(words, 1, true) ~= nil, "the tooltip does not say: " .. words)

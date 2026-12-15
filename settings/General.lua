@@ -209,7 +209,7 @@ local function Build(mainCategory)
     local ctx = H.CreatePanel("MultiMetersGeneralPanel", L["General"], {
         pageKey         = PAGE,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] .. " "
+        defaultsTooltip = L["Restore Master controls, Behavior, Statistic colors, Window and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] .. " "
             .. (H.KEYBINDS_UNCHANGED or ""),
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

@@ -281,8 +281,10 @@ local PARTITION = {
     -- Appearance is the eight skip-render skin rows (settings/Schema_Skin.lua): the group whose
     -- place the library's Skin tab takes, keyed "Appearance" because that is the key
     -- O.AppearanceTab answers.
+    -- Window is the fade's three rows (LibKa0s#98, the library's FadeRows), after the schema-drawn
+    -- tabs and before Skin (options-ui, standard v2.133.0).
     general    = { { "Master controls", 9 }, { "Behavior", 3 }, { "Statistic colors", 8 },
-                   { "Appearance", 8 } },
+                   { "Window", 3 }, { "Appearance", 8 } },
     -- The Windows rail's strips after item 020 (the settings-layout pass): Size and position
     -- leads Frame, the broadcasts are Quick style, one Bar tab per styled surface on Bars and
     -- Tooltip, one Controls tab on Header, one Rules tab on Visibility and one Column header
@@ -651,6 +653,8 @@ end)
 --- and the only one. Recorded as a documented deviation in docs/ARCHITECTURE.md;
 --- the argument is in settings/Schema.lua beside the row.
 local NO_COMPANION = { ["window.header.bgColor"] = true }
+-- The fade's two sliders (LibKa0s#98): the library's FadeRows disables them while the fade is off.
+local FADE_SLIDERS = { ["general.fadeIn"] = true, ["general.fadeOut"] = true }
 
 test("Schema: every color swatch has its mode beside it, on the same line", function()
     -- options-ui-§17: a swatch on its own asks the player to hand-match a color
@@ -698,7 +702,8 @@ test("Schema: NO color row is ever disabled, and every one says why in words", f
         -- The one disabledIf the schema carries is the composer's on a HUD media PICKER, governed
         -- by its own "Use the skin's ..." companion (skinning-§6), or on the thickness beside a
         -- bar-family border, which that border's companion governs: never a swatch.
-        if row.disabledIf ~= nil then
+        -- The fade's two sliders (LibKa0s#98) are the library's, disabled while the fade is off.
+        if row.disabledIf ~= nil and not FADE_SLIDERS[row.path] then
             local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
             -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
             assertTrue(row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"

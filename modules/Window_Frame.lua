@@ -436,6 +436,33 @@ function WindowProto:BuildFrame()
     self:BuildFold()
 
     frame:Hide()
+
+    -- THE FADE (LibKa0s#98): every show and hide of this frame goes through the library's fader
+    -- (modules/Window_Placement.lua's Show, Hide and RefreshVisibility). The resting alpha is the
+    -- window's opacity, read live -- Window opacity times Master opacity, the figure ApplyConfig
+    -- sets -- so a fade-in ends where the settings say and an opacity change is never overwritten
+    -- by a stale one. Attached after the Hide above, which is the frame being born hidden, not a
+    -- fade. Nil on a load without the library (or an older Widgets): plain Show and Hide.
+    self.fader = NS.Fader and NS.Fader(frame, {
+        host  = self,
+        alpha = function(win) return win:RestingAlpha() end,
+    }) or nil
+    -- The rows go at the REAL hide: a fade-out keeps them on screen while it fades, and the end
+    -- of it (or Escape, or any other real Hide) releases them, as Hide used to at once.
+    frame:HookScript("OnHide", function()
+        if self.releaseOnHide then
+            self.releaseOnHide = nil
+            self:HideAll()
+        end
+    end)
+end
+
+--- The window's opacity: its own Window opacity times the addon-wide Master opacity. The fader's
+--- resting alpha (a fade-in ends here) and what ApplyConfig sets.
+--- @return number
+function WindowProto:RestingAlpha()
+    local frameCfg = (self.config or {}).frame or {}
+    return (frameCfg.alpha or 1.0) * masterSetting("alpha")
 end
 
 -- ---------------------------------------------------------------------------
@@ -496,7 +523,11 @@ function WindowProto:ApplyConfig()
     local scale = (frameCfg.scale or 1.0) * masterSetting("scale")
     self.anchor:SetScale(scale)
     frame:SetScale(scale)
-    frame:SetAlpha((frameCfg.alpha or 1.0) * masterSetting("alpha"))
+    -- The opacity is the fader's resting alpha too (BuildFrame): set here at once unless a fade
+    -- runs, in which case the fade ends at it.
+    local alpha = self:RestingAlpha()
+    if not (self.fader and self.fader:IsFading()) then frame:SetAlpha(alpha) end
+    if self.fader then self.fader:SetRestingAlpha(alpha) end
     frame:SetFrameStrata(frameCfg.strata or Const.LAYERS.STRATA.HUD)
 
     -- The skin is re-applied rather than patched: the Shell owns the backdrop,

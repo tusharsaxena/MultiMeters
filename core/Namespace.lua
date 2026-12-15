@@ -1,7 +1,7 @@
 -- core/Namespace.lua
 --
--- The addon's identity, and the one factory every message-bus consumer goes
--- through. Nothing here has a side effect: no frame, no event registration, no
+-- The addon's identity, the one factory every message-bus consumer goes
+-- through, and the fade seam every window show and hide goes through (LibKa0s#98). Nothing here has a side effect: no frame, no event registration, no
 -- SavedVariables read. That is deliberate — this file loads near the top of the
 -- core block, so anything it did would happen before the addon has decided
 -- whether it is even going to run.
@@ -275,4 +275,86 @@ function NS.BusStandUp()
         NS.Debug("Bus", "rejected on stand-up: %s", table.concat(rejected, ", "))
     end
     return replayed
+end
+
+-- ---------------------------------------------------------------------------
+-- The fade (LibKa0s#98; LibKa0s-Widgets-1.0's WidgetsFade, v1.134.0)
+-- ---------------------------------------------------------------------------
+--
+-- Every window and HUD display this addon builds fades in on show and out on hide,
+-- through the library's one fader, at the durations General > Window sets
+-- (`general.fade`, `general.fadeIn`, `general.fadeOut`). The four members below are
+-- the ONE route a show or hide of such a frame takes, so a frame no one routed is a
+-- grep away, and each degrades to the plain call on a load without the library (or
+-- an older Widgets with no fader).
+--
+-- WHAT IS ROUTED: each meter window (modules/Window_Placement.lua), the Insights
+-- window (modules/Insights_View.lua) and the Export modal (modules/Export_Modal.lua).
+-- The library's own windows (the debug console, the copy windows, the perf and sim
+-- panels) fade by themselves under the same owner. NOT routed: rows, cells, bars,
+-- strips and notices inside a window, which show and hide per pass (plan call C8),
+-- and tooltips and menus, which are transient companions.
+--
+-- LOGICAL STATE. NS.FadeShown answers false from the moment a fade-out starts, though
+-- the frame's own IsShown() stays true until the real Hide; every toggle reads it, so
+-- a second press during a fade-out reverses it (plan call C5).
+
+--- The owner the fader keys this addon's settings by: the folder name, the same
+--- string the Options descriptor passes as `addonName`.
+NS.FADE_OWNER = addonName
+
+local function fadeLib()
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if W and type(W.FadeShow) == "function" then return W end
+    return nil
+end
+
+--- Point the library at this profile's three fade keys. Read at every show and hide,
+--- so a settings write or a profile switch needs nothing else. Called once, from
+--- OnInitialize, after the store exists. Answers whether a fader was there to tell.
+--- @return boolean
+function NS.RegisterFade()
+    local W = fadeLib()
+    if not (W and type(W.RegisterFade) == "function") then return false end
+    W.RegisterFade(NS.FADE_OWNER, function()
+        local db = NS.db
+        return db and db.profile and db.profile.general or nil
+    end)
+    return true
+end
+
+--- Show `frame` with a fade-in (or reverse a fade-out under way).
+function NS.FadeShow(frame)
+    if not frame then return end
+    local W = fadeLib()
+    if W then return W.FadeShow(frame, NS.FADE_OWNER) end
+    frame:Show()
+end
+
+--- Hide `frame` with a fade-out, the real Hide after it (or reverse a fade-in).
+function NS.FadeHide(frame)
+    if not frame then return end
+    local W = fadeLib()
+    if W then return W.FadeHide(frame, NS.FADE_OWNER) end
+    frame:Hide()
+end
+
+--- Whether `frame` is LOGICALLY shown: shown and not fading out.
+--- @return boolean
+function NS.FadeShown(frame)
+    if not frame then return false end
+    local W = fadeLib()
+    if W then return W.FadeShown(frame) == true end
+    return frame:IsShown() and true or false
+end
+
+--- The fader on `frame`, attached with `spec` (owner filled in), or nil without the
+--- library. A display with an opacity setting states it here (`spec.alpha`).
+--- @return table|nil
+function NS.Fader(frame, spec)
+    local W = fadeLib()
+    if not (W and frame and type(W.Fader) == "function") then return nil end
+    spec = spec or {}
+    spec.owner = spec.owner or NS.FADE_OWNER
+    return W.Fader(frame, spec)
 end

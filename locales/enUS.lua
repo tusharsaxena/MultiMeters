@@ -55,8 +55,8 @@ L["Shows or hides every meter window, as /mm toggle does."] =
 -- The General page's Defaults tooltip; settings/General.lua appends the library's "Key bindings are
 -- not changed." (options-ui-§20). It names what the press does beyond the page (the 2026-12-09
 -- settings rework, C-2): Lock frame unlocks every window, and the minimap row is vetoed.
-L["Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] =
-    "Restore Master controls, Behavior, Statistic colors and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."
+L["Restore Master controls, Behavior, Statistic colors, Window and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."] =
+    "Restore Master controls, Behavior, Statistic colors, Window and Skin to their shipped values. This unlocks every window and ends Test mode and Sim mode. Minimap button is kept."
 L["A multi-column group meter: one row per player, one column per statistic."] =
     "A multi-column group meter: one row per player, one column per statistic."
 L["Multi Meters"] = "Multi Meters"
@@ -157,6 +157,17 @@ L["Active window"] = "Active window"
 L["Which window every section of this page applies to. Each window is configured independently."] =
     "Which window every section of this page applies to. Each window is configured independently."
 L["Window"] = "Window"
+-- The General page's Window tab (LibKa0s#98, LibKa0s-Options-1.0's FadeRows): the library's words,
+-- passed back to it as `strings` so a translation reaches them.
+L["Fade windows and displays"] = "Fade windows and displays"
+L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."] =
+    "Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."
+L["Fade-in duration (s)"] = "Fade-in duration (s)"
+L["How long a window or display takes to fade in, in seconds. 0 shows it at once."] =
+    "How long a window or display takes to fade in, in seconds. 0 shows it at once."
+L["Fade-out duration (s)"] = "Fade-out duration (s)"
+L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] =
+    "How long a window or display takes to fade out, in seconds. 0 hides it at once."
 L["Window name"] = "Window name"
 -- A rename to a blank (or all-whitespace) name, answered by WindowManager:Rename.
 L["A window name cannot be empty."] = "A window name cannot be empty."

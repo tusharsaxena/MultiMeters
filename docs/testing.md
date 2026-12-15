@@ -214,6 +214,16 @@ declining while the Combat restriction is active is not enough on its own. Every
 function of its arguments stays in `tests/test_export.lua`, which is why that suite needs no frame at
 all.
 
+`tests/test_fade.lua` pins the window fade (LibKa0s#98, LibKa0s v1.134.0): the General page's Window tab
+(the library's three rows over `general.*`, and `NS.RegisterFade` handing them to the fader), and each
+routed family, the meter window, the Insights window and the Export modal, fading in, fading out to a
+real Hide, and turning a fade-out around when shown again. The kit runs every fade instantly
+(`LIBKA0S_FADE_MODE`, kit revision 76), so every other suite asserts end states unchanged; this one
+switches the fader to `live`, steps it with `W.FadeStep` and puts the mode back with an explicit
+`W.FadeMode(nil)`. The meter window's cases pin its resting alpha (Window opacity times Master opacity),
+its LOGICAL `IsShown` (false from the start of a fade-out, so `/mm toggle` reverses one) and its rows
+released at the real Hide rather than at the start of the fade.
+
 `tests/test_schema_paths.lua` covers the path machinery and `NS.SetByPath`, the one seam a schema-row
 write belongs to, so the case that matters there is not "a path reads a value" but "the **same**
 path reads a **different** window's value once the active window moves". Its instance-argument cases
