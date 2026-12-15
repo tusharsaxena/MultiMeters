@@ -1,0 +1,6 @@
+FF review (master..82bcb7d): PASS_AFTER_FIX
+- nit (fixed 82bcb7d): three comments (Window_Placement onFold, Window_Header ApplyTitle/ApplyTestStrip doc, Window_Lifecycle TEST_MODE_CHANGED) still described the red TEST MODE title suffix that FF-3 replaced with the fold's marker.
+- Verified: meter windows, Insights and Export modal routed through NS.FadeShow/FadeHide; toggles (WindowManager Toggle/AnyShown, Insights IsShown/RefreshSoon) read the logical state; resting alpha = Window x Master opacity via spec.alpha, ApplyConfig tells the fader; no secure frames.
+- Verified: General > Window tab after Statistic colors, before Skin; defaults on/0.2/0.2, paths general.*; RestoreDefaults('general') resets them (probe); library windows registered under the folder-name owner.
+- Verified: fold marker shows TEST MODE / SIM in every folded mode state, hides on mode off and on expand; strips never shown over a folded window (probe); the only hand-built word left is the no-library path.
+- Verified: libs/LibKa0s and tests/_kit match LibKa0s v1.134.0 blobs (media pruned per declaration); gate 2822 passed / 1 skipped, luacheck 0/0 (Retail only); eol and file cap pass; new smoke rows have blank Result.
