@@ -942,8 +942,11 @@ style**.
 so unticking it did nothing until a reload. The grip follows the **lock**: drawn while the window is
 unlocked, hidden while it is locked, which is the same question the lock already answers. Locking a
 window is how you put its grip away. The grip itself is LibKa0s-Core's (`MakeResizable`, Core minor
-10): it sizes the window's anchor, is drawn on the window frame, and also refuses to start a resize on
-a locked window. A degraded install (no `libs/LibKa0s`) has no grip.
+10): it sizes the window's anchor and is drawn on the window frame. Since LibKa0s v1.135.0 (Core 22, the
+owner's ruling of 2026-12-16) the window hands the library its lock (`isLocked`), so the library hides
+the grip while the window is locked, refuses a press on its corner, keeps it hidden when a locked window
+is expanded or shown again, and the window's lock pass (`ApplyLock`) re-syncs it on every lock route. A
+degraded install (no `libs/LibKa0s`) has no grip.
 
 `hoverReveal = false` (it shipped `true` until 2026-10-24; Ka0s DPS Race's title-bar controls sit at
 full strength, and a strip faded to 25% read as a dimmer color beside it). On, it fades every control except the one under the pointer — the reveal is per

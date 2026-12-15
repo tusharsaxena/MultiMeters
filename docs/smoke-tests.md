@@ -1187,6 +1187,16 @@ right. Open the panel with `/mm config`.
   expanded one or beside a strip, both words, a word over the name or under the controls, or a Lua
   error. Result:
 
+- **WIN-66. A locked meter window hides its resize grip (R8B-GRIP, LibKa0s v1.135.0 Core 22, the owner's
+  ruling of 2026-12-16).** Retail. With window 1 unlocked, the bottom-right grip shows and drags the window
+  bigger. (1) Lock it (header padlock, `/mm lock`, or General → Master controls → Lock frame) → the grip is
+  gone, and pressing and dragging that corner does not resize the window. (2) Unlock it → the grip is back
+  and resizes. (3) Lock it, minimize it, expand it → still no grip. (4) Lock every window with `/mm lock`
+  while window 1 is hidden (`/mm toggle`, or a visibility rule), then show it → no grip; `/mm lock off` →
+  the grip is back. Hover General → Master controls → Lock frame → its tooltip reads "Stop the frame being
+  dragged or resized." Fail: a grip on a locked window, a locked corner that resizes, no grip after unlock,
+  or a Lua error. Result:
+
 ## VIS
 
 Every rule ships **off**, so each hide rule has to be switched on for its check.
@@ -2791,3 +2801,6 @@ empty `Result:`; PANEL-62's quoted Defaults tooltip amended.
 
 Owed (FF-3, the folded mode marker on the library's fold, plan call C6): WIN-65, with an empty `Result:`;
 WIN-48, WIN-62, SIM-23 and SKIN-2 amended for the amber word.
+
+Owed (R8B-RV1 and R8B-GRIP, the LibKa0s v1.135.0 re-vendor and the lock-aware resize grip, Ka0sAddonsCommonTasks
+`docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WIN-66, with an empty `Result:`.

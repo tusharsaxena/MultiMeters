@@ -405,8 +405,12 @@ function WindowProto:BuildFrame()
     -- ALWAYS BUILT, never gated on a setting. There used to be a `resizeGrip`
     -- checkbox read right here, and because BuildFrame runs ONCE per window,
     -- unticking it did nothing at all until a reload -- the reported bug. The
-    -- grip's visibility is the LOCK's answer and only the lock's: ApplyLock and
-    -- the window's fold (ApplyMinimized) are its two authors and both ask the same question.
+    -- grip's visibility is the LOCK's answer and the fold's, and since LibKa0s
+    -- v1.135.0 (Core 22, the owner's ruling of 2026-12-16) the LIBRARY asks both:
+    -- `isLocked` reads `self.locked`, the same state the title-bar drag reads
+    -- (ApplyLock), so a locked grip is hidden and its press refused; ApplyLock
+    -- re-syncs it on every lock route, the anchor's OnShow re-reads it, and the
+    -- fold (WidgetsHeader 7, no `gripShown`) keeps it hidden on expand while locked.
     --
     -- THE LIBRARY'S GRIP (Core.MakeResizable, Core minor 10), split the way rule
     -- R3 needs it: it SIZES the bare anchor, which also takes SetResizable and
@@ -414,8 +418,8 @@ function WindowProto:BuildFrame()
     -- window's strata, alpha and rule-driven visibility. The profile is written
     -- on release only (`onResizeStop`, issue #49): the library's `onResize` runs
     -- on every size tick and on the programmatic SetSize in ApplyConfig, so it is
-    -- not passed. `canResize` refuses a locked window even if something shows the
-    -- grip later. ApplyResizeBounds runs after this in every ApplyConfig and owns
+    -- not passed. No `canResize`: it only ever asked the lock, which `isLocked`
+    -- now answers before any press. ApplyResizeBounds runs after this in every ApplyConfig and owns
     -- the bounds from then on; the minimum here is the same layout figure. With
     -- no library, or a Core below 10, NS.MakeResizable answers nil: no grip.
     do
@@ -425,7 +429,7 @@ function WindowProto:BuildFrame()
             owner        = addonName,   -- `icon.grip`, under every skin that sets one (cause L8)
             minWidth     = layout.minWidth,
             minHeight    = layout.minHeight,
-            canResize    = function() return not self.locked end,
+            isLocked     = function() return self.locked end,
             onResizeStop = function() self:SaveSize() end,
         })
     end

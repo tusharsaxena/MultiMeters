@@ -31,9 +31,6 @@ local _, NS = ...
 
 local WindowProto = NS.WindowProto
 
--- Defined with the fold below; ApplyLock asks it too.
-local isFolded
-
 -- ---------------------------------------------------------------------------
 -- Stacking among peer windows (frame-layering-§3, §4)
 -- ---------------------------------------------------------------------------
@@ -162,13 +159,15 @@ end
 --- ends up permanently undraggable until a reload.
 function WindowProto:ApplyLock()
     local locked = self.locked
-    -- MINIMIZE IS THE GRIP'S OTHER AUTHOR, so this has to agree with it or
-    -- `/mm lock off` resurrects a grip over a collapsed window. Whichever of the
-    -- two runs last wins, so both ask the same question: this one asks the fold,
-    -- and the fold's `gripShown` asks the lock.
-    if self.grip then
-        self.grip:SetShown(not locked and not isFolded(self))
-    end
+    -- THE GRIP FOLLOWS THE LOCK THROUGH THE LIBRARY (LibKa0s v1.135.0, Core 22).
+    -- The grip was built with `isLocked` reading `self.locked`, and every lock
+    -- route (/mm lock, Master controls' Lock frame, a window's own Lock window, a
+    -- profile switch, Reset all) lands here, so this is the one sync. The library
+    -- also asks the fold (`grip.__folded`, WidgetsHeader 7), so `/mm lock off`
+    -- cannot resurrect a grip over a collapsed window. Feature-detected: an older
+    -- Core's grip has no Sync.
+    local grip = self.grip
+    if grip and grip.Sync then grip:Sync() end
 
     for _, row in ipairs(self.pool.all) do
         row:EnableCellMouse()
@@ -198,7 +197,8 @@ end
 -- ONE LibKa0s FOLD PER WINDOW (LibKa0s-Widgets-1.0's `Fold`, WidgetsHeader 5). The
 -- collapse was this addon's own until LibKa0s#137 moved it into the library, opt-in,
 -- with Multi Meters as its first host. The fold owns the generic half: the body and
--- the column-header strip hidden, the grip handed over with the lock (`gripShown`).
+-- the column-header strip hidden, the grip hidden while folded and, on expand, kept
+-- hidden while the window is locked (WidgetsHeader 7 reads the grip's own `isLocked`).
 -- `onFold` below owns what is this window's alone, the minimize mark's face included.
 --
 -- THE MARK IS NOT ATTACHED TO THE FOLD. An attached fold turns the mark's face on
@@ -228,7 +228,7 @@ end
 --- Whether this window is collapsed: the fold's answer, or the stored flag where
 --- there is no fold. `and true or false`, never `~= false`: a profile stored before
 --- minimize existed has no key at all, and `~= false` would collapse every one.
-isFolded = function(win)
+local function isFolded(win)
     if win.fold then return win.fold:IsFolded() end
     return ((win.config or {}).frame or {}).minimized and true or false
 end
@@ -290,8 +290,7 @@ function WindowProto:BuildFold()
         host      = self,
         header    = collapsedHeight,
         body      = { self.body, self.headerFrame },
-        grip      = self.grip,
-        gripShown = function(win) return not win.locked end,
+        grip      = self.grip,   -- no `gripShown`: the Core 22 grip knows its lock (R8B-GRIP)
         get       = function(win) return ((win.config or {}).frame or {}).minimized and true or false end,
         set       = function(win, down)
             local HC = NS.HeaderControls

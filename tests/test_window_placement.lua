@@ -784,8 +784,9 @@ test("A rule-driven hide then show keeps the grip on an unlocked window", functi
 end)
 
 test("Lock and minimize both put the grip away, and unlock-and-expand brings it back", function()
-    -- ApplyLock and ApplyMinimized stay the grip's two visibility authors.
-    -- red under: either author dropping its SetShown.
+    -- The lock (ApplyLock's grip:Sync, through `isLocked`) and the fold (W.Fold) stay
+    -- the grip's two visibility authors, both asked by the library since R8B-GRIP.
+    -- red under: ApplyLock dropping its Sync, or the fold its grip.
     local _, window, cfg = unlockedScene()
     assertTrue(window.grip:IsShown())
 
@@ -820,10 +821,10 @@ function()
 end)
 
 test("A locked window's grip refuses to size even if something shows it", function()
-    -- `canResize` is defense in depth behind ApplyLock's hide: a later change
-    -- that shows the grip cannot make a locked window resizable. The refused
-    -- mouse-down leaves the mouse-up inert, so nothing is stopped or saved.
-    -- red under: no canResize passed to NS.MakeResizable.
+    -- The library's `isLocked` gate (Core 22, R8B-GRIP) is asked at every mouse-down,
+    -- so a later change that shows the grip cannot make a locked window resizable. The
+    -- refused mouse-down leaves the mouse-up inert, so nothing is stopped or saved.
+    -- red under: no isLocked passed to NS.MakeResizable.
     local inst, window, cfg = unlockedScene()
     local NS = inst.NS
     cfg.frame.locked = true
@@ -990,4 +991,131 @@ test("A resize logs one [Set] line per dimension, not a row count", function()
     assertEqual(#lines, 2)
     assertEqual(lines[1], "window.frame.width = 640")
     assertEqual(lines[2], "window.frame.height = 301")
+end)
+
+-- ---------------------------------------------------------------------------
+-- R8B-GRIP: the lock hides the grip THROUGH THE LIBRARY (LibKa0s v1.135.0, Core 22).
+-- The owner's ruling of 2026-12-16: a locked window hides its resize grip and its
+-- corner does not resize. The meter window did that by hand (ApplyLock's SetShown,
+-- the fold's `gripShown`, a lock-only `canResize`); it now hands the library the
+-- lock (`isLocked`, reading `self.locked`, the same state the title-bar drag reads)
+-- and re-syncs from ApplyLock, the one place every lock route lands.
+-- ---------------------------------------------------------------------------
+
+--- Every line of `path` that is code, with comments stripped.
+local function codeLines(path)
+    local out, n = {}, 0
+    local fh = assert(io.open(T.root .. path, "r"))
+    for line in fh:lines() do
+        n = n + 1
+        out[#out + 1] = { n = n, code = line:gsub("%s*%-%-.*$", "") }
+    end
+    fh:close()
+    return out
+end
+
+test("R8B-GRIP: the grip answers the window's lock through the library (isLocked)", function()
+    -- red under: no `isLocked` passed to NS.MakeResizable (grip:IsLocked() answers false).
+    local _, window, cfg = unlockedScene()
+    assertTrue(type(window.grip.IsLocked) == "function", "the vendored Core is older than 22")
+    assertFalse(window.grip:IsLocked(), "an unlocked window's grip reads locked")
+    cfg.frame.locked = true
+    window:ApplyConfig()
+    assertTrue(window.grip:IsLocked(), "a locked window's grip does not read the lock")
+    assertFalse(window.grip:IsShown(), "locked: the grip is still up")
+end)
+
+test("R8B-GRIP: Core.SyncResizeGrips(addon) hides a locked window's grip and shows it on unlock", function()
+    -- The lock state alone is flipped, with no ApplyLock, so only the library can act on it.
+    -- red under: no `isLocked` passed (SyncResizeGrips skips a grip built without one).
+    local inst, window, cfg = unlockedScene()
+    local Core = inst.mocks.LibStub("LibKa0s-Core-1.0", true)
+    cfg.frame.locked = true
+    window.locked = true
+    Core.SyncResizeGrips(inst.NS.name)
+    assertFalse(window.grip:IsShown(), "a lock synced through the library left the grip up")
+    cfg.frame.locked = false
+    window.locked = false
+    Core.SyncResizeGrips(inst.NS.name)
+    assertTrue(window.grip:IsShown(), "an unlock synced through the library did not bring the grip back")
+end)
+
+test("R8B-GRIP: a locked window refuses the press with no host canResize", function()
+    -- The library refuses the mouse-down while `isLocked` answers true, before any canResize.
+    -- red under: `isLocked` dropped along with the lock-only canResize.
+    local _, window, cfg = unlockedScene()
+    cfg.frame.locked = true
+    window:ApplyConfig()
+    assertFalse(window.grip:IsShown(), "locked: the grip is up")
+    window.grip:Show()
+    window.grip:_run("OnMouseDown", "LeftButton")
+    assertNil(window.anchor.__sizings, "a locked window started sizing")
+    cfg.frame.locked = false
+    window:ApplyConfig()
+    assertTrue(window.grip:IsShown(), "unlocked: the grip did not come back")
+    window.grip:_run("OnMouseDown", "LeftButton")
+    assertEqual(window.anchor.__sizings, 1, "an unlocked window refused the press")
+    window.grip:_run("OnMouseUp", "LeftButton")
+end)
+
+test("R8B-GRIP: fold then expand while locked keeps the grip hidden (the fold reads the library's lock)", function()
+    -- The fold is driven directly (fold:Set), with no ApplyLock after it.
+    -- red under: the fold given neither `gripShown` nor a lock-aware grip.
+    local _, window, cfg = unlockedScene()
+    cfg.frame.locked = true
+    window:ApplyConfig()
+    window.fold:Set(true)
+    assertFalse(window.grip:IsShown(), "folded: the grip is up")
+    window.fold:Set(false)
+    assertFalse(window.grip:IsShown(), "expanding a locked window showed its grip")
+    cfg.frame.locked = false
+    window:ApplyConfig()
+    assertTrue(window.grip:IsShown(), "unlocked and expanded: the grip did not come back")
+end)
+
+test("R8B-GRIP: locked while hidden, the grip stays hidden when the window shows", function()
+    -- The lock is written while the window is hidden and nothing re-applies it; the library's
+    -- OnShow hook on the sized anchor re-reads the lock as the window comes back.
+    -- red under: the pre-R8B grip (no `isLocked`), which comes back shown.
+    local _, window, cfg = unlockedScene()
+    window:Hide("rule")
+    cfg.frame.locked = true
+    window.locked = true
+    window:RefreshVisibility()
+    assertTrue(window.frame:IsShown(), "the fixture's rules did not show the window again")
+    assertFalse(window.grip:IsShown(), "a lock taken while hidden showed the grip on show")
+end)
+
+test("R8B-GRIP: /mm lock while hidden, then show: the grip stays hidden", function()
+    -- Every lock route lands in ApplyLock, and ApplyLock syncs the grip.
+    -- red under: ApplyLock with no grip sync.
+    local inst, window = unlockedScene()
+    window:Hide("rule")
+    inst.NS.WindowManager:SetLocked(true)
+    window:RefreshVisibility()
+    assertFalse(window.grip:IsShown(), "locked while hidden, the grip came back on show")
+    inst.NS.WindowManager:SetLocked(false)
+    assertTrue(window.grip:IsShown(), "unlocked, the grip did not come back")
+end)
+
+test("R8B-GRIP: the host no longer hand-rolls the grip's lock (no gripShown, no SetShown in ApplyLock, no canResize)", function()
+    -- The library owns the lock's half of the grip's visibility from Core 22 / WidgetsHeader 7.
+    -- red under: the pre-R8B code (the fold's `gripShown`, ApplyLock's `grip:SetShown`, the
+    -- lock-only `canResize` in BuildFrame).
+    local offenders = {}
+    for _, l in ipairs(codeLines("/modules/Window_Placement.lua")) do
+        if l.code:find("gripShown", 1, true) then offenders[#offenders + 1] = "Window_Placement.lua:" .. l.n end
+    end
+    local inLock = false
+    for _, l in ipairs(codeLines("/modules/Window_Placement.lua")) do
+        if l.code:find("^function WindowProto:ApplyLock") then inLock = true
+        elseif inLock and l.code:find("^end") then inLock = false
+        elseif inLock and l.code:find("grip:SetShown", 1, true) then
+            offenders[#offenders + 1] = "ApplyLock:" .. l.n
+        end
+    end
+    for _, l in ipairs(codeLines("/modules/Window_Frame.lua")) do
+        if l.code:find("canResize", 1, true) then offenders[#offenders + 1] = "Window_Frame.lua:" .. l.n end
+    end
+    assertEqual(#offenders, 0, table.concat(offenders, ", "))
 end)
