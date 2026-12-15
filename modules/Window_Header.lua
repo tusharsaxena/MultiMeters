@@ -931,8 +931,9 @@ end
 ---
 --- One layout rebuild (RefreshUpvalues, which bumps layoutVersion so every row
 --- re-anchors on its next draw), then the strip, the column headers and the body
---- re-anchored from ChromeOffsets, the title rewritten (the red TEST MODE word is
---- written only when the strip is not shown) and the resize bounds re-applied (unchanged: the strip never moves layout.minHeight).
+--- re-anchored from ChromeOffsets, the title rewritten (the mode word -- the fold's
+--- marker, or the title suffix on a load with no fold -- shows only when the strip is
+--- not shown) and the resize bounds re-applied (unchanged: the strip never moves layout.minHeight).
 function WindowProto:ApplyTestStrip()
     if not self.frame then return end
     self:RefreshUpvalues()

@@ -258,9 +258,9 @@ local function onFold(win, down, changed)
         frame:SetPoint("BOTTOMRIGHT", win.anchor, "BOTTOMRIGHT", 0, 0)
     end
     -- The test-mode strip goes with the body and comes back on expand, if test mode
-    -- still reserves it (PlaceTestStrip asks the same question). The red title word
-    -- follows the strip: it shows exactly while the strip cannot, so a collapse or
-    -- expand on any path rewrites the title.
+    -- still reserves it (PlaceTestStrip asks the same question). The mode word (the
+    -- fold's marker, FF-3) shows exactly while the strip cannot, so a collapse or
+    -- expand on any path re-runs ApplyTitle, which refreshes and places it.
     win:PlaceTestStrip()
     win:ApplyTitle()
     if down then
