@@ -1,0 +1,6 @@
+JOBS verify: PASS
+- JOBS-1 (d734e5d) is docs-only (docs/testing.md, CRLF intact): no test, addon, libs/ or tests/_kit/ change; no assertion or case touched; SUITES order untouched; no counts change, so test-cases.md and badges stand.
+- testing.md 'Suite order and --jobs' note matches the kit (auto = CPUs capped by free memory; afterSuite the only hook).
+- Matrix (Retail, the only roster client): serial and --jobs 2,3,4,5,6,7,8,10,13,16,auto all 2834 passed / 0 failed / 1 skipped.
+- Single-suite sweep --shard I/131 for I=1..131: all exit 0, summed 2834 / 0 / 1.
+- luacheck: 0 warnings / 0 errors in 209 files. No JOBS-REV fix needed.
