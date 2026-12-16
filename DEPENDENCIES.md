@@ -46,8 +46,9 @@ disprove.
 status, duration and note in associative arrays; running it under `sh` fails at `declare -A` before
 a single suite starts. `lua tests/run.lua` and `ka0s-bounded luacheck .` — the green commit gate — need no shell
 beyond the one you typed them into, apart from the POSIX `sh` the kit's `os.execute` and `io.popen`
-reach: `--jobs` starts its shards through it, and `--jobs auto` reads `nproc` and `/proc/meminfo`
-(`tests/_kit/framework.lua`). Ubuntu's base install has both.
+reach on every run (the `git ls-files` scans above and the bounding guard go through it). `--jobs`
+also starts its shards through it, and `--jobs auto` reads `nproc` and `/proc/meminfo`
+(`tests/_kit/framework.lua`). Ubuntu's base install has both `sh` and `nproc`.
 
 ```sh
 # Lua 5.1 and luacheck
