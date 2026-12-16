@@ -1491,7 +1491,7 @@ Total.
 - With no art and no atlas the arrow is an ASCII character, and a legible one
 - The refused Player-header click names its guard in the log
 
-### test_window_placement.lua (44)
+### test_window_placement.lua (51)
 
 - Closing HIDES the window; it never deletes it
 - Dragging moves the ANCHOR, never the frame that holds the cells
@@ -1537,6 +1537,13 @@ Total.
 - SaveSize writes through the seam ONCE, at resize-stop, for its own window (issue #49)
 - SaveSize applies the config ONCE per resize-stop, and still applies when the seam refuses
 - A resize logs one [Set] line per dimension, not a row count
+- R8B-GRIP: the grip answers the window's lock through the library (isLocked)
+- R8B-GRIP: Core.SyncResizeGrips(addon) hides a locked window's grip and shows it on unlock
+- R8B-GRIP: a locked window refuses the press with no host canResize
+- R8B-GRIP: fold then expand while locked keeps the grip hidden (the fold reads the library's lock)
+- R8B-GRIP: locked while hidden, the grip stays hidden when the window shows
+- R8B-GRIP: /mm lock while hidden, then show: the grip stays hidden
+- R8B-GRIP: the host no longer hand-rolls the grip's lock (no gripShown, no SetShown in ApplyLock, no canResize)
 
 ### test_window_lifecycle.lua (9)
 
@@ -3288,7 +3295,7 @@ Total.
 | test_window_static.lua | 1 |
 | test_window_header.lua | 64 |
 | test_window_header_sort.lua | 17 |
-| test_window_placement.lua | 44 |
+| test_window_placement.lua | 51 |
 | test_window_lifecycle.lua | 9 |
 | test_window_segment.lua | 10 |
 | test_window_simstrip.lua | 4 |
@@ -3360,4 +3367,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2822** |
+| **Total** | **2829** |
