@@ -361,6 +361,7 @@ timers.
 ```sh
 lua tests/run.lua            # the whole suite; non-zero exit on any failure
 lua tests/run.lua --list     # the inventory, printed; runs nothing, exits 0
+lua tests/run.lua --jobs auto   # sharded: every suite stands on its own (Retail only)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 ```
 
@@ -383,6 +384,27 @@ lua tests/run.lua | grep FAIL            # just the failures
 A suite still being written is declared as `{ name = "test_foo", pending = "why" }` and **must** lose
 that field the moment its file lands. A skip is never a pass: the runner counts skips in their own
 column and prints each one with its reason.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same
+runner, each with `--shard I/N`. Every shard loads every suite file, so whatever a suite publishes at
+load time is there, but it runs only its own contiguous slice of `SUITES`, and the driver relays the
+shards' output in order and adds the counts up. `auto` picks N from the machine (CPUs, capped by
+free memory), so the slice boundaries move from one machine and one load to the next. That makes
+one rule binding: **every suite stands on its own.** It may not lean on state an earlier suite left
+behind, and it must not leave behind state a later one would trip on. The only hook is the kit's
+`afterSuite`; there is no before-suite hook, so a suite that needs something sets it up itself.
+
+No helper was needed here: as of 2026-12-17 every suite already passes alone, and the sweep below
+was green on the first run, on Retail at `--jobs` 2, 3, 4, 5, 7 and `auto`.
+
+The narrowing `SUITES` cannot give you, `--shard` can: to run one suite alone, run it as its own
+shard, `lua tests/run.lua --shard I/N`, where N is the number of entries in `SUITES` in
+`tests/run.lua` and I the suite's place in it. Every I from 1 to N passing is the isolation check.
+The green gate's `--jobs auto` line is what catches a new order dependency, but it proves little on
+its own, because whether a case fails depends on where the boundaries fall: when you add a suite,
+run it at its own `--shard I/N` too.
 
 ### Bisecting across the audit-remediation branch
 
