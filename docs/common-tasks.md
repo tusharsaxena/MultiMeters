@@ -704,7 +704,9 @@ Neither is a skip.
 A suite still being written is declared as `{ name = "test_foo", pending = "why" }` and **must** lose
 that field the moment its file lands.
 
-**3. `lua tests/run.lua`.**
+**3. `lua tests/run.lua`**, then the new suite alone at its own `--shard I/N` (N the number of
+entries in `SUITES`, I its place in it), so it is shown to stand on its own (`docs/testing.md`,
+*Suite order and `--jobs`*).
 
 **Gotchas.**
 - **The collect-then-run split.** `T.test()` only *records*; nothing executes until `Kit.run`. That
@@ -790,12 +792,17 @@ the blob only in CR passes, and one differing by a single content byte fails.
 
 ## Run the green gate
 
-Two commands, both must be clean, before every commit:
+Three commands, all must be clean, before every commit:
 
 ```sh
-lua tests/run.lua        # exits non-zero on any failure
-luacheck .               # must be 0 warnings / 0 errors
+lua tests/run.lua                                   # exits non-zero on any failure
+lua tests/run.lua --jobs auto                       # sharded; every suite must stand on its own
+~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 ```
+
+`luacheck` loads no kit, so it goes through the bounded runner (`testing-§15`). The `--jobs auto`
+line catches a suite that leans on state an earlier one left behind; `docs/testing.md`'s *Suite order
+and `--jobs`* says how sharding splits `SUITES` and how to run one suite alone with `--shard I/N`.
 
 If `lua` is not 5.1 on your box, use `lua5.1` explicitly. **Lua 5.1 exactly** is a requirement, not
 a preference: `tests/_kit/loader.lua` sandboxes each source file with `setfenv`, which was removed in

@@ -370,7 +370,8 @@ file reads through `T.root`, which the runner derives from `arg[0]` — but the 
 shells out to `git ls-files` in the *current* directory and refuses to report a pass it could not
 actually take. From anywhere else it reddens with "this gate cannot run".
 
-**There is no single-suite mode, and that is a design choice rather than a gap.** `Kit.run` asserts
+**There is no single-suite mode by name, and that is a design choice rather than a gap** (to run one
+suite alone by its place in `SUITES`, see `--shard` under *Suite order and `--jobs`* below). `Kit.run` asserts
 the declared suite list against `tests/test_*.lua` on disk **in both directions** before it loads a
 single case: a declared suite with no file is a hard error, and a suite file that is not declared is
 one too. So narrowing `SUITES` in `tests/run.lua` to run one file does not work — it reddens
