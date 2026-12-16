@@ -10,7 +10,8 @@
 --
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE, kit revision 76), so every other suite
 -- asserts end states unchanged. These cases switch the fader to "live" and drive it with
--- W.FadeStep, then put the mode back with an explicit W.FadeMode(nil).
+-- W.FadeStep, then put the mode back with an explicit W.FadeMode(nil). The last three (TS-28,
+-- docs/test-sim/2026-12-16/) pin the fade on test mode's edges and on a simulated context edge.
 
 local T = _G.MULTIMETERS_TEST
 local test, assertEqual, assertTrue, assertFalse =
@@ -268,4 +269,109 @@ test("Fade: the Export modal fades in on open and out from its close mark", func
         W.FadeStep(1)
         assertFalse(modal:IsShown())
     end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Test mode's and a session's edges (TS-28, docs/test-sim/2026-12-16/)
+-- ---------------------------------------------------------------------------
+--
+-- preview-mode's fade bullet covers a display a test or sim mode, or a visibility rule, starts or
+-- ends. Test mode shows a rule-hidden window through RefreshVisibility, and the contexts scenario's
+-- zone steps move a window through its own context rules; these cases pin that both edges fade,
+-- with the fader live, rather than showing or hiding the frame outright.
+
+--- The managed window's resting alpha: Window opacity times Master opacity.
+local function restOf(NS)
+    local cfg = NS.Database.GetWindows()[1]
+    return (cfg.frame.alpha or 1) * (NS.db.profile.master.alpha or 1)
+end
+
+test("Fade: test mode fades a Never-hidden window in, and combat ending it fades the window out", function()
+    -- TS-28. red under: a TEST_MODE_CHANGED handler or an applyTestMode that calls frame:Show() or
+    -- frame:Hide() directly (no fade started; the frame jumps to its resting alpha or vanishes).
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local WM = NS.WindowManager
+    assertTrue(NS.SetByPath("master.visibility", "never"))
+    local win = WM.All()[1]
+    win:RefreshVisibility()
+    assertFalse(win:IsShown(), "General visibility Never hides the window")
+    local frame = win.frame
+    local rest = restOf(NS)
+    live(inst, function(W)
+        assertTrue(WM:SetTestMode(true))
+        assertTrue(win:IsShown(), "test mode shows a window Never hides")
+        assertEqual(W.FadeIsFading(frame), "in", "test mode's show is a fade-in")
+        assertTrue(frame:GetAlpha() < rest, "from below the resting alpha")
+        W.FadeStep(1)
+        assertEqual(W.FadeIsFading(frame), nil)
+        assertTrue(near(frame:GetAlpha(), rest), "settled at the resting alpha, got " .. tostring(frame:GetAlpha()))
+
+        inst.mocks.__fireEvent("PLAYER_REGEN_DISABLED")       -- combat ends test mode
+        assertFalse(NS.State.testMode, "combat ended test mode")
+        assertFalse(win:IsShown(), "logically hidden from the start of the fade-out")
+        assertTrue(frame:IsShown(), "still on screen while it fades")
+        assertEqual(W.FadeIsFading(frame), "out", "combat's end of test mode is a fade-out")
+        W.FadeStep(1)
+        assertFalse(frame:IsShown(), "hidden at the end of the fade-out")
+    end)
+    inst.mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+end)
+
+test("Fade: leaving test mode by hand under Never keeps the window up, reversing the fade-out at once", function()
+    -- TS-28. The manual turn-off's Show (leaving test mode is not closing the window) reverses the
+    -- fade-out the TEST_MODE_CHANGED re-check starts, so the window never leaves the screen.
+    -- red under: an applyTestMode Show that calls frame:Show() past the fader (the fade-out would
+    -- run on to its Hide), or a turn-off with no Show.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    local WM = NS.WindowManager
+    assertTrue(NS.SetByPath("master.visibility", "never"))
+    local win = WM.All()[1]
+    win:RefreshVisibility()
+    local frame = win.frame
+    live(inst, function(W)
+        assertTrue(WM:SetTestMode(true))
+        W.FadeStep(1)
+        assertTrue(WM:SetTestMode(false))
+        assertTrue(win:IsShown(), "logically shown after the turn-off")
+        assertTrue(W.FadeIsFading(frame) ~= "out", "no fade-out left running")
+        W.FadeStep(1)
+        assertTrue(frame:IsShown(), "never hidden")
+        assertTrue(near(frame:GetAlpha(), restOf(NS)), "at the resting alpha")
+    end)
+end)
+
+test("Fade: the contexts scenario fades a window out on its arena step and back in on the next", function()
+    -- TS-28, SIM-19 and WIN-67's simulated half. red under: a session resync or a zone re-check that
+    -- calls frame:Show() or frame:Hide() directly (no fade on a simulated context edge).
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    assertTrue(NS.SetByPath("window.visibility.arena", false, 1))
+    local win = NS.WindowManager.All()[1]
+    win:RefreshVisibility()
+    assertTrue(win:IsShown(), "the fixture needs the window shown")
+    local frame = win.frame
+    local rest = restOf(NS)
+    live(inst, function(W)
+        assertTrue(NS.Sim:Start{ scenario = "contexts", seed = 7 }, "the contexts start was refused")
+        for i = 1, 3 do                                    -- world, dungeon, raid: shown throughout
+            assertTrue(NS.Sim:Step() ~= nil, "step " .. i .. " did not play")
+            W.FadeStep(1)
+            assertTrue(win:IsShown(), "shown on step " .. i)
+        end
+        assertTrue(NS.Sim:Step() ~= nil, "the arena step did not play")
+        assertFalse(win:IsShown(), "logically hidden on the arena step")
+        assertEqual(W.FadeIsFading(frame), "out", "the arena step fades the window out")
+        assertTrue(frame:IsShown(), "still on screen while it fades")
+        W.FadeStep(1)
+        assertFalse(frame:IsShown(), "hidden at the end of the fade-out")
+        assertTrue(NS.Sim:Step() ~= nil, "the battleground step did not play")
+        assertTrue(win:IsShown(), "shown again on the next step")
+        assertEqual(W.FadeIsFading(frame), "in", "the next step fades it back in")
+        W.FadeStep(1)
+        assertTrue(near(frame:GetAlpha(), rest), "settled at the resting alpha")
+        NS.Sim:Stop()
+    end)
+    if NS.Sim:IsActive() then NS.Sim:Stop() end
 end)

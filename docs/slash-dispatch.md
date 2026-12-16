@@ -16,9 +16,9 @@ A bare `/mm` (empty, or whitespace only) runs the `config` verb with `""` and op
 panel on its landing page; `/mm help` prints the index (`slash-commands-§4`, LibKa0s-Slash minor 11).
 The library-absent stub in `settings/Slash.lua` mirrors the rule, so there `config` answers that the
 panel is unavailable.
-`NS.COMMANDS` in `settings/Slash.lua` is the sender-authoritative dispatch table: **23 verbs**, the
+`NS.COMMANDS` in `settings/Slash.lua` is the sender-authoritative dispatch table: **24 verbs**, the
 fifteen reserved ones first in the order the standard fixes (`skin`, LibKa0s v1.82.0's skin picker
-verb, right after `config`; `probe`, `slash-commands-§2` v2.127.0, after `version`), then this addon's eight: `profile`, the six window verbs, then `sim`. The dispatcher, the
+verb, right after `config`; `probe`, `slash-commands-§2` v2.127.0, after `version`), then this addon's nine: `profile`, the seven window verbs, then `sim`. The dispatcher, the
 help renderer and the schema CLI are LibKa0s-Slash-1.0's; the verb table stays this addon's and is
 passed *in*, because the settings landing page renders the same rows and library ownership would make
 that a load-time cycle between two majors.
@@ -28,7 +28,7 @@ that a load-time cycle between two majors.
 | `help` | Show the command index |
 | `config` | Open the settings panel on its landing page (`options` is accepted as an alias). A bare `/mm` runs this verb |
 | `skin` | Open the skin picker a new profile shows, whatever `skin.pickerSeen` says (`NS.RunSkinVerb`, LibKa0s's `O.SkinVerb`, ruling D-16). In combat the library prints a gray line on every call and shows nothing; queued behind another Ka0s addon's picker it says so. A feature verb: refused while disabled. Without LibKa0s it names `/mm skin` and the missing library |
-| `enable` / `disable` | Turn the addon on or off. **Aliases, never a second switch** (`slash-commands-§2`): both write `enabled` — the path General → Master controls' **Enable Multi Meters** box writes — through `NS.SetByPath`, the same single write seam, so they hold no state of their own and one `onChange` runs whichever surface was used. `/mm set enabled true` is the same write by its long name, and the acknowledgment is `slash-commands-§5`'s `path = value` line, re-read after the write. **The dispatcher survives the disabled state**: nothing unregisters the chat command, tears down `NS.COMMANDS` or drops the dispatcher, so every reserved verb — and the bare `/mm`, which opens the panel — still works with the addon off, and the pair is never one-way. `disable` **stands the addon down** rather than hiding its windows; what that means, and what the eight feature verbs answer instead, is [disabled-state.md](disabled-state.md). **On a library-absent or partial load they keep working, by `options-ui-§1` route (a)**: the `enabled` row is composed by LibKa0s-Options-1.0's MasterControls, so with that major missing there is no row for `CliSet` to parse against (and with the Slash major missing `CliSet` is the stub's). The pair then calls `NS.SetByPath("enabled", want)` directly; the Schema seam, live or stub, stores the path through its `writeThrough` list and pulls the latch in its `announce` ([schema.md](schema.md#the-degradation-stub)). The reply is `enabled = <value>`, or the seam's refusal |
+| `enable` / `disable` | Turn the addon on or off. **Aliases, never a second switch** (`slash-commands-§2`): both write `enabled` — the path General → Master controls' **Enable Multi Meters** box writes — through `NS.SetByPath`, the same single write seam, so they hold no state of their own and one `onChange` runs whichever surface was used. `/mm set enabled true` is the same write by its long name, and the acknowledgment is `slash-commands-§5`'s `path = value` line, re-read after the write. **The dispatcher survives the disabled state**: nothing unregisters the chat command, tears down `NS.COMMANDS` or drops the dispatcher, so every reserved verb — and the bare `/mm`, which opens the panel — still works with the addon off, and the pair is never one-way. `disable` **stands the addon down** rather than hiding its windows; what that means, and what the nine feature verbs answer instead, is [disabled-state.md](disabled-state.md). **On a library-absent or partial load they keep working, by `options-ui-§1` route (a)**: the `enabled` row is composed by LibKa0s-Options-1.0's MasterControls, so with that major missing there is no row for `CliSet` to parse against (and with the Slash major missing `CliSet` is the stub's). The pair then calls `NS.SetByPath("enabled", want)` directly; the Schema seam, live or stub, stores the path through its `writeThrough` list and pulls the latch in its `announce` ([schema.md](schema.md#the-degradation-stub)). The reply is `enabled = <value>`, or the seam's refusal |
 | `list` | List every setting and its current value |
 | `get <path>` | Read one setting |
 | `set <path> <value>` | Write one setting |
@@ -47,7 +47,7 @@ that a load-time cycle between two majors.
 | `reset-positions` | Move every window back to the center of the screen |
 | `export` | Open the export modal for one window's segment: `/mm export [window]` |
 | `insights` | Open the Insights window (issue #61) on one window's segment: `/mm insights [window]`, the window resolved as `export` resolves it. It opens in combat too, and says *Available after combat* there; refused while stood down |
-| `sim` | The simulator (MultiMeters#60): a scripted fight through the real meter. The grammar (`start`, `stop`, `step`, `run`, `pause`, `resume`, `restart`, `panel`, and the bare verb's status) is LibKa0s-Sim-1.0's `RunVerb`; the host is `modules/Sim.lua`. A feature verb, so refused while disabled. The launcher's *Sim mode* entry and General → Master controls' **Sim mode** box run it too, through the one pair `NS.IsSimMode` / `NS.ToggleSim` (`core/LauncherSetup.lua`, R6-SIM): both read on while the step panel is shown or a session runs (R7-SIM); from off they run the bare verb, which opens the panel, and from on they run `stop` if a session runs and close the panel. No key binding |
+| `sim` | The simulator (MultiMeters#60): a scripted fight through the real meter. The grammar (`start`, `stop`, `step`, `run`, `pause`, `resume`, `restart`, `panel`, and the bare verb's status) is LibKa0s-Sim-1.0's `RunVerb`; the host is `modules/Sim.lua`. A feature verb, so refused while disabled. The launcher's *Sim mode* entry and General → Master controls' **Sim mode** box run it too, through the one pair `NS.IsSimMode` / `NS.ToggleSim` (`core/LauncherSetup.lua`, R6-SIM): both read on while the step panel is shown or a session runs (R7-SIM); from off they run the bare verb, which opens the panel, and from on they run `stop` if a session runs and close the panel. While a session runs the step panel is pinned, with no close mark and no Escape close (`close = "session"`, test-sim 2026-12-16, TS-27); `panel` still hides it. No key binding |
 
 ## The host verbs
 
@@ -135,7 +135,7 @@ nothing written from a game event. It is one `LibKa0s-Lifecycle-1.0` latch with 
 stands up an addon the other still holds down. It replaced a draw gate.
 
 **The command surface is deliberately unchanged.** The library's thirteen live reserved verbs, `profile` and `probe` answer,
-and the bare `/mm` opens the settings panel; only the eight feature verbs (`skin` and this addon's own seven) refuse, on one line naming
+and the bare `/mm` opens the settings panel; only the nine feature verbs (`skin` and this addon's own eight) refuse, on one line naming
 `/mm enable`. Full detail, the teardown table and the launcher's options menu while disabled:
 [disabled-state.md](disabled-state.md).
 
@@ -151,7 +151,7 @@ and in `NS.COMMANDS`, so the report runs with the addon off, which is when a pla
 to need it (`debug-logging-§14`).
 
 - **Still answers while disabled:** `help`, `config`, `version`, `enable`, `disable`, `debug`,
-  `diagnostics`, `perf`, `get`, `set`, `list`, `reset`, `resetall`, `profile`, and the bare `/mm`.
+  `diagnostics`, `perf`, `get`, `set`, `list`, `reset`, `resetall`, `profile`, `probe`, and the bare `/mm`.
 - **Refused while disabled:** `skin` (reserved, but a feature verb: it opens a picker), `lock`, `test`,
   `toggle`, `window`, `reset-positions`, `export`, `insights`, `sim`.
 

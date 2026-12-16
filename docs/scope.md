@@ -48,7 +48,16 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Cell drill-down** into a player's per-spell breakdown, rendered through the same row path as the
   grid, plus a hand-off to Blizzard's own death recap from the Deaths column.
 - **Pet folding** into owners, best-effort — see the caveat below.
-- **A three-page settings panel** (General, Windows, Profiles) driven by one 208-row schema, with
+- **Insights** (`/mm insights`, or the bottom of a window's segment menu; issue #61): one finished
+  segment explained in its own window — the group's cards, each player's shares and damage rank,
+  the avoidable spells and each death's killing blow. Out of combat only, and nothing is saved; see
+  [Deferred: scoring](#deferred-scoring) for why it waits for the pull to end.
+- **Row animations** (issue #62): a row slides to its new rank and fades in and out as players join
+  and leave the list, each behind its own Windows → Bars → Bar switch. The changed-cell pulse is off
+  by default and works out of combat only.
+- **A window fade** (LibKa0s#98): the meter windows, Insights, the Export window and the debug
+  console fade in on show and out on hide, set on General → Window.
+- **A three-page settings panel** (General, Windows, Profiles) driven by one 210-row schema, with
   full `/mm` CLI parity for every schema-shaped operation.
 - **Visibility rules** per window — **show everywhere, hide nowhere** out of the box. Seven contexts
   (dungeon, raid, arena, battleground, delve, scenario, open world), all on by default; ten hide
@@ -62,7 +71,9 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
   (`dungeon`, `raid`, `wipe`, `zone`, `ranks`, which plays the row animations on purpose: a tank
   surging past the damage dealers and falling back, a mate joining and a mate leaving, and `contexts`,
   which walks the seven visibility contexts with
-  no fight) with a step panel and a sim strip on every window. The group, the numbers and the
+  no fight) with a step panel and a sim strip on every window. While a session runs the panel has no
+  close mark and Escape leaves it up (test-sim 2026-12-16, TS-27), because a closed window takes its
+  strip with it; `/mm sim panel` still hides it. The group, the numbers and the
   current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is
   [data-flow.md](data-flow.md#10-the-simulator-path).

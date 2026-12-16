@@ -69,7 +69,7 @@ load order and the AceAddon lifecycle: **[module-map.md](module-map.md)**. The s
 | `modules/` simulator | `Sim`, `SimWorld`, `SimDrivers`, `SimScenario` | `/mm sim`'s session host (`modules/Sim.lua`: `NS.Sim` on LibKa0s-Sim-1.0, the refusals, the real-event classifier, the session-only stores and the stop's resync) and its invented world (MultiMeters#60): the real player plus seeded mates, zones, segments, deaths and recaps, and the providers `core/SimSetup.lua`'s seam answers from while a session runs. Plain invented numbers; it never reads a client meter value. The drivers edit that world and fire the client's events through `NS.Sim:Fire`, in the client's order; a fight's ticks are booked on the session's timer. The six scenarios (`dungeon`, `raid`, `wipe` and `zone` from #60, `ranks`, the row animations on purpose (test-sim 2026-12-14, TS-24), and `contexts`, the seven visibility contexts with no fight) are timelines of labeled, tipped steps that `NS.SimHost.Play` plays through the drivers; `tests/test_sim_e2e.lua` runs each one stepped and auto-run through the real engine. |
 | `modules/` output | `Export`, `Export_Modal` | The segment a window is pointed at, as CSV or as ranked chat lines — the pure half and the dialog that drives it. Calls no meter API: it asks the aggregator, exactly as a window does. |
 | `modules/` insights | `Insights`, `Insights_View` | Issue #61: one finished segment explained rather than ranked — the pure half (a plain model out of `Aggregator.Build` over every stat: the cards, the players and their damage rank, the avoidable spells, each death's killing blow, Overall's cards) and the companion window that draws it on `LibKa0s-Charts-1.0`, opened from a meter window's segment menu and `/mm insights`. **Out of combat only**: `Insights.Available()` asks `core/Secrets.lua` once, and the player's combat through `NS.Compat` (TS-22, test-sim 2026-12-14), before anything is read, and a restricted or in-combat build reads nothing and says *Available after combat*. Nothing is persisted. |
-| `settings/` | `Schema_Vocab` → `Schema_Compose` → `Schema` → `Schema_General` → `Schema_Skin` → `Schema_Paths`, `Slash`, `OptionsSetup`, `ColumnBlocks` + 3 pages and 6 Windows-page entries | One schema drives the panel, the CLI and the defaults reset: what the array is composed from, the array, the seven skin rows appended to it, and the path and write seams. `ColumnBlocks` is the Columns entry's row, drawn into `LibKa0s-Widgets-1.0`'s `ReorderList`. |
+| `settings/` | `Schema_Vocab` → `Schema_Compose` → `Schema` → `Schema_General` → `Schema_Skin` → `Schema_Paths`, `Slash`, `OptionsSetup`, `ColumnBlocks` + 3 pages and 6 Windows-page entries | One schema drives the panel, the CLI and the defaults reset: what the array is composed from, the array, the eight skin rows appended to it, and the path and write seams. `ColumnBlocks` is the Columns entry's row, drawn into `LibKa0s-Widgets-1.0`'s `ReorderList`. |
 
 Thirteen of those files were created on 2026-09-09 and **none of them is a new module.** They are
 `layout-§1` peels of the seven source files that stood over the 1500-line cap, each cut along a seam
@@ -85,8 +85,8 @@ touching the data path.
 
 ## Settings schema
 
-`NS.Schema` in `settings/Schema.lua` is the single source of truth: **207 rows across 8 page keys**
-(windows 1, frame 30, header 35, bars 40, tooltip 39, visibility 17, columns 13, general 32; the eight
+`NS.Schema` in `settings/Schema.lua` is the single source of truth: **210 rows across 8 page keys**
+(windows 1, frame 30, header 35, bars 40, tooltip 39, visibility 17, columns 13, general 35; the eight
 skin rows are appended by `settings/Schema_Skin.lua`), each one
 wiring automatically into its panel widget — one tab per distinct `group`, via
 `LibKa0s-Options-1.0`'s `RenderTabbedSchema` — its `/mm get|set|list|reset` coverage, and the
@@ -110,12 +110,12 @@ CLI both point at them: same validation, debug line, `CONFIG_CHANGED` and panel 
 **The window-relative path model** is the one thing here that is not standard-issue. A window row's
 path is relative (`window.frame.width`) and the seam resolves it against `NS.State.activeWindowId`,
 which the settings panel's window picker moves, or against a window id the caller passes. The other
-twenty-nine rows keep absolute paths against `db.profile`, so moving one integer retargets **158**
+thirty-five rows keep absolute paths against `db.profile`, so moving one integer retargets **175**
 rows ([schema.md](schema.md#the-window-relative-path-model) lists both sets).
 
 Profiles carries **zero** rows: AceDBOptions' own tree, the one place `AceConfigDialog` is permitted,
-and vetoed from reset-all ([profiles.md](profiles.md)). Columns carries nine
-`window.columnHeader.*` rows beside its block editor, whose array is a hidden 189th row, [`window.columns`](schema.md#the-columns-row).
+and vetoed from reset-all ([profiles.md](profiles.md)). Columns carries twelve
+`window.columnHeader.*` rows beside its block editor, whose array is a hidden 210th row, [`window.columns`](schema.md#the-columns-row).
 
 **The window registry has one writer** (`architecture-§5`), since no row can name a window's
 existence. Its storage keys are `db.profile.windows` (entries carry their `id` and unique `name`) and
@@ -155,7 +155,7 @@ also the one sanctioned second sender of `ENTERING_WORLD`, `METER_SESSION` and `
 ## Slash commands
 
 `/mm` and `/multimeters` dispatch `NS.COMMANDS` (`settings/Slash.lua`) through LibKa0s-Slash-1.0:
-**23 verbs**, the thirteen reserved ones, the reserved `skin` (LibKa0s v1.82.0) and the reserved `probe` (`slash-commands-§2`, v2.127.0), then this addon's eight, plus the `window` sub-tree. The eighth
+**24 verbs**, the thirteen reserved ones, the reserved `skin` (LibKa0s v1.82.0) and the reserved `probe` (`slash-commands-§2`, v2.127.0), then this addon's nine, plus the `window` sub-tree. The ninth
 is `sim`, the simulator (MultiMeters#60), whose whole grammar is LibKa0s-Sim-1.0's `RunVerb`. A bare `/mm`
 opens the settings panel. The verb table, the sub-tree, the `debug` words, the degraded behavior and
 every refusal line: **[slash-dispatch.md](slash-dispatch.md)**.
@@ -168,7 +168,7 @@ LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-conso
 ### Disabled — total, and the slash surface is not
 
 `slash-commands-§7`. Disabled means the addon is not running, and the command surface stays: all
-thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the eight feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's seven) refuse, on one line naming `/mm enable`.
+thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the nine feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's eight) refuse, on one line naming `/mm enable`.
 The gate and its live list: [slash-dispatch.md](slash-dispatch.md#disabled--total-and-the-slash-surface-is-not);
 the teardown: [disabled-state.md](disabled-state.md).
 
@@ -282,7 +282,7 @@ cursor. The placement, the fallbacks and the tooltips this addon does not place:
 ## Skins
 
 Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7). `core/SkinSetup.lua` is the seam: it
-registers the owner `"MultiMeters"`, its ten owner tokens and the call-site helpers; the choice is
+registers the owner `"MultiMeters"`, its twelve owner tokens and the call-site helpers; the choice is
 eight addon-wide `skin` keys drawn by the General page's Skin tab; the meter window, the HUD, the
 tooltips, the export modal and the settings pages each follow the skin through their own companions.
 The seam, the repaint flow, every surface, the first-run picker and what stays unskinned:
@@ -322,7 +322,8 @@ thing is in it before opening it:
   out-of-combat build and the secret paths keep their proof in the headless `mock_secrets` suites. The
   feign filter and the player-state hide rules stay live. A window pinned to a real segment reads no
   session for the length of a run and shows the empty state; no window is force-shown at the start; a
-  minimized window shows no sim marker (the step panel marks the run); and a `/reload` mid-run leaves a
+  minimized window says SIM in its title (TS-21), and the step panel, pinned while a session runs
+  (TS-27, test-sim 2026-12-16), marks the run when every window is closed; and a `/reload` mid-run leaves a
   simulated pin in the profile that heals on the next refresh.
 - **Deliberate ceilings.** English only, Retail only, a 40-row export cap, no in-window column drag
   editor (rule R3), wheel-only scrolling, a sticky roster, a drill-down list that is a snapshot, and
@@ -375,7 +376,7 @@ re-check re-runs the count rather than re-arguing the verdict. **Eight ship; thr
 | `known-limitations.md` | Not applicable | **[Known limitations](#known-limitations) is 50 lines** (heading to the next section, measured 2026-12-08), under the roughly 60-line spill threshold. |
 | `taint.md` | Present | **[Taint notes](#taint-notes) was 59 lines** (heading to the next section, measured 2026-12-08), at the roughly 60-line spill threshold, and the hub as a whole was 777 lines against `documentation-§3`'s roughly 400; the section spilled here on 2026-12-08 (audit MM-A-06), leaving a summary. |
 | `debug.md` | Present | **One diagnostics report, three probe verbs, the report verbs on `D:Report`, the `tooltip` session flag and the `NS.Debug` channels** (`debug-logging-§14`, `§15`). Written 2026-09-09, when the row's own re-check trigger fired. |
-| `slash-dispatch.md` | Present | **23 verbs in `NS.COMMANDS` (as measured on 2026-12-08) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
+| `slash-dispatch.md` | Present | **24 verbs in `NS.COMMANDS` (as measured on 2026-12-16) and a sub-command tree** (`window` takes four sub-verbs), against eight or more commands or any tree. The hub's `## Slash commands` detail moved there on 2026-09-24. |
 | `message-bus.md` | Present | **15 distinct messages**, against more than ten; one catalog (`core/Constants.lua` `MSG`), one sender each. Moved out of the hub on 2026-09-24. |
 | `profiles.md` | Present | **User-visible profiles**: `settings/Profiles.lua` registers AceDBOptions-3.0's tree as a settings page. |
 

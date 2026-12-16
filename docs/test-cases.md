@@ -778,7 +778,7 @@ Total.
 - Sim checkbox: exactly one page refresh per show and per hide of the sim window
 - Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)
 
-### test_sim_start_panel.lua (8)
+### test_sim_start_panel.lua (9)
 
 - Sim start panel: a start shows the panel once, from the library's start, not the host's prepare
 - Sim start panel: the bare /mm sim shows the panel and starts nothing
@@ -788,6 +788,7 @@ Total.
 - Sim start panel: a Restart shows a panel the player closed mid-run
 - Sim start panel: the Master controls Sim box and the launcher entry open the panel a start keeps
 - Sim start panel: a refused start shows nothing
+- Sim start panel: a running session pins the step panel; idle it closes as before
 
 ### test_sample_names.lua (6)
 
@@ -1404,7 +1405,7 @@ Total.
 
 - modules/Window.lua reads geometry back off the anchor and nothing else
 
-### test_window_header.lua (64)
+### test_window_header.lua (65)
 
 - The header carries a lock and a gear, and the padlock shows the state
 - The padlock toggles THIS window only
@@ -1435,6 +1436,7 @@ Total.
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
 - Test mode: the strip is the marker; the fold's TEST MODE word only when minimized
+- Test mode: the fold's word sits beside the name by alignment, and follows a rename
 - A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
@@ -2238,7 +2240,7 @@ Total.
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 
-### test_fade.lua (10)
+### test_fade.lua (13)
 
 - Fade: General > Window holds the library's three rows, on, 0.2 s and 0.2 s
 - Fade: the library reads this profile's three keys, live, through NS.RegisterFade
@@ -2250,6 +2252,9 @@ Total.
 - Fade: an opacity change while shown moves the resting alpha
 - Fade: the Insights window fades in on open and out on hide, its IsShown logical
 - Fade: the Export modal fades in on open and out from its close mark
+- Fade: test mode fades a Never-hidden window in, and combat ending it fades the window out
+- Fade: leaving test mode by hand under Never keeps the window up, reversing the fade-out at once
+- Fade: the contexts scenario fades a window out on its arena step and back in on the next
 
 ### test_menu_selected.lua (3)
 
@@ -3270,7 +3275,7 @@ Total.
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 18 |
 | test_sim_checkbox.lua | 12 |
-| test_sim_start_panel.lua | 8 |
+| test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 6 |
 | test_sim_sample_you.lua | 2 |
 | test_launchersetup.lua | 57 |
@@ -3293,7 +3298,7 @@ Total.
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
 | test_window_static.lua | 1 |
-| test_window_header.lua | 64 |
+| test_window_header.lua | 65 |
 | test_window_header_sort.lua | 17 |
 | test_window_placement.lua | 51 |
 | test_window_lifecycle.lua | 9 |
@@ -3317,7 +3322,7 @@ Total.
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_insights.lua | 26 |
-| test_fade.lua | 10 |
+| test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3367,4 +3372,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2829** |
+| **Total** | **2834** |

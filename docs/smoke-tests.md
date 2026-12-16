@@ -22,7 +22,7 @@ secret-value rules the checks refer to.
 | PANEL-1 to PANEL-66 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-65 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold |
+| WIN-1 to WIN-67 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-50 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-25 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
+| SIM-1 to SIM-26 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
 | SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -1197,6 +1197,16 @@ right. Open the panel with `/mm config`.
   dragged or resized." Fail: a grip on a locked window, a locked corner that resizes, no grip after unlock,
   or a Lua error. Result: pass (owner-marked 2026-12-16)
 
+- **WIN-67. Test mode and a simulated zone fade the windows (TS-28, test-sim 2026-12-16).** Retail. Set
+  General → Master controls → Visibility to *Never* → every window fades out. Out of combat, `/mm test`
+  → every window fades in with the amber strip. `/mm test` off → the windows stay up (leaving test mode
+  is not closing a window; the next visibility re-check under *Never* fades them out). `/mm test` again,
+  then attack a target dummy → test mode ends with its chat line and the windows fade out. Set
+  Visibility back to *Always*, untick one window's Windows → Visibility → **Arena**, then `/mm sim start
+  contexts` → that window fades out on *Enter Cage of Carnage* and fades back in on *Enter Slayer's
+  Rise*. Fail: a window that pops on or off instead of fading at any of these edges, a window left up
+  after combat ended test mode, or a Lua error. Result:
+
 ## VIS
 
 Every rule ships **off**, so each hide rule has to be switched on for its check.
@@ -2318,16 +2328,19 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
 - **SIM-16. Sim mode follows the sim window (R7-SIM; LibKa0s R7-L1).** Open Settings → General → Master
   controls. `/mm sim` → the step panel opens idle and the box is ticked. Untick it → the panel closes and
   the box is unticked. Tick it → the panel opens and the box stays ticked. Close the panel with its close
-  mark → the box unticks; `/mm sim` again, then Escape → it unticks. Start a run from the panel, then close
-  the panel while it runs → the box stays ticked until the run ends (`/mm sim stop`). With the panel open
+  mark → the box unticks; `/mm sim` again, then Escape → it unticks. Start a run from the panel, then hide
+  the panel with `/mm sim panel` while it runs (a running session's panel has no close mark and ignores
+  Escape, SIM-26) → the box stays ticked until the run ends (`/mm sim stop`). With the panel open
   and idle, the minimap button's right-click menu shows *Sim mode* ticked; click it → the panel closes, and
   the next right-click shows it unticked. Fail: the box or the menu entry out of step with the panel, a
-  tick that snaps back to unticked, or a Lua error. Result: pass (owner-marked 2026-11-04)
+  tick that snaps back to unticked, or a Lua error. (Amended by TS-27, test-sim 2026-12-16: the mid-run
+  close is `/mm sim panel` now; the 2026-11-04 pass is cleared.) Result:
 - **SIM-17. Every start opens the step panel (FB2-MM-01; LibKa0s Sim minor 5, decision D2).** `/mm sim`,
   close the step panel with its close mark, then `/mm sim start dungeon` → the step panel opens with the
-  run. Stop it, close the panel, `/mm sim start raid` → it opens again. With a run going, close the
-  panel, then reopen it with `/mm sim` and press Restart → the run starts over and the panel stays open;
-  close it again and type `/mm sim restart` → it opens. From the panel, Start and the picker's Start each
+  run. Stop it, close the panel, `/mm sim start raid` → it opens again. With a run going, hide the
+  panel with `/mm sim panel` (TS-27: no close mark mid-run), then reopen it with `/mm sim panel` and press
+  Restart → the run starts over and the panel stays open; hide it again with `/mm sim panel` and type
+  `/mm sim restart` → it opens. From the panel, Start and the picker's Start each
   start with the panel shown. General → Master controls → **Sim mode** and the launcher's *Sim mode* entry
   open the panel as SIM-15 and SIM-16 say. A refused start (`/mm test` on, then `/mm sim start dungeon`)
   opens nothing. Fail: any start that leaves the panel closed, a panel opened by a refused start, or a Lua
@@ -2399,6 +2412,12 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   the first *Pull* row in the step panel → its tip has a *Re-ranks* line. Fail: a row that jumps rather
   than glides, a death in the first pull, a newcomer or leaver that appears or vanishes instantly, or a
   Lua error. Result: pass (owner-marked 2026-12-16)
+- **SIM-26. A running session pins the step panel (TS-27, test-sim 2026-12-16).** `/mm sim start
+  dungeon` → the step panel has no close mark (settings takes the corner) and Escape leaves it up.
+  `/mm toggle` closes every meter window → the panel still shows the run. `/mm sim panel` → it hides
+  and the run plays on; `/mm sim panel` again → it shows. `/mm sim stop` → the close mark is back, and
+  Escape closes the idle panel. Fail: a close mark or an Escape close mid-run, a close mark missing
+  once idle, a run stopped by hiding the panel, or a Lua error. Result:
 
 ## SKIN
 
@@ -2804,3 +2823,10 @@ WIN-48, WIN-62, SIM-23 and SKIN-2 amended for the amber word.
 
 Owed (R8B-RV1 and R8B-GRIP, the LibKa0s v1.135.0 re-vendor and the lock-aware resize grip, Ka0sAddonsCommonTasks
 `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WIN-66, with an empty `Result:`.
+
+Owed (TS-28, the 2026-12-16 test and sim re-look, `docs/test-sim/2026-12-16/`): WIN-67, with an empty
+`Result:`.
+
+Owed (TS-27, the 2026-12-16 test and sim re-look, `docs/test-sim/2026-12-16/`): SIM-26, with an empty
+`Result:`; SIM-16 re-opened (its mid-run close is `/mm sim panel` now) and SIM-17 (unsigned) reworded the
+same way.

@@ -8,7 +8,8 @@
 -- absence of any line under the title (R4-SEP), the header LINE that says which fight is on screen, the
 -- per-column header buttons (the arrow that marks the sort is proved in the
 -- sort file), the segment picker, the notice text, and the minimize collapse
--- that takes the whole body away and leaves this strip behind.
+-- that takes the whole body away and leaves this strip behind, with the fold's
+-- mode word placed beside the name by alignment (TS-29, test-sim 2026-12-16).
 --
 -- The sort itself — which header wears the arrow, what a header click does to
 -- the order, and the three rungs of the arrow ladder — was peeled into
@@ -660,6 +661,58 @@ test("Test mode: the strip is the marker; the fold's TEST MODE word only when mi
     window.controls.minimize:_run("OnClick")
     window:ApplyConfig()
     assertFalse(hasWord(), "no word when test mode is off, minimized")
+end)
+
+test("Test mode: the fold's word sits beside the name by alignment, and follows a rename", function()
+    -- TS-29 (docs/test-sim/2026-12-16/): PlaceFoldMarker lays the word after the name for LEFT and
+    -- CENTER and before it for RIGHT, at the name's width plus the 12 px gap, so it never runs under
+    -- the controls; WIN-65 walks the same steps in game. The same holds for SIM in a session.
+    -- red under: a PlaceFoldMarker that anchors to the title's span regardless of its justify.
+    local WANT = { LEFT = { "LEFT", "LEFT", 1, 0 }, CENTER = { "LEFT", "CENTER", 0.5, 0 },
+                   RIGHT = { "RIGHT", "RIGHT", -1, 0 } }
+    local function check(window, cfg, word, tag)
+        for _, align in ipairs({ "LEFT", "CENTER", "RIGHT" }) do
+            cfg.header.align = align
+            window:ApplyConfig()
+            assertTrue(window.fold:MarkerShown(), tag .. align .. ": the word shows")
+            local marker, title = window.fold:Marker(), window.frame.title
+            assertEqual(marker:GetText(), word, tag .. align .. ": the word")
+            local w = title:GetStringWidth()
+            assertTrue(type(w) == "number" and w > 0, tag .. align .. ": the name has a width")
+            local p, rel, rp, x = marker:GetPoint(1)
+            local want = WANT[align]
+            assertEqual(p, want[1], tag .. align .. ": the marker's point")
+            assertTrue(rel == title, tag .. align .. ": anchored to the title")
+            assertEqual(rp, want[2], tag .. align .. ": the title's point")
+            local gap = align == "RIGHT" and -12 or 12
+            assertTrue(math.abs(x - (want[3] * w + gap)) < 1e-6,
+                ("%s%s: x %s, want %s"):format(tag, align, tostring(x), tostring(want[3] * w + gap)))
+        end
+        cfg.header.align = "LEFT"
+        local before = window.frame.title:GetStringWidth()
+        cfg.name = cfg.name .. " With A Longer Name"
+        window:ApplyConfig()
+        local after = window.frame.title:GetStringWidth()
+        assertTrue(after > before, tag .. "the rename widened the name")
+        local _, _, _, x = window.fold:Marker():GetPoint(1)
+        assertTrue(math.abs(x - (after + 12)) < 1e-6, tag .. "the word followed the rename")
+    end
+
+    local inst, window, cfg = scene()
+    inst.NS.State.SetTestMode(true)
+    cfg.frame.minimized = true
+    check(window, cfg, inst.NS.L["TEST MODE"], "test ")
+    inst.NS.State.SetTestMode(false)
+
+    local sinst = T.load{ enable = true }
+    local S = dofile((T.root or ".") .. "/tests/sim_support.lua")
+    local undo = S.inject(sinst, { { kind = "noop", label = "One", run = function() end } })
+    assertTrue(sinst.NS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    local sw = sinst.NS.WindowManager.All()[1]
+    sw.config.frame.minimized = true
+    check(sw, sw.config, sinst.NS.L["SIM"], "sim ")
+    sinst.NS.Sim:Stop()
+    undo()
 end)
 
 test("A stored header.show = false draws the title bar anyway, test strip and all", function()

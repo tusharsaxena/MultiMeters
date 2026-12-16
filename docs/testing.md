@@ -164,7 +164,15 @@ scenario's surge (`World.Surge`, and the tank passing every damage dealer and fa
 seeds), and `tests/test_sim_e2e.lua` plays `ranks`, stepped and auto-run, with one row more after the join
 and one fewer after the leave; `tests/test_row_anim.lua` pins that each row-animation setting names
 that scenario, and `tests/test_aggregator_preview.lua` that test mode's Overall is the same group at
-three times the totals over three times the length.
+three times the totals over three times the length. The 2026-12-16 re-look (`docs/test-sim/2026-12-16/`)
+pins the session-pinned step panel: `tests/test_sim_start_panel.lua` checks that a running session's
+panel has no close mark and is off `UISpecialFrames`, that `/mm sim panel` still hides and shows it, and
+that both come back at the stop (TS-27). `tests/test_fade.lua` pins the fade on the modes' edges with the
+fader live (TS-28): under General visibility *Never*, test mode fades the window in and combat ending
+test mode fades it out, while a turn-off by hand keeps it up; and the `contexts` scenario's arena step
+fades a window set to hide in arenas out, and its next step fades it back in. `tests/test_window_header.lua`
+pins where a minimized window's mode word sits (TS-29): after the name under LEFT and CENTER alignment and
+before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and
@@ -222,7 +230,8 @@ real Hide, and turning a fade-out around when shown again. The kit runs every fa
 switches the fader to `live`, steps it with `W.FadeStep` and puts the mode back with an explicit
 `W.FadeMode(nil)`. The meter window's cases pin its resting alpha (Window opacity times Master opacity),
 its LOGICAL `IsShown` (false from the start of a fade-out, so `/mm toggle` reverses one) and its rows
-released at the real Hide rather than at the start of the fade.
+released at the real Hide rather than at the start of the fade. Since the 2026-12-16 test and sim re-look
+(TS-28) it also pins the fade on test mode's edges and on a simulated context edge.
 
 `tests/test_schema_paths.lua` covers the path machinery and `NS.SetByPath`, the one seam a schema-row
 write belongs to, so the case that matters there is not "a path reads a value" but "the **same**
@@ -352,6 +361,7 @@ timers.
 ```sh
 lua tests/run.lua            # the whole suite; non-zero exit on any failure
 lua tests/run.lua --list     # the inventory, printed; runs nothing, exits 0
+lua tests/run.lua --jobs auto   # sharded: every suite stands on its own (Retail only)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 ```
 
@@ -374,6 +384,27 @@ lua tests/run.lua | grep FAIL            # just the failures
 A suite still being written is declared as `{ name = "test_foo", pending = "why" }` and **must** lose
 that field the moment its file lands. A skip is never a pass: the runner counts skips in their own
 column and prints each one with its reason.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same
+runner, each with `--shard I/N`. Every shard loads every suite file, so whatever a suite publishes at
+load time is there, but it runs only its own contiguous slice of `SUITES`, and the driver relays the
+shards' output in order and adds the counts up. `auto` picks N from the machine (CPUs, capped by
+free memory), so the slice boundaries move from one machine and one load to the next. That makes
+one rule binding: **every suite stands on its own.** It may not lean on state an earlier suite left
+behind, and it must not leave behind state a later one would trip on. The only hook is the kit's
+`afterSuite`; there is no before-suite hook, so a suite that needs something sets it up itself.
+
+No helper was needed here: as of 2026-12-17 every suite already passes alone, and the sweep below
+was green on the first run, on Retail at `--jobs` 2, 3, 4, 5, 7 and `auto`.
+
+The narrowing `SUITES` cannot give you, `--shard` can: to run one suite alone, run it as its own
+shard, `lua tests/run.lua --shard I/N`, where N is the number of entries in `SUITES` in
+`tests/run.lua` and I the suite's place in it. Every I from 1 to N passing is the isolation check.
+The green gate's `--jobs auto` line is what catches a new order dependency, but it proves little on
+its own, because whether a case fails depends on where the boundaries fall: when you add a suite,
+run it at its own `--shard I/N` too.
 
 ### Bisecting across the audit-remediation branch
 
