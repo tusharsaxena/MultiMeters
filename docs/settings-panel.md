@@ -16,8 +16,8 @@ rail's tabs do. A `subgroup` is never a second tab level and never
 repeats its own tab's name.
 
 `settings/Schema.lua` and the eight skin rows `settings/Schema_Skin.lua` appends currently carry
-**207 rows across 8 page keys** (windows 1, frame 30, header 35, bars 40, tooltip 39, visibility 17,
-columns 13, general 32; `settings/Schema_Paths.lua` appends the hidden `window.columns` row); a ninth registered page,
+**210 rows across 8 page keys** (windows 1, frame 30, header 35, bars 40, tooltip 39, visibility 17,
+columns 13, general 35; `settings/Schema_Paths.lua` appends the hidden `window.columns` row); a ninth registered page,
 Profiles, hosts no schema rows at all — see [The pages](#the-pages) below for the per-page breakdown,
 read straight out of the schema rather than carried over from any design document.
 
@@ -77,7 +77,7 @@ that filter drops `hidden` rows before grouping runs).
 | Visibility | `visibility` | 17 | 1 — Rules | **Rules** — every rule that can show or hide the window on one screen, which is the question "why is my window hidden?" needs answered. Three headings: *Show in* (dungeon / raid / arena / battleground / delve / scenario / world, all on), *Hide when* (solo, vehicles, mounted, skyriding, flight paths, player housing, pet battles, while dead, all off) and *Combat* (hide in combat, hide out of combat, both off — the one pair that can contradict each other, so it keeps a heading of its own). |
 | Columns | `columns` | 13 (12 Column header + 1 `hidden`, `window.columns`) | 2 — **Column list** (bespoke block editor), Column header | **Column list** (labeled *Columns* until the 2026-12-09 settings rework, C-4: the breadcrumb read *Columns > Columns*, and `options-ui-§13` names a tab under a rail for what it holds) — one block per statistic, a drag handle, a tick/cross toggle and a name; ticked ones are the columns, in block order. The row's **bounded box and its handle are the library's** (`options-ui-§18`), not this addon's. This is the *entry that is not tabbed by `RenderTabbedSchema`*: the strip is drawn directly with `H.TabStrip` and each tab renders its own filtered row list. Options minor 4's host tabs (`opts.tabs`) could carry the block editor, but the library's tab click clears the scroll itself and never re-enters the page's renderer, so the reorder cancel could no longer run before the clear. Declined in [issue #53](https://github.com/tusharsaxena/MultiMeters/issues/53). **Column header** — the `window.columnHeader.*` rows that used to sit under Windows > Header, under two headings: *Font* (the composed font block; *Text* until C-10) and *Background* (a composed color pair). It renders through `RenderRows` with `noHeadings`, which drops only the group heading that would repeat the tab; the two subsection headings are drawn regardless. The name cannot be mistaken for the Header rail entry, which "Header text" could. |
 
-**207 schema rows total.** Every HUD media picker on Header, Bars, Tooltip and Columns has its "Use the skin's ..." companion after its block (see [The composed blocks](#the-composed-blocks)), which is the one row each of those counts gained in the skinning rollout, three on Bars and Tooltip. Five of the Windows page's seven entries — Frame, Header, Bars, Tooltip,
+**210 schema rows total.** Every HUD media picker on Header, Bars, Tooltip and Columns has its "Use the skin's ..." companion after its block (see [The composed blocks](#the-composed-blocks)), which is the one row each of those counts gained in the skinning rollout, three on Bars and Tooltip. Five of the Windows page's seven entries — Frame, Header, Bars, Tooltip,
 Visibility — draw their entire body from one `H.RenderTabbedSchema(c, key)` call, made by the page's
 renderer under the band and the rail, and nothing else. Adding an option to any of them means adding
 one row in `settings/Schema.lua` — with the `group` you want it to land on — and touching no entry
