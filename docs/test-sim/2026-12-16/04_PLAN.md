@@ -39,6 +39,24 @@ merge, and can reverse any call below.
   arena step and the next. Each was seen red in a scratch copy of the repo, never in it: a
   `RefreshVisibility` that showed and hid the frame directly turned the first and third red, and a
   turn-off whose Show bypassed the fader turned the second red.
+- **TS-29: one case for both words.** The case checks the three alignments and a rename once under test
+  mode (the header suite's `scene()`) and once in a session (an injected one-step scenario), so the SIM
+  half the fix list named is pinned too. Seen red in a scratch copy whose `PlaceFoldMarker` ignored the
+  title's justify. `tests/test_window_header.lua` is now 1486 lines, 14 under the cap: its next case
+  should go in a peeled suite.
+
+## Result
+
+All three rows landed, each test first and seen red, each gated at 0 warnings / 0 errors and 0 failed
+(Retail, the only client). Final gate: `ka0s-bounded luacheck .` 0 / 0 in 209 files;
+`ka0s-bounded lua tests/run.lua --jobs auto` 2834 passed, 0 failed, 1 skipped (2829 at the baseline).
+Smoke owed, every Result blank: SIM-26 and WIN-67; SIM-16 re-opened, SIM-17 (unsigned) reworded.
+
+## Left for later
+
+Nothing of this list. The 2026-12-09 carry-overs (TS-11, TS-12 deferred; TS-18 declined) stay as that
+bundle left them. Side findings 1 and 2 of 03_FIX_LIST.md, and TS-28's call on the turn-off by hand
+under *Never*, are left for the owner.
 
 ## Gate
 
@@ -51,5 +69,5 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `2308
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
 | TS-27 | P1 | The step panel is pinned while a session runs (`P.close = "session"`); SIM-26, SIM-16 re-opened, SIM-17 reworded | Done | 3427573 |
-| TS-28 | P3 | Test mode's and a session's fades pinned with the fader live; WIN-67 | Done | TS2-2 (this commit) |
-| TS-29 | P3 | The folded mode word's placement by alignment and after a rename pinned | Open | |
+| TS-28 | P3 | Test mode's and a session's fades pinned with the fader live; WIN-67 | Done | 9bb494d |
+| TS-29 | P3 | The folded mode word's placement by alignment and after a rename pinned | Done | TS2-3 (this commit) |

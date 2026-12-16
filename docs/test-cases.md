@@ -1405,7 +1405,7 @@ Total.
 
 - modules/Window.lua reads geometry back off the anchor and nothing else
 
-### test_window_header.lua (64)
+### test_window_header.lua (65)
 
 - The header carries a lock and a gear, and the padlock shows the state
 - The padlock toggles THIS window only
@@ -1436,6 +1436,7 @@ Total.
 - Segment: the session line takes NO mouse
 - Column headers are BUTTONS carrying the full stat label, left-aligned
 - Test mode: the strip is the marker; the fold's TEST MODE word only when minimized
+- Test mode: the fold's word sits beside the name by alignment, and follows a rename
 - A stored header.show = false draws the title bar anyway, test strip and all
 - Building a window sets no text on a fontless FontString
 - Header art falls back to ASCII on a client with none of the atlases
@@ -3297,7 +3298,7 @@ Total.
 | test_window.lua | 50 |
 | test_window_layout.lua | 18 |
 | test_window_static.lua | 1 |
-| test_window_header.lua | 64 |
+| test_window_header.lua | 65 |
 | test_window_header_sort.lua | 17 |
 | test_window_placement.lua | 51 |
 | test_window_lifecycle.lua | 9 |
@@ -3371,4 +3372,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2833** |
+| **Total** | **2834** |

@@ -170,7 +170,9 @@ panel has no close mark and is off `UISpecialFrames`, that `/mm sim panel` still
 that both come back at the stop (TS-27). `tests/test_fade.lua` pins the fade on the modes' edges with the
 fader live (TS-28): under General visibility *Never*, test mode fades the window in and combat ending
 test mode fades it out, while a turn-off by hand keeps it up; and the `contexts` scenario's arena step
-fades a window set to hide in arenas out, and its next step fades it back in.
+fades a window set to hide in arenas out, and its next step fades it back in. `tests/test_window_header.lua`
+pins where a minimized window's mode word sits (TS-29): after the name under LEFT and CENTER alignment and
+before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and
