@@ -733,13 +733,13 @@ right. Open the panel with `/mm config`.
   title bar → the title, its text and every control are gone from the window, as the tooltips say; tick
   it again. Fail: a Header row with no tail, a tail twice, the wrong form for its tab, or a Lua error.
   (Withdrawn by TB-MM, 2026-12-14: Show title bar and every tail it gave are gone, the owner's ruling
-  D3; PANEL-65 checks the page now.) Result:
+  D3; PANEL-65 checks the page now.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-65. No Show title bar row, and no row says it needs one (TB-MM, the owner's ruling D3).**
   Windows → Header → Title bar: *Layout* holds **Title bar height (px)** alone, with no **Show title
   bar** row; *Background* is unchanged. Hover every row on the Title bar, Text and Controls tabs → no
   tooltip mentions *Show title bar*. `/mm set window.header.show false` → refused (no such setting), and
   the title bar stays. Fail: a Show title bar row, a tooltip naming it, a write that
-  hides the title bar, or a Lua error. Result:
+  hides the title bar, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-66. General → Window holds the fade (FF-2, LibKa0s#98, LibKa0s v1.134.0).** Open General → the
   strip reads Master controls, Behavior, Statistic colors, **Window**, Skin, Keybindings. Window holds
   **Fade windows and displays** (ticked), **Fade-in duration (s)** and **Fade-out duration (s)** (0.20 each,
@@ -747,7 +747,7 @@ right. Open the panel with `/mm config`.
   **Defaults** → it reads "Restore Master controls, Behavior, Statistic colors, Window and Skin to their
   shipped values. ..."; set both sliders to 0.5, press Defaults → both back at 0.20 and the fade ticked.
   `/mm set general.fadeIn 0.4` → the slider reads 0.40. Fail: a missing or misplaced tab, a slider live while
-  the fade is off, a value Defaults left alone, or a Lua error. Result:
+  the fade is off, a value Defaults left alone, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## PROFILE
 
@@ -1154,7 +1154,7 @@ right. Open the panel with `/mm config`.
   `/mm test` on, collapse → the test strip goes and the amber TEST MODE word shows (FF-3, WIN-65); expand → back. Repeat on
   a second window → only the clicked one changes. Fail: two tooltips, a moved title bar, anything
   left drawn under a collapsed bar, a gray control under Custom, a grip on a locked or collapsed
-  window, a lost height, or a Lua error. Result:
+  window, a lost height, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **WIN-63. The title bar always draws (TB-MM, the owner's ruling D3 of 2026-12-14).** Before updating,
   untick Header → Title bar → **Show title bar** on one window and `/logout` (or take a SavedVariables
   copy from an older build that has it off). Log in on this build → that window has its title bar
@@ -1162,7 +1162,7 @@ right. Open the panel with `/mm config`.
   the rows sit under it as on any other window. Click that window's minimize mark → it
   folds to the bar; expand → back at its height. `/mm test` → the test strip sits under the bar.
   Fail: a window with no title bar, a title or control missing, rows drawn over the bar, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **WIN-64. A meter window fades in and out (FF-2, LibKa0s#98).** At the defaults, `/mm toggle` → every
   window fades out over a fifth of a second, then is gone; `/mm toggle` again → they fade back in to the
   opacity they had. Set Windows → Frame → Window opacity to 0.6 → the window dims at once; toggle off and on
@@ -1173,7 +1173,7 @@ right. Open the panel with `/mm config`.
   once too. Zone into a city with a window set to hide there → it fades out. Its rows stay on it while it
   fades, and nothing is left drawn after. Fail: a window that pops instead of fading at the defaults, one
   that fades to full under a lower opacity, a blink on the double press, a fade at 0 s or with the fade off,
-  an empty window fading out, or a Lua error. Result:
+  an empty window fading out, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 - **WIN-65. The folded window's mode word is the fold's (FF-3, LibKa0s v1.134.0 WidgetsHeader 6, plan
   call C6).** `/mm test`, minimize a window → it folds to its title bar and reads its name, a short gap,
@@ -1185,7 +1185,7 @@ right. Open the panel with `/mm config`.
   Change the header font size → the word takes the new size. Switch the skin to Obsidian while minimized →
   the word takes that skin's strip color. Fail: no word on a minimized window in a mode, a word on an
   expanded one or beside a strip, both words, a word over the name or under the controls, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-16)
 
 - **WIN-66. A locked meter window hides its resize grip (R8B-GRIP, LibKa0s v1.135.0 Core 22, the owner's
   ruling of 2026-12-16).** Retail. With window 1 unlocked, the bottom-right grip shows and drags the window
@@ -1195,7 +1195,7 @@ right. Open the panel with `/mm config`.
   while window 1 is hidden (`/mm toggle`, or a visibility rule), then show it → no grip; `/mm lock off` →
   the grip is back. Hover General → Master controls → Lock frame → its tooltip reads "Stop the frame being
   dragged or resized." Fail: a grip on a locked window, a locked corner that resizes, no grip after unlock,
-  or a Lua error. Result:
+  or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## VIS
 
@@ -1384,34 +1384,34 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   line with the rows around it, with no one-frame flash at the new place before the glide starts.
   Set Windows → Frame → Rows growth to **Up** → the glide still runs the right way. Scroll the wheel
   over a long grid → the rows move at once, with no slide. Fail: a row that jumps, slides the wrong
-  way, flickers at its new slot first, ends a pixel off its neighbors, or a Lua error. Result:
+  way, flickers at its new slot first, ends a pixel off its neighbors, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **GRID-40. The slide mid-pull (MM-62).** In a real group pull, under the Combat restriction → rows
   still glide when the live ranking reorders. Two players of the same class and spec jump rather than
   glide. At the moment combat starts and at the moment it ends, no row slides or fades: the grid
   switches between its two builds in one step. Fail: every row fading or sliding at the start or end
-  of combat, a duplicate pair gliding into each other's place, or a Lua error. Result:
+  of combat, a duplicate pair gliding into each other's place, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **GRID-41. Rows fade in and out (MM-62).** `/mm sim start ranks` (TS-24 replaced the zone and raid
   scenarios here): its second *Pull Trash*, after *A mate joins the group*, and its third, after *A mate
   leaves the group* → a player who joins the list fades in at their slot,
   and one who leaves fades out where they were while the rows below glide up. A fading-out row shows
   no tooltip and ignores clicks, and nothing is left behind once it has faded. Fail: a row that
   vanishes or appears instantly, a ghost row that stays on screen or answers the mouse, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-16)
 - **GRID-42. Each animation has its own switch (MM-62).** Untick **Slide rows to new ranks** → a
   reorder jumps, while fades still play. Untick **Fade rows in and out** → rows appear and vanish at
   once. `/mm set window.bars.animateRank true` and `/mm set window.bars.animateFade true` bring both
   back. With all three unticked the grid behaves exactly as before this change. Hover each of the three
   rows → its tooltip ends *Watch it with /mm sim start ranks.* (TS-25, test-sim 2026-12-14). Fail: a
-  switch that governs the wrong animation, a tooltip naming no scenario, or a Lua error. Result:
+  switch that governs the wrong animation, a tooltip naming no scenario, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **GRID-43. Flash changed values (MM-62).** Tick **Flash changed values**, `/mm sim start ranks` (TS-24
   replaced the dungeon scenario here), its first *Pull Trash* → a cell whose number changed lights briefly, and an unchanged cell does not. In a real
   pull under the Combat restriction no cell flashes, and no error is raised. Fail: a flash on an
-  unchanged cell, a flash in a real pull, or a Lua error. Result:
+  unchanged cell, a flash in a real pull, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **GRID-44. Nothing is left running (MM-62).** While rows are sliding and fading in a simulation,
   `/mm disable`, then `/mm enable`; minimize a window and expand it; hide it with `/mm toggle` and show
   it → every row sits on its own slot afterwards, with no half-faded row, no row stuck between slots
   and no leftover ghost. `/mm perf` over a sim raid with the animations on and off (A/B) → no
-  meaningful difference in the addon's buckets. Fail: a stuck or ghost row, or a Lua error. Result:
+  meaningful difference in the addon's buckets. Fail: a stuck or ghost row, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## TIP
 
@@ -1759,7 +1759,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   turns around and fades back in. Its copy window (Export CSV) fades in and out too. Escape closes the
   modal at once. Set General → Window → both durations to 0, or untick the fade → it opens and closes at
   once. Fail: a pop at the defaults, a blink on the quick reopen, a fade at 0 s or with the fade off, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## INSIGHTS
 
@@ -1770,53 +1770,53 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
   opens in the middle of the screen, titled **Insights**, with a close mark and no gear, and its picker
   reads the segment that window shows. Fail: no entry, a tick on it, a gear, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
   panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
   'Nowhere'.` in chat. With the addon disabled, `/mm insights` is refused with the disabled line.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-3. The cards add up.** On a finished segment, compare the cards with a meter window on the
   same segment showing every column → **Damage** is the column's group total, **Group DPS** is it over
   **Length**, **Group HPS** the healing over the length, and **Interrupts**, **Dispels**, **Deaths** and
   **Avoidable damage** are the column totals. Hover a card → what it counts. Fail: a figure that does
   not match the column, a blank card with data, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-4. Overall beside a pull.** On Current or a stored segment → an **Overall** divider and
   four cards (DPS, HPS, Length, Deaths) for the whole run under the segment's cards. Pick **Overall** in
   the Insights picker → those four go and the cards are Overall's. The meter window's own segment does
-  not move. Result:
+  not move. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-5. The sections.** **Shares**: a stacked bar each for Damage, Healing and Interrupts, one
   segment per player in their class color, hover a segment → the player, the amount and their share.
   **Utility vs output**: everyone with an interrupt or a dispel, most first, each with "Damage rank N"
   under the name. **Avoidable damage**: by player, hover → their top spells; then the **Avoidable
   spells** list for the group. **Deaths**: one row per death, "Name, death N" with the killing blow's
   caster and spell, oldest first. Fail: a section with data missing, a wrong class color, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-6. In combat it computes nothing.** Open Insights, then pull a dummy → the charts go and the
   window says **Available after combat**; no Lua error through the whole pull (`/mm debug on` shows no
   Insights line). Open it mid-pull from the segment menu or `/mm insights` → the same sentence. Leave
   combat → the charts come back by themselves, on the finished segment. Fail: any figure drawn
   mid-pull, a Lua error, or a window that stays on the sentence after combat.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-7. The picker and refreshes.** The picker lists the stored segments newest first, then
   Current and Overall. Pick an older segment → the cards and sections change to it. Finish another pull
   with Insights open on Current → it redraws on its own. Reset the meter → it redraws empty, *No data for
-  this segment.* Result:
+  this segment.* Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-8. Test mode and the simulator.** `/mm test`, open Insights → the sample group's numbers,
   in the same sections. `/mm sim start dungeon`, play it through → its last step, *Open Insights on the
   boss*, opens Insights on the boss segment with the sample group and the dead damage dealer's killing
-  blow under Deaths. Result:
+  blow under Deaths. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-9. Skins, Escape and the stand-down.** Switch the skin with Insights open → its frame,
   title bar, picker, cards and bars repaint. Escape closes it, and so does its close mark. Start a
   `/mm perf` capture with it open → it closes; `/mm insights` during the capture is refused with *Insights
   is not available while Multi Meters is turned off.* `/reload` → nothing was saved (no `insights` key in
-  `MultiMetersDB`). Result:
+  `MultiMetersDB`). Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-10. One rebuild when a pull ends (MM-REV, the branch review).** In a group, open Insights on
   Current and pull a pack, so it says **Available after combat**. `/mm perf start` just before the last
   mob dies, `/mm perf finish` a few seconds after → the charts come back a moment (about a fifth of a
   second) after combat ends, in one redraw, with no visible hitch at the end of the pull. Close
   Insights, end another pull → nothing changes. Fail: the window flickering through several redraws as
-  combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result:
+  combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-11. The test and sim strips (TS-19, test-sim 2026-12-14).** `/mm test`, open Insights → an
   amber strip sits directly under its title bar, the picker and the cards below it, and the title reads
   just **Insights**. With it open, untick Settings → General → Master controls → **Test mode** → the strip
@@ -1824,20 +1824,20 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   `/mm sim start dungeon` and play it to its last step → the Insights window it opens carries a cyan
   strip under its title bar; `/mm sim stop` → the strip goes. Fail: either mode's figures with no strip,
   a strip over the picker, a title word beside a strip, a placeholder figure left after test mode ends,
-  or a Lua error. Result:
+  or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-12. Test mode's Overall is a longer run (TS-26, test-sim 2026-12-14).** `/mm test`, open
   Insights on Current → the cards read a 3:32 length; the **Overall** cards under the divider read 10:36
   with the same **Group DPS** and **Group HPS** as the segment's. With two meter windows, one on Current
   and one on Overall → the same people in the same order, the Overall window's totals three times the
   Current window's and its per-second figures the same; the session line reads 10:36 on Overall and 3:32
   on Current. Fail: Overall's cards repeating the segment's length, a different DPS, a reordered grid, or
-  a Lua error. Result:
+  a Lua error. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-13. The Insights window fades (FF-2, LibKa0s#98).** Open Insights from a window's title bar →
   it fades in; its close mark → it fades out, then is gone. Close it and open it again before the fade-out
   ends → it fades back in from where it was. Set General → Window → both durations to 0 → it opens and
   closes at once; untick the fade → at once too. Escape closes it at once (no fade). `/mm disable` with it
   open → it goes. Fail: a pop at the defaults, a blink on the quick reopen, a fade at 0 s or with the fade
-  off, or a Lua error. Result:
+  off, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## COMBAT
 
@@ -2185,21 +2185,21 @@ stayed empty; "no errors" from a dummy is not evidence here.
 - **DIAG-48. A perf capture names its client (RV-MM, LibKa0s v1.132.0 Perf minor 19, LibKa0s#136).**
   `/mm perf start`, wait a few seconds, `/mm perf finish` → the report's context block opens with a
   `client:` line reading *Retail (120107)* (the build's interface number), before the `who:` line, which
-  still reads `Name-Realm`. Fail: no `client:` line, another client named, or a Lua error. Result:
+  still reads `Name-Realm`. Fail: no `client:` line, another client named, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-49. The debug console folds to its title bar (RV133-MM, LibKa0s v1.133.0 DebugLogWindow minor 6,
   LibKa0s#139).** `/mm debug` to open the console → its title bar reads, right to left, close, settings, a
   minimize mark (*Minimize window*), Clear, Copy. Click the mark → the log, the scrollbar, the footer and the
   resize grip hide, the title bar stays where it was, and the mark turns to expand (*Expand window*); click
   again → the console comes back at the height it had, a size the grip set included. Fold it, close it, open
   it → still folded; `/reload` → it opens expanded. Fail: a mark missing or out of order, the title bar
-  moving, a lost height, or a Lua error. Result:
+  moving, a lost height, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-50. The library's windows follow General → Window (FF-1/FF-2, LibKa0s v1.134.0).** At the
   defaults, `/mm debug` → the debug console fades in; its close → it fades out. Open the perf panel
   (`/mm perf help` names the verb) → it fades in; `/mm sim` → the sim step panel fades in, and its close
   fades it out. The console's Copy → the copy window fades in. Set General → Window → Fade-in duration (s)
   to 1 → each of them takes a second to appear; untick **Fade windows and displays** → each shows and hides
   at once. `/mm debug` twice fast → the second turns the console's fade-out around without a blink. Fail: a
-  library window ignoring the setting, a blink, or a Lua error. Result:
+  library window ignoring the setting, a blink, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## DEGRADED
 
@@ -2283,7 +2283,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   title carries a SIM word; a minimized window shows no strip and reads `SIM` in cyan after its name
   (SIM-23); the strip goes at the stop. (The header-hidden case is gone with TB-MM, 2026-12-14: no
   header can be hidden. Amended by TS-21, test-sim 2026-12-14: the minimized clause is new, so the
-  2026-10-23 pass is cleared.) Result:
+  2026-10-23 pass is cleared.) Result: pass (owner-marked 2026-12-16)
 - **SIM-11. The diagnostics sim section (SM-MM-36).** Mid-simulation, `/mm diagnostics` → the report
   has a `-- sim --` section reading `active: yes scenario=<name>` and the current `step: N/M`; after
   `/mm sim stop`, run it again → `active: no` and `last stop: reason=<why>`. Result: pass (owner-marked 2026-10-23)
@@ -2341,7 +2341,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   own row is your character, and your own pet (on a Hunter or Warlock) still reads *Wolf* or *Imp*. Fail: a
   name off the convention, a five-player group with no pet row, or a Lua error. (Amended by RV-MM,
   2026-12-13, LibKa0s#138: your own row now wears the sample name *Sampleself* in your class color, not
-  your character's name; SIM-21 checks it.) Result:
+  your character's name; SIM-21 checks it.) Result: pass (owner-marked 2026-12-16)
 - **SIM-19. The contexts scenario walks every visibility context (TS-7, test-sim 2026-12-09).** On one
   window, Windows → Visibility → untick **Arena** and **Delve**. `/mm sim start contexts` → seven steps,
   no fight: *Leave to Harandar (open world)*, *Enter Magisters' Terrace*, *Enter The Voidspire*, *Enter
@@ -2363,14 +2363,14 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   death's recap line name *Sampleself* too. `/mm sim start raid` → the same in the raid grid. Mid-run
   export to chat → the printed `[sim]` lines name *Sampleself*, never your character. `/mm sim stop` →
   your live row reads your real name again. Fail: your character's name or realm anywhere in a sim
-  window, tooltip, recap or export, another class color on your row, or a Lua error. Result:
+  window, tooltip, recap or export, another class color on your row, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-22. A stop leaves Insights as it found it (TS-20, test-sim 2026-12-14).** With Insights closed,
   `/mm sim start dungeon` and play it through → its last step opens Insights on the boss segment;
   `/mm sim stop` → the window closes with the session. Open Insights with `/mm insights` and pick
   **Overall** in its picker, then `/mm sim start dungeon` again, play it through (the last step moves
   the picker to the boss) and stop → Insights stays open, back on **Overall**, showing live data. Fail:
   a window left open on a simulated segment, a window the player had open closed, its picker left on
-  a segment that no longer exists, or a Lua error. Result:
+  a segment that no longer exists, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-23. A minimized window says SIM (TS-21, test-sim 2026-12-14).** `/mm sim start dungeon`, then
   minimize a meter window with its header mark mid-run → the window folds to its title bar, the strip
   goes with the body, and the title reads the window's name then `SIM` in cyan (the sim strip's color).
@@ -2379,7 +2379,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   (FF-3: the fold's marker, which was red before). Switch the skin to Obsidian while minimized in a
   session → the word takes that skin's sim strip color. Fail: a
   minimized window with no word in a session, a word beside the strip, both words at once, a word left
-  after the stop, or a Lua error. Result:
+  after the stop, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-24. Insights in the raid and wipe scenarios (TS-22, TS-23, test-sim 2026-12-14).** `/mm sim
   start raid` → its last step, *Open Insights on the boss*, opens Insights with twenty players: the
   Shares bars hold many thin class-colored segments, and the Utility vs output list runs past the
@@ -2388,7 +2388,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   open: *Reset meter data* empties it (*No data for this segment.*); the re-pull shows **Available after
   combat** for its whole 10 s, with no figure drawn; when the pull ends the window fills with the Trash
   segment on its own. Fail: figures mid-pull, a window that stays empty after the re-pull, a list that
-  cannot be scrolled, or a Lua error. Result:
+  cannot be scrolled, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SIM-25. The ranks scenario (TS-24, test-sim 2026-12-14).** With the row animations at their defaults
   (*Slide rows to new ranks* and *Fade rows in and out* ticked), `/mm sim start ranks` → seven steps:
   *Form a 4-player group*, *Enter Magisters' Terrace*, *Pull Trash (10 s)*, *A mate joins the group*,
@@ -2398,7 +2398,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   the four. At the third the newcomer's row fades out where it was and the rows below glide up. Hover
   the first *Pull* row in the step panel → its tip has a *Re-ranks* line. Fail: a row that jumps rather
   than glides, a death in the first pull, a newcomer or leaver that appears or vanishes instantly, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## SKIN
 
