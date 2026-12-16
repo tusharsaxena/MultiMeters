@@ -141,3 +141,36 @@ test("Sim start panel: a refused start shows nothing", function()
     NS.State.testMode = false
     undo()
 end)
+
+--- True when `name` is on UISpecialFrames (Escape closes it).
+local function onSpecial(inst, name)
+    for _, n in ipairs(inst.mocks.UISpecialFrames or {}) do
+        if n == name then return true end
+    end
+    return false
+end
+
+test("Sim start panel: a running session pins the step panel; idle it closes as before", function()
+    -- TS-27 (docs/test-sim/2026-12-16/03_FIX_LIST.md): preview-mode, The in-game simulator, the marker
+    -- bullet. Every cyan strip rides a meter window the player can close mid-session, so the panel
+    -- pins with `close = "session"`: no close mark and off UISpecialFrames while a session runs.
+    -- red under: a descriptor with no P.close, which leaves the close mark shown and Escape live mid-run.
+    local inst, undo = fresh()
+    local NS = inst.NS
+    local f = builtThenClosed(inst)
+    assertTrue(f ~= nil and f.closeButton ~= nil, "the idle panel was built with a close mark")
+    inst.NS.Slash:OnSlash("sim start case")
+    assertTrue(NS.Sim:IsActive() and NS.Sim:IsPanelShown(), "the start runs with the panel shown")
+    assertFalse(f.closeButton:IsShown(), "mid-run the close mark is hidden")
+    assertFalse(onSpecial(inst, "MultiMetersSimPanel"), "mid-run Escape does not close the panel")
+    inst.NS.Slash:OnSlash("sim panel")
+    assertFalse(NS.Sim:IsPanelShown(), "/mm sim panel still hides the pinned panel")
+    inst.NS.Slash:OnSlash("sim panel")
+    assertTrue(NS.Sim:IsPanelShown(), "/mm sim panel shows it again")
+    assertTrue(NS.Sim:IsActive(), "hiding the panel never stopped the session")
+    inst.NS.Slash:OnSlash("sim stop")
+    assertFalse(NS.Sim:IsActive())
+    assertTrue(f.closeButton:IsShown(), "idle again, the close mark is back")
+    assertTrue(onSpecial(inst, "MultiMetersSimPanel"), "idle again, Escape closes the panel")
+    undo()
+end)

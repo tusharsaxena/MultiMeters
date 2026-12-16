@@ -62,7 +62,9 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
   (`dungeon`, `raid`, `wipe`, `zone`, `ranks`, which plays the row animations on purpose: a tank
   surging past the damage dealers and falling back, a mate joining and a mate leaving, and `contexts`,
   which walks the seven visibility contexts with
-  no fight) with a step panel and a sim strip on every window. The group, the numbers and the
+  no fight) with a step panel and a sim strip on every window. While a session runs the panel has no
+  close mark and Escape leaves it up (test-sim 2026-12-16, TS-27), because a closed window takes its
+  strip with it; `/mm sim panel` still hides it. The group, the numbers and the
   current-season zones and bosses are invented or named; nothing is saved or sent. Its design is
   `docs/superpowers/specs/2026-10-23-simulator-design.md` and its path through the engine is
   [data-flow.md](data-flow.md#10-the-simulator-path).

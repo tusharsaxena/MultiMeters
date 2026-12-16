@@ -778,7 +778,7 @@ Total.
 - Sim checkbox: exactly one page refresh per show and per hide of the sim window
 - Sim checkbox: the host hears the window through the library's onShown, ShowPanel unwrapped (LIB-ABT-13)
 
-### test_sim_start_panel.lua (8)
+### test_sim_start_panel.lua (9)
 
 - Sim start panel: a start shows the panel once, from the library's start, not the host's prepare
 - Sim start panel: the bare /mm sim shows the panel and starts nothing
@@ -788,6 +788,7 @@ Total.
 - Sim start panel: a Restart shows a panel the player closed mid-run
 - Sim start panel: the Master controls Sim box and the launcher entry open the panel a start keeps
 - Sim start panel: a refused start shows nothing
+- Sim start panel: a running session pins the step panel; idle it closes as before
 
 ### test_sample_names.lua (6)
 
@@ -3270,7 +3271,7 @@ Total.
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 18 |
 | test_sim_checkbox.lua | 12 |
-| test_sim_start_panel.lua | 8 |
+| test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 6 |
 | test_sim_sample_you.lua | 2 |
 | test_launchersetup.lua | 57 |
@@ -3367,4 +3368,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2829** |
+| **Total** | **2830** |

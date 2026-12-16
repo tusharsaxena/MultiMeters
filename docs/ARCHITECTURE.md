@@ -322,7 +322,8 @@ thing is in it before opening it:
   out-of-combat build and the secret paths keep their proof in the headless `mock_secrets` suites. The
   feign filter and the player-state hide rules stay live. A window pinned to a real segment reads no
   session for the length of a run and shows the empty state; no window is force-shown at the start; a
-  minimized window shows no sim marker (the step panel marks the run); and a `/reload` mid-run leaves a
+  minimized window says SIM in its title (TS-21), and the step panel, pinned while a session runs
+  (TS-27, test-sim 2026-12-16), marks the run when every window is closed; and a `/reload` mid-run leaves a
   simulated pin in the profile that heals on the next refresh.
 - **Deliberate ceilings.** English only, Retail only, a 40-row export cap, no in-window column drag
   editor (rule R3), wheel-only scrolling, a sticky roster, a drill-down list that is a snapshot, and

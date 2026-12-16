@@ -164,7 +164,10 @@ scenario's surge (`World.Surge`, and the tank passing every damage dealer and fa
 seeds), and `tests/test_sim_e2e.lua` plays `ranks`, stepped and auto-run, with one row more after the join
 and one fewer after the leave; `tests/test_row_anim.lua` pins that each row-animation setting names
 that scenario, and `tests/test_aggregator_preview.lua` that test mode's Overall is the same group at
-three times the totals over three times the length.
+three times the totals over three times the length. The 2026-12-16 re-look (`docs/test-sim/2026-12-16/`)
+pins the session-pinned step panel: `tests/test_sim_start_panel.lua` checks that a running session's
+panel has no close mark and is off `UISpecialFrames`, that `/mm sim panel` still hides and shows it, and
+that both come back at the stop (TS-27).
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

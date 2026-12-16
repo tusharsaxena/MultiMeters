@@ -353,6 +353,12 @@ P.title = L["Multi Meters - SIM"]
 -- the frame by its global name and hooked its OnShow and OnHide. Library absent: never called.
 P.onShown = function() refreshPage() end
 P.anchorTo = function() return Host.PanelAnchor() end
+-- PINNED WHILE A SESSION RUNS (TS-27, docs/test-sim/2026-12-16/). Every cyan strip rides a meter window
+-- the player can close mid-session (/mm toggle, its close mark, the Show window key), so the step panel
+-- is the one marker certain to stay: preview-mode, The in-game simulator, the marker bullet. "session"
+-- (Sim minor 8) drops the close mark and Escape only while a session runs; idle, the panel closes as
+-- before. `/mm sim panel`, the Sim mode box's untick and the stand-down still hide it.
+P.close = "session"
 P.check = NS.Icon("confirm")
 P.startTip = {
     { L["Plays"], L["a scripted fight through the real meter"] },
