@@ -1,0 +1,8 @@
+TS2 review (independent, 2026-12-16): PASS, no defects found, no fix commits.
+- Gate re-run, Retail (the only roster client): ka0s-bounded lua tests/run.lua 2834 passed / 0 failed / 1 skipped; --jobs auto same (16 shards); luacheck 0/0 in 209 files.
+- TS-27 P.close = "session" is a real descriptor field on the live panel; case seen red in a scratch clone with the line removed.
+- TS-28 fade cases seen red in a scratch clone with RefreshVisibility showing the frame directly (2 of 3; the 3rd pins the turn-off Show, as 04_PLAN says).
+- TS-29 case seen red in a scratch clone with PlaceFoldMarker ignoring justify; covers TEST MODE and SIM on a minimized window.
+- No new data sets, builders or sample names; no ids added; Retail only, so no client gating owed.
+- docs/test-cases.md byte-identical to tests/run.lua --list; README badge 2834; smoke WIN-67, SIM-26 and re-opened SIM-16 have blank Results.
+- No edits under libs/ or tests/_kit/; touched files keep CRLF; test_window_header.lua at 1487 lines, under the 1500 cap (next case belongs in a peeled suite).
