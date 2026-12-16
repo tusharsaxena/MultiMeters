@@ -22,7 +22,7 @@ secret-value rules the checks refer to.
 | PANEL-1 to PANEL-66 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-65 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold |
+| WIN-1 to WIN-67 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
@@ -1196,6 +1196,16 @@ right. Open the panel with `/mm config`.
   the grip is back. Hover General → Master controls → Lock frame → its tooltip reads "Stop the frame being
   dragged or resized." Fail: a grip on a locked window, a locked corner that resizes, no grip after unlock,
   or a Lua error. Result: pass (owner-marked 2026-12-16)
+
+- **WIN-67. Test mode and a simulated zone fade the windows (TS-28, test-sim 2026-12-16).** Retail. Set
+  General → Master controls → Visibility to *Never* → every window fades out. Out of combat, `/mm test`
+  → every window fades in with the amber strip. `/mm test` off → the windows stay up (leaving test mode
+  is not closing a window; the next visibility re-check under *Never* fades them out). `/mm test` again,
+  then attack a target dummy → test mode ends with its chat line and the windows fade out. Set
+  Visibility back to *Always*, untick one window's Windows → Visibility → **Arena**, then `/mm sim start
+  contexts` → that window fades out on *Enter Cage of Carnage* and fades back in on *Enter Slayer's
+  Rise*. Fail: a window that pops on or off instead of fading at any of these edges, a window left up
+  after combat ended test mode, or a Lua error. Result:
 
 ## VIS
 
@@ -2813,6 +2823,9 @@ WIN-48, WIN-62, SIM-23 and SKIN-2 amended for the amber word.
 
 Owed (R8B-RV1 and R8B-GRIP, the LibKa0s v1.135.0 re-vendor and the lock-aware resize grip, Ka0sAddonsCommonTasks
 `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WIN-66, with an empty `Result:`.
+
+Owed (TS-28, the 2026-12-16 test and sim re-look, `docs/test-sim/2026-12-16/`): WIN-67, with an empty
+`Result:`.
 
 Owed (TS-27, the 2026-12-16 test and sim re-look, `docs/test-sim/2026-12-16/`): SIM-26, with an empty
 `Result:`; SIM-16 re-opened (its mid-run close is `/mm sim panel` now) and SIM-17 (unsigned) reworded the

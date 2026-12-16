@@ -2239,7 +2239,7 @@ Total.
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 
-### test_fade.lua (10)
+### test_fade.lua (13)
 
 - Fade: General > Window holds the library's three rows, on, 0.2 s and 0.2 s
 - Fade: the library reads this profile's three keys, live, through NS.RegisterFade
@@ -2251,6 +2251,9 @@ Total.
 - Fade: an opacity change while shown moves the resting alpha
 - Fade: the Insights window fades in on open and out on hide, its IsShown logical
 - Fade: the Export modal fades in on open and out from its close mark
+- Fade: test mode fades a Never-hidden window in, and combat ending it fades the window out
+- Fade: leaving test mode by hand under Never keeps the window up, reversing the fade-out at once
+- Fade: the contexts scenario fades a window out on its arena step and back in on the next
 
 ### test_menu_selected.lua (3)
 
@@ -3318,7 +3321,7 @@ Total.
 | test_export.lua | 95 |
 | test_export_modal.lua | 33 |
 | test_insights.lua | 26 |
-| test_fade.lua | 10 |
+| test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 49 |
@@ -3368,4 +3371,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2830** |
+| **Total** | **2833** |

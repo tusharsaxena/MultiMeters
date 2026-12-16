@@ -27,6 +27,18 @@ merge, and can reverse any call below.
   `docs/slash-dispatch.md`'s `sim` row and `docs/ARCHITECTURE.md`'s *What `/mm sim` does not simulate*
   say the panel is pinned while a session runs. That last bullet still said a minimized window shows no
   sim marker, which TS-21 made untrue on 2026-12-14; it now names the SIM word as well.
+- **TS-28: a turn-off by hand under Never does not fade the windows out.** The fix list expected
+  `SetTestMode(false)` to start a fade-out. It does not: the manual turn-off's Show (leaving test mode is
+  not closing the window, `modules/WindowManager.lua`'s `applyTestMode`) reverses the fade-out the
+  `TEST_MODE_CHANGED` re-check starts, so the window stays up until the next visibility re-check, which
+  General visibility *Never* then answers with a fade-out (`UNFORCEABLE` in `modules/Window_Placement.lua`).
+  The case pins that as it is, and the fade-out is pinned on combat ending test mode, which takes no Show.
+  WIN-67 says so. Raised for the owner's eye, not changed: the keep-shown rule is documented and older
+  than this run.
+- **TS-28: three cases, not one.** Test mode on and combat's end; the turn-off by hand; the `contexts`
+  arena step and the next. Each was seen red in a scratch copy of the repo, never in it: a
+  `RefreshVisibility` that showed and hid the frame directly turned the first and third red, and a
+  turn-off whose Show bypassed the fader turned the second red.
 
 ## Gate
 
@@ -38,6 +50,6 @@ Retail only (`roster_clients.py MultiMeters` prints `retail`). Baseline on `2308
 
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
-| TS-27 | P1 | The step panel is pinned while a session runs (`P.close = "session"`); SIM-26, SIM-16 re-opened, SIM-17 reworded | Done | TS2-1 (this commit) |
-| TS-28 | P3 | Test mode's and a session's fades pinned with the fader live; WIN-67 | Open | |
+| TS-27 | P1 | The step panel is pinned while a session runs (`P.close = "session"`); SIM-26, SIM-16 re-opened, SIM-17 reworded | Done | 3427573 |
+| TS-28 | P3 | Test mode's and a session's fades pinned with the fader live; WIN-67 | Done | TS2-2 (this commit) |
 | TS-29 | P3 | The folded mode word's placement by alignment and after a rename pinned | Open | |

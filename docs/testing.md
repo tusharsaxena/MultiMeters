@@ -167,7 +167,10 @@ that scenario, and `tests/test_aggregator_preview.lua` that test mode's Overall 
 three times the totals over three times the length. The 2026-12-16 re-look (`docs/test-sim/2026-12-16/`)
 pins the session-pinned step panel: `tests/test_sim_start_panel.lua` checks that a running session's
 panel has no close mark and is off `UISpecialFrames`, that `/mm sim panel` still hides and shows it, and
-that both come back at the stop (TS-27).
+that both come back at the stop (TS-27). `tests/test_fade.lua` pins the fade on the modes' edges with the
+fader live (TS-28): under General visibility *Never*, test mode fades the window in and combat ending
+test mode fades it out, while a turn-off by hand keeps it up; and the `contexts` scenario's arena step
+fades a window set to hide in arenas out, and its next step fades it back in.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and
@@ -225,7 +228,8 @@ real Hide, and turning a fade-out around when shown again. The kit runs every fa
 switches the fader to `live`, steps it with `W.FadeStep` and puts the mode back with an explicit
 `W.FadeMode(nil)`. The meter window's cases pin its resting alpha (Window opacity times Master opacity),
 its LOGICAL `IsShown` (false from the start of a fade-out, so `/mm toggle` reverses one) and its rows
-released at the real Hide rather than at the start of the fade.
+released at the real Hide rather than at the start of the fade. Since the 2026-12-16 test and sim re-look
+(TS-28) it also pins the fade on test mode's edges and on a simulated context edge.
 
 `tests/test_schema_paths.lua` covers the path machinery and `NS.SetByPath`, the one seam a schema-row
 write belongs to, so the case that matters there is not "a path reads a value" but "the **same**
