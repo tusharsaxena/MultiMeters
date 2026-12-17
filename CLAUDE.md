@@ -54,7 +54,8 @@ Start here, then read the docs:
   `slash-dispatch.md`, `message-bus.md`, `profiles.md`, `debug.md`, `disabled-state.md`,
   `performance.md`, `texture-paths.md`, `taint.md`, `skins.md`, `tooltip-placement.md`).
 
-Green gate before every commit: `lua tests/run.lua` and
+Green gate before every commit: `lua tests/run.lua`, the same with `--jobs auto` (every suite
+stands on its own; `docs/testing.md`, *Suite order and `--jobs`*) and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15). Never
 auto-stage/commit/push and never bump the version without an explicit instruction.
