@@ -415,6 +415,23 @@ local function simRunning()
     return (NS.Sim and NS.Sim:IsActive()) and true or false
 end
 
+--- The title bar's text: the window's name, plus the mode word (SIM or TEST MODE)
+--- only when neither the strip nor the fold's marker shows it (see ApplyTitle).
+local function titleWithModeWord(self, cfg)
+    local title = cfg.name or L["Multi Meters"]
+    if self.fold or stripShown(self) then return title end
+    -- Each word's color is this addon's owner token (core/SkinSetup.lua), today's
+    -- pixel under Ka0s Default and the skin's role color under every other,
+    -- cached on ApplyConfig (RefreshUpvalues) rather than read per title pass.
+    local looks = self.skinLooks or {}
+    if simRunning() then
+        return title .. "   " .. (looks.simWord or "") .. L["SIM"] .. "|r"
+    elseif NS.State and NS.State.testMode then
+        return title .. "   " .. (looks.testWord or "") .. L["TEST MODE"] .. "|r"
+    end
+    return title
+end
+
 --- The window's name, in the title bar.
 function WindowProto:ApplyTitle()
     local cfg    = self.config
@@ -459,19 +476,7 @@ function WindowProto:ApplyTitle()
     -- terms: only while the sim strip is folded away (test-sim 2026-12-14, TS-21,
     -- preview-mode's *A minimized window keeps a marker*; OWNER_SCOPE A's "never a
     -- SIM word" predates that rule). Never both words: a session outranks test mode.
-    local title = cfg.name or L["Multi Meters"]
-    if not self.fold and not stripShown(self) then
-        -- Each word's color is this addon's owner token (core/SkinSetup.lua), today's
-        -- pixel under Ka0s Default and the skin's role color under every other,
-        -- cached on ApplyConfig (RefreshUpvalues) rather than read per title pass.
-        local looks = self.skinLooks or {}
-        if simRunning() then
-            title = title .. "   " .. (looks.simWord or "") .. L["SIM"] .. "|r"
-        elseif NS.State and NS.State.testMode then
-            title = title .. "   " .. (looks.testWord or "") .. L["TEST MODE"] .. "|r"
-        end
-    end
-    frame.title:SetText(title)
+    frame.title:SetText(titleWithModeWord(self, cfg))
 
     -- THE TITLE IS HEADER TEXT, and it now takes the header's color like the
     -- session line beside it. It used to be left to ApplySkin -- frame.title is
