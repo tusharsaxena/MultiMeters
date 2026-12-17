@@ -443,6 +443,21 @@ function WindowProto:StopRowAnims(keepSnapshot)
     if not keepSnapshot then self.__animPrev = nil end
 end
 
+--- The window's reused table under `key`, made on first use.
+local function reusedTable(self, key)
+    local t = self[key]
+    if not t then t = {}; self[key] = t end
+    return t
+end
+
+--- Each active widget's slide residual (0 with rank animation off), into the
+--- window's reused residual table.
+local function readResiduals(self, active, rank)
+    local residual = reusedTable(self, "__animResidual")
+    for i = 1, #active do residual[i] = rank and active[i]:SlideResidual() or 0 end
+    return residual
+end
+
 --- Play the slot animations for the pass just drawn into pool.active[1..drawn].
 --- Runs BEFORE ReleaseSurplus, so a retarget can still read the residual of a
 --- widget past `drawn`. Answers whether a leaver fade is owed, for
@@ -475,12 +490,9 @@ function WindowProto:AnimateRows(entries, drawn, offset, isDrill, preview)
 
     -- Every residual is read BEFORE anything restarts: the widget at the old slot
     -- may be the one about to be re-aimed.
-    local residual = self.__animResidual
-    if not residual then residual = {}; self.__animResidual = residual end
-    for i = 1, #active do residual[i] = rank and active[i]:SlideResidual() or 0 end
+    local residual = readResiduals(self, active, rank)
 
-    local opts = self.__animOpts
-    if not opts then opts = {}; self.__animOpts = opts end
+    local opts = reusedTable(self, "__animOpts")
     opts.rank, opts.fade, opts.pulse = rank, fade, pulse
     opts.duration, opts.layout, opts.residual = duration, layout, residual
     for s = 1, cur.n do
