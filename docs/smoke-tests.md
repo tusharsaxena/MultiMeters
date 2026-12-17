@@ -1205,7 +1205,7 @@ right. Open the panel with `/mm config`.
   Visibility back to *Always*, untick one window's Windows → Visibility → **Arena**, then `/mm sim start
   contexts` → that window fades out on *Enter Cage of Carnage* and fades back in on *Enter Slayer's
   Rise*. Fail: a window that pops on or off instead of fading at any of these edges, a window left up
-  after combat ended test mode, or a Lua error. Result:
+  after combat ended test mode, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## VIS
 
@@ -2334,7 +2334,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   and idle, the minimap button's right-click menu shows *Sim mode* ticked; click it → the panel closes, and
   the next right-click shows it unticked. Fail: the box or the menu entry out of step with the panel, a
   tick that snaps back to unticked, or a Lua error. (Amended by TS-27, test-sim 2026-12-16: the mid-run
-  close is `/mm sim panel` now; the 2026-11-04 pass is cleared.) Result:
+  close is `/mm sim panel` now; the 2026-11-04 pass is cleared.) Result: pass (owner-marked 2026-12-17)
 - **SIM-17. Every start opens the step panel (FB2-MM-01; LibKa0s Sim minor 5, decision D2).** `/mm sim`,
   close the step panel with its close mark, then `/mm sim start dungeon` → the step panel opens with the
   run. Stop it, close the panel, `/mm sim start raid` → it opens again. With a run going, hide the
@@ -2417,7 +2417,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   `/mm toggle` closes every meter window → the panel still shows the run. `/mm sim panel` → it hides
   and the run plays on; `/mm sim panel` again → it shows. `/mm sim stop` → the close mark is back, and
   Escape closes the idle panel. Fail: a close mark or an Escape close mid-run, a close mark missing
-  once idle, a run stopped by hiding the panel, or a Lua error. Result:
+  once idle, a run stopped by hiding the panel, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## SKIN
 
