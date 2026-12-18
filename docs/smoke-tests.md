@@ -2214,7 +2214,7 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `/mm debug` → the console's title bar reads **Multi Meters — Debug**. Open the perf panel (`/mm perf help`
   names the verb) → its title bar reads **Multi Meters — Perf Run**. Neither says "Ka0s"; Settings → AddOns,
   Options → Keybindings and the minimap button's tooltip still read **Ka0s Multi Meters**. Fail: "Ka0s" on
-  either title bar, or the brand gone from the settings or key-binding lists. Result:
+  either title bar, or the brand gone from the settings or key-binding lists. Result: pass (owner-marked 2026-12-19)
 
 ## DEGRADED
 
