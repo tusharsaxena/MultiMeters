@@ -81,7 +81,7 @@ NS.Perf = lib:New({
     -- first. Passed explicitly for the same reason core/DebugLogSetup.lua passes it,
     -- and the two descriptors are deliberately the same shape.
     addonName = addonName,
-    title   = NS.Constants.BRAND,
+    title   = NS.Constants.BRAND_SHORT,   -- the bare name on the title bar (WT-MM)
     slash   = "/mm",
     sv      = "MultiMetersPerfDB",
     -- The TOC manifest is the better source than the in-code constant: it cannot

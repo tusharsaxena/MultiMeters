@@ -2947,6 +2947,12 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
+### test_window_titles.lua (3)
+
+- window titles: the short name is the brand without Ka0s
+- window titles: the debug console reads the bare name
+- window titles: the perf panel reads the bare name
+
 ### test_header_buttons.lua (11)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
@@ -3352,6 +3358,7 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
+| test_window_titles.lua | 3 |
 | test_header_buttons.lua | 11 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
@@ -3372,4 +3379,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2834** |
+| **Total** | **2837** |
