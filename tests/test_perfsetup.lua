@@ -155,7 +155,7 @@ function()
     -- questions — `name` seeds the frame globals, `addonName` is what a texture
     -- path is built from — and they happen to be one string in this addon. A
     -- descriptor that let the library fall through to `name` would be right by
-    -- luck, and `title` here is "Ka0s Multi Meters", which is what a future
+    -- luck, and `title` here is "Multi Meters", which is what a future
     -- rename would reach for first.
     --
     -- BOTH HALVES ARE ASSERTED because the descriptor's shape says nothing about

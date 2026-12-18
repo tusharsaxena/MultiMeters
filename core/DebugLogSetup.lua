@@ -391,10 +391,11 @@ NS.DebugLog = lib:New({
     -- nothing. Passed explicitly for that reason rather than left to the library to
     -- infer from `name`.
     addonName = addonName,
-    -- The library appends its own " — Debug", giving "Ka0s Multi Meters — Debug".
-    title = NS.Constants.BRAND,
-    -- The brand both diagnostics markers carry (debug-logging-§14). The same string
-    -- as `title` today, spelled out so the markers do not depend on the window title.
+    -- The library appends its own " — Debug", giving "Multi Meters — Debug": a title bar
+    -- reads the bare name (WT-MM, owner ruling 2026-12-18).
+    title = NS.Constants.BRAND_SHORT,
+    -- The brand both diagnostics markers carry (debug-logging-§14), with Ka0s, so the
+    -- markers do not depend on the window title.
     brandName = NS.Constants.BRAND,
     -- The report's sections, from core/Diagnostics.lua. Asked for each time a report
     -- runs, never here: that file loads after this one, and a list captured now would

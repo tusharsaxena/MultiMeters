@@ -454,6 +454,8 @@ local SUITES = {
     -- Every title-bar control this addon draws itself (smoke round 1, SR-MM): the meter window's
     -- seven and the Export modal's close, a tooltip on each and the skin's rest and hover colors.
     "test_titlebar",
+    -- Every window title bar reads the bare name, without Ka0s (WT-MM, owner ruling 2026-12-18).
+    "test_window_titles",
     -- The same two title bars on LibKa0s-Widgets-1.0's HeaderButtons (AD-86-MM, LibKa0s#86):
     -- extras · settings · close, the library's pitch, and each settings mark opening the settings.
     "test_header_buttons",
