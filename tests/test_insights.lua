@@ -721,3 +721,22 @@ test("Insights: the raid and wipe scenarios open Insights, and the wipe's window
     NS.Sim:Stop()
     undo()
 end)
+
+-- ---------------------------------------------------------------------------
+-- The [TIMING] lines (performance-§13, measured in game)
+-- ---------------------------------------------------------------------------
+
+test("Insights [TIMING]: the open, the first sections and a pick each write one line with logging on", function()
+    -- red under: no open timer around the Insights open, its deferred sections or a pick.
+    local _, NS, mocks = scene()
+    NS.State.debug = true
+    NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(NS.DebugLog:FindLine("Insights (first):") ~= nil, "no [TIMING] line for the open")
+    mocks.__fireTimers()
+    assertTrue(NS.DebugLog:FindLine("Insights sections (first):") ~= nil, "no line for the first sections")
+    NS.InsightsView.Pick("Overall")
+    assertTrue(NS.DebugLog:FindLine("Insights pick (first):") ~= nil, "no line for a pick")
+    local names = {}
+    for _, section in ipairs(NS.Diagnostics.Sections()) do names[section[1]] = true end
+    assertTrue(names.timing, "the diagnostics report lists no timing section")
+end)

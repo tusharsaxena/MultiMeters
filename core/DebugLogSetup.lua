@@ -251,6 +251,14 @@ function NS.DebugSteadyForget(key)
     end
 end
 
+--- An open timer for one window open or transition (`kind` "open" or "transition"), out of the
+--- console: `local t = NS.OpenTimer("Insights", "open")`, `t:Mark(part)`, `t:Done()`, which writes
+--- the [TIMING] line (DebugLogTiming 1). Resolved at call time, so the degraded stub's no-op timer
+--- answers on a load without the library.
+function NS.OpenTimer(label, kind)
+    return NS.DebugLog:OpenTimer(label, kind)
+end
+
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
 if not lib then
@@ -491,3 +499,9 @@ NS.Debug = NS.DebugLog.Debug
 -- (debug-logging-§8, dependencies once at enable). Bound bare, as NS.Debug is.
 -- Falls back to the gated sink on a console built without the gates file.
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable or NS.Debug
+
+-- The open timer (DebugLogTiming 1, performance-§13 *Measured in game*): each window's open and each
+-- heavy transition is bracketed, and `/mm debug` prints one [TIMING] line per bracket. The counts are
+-- kept with logging off too, and `/mm diagnostics` lists them (core/Diagnostics.lua, `timing`). The
+-- long-frame watch costs nothing while logging is off (the library sets its OnUpdate only with it on).
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end

@@ -940,3 +940,14 @@ test("Login build: a profile swap's Init builds every window at once", function(
     assertEqual(built.n, 3, "a synchronous Init stepped")
     built.undo()
 end)
+
+test("Login build [TIMING]: each window build writes one line with logging on", function()
+    -- red under: no open timer around a window's build (the login steps, /mm window new).
+    local inst, NS, M, built = loginScene(2)
+    NS.State.debug = true
+    M:OnEnable()
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 2)
+    assertTrue(NS.DebugLog:FindLine("Window build (first):") ~= nil, "no [TIMING] line for a window build")
+    built.undo()
+end)

@@ -157,7 +157,9 @@ function View.Pick(value)
     else
         state.sessionType, state.sessionID = Const.SESSION_TYPE.Current, value
     end
+    local t = NS.OpenTimer and NS.OpenTimer("Insights pick", "transition")
     View.Refresh()
+    if t then t:Done() end
 end
 
 --- Point the view at a session type and segment (nil for none) and redraw, or hide the window when
@@ -598,7 +600,9 @@ function View.DeferSections(f)
         f.sectionsBooked = false
         if not (frame == f and NS.FadeShown(f)) or (NS.IsStoodDown and NS.IsStoodDown()) then return end
         f.sectionsPending = false
+        local t = NS.OpenTimer and NS.OpenTimer("Insights sections", "transition")
         draw(f, true)
+        if t then t:Done() end
     end)
     return true
 end
@@ -651,9 +655,13 @@ function View.Open(win)
         return nil
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end
+    -- [TIMING] (performance-§13): the frame, then the model and its draw.
+    local t = NS.OpenTimer and NS.OpenTimer("Insights", "open")
     local f = ensureFrame()
+    if t then t:Mark("frame") end
     View.PlaceStrips()
     View.Refresh(true)
+    if t then t:Mark("model and draw"); t:Done() end
     if not f then return nil end
     -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed. Every show of this
     -- frame goes through the fader, the close mark's hide too (makeTitleBar).

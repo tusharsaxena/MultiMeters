@@ -874,3 +874,11 @@ test("Export.Open: seeding the metric re-applies no meter window", function()
     NS.SetByPath("window.frame.scale", 1.25, cfg.id)
     assertTrue(applied >= 1, "a window write no longer re-applies its window")
 end)
+
+test("Export [TIMING]: the open writes one line with logging on", function()
+    -- red under: no open timer around Export.Open (performance-§13, measured in game).
+    local inst = T.load{ enable = true }
+    inst.NS.State.debug = true
+    assertTrue(inst.NS.Export.Open(inst.NS.WindowManager.All()[1]) ~= nil)
+    assertTrue(inst.NS.DebugLog:FindLine("Export (first):") ~= nil, "no [TIMING] line for the Export open")
+end)

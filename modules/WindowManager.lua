@@ -75,8 +75,10 @@ local function ensure(cfg)
     local inst = instances[cfg.id]
     if inst or not pending[cfg.id] then return inst end
     pending[cfg.id] = nil
+    local t = NS.OpenTimer and NS.OpenTimer("Window build", "open")
     inst = NS.Window.New(cfg)
     instances[cfg.id] = inst
+    if t then t:Done() end
     return inst
 end
 
@@ -342,7 +344,9 @@ function M:Create(name)
 
     local list = windows()
     list[#list + 1] = cfg
+    local t = NS.OpenTimer and NS.OpenTimer("Window build", "open")
     instances[id] = NS.Window.New(cfg)
+    if t then t:Done() end
 
     announce(id, "created")
     if NS.Print then NS.Print(L["Window '%s' created."]:format(cfg.name)) end
