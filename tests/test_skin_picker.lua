@@ -119,6 +119,10 @@ test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", func
         NS:OnCombatChanged("PLAYER_REGEN_DISABLED")
         assertEqual(#calls, 0, "the start of combat resumes nothing")
         NS:OnCombatChanged("PLAYER_REGEN_ENABLED")
+        -- performance-§13: never in the regen frame itself, a frame after it.
+        assertEqual(#calls, 0, "the held start showed in the PLAYER_REGEN_ENABLED frame")
+        local booked = table.remove(mocks.__timers)   -- the one frame-later resume, alone
+        booked.fn()
         assertEqual(#calls, 1, "the combat edge shows it, once for two held starts")
         NS:OnCombatChanged("PLAYER_REGEN_ENABLED")
         assertEqual(#calls, 1, "the hold is spent")

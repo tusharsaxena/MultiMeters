@@ -264,6 +264,12 @@ local descriptor = {
     end,
 
     getLSM   = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
+    -- performance-§13, never stacked on a frame the player caused: the LibSharedMedia font preload
+    -- and the skin picker's face warm run in LibKa0s-Stepper's idle slot (a few seconds after the
+    -- world is entered, out of combat, stepped, once a session) instead of in a settings page's or
+    -- the picker's first frame (Options minor 42, OptionsScroll minor 14, OptionsSkinPickerQueue 4).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     -- The validator is settings/Schema.lua's — NS.ValidateSchema — and not a
     -- member of the library instance. Read off `helpers()` it was nil, so the
     -- path-resolution and default-agreement checks never ran in game and the one

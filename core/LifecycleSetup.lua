@@ -147,6 +147,8 @@ local function standDown()
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     -- The one-time skin notice's combat retry, on its own handle, is canceled with it.
     if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
+    -- A long report still filling a step a frame (stepReports, performance-§13) stops here.
+    if NS.DebugLog and NS.DebugLog.CancelReport then NS.DebugLog:CancelReport() end
     standDownEvents()
     standDownModules()
 

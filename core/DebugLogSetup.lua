@@ -428,6 +428,10 @@ NS.DebugLog = lib:New({
     end,
     font  = NS.Constants and NS.Constants.FONT_MONO,
     slash = "/mm",
+    -- performance-§13: a report past REPORT_SYNC_LINES (100), /mm diagnostics among them (about
+    -- 225 lines), writes its first lines in the verb's frame and the rest a step a frame (DebugLog
+    -- minor 26). core/LifecycleSetup.lua's stand-down calls D:CancelReport().
+    stepReports = true,
     -- fontSize omitted: 10 is the library's default and is this addon's value.
 
     -- The flag stays ours. NS.State.debug is session-only — never in
