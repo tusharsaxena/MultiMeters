@@ -343,10 +343,16 @@ are the 40-player fixture above, mock client:
 
 The invalidation the caches rest on is named beside them: `Insights.Invalidate` runs from
 core/MultiMeters.lua's meter, restriction and combat handlers (open or not) and from the view's bus
-refresh; a meter reset and a profile swap wipe it with the other `State` caches; test mode and a
-simulation are part of every key.
+refresh; a meter reset and a profile swap wipe it with the other `State` caches; test mode, a
+simulation and the addon-wide Merge pets setting (`data.mergePets`, which every read bakes in and whose
+write fires no meter event) are part of every key.
 
 **Recorded, not done:**
+- **The first open's deferred sections frame may go over 16 ms in the client.** The split moved 134 of
+  the about 170 frames (about 2.5 MB) into the frame after the open; offline that frame is 9.7 ms,
+  inside the 16 ms budget times the factor, but performance-§13 puts the mock's understatement at 2 to
+  30 times. INSIGHTS-14's `[TIMING] Insights sections (first)` line is the measurement; if it shows
+  `(over the 16 ms budget)`, the next step is to build the four sections a frame each.
 
 - **No `W.VirtualList` in Insights.** The deaths and avoidable-spell panels are LibKa0s-Charts list
   panels, which draw a fixed first page (`K.LIST_MAX`, 10 rows) and no more, so they are already

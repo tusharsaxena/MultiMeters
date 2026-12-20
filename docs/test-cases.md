@@ -2215,7 +2215,7 @@ Total.
 - Export.Open: seeding the metric re-applies no meter window
 - Export [TIMING]: the open writes one line with logging on
 
-### test_insights.lua (36)
+### test_insights.lua (37)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2240,6 +2240,7 @@ Total.
 - Insights cache: a refresh of an unchanged segment reads nothing and keeps the model
 - Insights cache: Overall is read once, whichever target asked first
 - Insights cache: a meter event drops the model, and a known recap is never read twice
+- Insights cache: toggling Merge pets while idle is never answered by the old model
 - Insights cache: the restriction still wins over a cached model
 - Insights panels: only the recaps the deaths panel shows are read
 - Insights panels: the list rows stop at the panel's first page
@@ -3352,7 +3353,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
 | test_export_modal.lua | 35 |
-| test_insights.lua | 36 |
+| test_insights.lua | 37 |
 | test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
@@ -3405,4 +3406,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2859** |
+| **Total** | **2860** |

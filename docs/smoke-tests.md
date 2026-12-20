@@ -1874,7 +1874,9 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   figures, instantly. Pull again (a death or two) and open Insights after combat → the cards, the deaths
   count and the Deaths list show the NEW pull, not the old one. Reset the client's damage meter with
   Insights closed, then open it → *No data for this segment.* or the fresh
-  figures. In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
+  figures. Open Insights after a pull with a hunter or warlock pet, close it, tick **Merge pets into
+  their owner** in General > Behavior and reopen it → the pet's figures are in its owner's row, not a
+  row of their own (and back when unticked). In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
   killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
   the killing blow was named before, an over-budget pick, or a Lua error. Result:
 

@@ -449,6 +449,22 @@ test("Insights cache: a meter event drops the model, and a known recap is never 
     assertTrue(n.builds > 0, "a reset while hidden left the cached model in place")
 end)
 
+test("Insights cache: toggling Merge pets while idle is never answered by the old model", function()
+    -- red under: a cache key without data.mergePets (no meter event fires out of combat, so the
+    -- model built before the toggle would be served until the next pull).
+    local _, NS = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    V.Hide()
+    NS.db.profile.data.mergePets = not NS.DataSetting("mergePets")
+    local n = countReads(NS)
+    V.Open()
+    n.undo()
+    assertTrue(n.builds > 0, "the segment was not re-read after the Merge pets toggle")
+    assertTrue(V.state.model ~= first, "the model built before the toggle was served")
+end)
+
 test("Insights cache: the restriction still wins over a cached model", function()
     local _, NS, mocks = scene()
     local V = NS.InsightsView

@@ -30,7 +30,8 @@
 -- core/MultiMeters.lua calls Insights.Invalidate from the meter, restriction and combat handlers (the
 -- edges after which a segment can read differently), whether or not the window is open, and a meter
 -- reset or a profile swap wipes it with every other State cache. The view's own bus refresh calls it
--- too. Test mode and a simulation are part of the key, so neither ever answers the other's model.
+-- too. Test mode, a simulation and the Merge pets setting are part of the key, so none of them
+-- ever answers another's model.
 -- The cache is session memory only (State.Cache), never the saved variables. Insights.Build itself
 -- stays uncached: it always reads.
 --
@@ -253,6 +254,14 @@ local function modeTag()
     return "l"
 end
 
+--- The cache key of one target: the mode, the addon-wide Merge pets setting (Insights.SessionConfig
+--- bakes it into every read, and a settings write fires no meter event, so it is keyed rather than
+--- invalidated), the session type and the segment.
+local function targetKey(kind, sessionType, sessionID)
+    local pets = NS.DataSetting and NS.DataSetting("mergePets") and "p" or "u"
+    return kind .. ":" .. modeTag() .. pets .. ":" .. tostring(sessionType) .. ":" .. tostring(sessionID)
+end
+
 --- The killing blow recap `id` names (caster, spell; plain or nil), read once a session per id.
 local function blowOf(id, Provider, killingBlowOf)
     local Secrets = NS.Secrets
@@ -297,7 +306,7 @@ end
 --- generation already read it. Without a cache it always reads.
 local function segment(sessionType, sessionID, cache)
     if not cache then return readSegment(sessionType, sessionID) end
-    local key = "seg:" .. modeTag() .. ":" .. tostring(sessionType) .. ":" .. tostring(sessionID)
+    local key = targetKey("seg", sessionType, sessionID)
     local hit = cache[key]
     if not hit then
         local players, totals, duration = readSegment(sessionType, sessionID)
@@ -352,7 +361,7 @@ function Insights.Model(sessionType, sessionID)
     if not ok then return nil, reason end
     if sessionID == Const.NO_SEGMENT then sessionID = nil end
     sessionType = sessionType or Const.SESSION_TYPE.Current
-    local key = "model:" .. modeTag() .. ":" .. tostring(sessionType) .. ":" .. tostring(sessionID)
+    local key = targetKey("model", sessionType, sessionID)
     local hit = modelCache[key]
     if hit then return hit, nil end
     local model, why = Insights.Build(sessionType, sessionID, modelCache)
