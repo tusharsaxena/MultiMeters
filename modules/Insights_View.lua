@@ -34,6 +34,12 @@
 -- window never keeps the other mode's model. Nothing in this companion minimizes.
 --
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
+--
+-- THE FIRST OPEN IS SPLIT (PL-R-MultiMeters, perf audit W9). The open frame builds the window, the
+-- model and the cards and shows the library's loading state where the sections go; the section
+-- chrome (headers and list panels) is built and the sections drawn one frame later (C_Timer.After 0),
+-- which hides the loading state. Every later open draws whole in its own frame. A notice (combat, no
+-- data) needs no sections, so it shows at once and builds no section chrome.
 
 local addonName, NS = ...
 
@@ -290,6 +296,19 @@ local function makeBody(f)
         f.overallCards[key] = ctx:card(content, L[CARD_CAPTION[key]])
     end
     f.overallDivider = ctx:sectionDivider(content, L["Overall"])
+    -- The sections' chrome waits for their first draw (ensureSections); the first open shows the
+    -- loading state in a box under the cards meanwhile (THE FIRST OPEN IS SPLIT, above).
+    f.sectionsPending = true
+    if W and W.LoadingState then
+        f.waitBox = CreateFrame("Frame", nil, content)
+        f.loading = W.LoadingState(f.waitBox, { owner = NS.name, anchor = "TOP" })
+    end
+end
+
+--- The section headers and list panels, built on the first draw that has sections.
+local function ensureSections(f)
+    if f.headers then return end
+    local ctx, content = f.ctx, f.content
     f.headers = {
         shares = ctx:sectionHeader(content, L["Shares"]),
         utility = ctx:sectionHeader(content, L["Utility vs output"]),
@@ -477,8 +496,9 @@ local function hideChrome(f)
     for _, c in pairs(f.cards) do c.frame:Hide() end
     for _, c in pairs(f.overallCards) do c.frame:Hide() end
     f.overallDivider:Hide()
-    for _, h in pairs(f.headers) do h:Hide() end
-    for _, p in pairs(f.panels) do p:Hide() end
+    for _, h in pairs(f.headers or {}) do h:Hide() end
+    for _, p in pairs(f.panels or {}) do p:Hide() end
+    if f.loading then f.loading:Hide() end
 end
 
 --- A list panel at `y` when it has rows; answers the cursor under it.
@@ -488,8 +508,12 @@ local function placePanel(f, key, rows, y, w, rightW)
     return y - h - Charts.K.SECTION_GAP
 end
 
---- Draw the model's sections from `y`; answers the cursor under the last.
-local function drawModel(f, model, w)
+-- How tall the loading box under the cards is on the first open.
+local WAIT_H = 60
+
+--- Draw the model from `y`: the cards, then the sections unless `cardsOnly`; answers the cursor under
+--- the last thing drawn.
+local function drawModel(f, model, w, cardsOnly)
     local ctx, K = f.ctx, Charts.K
     local y = layoutCards(f, f.cards, Insights.CARD_KEYS, model.cards, -PAD, w)
     if model.overall then
@@ -499,6 +523,8 @@ local function drawModel(f, model, w)
         f.overallDivider:Show()
         y = layoutCards(f, f.overallCards, Insights.OVERALL_CARD_KEYS, model.overall, y - K.DIVIDER_H, w)
     end
+    if cardsOnly then return y end
+    ensureSections(f)
     y = ctx:renderStackedBarSection(ctx:Pool("shares"), f.headers.shares, View.ShareRows(model, ctx), y, w, PAD)
     y = ctx:renderBarSection(ctx:Pool("utility"), f.headers.utility, View.UtilityRows(model), y, w, PAD)
     y = ctx:renderBarSection(ctx:Pool("avoidable"), f.headers.avoidable, View.AvoidableRows(model), y, w, PAD)
@@ -542,9 +568,39 @@ local function draw(f, force)
         return
     end
     f.notice:Hide()
+    if f.sectionsPending and View.DeferSections(f) then
+        local y = drawModel(f, state.model, WIDTH, true)
+        if f.waitBox and f.loading then
+            f.waitBox:ClearAllPoints()
+            f.waitBox:SetPoint("TOPLEFT", f.content, "TOPLEFT", 0, y)
+            f.waitBox:SetSize(WIDTH, WAIT_H)
+            f.loading:Show()
+        end
+        f.content:SetHeight(math.max(1, -y + WAIT_H))
+        View.Scroll(0)
+        return
+    end
     local y = drawModel(f, state.model, WIDTH)
     f.content:SetHeight(math.max(1, -y + PAD))
     View.Scroll(0)
+end
+
+--- Book the first open's section draw one frame ahead (THE FIRST OPEN IS SPLIT). Answers false, and
+--- the caller draws whole now, on a client with no C_Timer.After. A booking already made stands.
+function View.DeferSections(f)
+    if f.sectionsBooked then return true end
+    if not (C_Timer and C_Timer.After) then
+        f.sectionsPending = false
+        return false
+    end
+    f.sectionsBooked = true
+    C_Timer.After(0, function()
+        f.sectionsBooked = false
+        if not (frame == f and NS.FadeShown(f)) or (NS.IsStoodDown and NS.IsStoodDown()) then return end
+        f.sectionsPending = false
+        draw(f, true)
+    end)
+    return true
 end
 
 --- The model for the shown target (out of Insights' cache when nothing moved) and a redraw, of the

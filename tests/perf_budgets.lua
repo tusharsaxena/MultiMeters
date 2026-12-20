@@ -52,7 +52,8 @@ local CEIL = {
     tooltipCell             = { bytes = 323900, api = 276, columns = 0, frames = 22, widgets = 0 },
     tooltipName             = { bytes = 54300, api = 47, columns = 0, frames = 0, widgets = 0 },
     tooltipDeaths           = { bytes = 24600, api = 124, columns = 0, recaps = 4, frames = 0, widgets = 0 },
-    insightsFirstOpen       = { bytes = 4283000, api = 6277, columns = 9, recaps = 10, frames = 174, widgets = 0 },
+    insightsFirstOpen       = { bytes = 1770000, api = 4269, columns = 9, recaps = 10, frames = 39, widgets = 0 },
+    insightsFirstSections   = { bytes = 2528100, api = 2057, columns = 0, recaps = 0, frames = 137, widgets = 0 },
     insightsRefresh         = { bytes = 400, api = 4, columns = 0, recaps = 0, frames = 0, widgets = 0 },
     insightsRebuild         = { bytes = 1479100, api = 4614, columns = 9, recaps = 0, frames = 0, widgets = 0 },
     insightsPick            = { bytes = 1493900, api = 4725, columns = 9, recaps = 10, frames = 0, widgets = 0 },
@@ -61,7 +62,7 @@ local CEIL = {
     exportReopen            = { bytes = 300, api = 4, columns = 0, frames = 0, widgets = 0 },
     exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
     exportCopyFirstOpen     = { bytes = 941500, api = 2555, columns = 9, frames = 10, widgets = 0 },
-    windowsPageFirstOpen    = { bytes = 458300, api = 128, frames = 15, widgets = 23 },
+    windowsPageFirstOpen    = { bytes = 583600, api = 128, frames = 15, widgets = 23 },
     windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
     windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },
     windowsTab_frame3       = { bytes = 261800, api = 66, frames = 2, widgets = 19 },
@@ -315,9 +316,18 @@ end
 
 do
     local View = NS.InsightsView
+    local queued = #mocks.__timers
     B:open("insightsFirstOpen", function() View.Open(inst) end,
         { counters = RECAPS, ceilings = CEIL.insightsFirstOpen })
     assert(View.IsShown(), "Insights did not open")
+    -- The first open's second frame: the section chrome built and the sections drawn
+    -- (modules/Insights_View.lua, THE FIRST OPEN IS SPLIT). Only the timers the open booked run,
+    -- so nothing queued earlier lands in it (or moves the later scenarios' state).
+    local booked = {}
+    for i = #mocks.__timers, queued + 1, -1 do table.insert(booked, 1, table.remove(mocks.__timers, i)) end
+    assert(#booked >= 1, "the first open booked no section draw")
+    B:frame("insightsFirstSections", function() for _, t in ipairs(booked) do t.fn() end end,
+        { counters = RECAPS, ceilings = CEIL.insightsFirstSections })
     B:repaint("insightsRefresh", function() View.Refresh() end,
         { iters = 10, counters = RECAPS, ceilings = CEIL.insightsRefresh })
     -- The refresh a meter edge books: the model cache dropped, the segment read again, and every

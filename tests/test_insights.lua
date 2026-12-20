@@ -510,6 +510,35 @@ test("Insights panels: a refresh that answers the same model redraws nothing", f
     f.ctx.ReleaseAll = real
 end)
 
+test("Insights first open: the cards in the open frame, the sections a frame later behind the loading state", function()
+    -- red under: an open that builds every chart card, header and panel and draws every section in
+    -- its own frame (perf audit W9, item 3).
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    local f = V.Open(currentWindow(NS))
+    assertEqual(f.cards.dps.value:GetText(), NS.Format.Number(10), "the cards wait for the sections")
+    assertTrue(f.loading ~= nil and f.loading:IsShown(), "no loading state while the sections wait")
+    assertTrue(f.headers == nil, "the section chrome was built in the open frame")
+    mocks.__fireTimers()
+    assertTrue(f.headers ~= nil and f.headers.shares:IsShown(), "the sections never drew")
+    assertTrue(f.panels.deaths:IsShown(), "the deaths panel never drew")
+    assertFalse(f.loading:IsShown(), "the loading state outlived the sections")
+    -- Every later open draws whole, in its own frame.
+    V.Hide()
+    V.Open()
+    assertFalse(f.loading:IsShown(), "a second open waited")
+    assertTrue(f.headers.shares:IsShown())
+end)
+
+test("Insights first open: a notice needs no loading state and builds no section chrome", function()
+    local _, NS, mocks = scene{ restricted = true }
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(f.notice:IsShown())
+    assertFalse(f.loading ~= nil and f.loading:IsShown(), "a loading state over a notice")
+    mocks.__fireTimers()
+    assertTrue(f.headers == nil, "a notice built the section chrome")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The entry points
 -- ---------------------------------------------------------------------------
