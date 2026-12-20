@@ -28,8 +28,7 @@
 --     editor among them), the General page and its tabs, and Profiles (the AceConfigDialog host);
 --   * the report verbs: `/mm diagnostics`, `/mm window list`, `/mm list`;
 --   * the test mode and sim mode starts (S-4).
--- The login build of every window (audit rank 3) is not here yet: it is stepped in the next step of
--- PL-R-MultiMeters, and its scenario lands with that change.
+--   * the login build (audit rank 3): the login frame, and the stepped build of the other windows.
 
 local ctx = ...
 local root, NS, mocks = ctx.root, ctx.NS, ctx.mocks
@@ -91,6 +90,8 @@ local CEIL = {
     reportDiagnostics       = { bytes = 1829400, api = 2238, frames = 0, widgets = 0, lines = 224 },
     reportWindowList        = { bytes = 3100, api = 3, frames = 0, widgets = 0, lines = 4 },
     reportList              = { bytes = 144000, api = 0, frames = 0, widgets = 0, lines = 240 },
+    loginInit               = { bytes = 47400, api = 426, columns = 0, frames = 0, widgets = 0 },
+    loginWindowSteps        = { bytes = 1038900, api = 800, columns = 0, frames = 84, widgets = 0 },
     testModeStart           = { bytes = 105100, api = 341, columns = 8, frames = 0, widgets = 0 },
     simStart                = { bytes = 682300, api = 305, columns = 8, frames = 38, widgets = 0 },
 }
@@ -450,6 +451,32 @@ end, { iters = 5, counters = COLUMNS, ceilings = CEIL.simStart,
     setup = function() if NS.Sim:IsActive() then NS.Sim:Stop() end refreshAll() end })
 if NS.Sim:IsActive() then NS.Sim:Stop() end
 refreshAll()
+
+-- ── the login build (audit rank 3; performance-§13, never stacked on login) ──
+--
+-- Three more windows in the profile and no instance for them: the shape a login meets. The login
+-- frame (Init(true)) builds the first window only; that build is meterWindowFirstBuild above, and
+-- the registry's first window is already live here, so the frame below builds none. The rest are
+-- one window a step (modules/WindowManager.lua, THE LOGIN BUILD IS STEPPED).
+do
+    local list = NS.Database.GetWindows()
+    local added = {}
+    B:frame("loginInit", function() WM:Init(true) end, { counters = COLUMNS, ceilings = CEIL.loginInit,
+        setup = function()
+            for i = 1, 3 do
+                local cfg = NS.DefaultWindow(NS.Database.NextWindowId(), "Login " .. i)
+                NS.Database.EnsureWindowShape(cfg)
+                list[#list + 1] = cfg
+                added[#added + 1] = cfg.id
+            end
+        end })
+    assert(WM.PendingCount() == 3, "the login frame built a window past the first")
+    B:stepped("loginWindowSteps", function()
+        mocks.__fireTimers()
+        return WM.PendingCount() == 0
+    end, { counters = COLUMNS, ceilings = CEIL.loginWindowSteps, exact = { steps = 3 } })
+    for _, id in ipairs(added) do WM:Delete(id) end
+end
 
 api.restore()
 return B
