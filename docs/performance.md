@@ -234,9 +234,11 @@ with the incremental collector running the delta across a loop is whatever survi
 happened to land inside it — a figure that moved kilobytes between identical runs and once reported
 the *armed* arm as cheaper than the dormant one, which is impossible.)
 
-It asserts **no wall-clock threshold, ever**: timings move with the machine, the CPU governor and
-whatever else is running, and a gate that flakes is a gate everyone learns to bypass. Timings are
-printed for orientation only — read them as ratios between scenarios inside one run.
+Its hot-path scenarios assert **no wall-clock threshold**: timings move with the machine, the CPU
+governor and whatever else is running, and a gate that flakes is a gate everyone learns to bypass.
+Timings are printed for orientation only — read them as ratios between scenarios inside one run. The
+one exception is the frame-budget checks below, which hold the largest iteration to the owner's
+budget times the kit's documented machine factor, so the slack is in the rule rather than left out.
 
 ### The fixture
 
@@ -294,6 +296,32 @@ widget calls that the client's C setters make without touching Lua memory. The m
 reads 26194.5. The scenario's ms/iter stays near 0.45 against 0.26 at the release run: the extra
 widget calls are real, each settings write pays them once, and no refresh pays them. Every other
 scenario's bytes/iter held, apart from `refresh20x7`, which lost its one-time 21 bytes.
+
+### The frame budgets (performance-§13)
+
+[`tests/perf_budgets.lua`](../tests/perf_budgets.lua), run last by `tests/perf.lua`, holds one check
+per window first open, repaint and transition through the kit's `tests/_kit/perf_budget.lua`. Each
+prints one `budget:` line, and a breach is a failure of the run. The budgets are the owner's
+(2026-12-19): a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. Offline, ms is
+the largest iteration held to the budget times the kit's factor (2). The deterministic figures are
+held to the file's `CEIL` table, which is the measured figure plus about 2%: bytes, client API calls,
+frames created, AceGUI widgets, `Provider.GetColumn` reads, `Provider.GetRecap` reads, rows and
+report lines.
+
+The fixture is a 40-player raid with every stat on Current and Overall, three deaths per player (120
+recaps) and twelve-spell breakdowns. The checks cover:
+
+- **the meter window:** first build, repaint, drill-down in and out, a sort click, a segment pick,
+  the fold, the lock toggle, a reskin, and the cell, name and deaths tooltips;
+- **Insights:** first open, refresh, a segment pick and a reopen;
+- **Export:** first open, reopen, the CSV build and the copy window;
+- **the settings pages:** the Windows page (first open, every entry and each entry's tabs, the
+  Columns block editor among them), the General page and its tabs, and Profiles;
+- **the report verbs:** `/mm diagnostics`, `/mm window list` and `/mm list`;
+- **the test and sim mode starts.**
+
+The kit's AceConfigDialog draws nothing, so the Profiles check pins only this addon's own cost. Change
+a ceiling only in a commit that says why.
 
 ### The disarmed feign trace
 

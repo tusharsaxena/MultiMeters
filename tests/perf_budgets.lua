@@ -1,0 +1,440 @@
+-- tests/perf_budgets.lua -- the frame-budget scenarios (performance-§13), run by tests/perf.lua.
+--
+-- Called by tests/perf.lua AFTER its own hot-path scenarios, with the loaded instance, so those
+-- figures are taken on the state they always were. Every check here goes through the kit's
+-- tests/_kit/perf_budget.lua and prints one `budget:` line; tests/perf.lua counts a breach as a
+-- failure and exits 1.
+--
+-- WHAT IS JUDGED HOW. Wall clock (`ms`, the largest iteration) is held to the owner's budgets times
+-- the kit's machine factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms.
+-- The deterministic figures are held strictly to CEIL below, the figures measured when the scenario
+-- was added plus about 2%: bytes (gross, the collector stopped), client API calls (`api`, every
+-- mock client function), frames created, AceGUI widgets acquired, Provider.GetColumn reads
+-- (`columns`), Provider.GetRecap reads (`recaps`) and, for the report verbs, the lines written. The
+-- frames are the mock's, so the ms is the Lua logic alone; the counts carry the client cost, and a
+-- count that grows is the regression this file exists to catch.
+--
+-- THE FIXTURE is the worst a player meets: a 40-player raid, every stat on Current and on Overall,
+-- three deaths a player (120 recaps) and twelve-spell breakdowns, out of combat and unrestricted.
+--
+-- WHAT IS COVERED (01_AUDIT's MultiMeters rows, inputs/audit/MultiMeters.md W1-W17):
+--   * the meter window: first build (W1), full repaint, drill-down in and out (W4), a sort click, a
+--     segment pick, the fold (W17), the lock toggle (W5), a reskin (W7), the cell, name and deaths
+--     tooltips (W16);
+--   * Insights: first open (W9), refresh, a segment pick (W10);
+--   * Export: first open (W12), reopen (W13), the CSV build (W14) and the copy window (W15);
+--   * the settings pages this addon builds itself: the Windows page (its rail, the window band, the
+--     action dropdown and name box), every Windows entry and each of its tabs (the Columns block
+--     editor among them), the General page and its tabs, and Profiles (the AceConfigDialog host);
+--   * the report verbs: `/mm diagnostics`, `/mm window list`, `/mm list`;
+--   * the test mode and sim mode starts (S-4).
+-- The login build of every window (audit rank 3) is not here yet: it is stepped in the next step of
+-- PL-R-MultiMeters, and its scenario lands with that change.
+
+local ctx = ...
+local root, NS, mocks = ctx.root, ctx.NS, ctx.mocks
+
+local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
+
+-- THE CEILINGS, one row per check: measured 2026-12-20 (default kit profile; this addon is Retail
+-- only) plus about 2%, rounded up. A count that has to grow moves its row in the same commit, and the
+-- commit says why.
+local CEIL = {
+    meterWindowFirstBuild   = { bytes = 2563900, api = 3428, columns = 9, frames = 130, widgets = 0 },
+    meterRepaint40          = { bytes = 718000, api = 1473, columns = 8, frames = 0, widgets = 0 },
+    drillEnter              = { bytes = 33700, api = 28, columns = 0, frames = 0, widgets = 0 },
+    drillExit               = { bytes = 716400, api = 1473, columns = 8, frames = 0, widgets = 0 },
+    sortClick               = { bytes = 769000, api = 1906, columns = 8, frames = 0, widgets = 0 },
+    segmentPick             = { bytes = 763000, api = 1898, columns = 8, frames = 0, widgets = 0 },
+    foldToggle              = { bytes = 766600, api = 1910, columns = 8, frames = 0, widgets = 0 },
+    lockToggle              = { bytes = 762300, api = 1961, columns = 8, frames = 0, widgets = 0 },
+    reskin                  = { bytes = 759400, api = 1892, columns = 8, frames = 0, widgets = 0 },
+    tooltipCell             = { bytes = 323900, api = 276, columns = 0, frames = 22, widgets = 0 },
+    tooltipName             = { bytes = 54300, api = 47, columns = 0, frames = 0, widgets = 0 },
+    tooltipDeaths           = { bytes = 24600, api = 124, columns = 0, recaps = 4, frames = 0, widgets = 0 },
+    insightsFirstOpen       = { bytes = 4409000, api = 7275, columns = 9, recaps = 123, frames = 174, widgets = 0 },
+    insightsRefresh         = { bytes = 1535000, api = 5336, columns = 9, recaps = 123, frames = 0, widgets = 0 },
+    insightsPick            = { bytes = 2441400, api = 7749, columns = 17, recaps = 123, frames = 0, widgets = 0 },
+    insightsReopen          = { bytes = 1532600, api = 5337, columns = 9, recaps = 123, frames = 0, widgets = 0 },
+    exportFirstOpen         = { bytes = 307100, api = 524, columns = 0, frames = 20, widgets = 0 },
+    exportReopen            = { bytes = 300, api = 4, columns = 0, frames = 0, widgets = 0 },
+    exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
+    exportCopyFirstOpen     = { bytes = 941500, api = 2555, columns = 9, frames = 10, widgets = 0 },
+    windowsPageFirstOpen    = { bytes = 458300, api = 128, frames = 15, widgets = 23 },
+    windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
+    windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },
+    windowsTab_frame3       = { bytes = 261800, api = 66, frames = 2, widgets = 19 },
+    windowsTab_frame4       = { bytes = 343600, api = 84, frames = 2, widgets = 29 },
+    windowsEntry_header     = { bytes = 276700, api = 104, frames = 0, widgets = 16 },
+    windowsTab_header2      = { bytes = 272400, api = 70, frames = 0, widgets = 21 },
+    windowsTab_header3      = { bytes = 502000, api = 98, frames = 0, widgets = 44 },
+    windowsEntry_bars       = { bytes = 779400, api = 190, frames = 0, widgets = 59 },
+    windowsTab_bars2        = { bytes = 416000, api = 88, frames = 0, widgets = 35 },
+    windowsTab_bars3        = { bytes = 129700, api = 45, frames = 0, widgets = 9 },
+    windowsEntry_columns    = { bytes = 660900, api = 241, frames = 23, widgets = 12 },
+    windowsTab_columns2     = { bytes = 420200, api = 130, frames = 0, widgets = 35 },
+    windowsEntry_tooltip    = { bytes = 223200, api = 113, frames = 0, widgets = 14 },
+    windowsTab_tooltip2     = { bytes = 297500, api = 76, frames = 0, widgets = 25 },
+    windowsTab_tooltip3     = { bytes = 512500, api = 119, frames = 0, widgets = 45 },
+    windowsTab_tooltip4     = { bytes = 437800, api = 76, frames = 0, widgets = 20 },
+    windowsEntry_visibility = { bytes = 516000, api = 147, frames = 0, widgets = 47 },
+    windowsEntry_windows    = { bytes = 259400, api = 105, frames = 0, widgets = 21 },
+    generalPageFirstOpen    = { bytes = 540400, api = 119, frames = 10, widgets = 26 },
+    generalTab2             = { bytes = 208800, api = 76, frames = 2, widgets = 14 },
+    generalTab3             = { bytes = 258000, api = 87, frames = 2, widgets = 18 },
+    generalTab4             = { bytes = 152400, api = 70, frames = 2, widgets = 8 },
+    generalTab5             = { bytes = 629700, api = 196, frames = 2, widgets = 49 },
+    generalTab6             = { bytes = 93500, api = 63, frames = 2, widgets = 2 },
+    profilesPageFirstOpen   = { bytes = 1000, api = 3, frames = 0, widgets = 0 },
+    reportDiagnostics       = { bytes = 1829400, api = 2238, frames = 0, widgets = 0, lines = 224 },
+    reportWindowList        = { bytes = 3100, api = 3, frames = 0, widgets = 0, lines = 4 },
+    reportList              = { bytes = 144000, api = 0, frames = 0, widgets = 0, lines = 240 },
+    testModeStart           = { bytes = 105100, api = 341, columns = 8, frames = 0, widgets = 0 },
+    simStart                = { bytes = 682300, api = 305, columns = 8, frames = 38, widgets = 0 },
+}
+
+local CURRENT = NS.Constants.SESSION_TYPE.Current
+local OVERALL = NS.Constants.SESSION_TYPE.Overall
+local MEMBERS = 40
+local DEATHS_EACH = 3
+
+-- ── the fixture ─────────────────────────────────────────────────────────────
+
+do
+    local roster = {}
+    for i = 1, MEMBERS do
+        roster[i] = {
+            guid = string.format("Player-1-%08X", i),
+            name = "Mock" .. i,
+            class = ({ "WARRIOR", "PRIEST", "MAGE", "ROGUE", "HUNTER", "PALADIN", "DRUID" })[((i - 1) % 7) + 1],
+            role = (i <= 2 and "TANK") or (i <= 8 and "HEALER") or "DAMAGER",
+        }
+    end
+    mocks.setGroup(roster, { raid = true })
+    mocks.setInstance("raid")
+    mocks.setRestricted(false)
+    mocks.setInCombat(false)
+    if NS.Roster and NS.Roster.Refresh then NS.Roster.Refresh() end
+
+    local recap = 5000
+    for _, st in ipairs({ CURRENT, OVERALL }) do
+        for _, stat in ipairs(NS.Constants.STATS) do
+            if stat.key == "Deaths" then
+                local sources = {}
+                for d = 1, DEATHS_EACH do
+                    for i = 1, MEMBERS do
+                        recap = recap + 1
+                        local guid = string.format("Player-1-%08X", i)
+                        sources[#sources + 1] = {
+                            sourceGUID = guid, guid = guid, name = "Mock" .. i,
+                            classFilename = roster[i].class, isLocalPlayer = i == 1,
+                            totalAmount = 0, amountPerSecond = 0,
+                            deathRecapID = recap, deathTimeSeconds = d * 60 + i,
+                            sourceDisplayType = mocks.Enum.DamageMeterSourceDisplayType.Ally,
+                        }
+                    end
+                end
+                mocks.setSession(st, stat.enumValue, { combatSources = sources, maxAmount = 0,
+                    totalAmount = #sources, durationSeconds = 600 })
+            else
+                mocks.setSession(st, stat.enumValue, mocks.buildSession{ count = MEMBERS, top = 9800000,
+                    step = 0.02, durationSeconds = 600 })
+            end
+            mocks.setSourceDetail(st, stat.enumValue, "*", mocks.buildSourceDetail{ count = 12,
+                avoidable = stat.key == "AvoidableDamageTaken", deadly = true, overkill = true })
+        end
+        mocks.setSessionDuration(st, 600)
+    end
+    mocks.setDeathRecap({
+        HasRecapEvents    = function() return true end,
+        GetRecapEvents    = function(id)
+            return { { spellId = 900 + id % 50, spellName = "Blow", sourceName = "Boss", amount = 100000,
+                       overkill = 5000, timestamp = id } }
+        end,
+        GetRecapMaxHealth = function() return 1000000 end,
+    })
+end
+
+-- ── the counters ────────────────────────────────────────────────────────────
+
+local columnReads, recapReads, reportLines = 0, 0, 0
+do
+    local getColumn = NS.Provider.GetColumn
+    NS.Provider.GetColumn = function(...) columnReads = columnReads + 1; return getColumn(...) end
+    local getRecap = NS.Provider.GetRecap
+    NS.Provider.GetRecap = function(...) recapReads = recapReads + 1; return getRecap(...) end
+end
+
+-- Report lines: what `D:Report` and `D:RunDiagnostics` answer (the lines each wrote, the header
+-- included), plus every chat line (`/mm list` prints to chat, and the stub's Report streams there).
+do
+    local D = NS.DebugLog
+    for _, member in ipairs({ "Report", "RunDiagnostics" }) do
+        local real = D and D[member]
+        if type(real) == "function" then
+            D[member] = function(...)
+                local n = real(...)
+                if type(n) == "number" then reportLines = reportLines + n end
+                return n
+            end
+        end
+    end
+end
+local function lines() return reportLines + #mocks.__chat end
+
+local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+local api = PB.countCalls(mocks)
+local B = PB.new{ counters = {
+    api     = api.count,
+    frames  = function() return #mocks.__frames end,
+    widgets = function() return AceGUI and AceGUI.__created and #AceGUI.__created or 0 end,
+} }
+local COLUMNS = { columns = function() return columnReads end }
+local RECAPS  = { columns = function() return columnReads end, recaps = function() return recapReads end }
+local LINES   = { lines = lines }
+
+local WM = NS.WindowManager
+local function refreshAll()
+    for _, w in ipairs(WM.All()) do
+        w.dirty = true
+        w:Refresh()
+    end
+end
+
+-- ── the meter window ────────────────────────────────────────────────────────
+
+local window = ctx.window
+local inst = WM.Get(window.id)
+
+-- W1: a new window's first build (`/mm window new`), the same build the login runs per window.
+do
+    local made
+    B:open("meterWindowFirstBuild", function()
+        WM:Create("Perf")
+        local list = NS.Database.GetWindows()
+        made = list[#list]
+        local w = WM.Get(made.id)
+        w.dirty = true
+        w:Refresh()
+    end, { iters = 5, counters = COLUMNS, ceilings = CEIL.meterWindowFirstBuild,
+        setup = function() if made then WM:Delete(made.id); made = nil end end })
+    if made then WM:Delete(made.id) end
+end
+
+B:repaint("meterRepaint40", function() inst.dirty = true; inst:Refresh() end,
+    { iters = 20, counters = COLUMNS, ceilings = CEIL.meterRepaint40 })
+
+do
+    local DrillDown = NS:GetModule("DrillDown")
+    local top = NS.Aggregator.Build(window)[1]
+    assert(top, "the 40-player fixture produced no rows")
+    B:transition("drillEnter", function()
+        DrillDown:Enter(window, top, "DamageDone")
+        inst.dirty = true
+        inst:Refresh()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.drillEnter,
+        setup = function() DrillDown:Exit(window); inst.dirty = true; inst:Refresh() end })
+    B:transition("drillExit", function()
+        DrillDown:Exit(window)
+        inst.dirty = true
+        inst:Refresh()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.drillExit,
+        setup = function() DrillDown:Enter(window, top, "DamageDone"); inst.dirty = true; inst:Refresh() end })
+    DrillDown:Exit(window)
+end
+
+do
+    local flip = false
+    B:repaint("sortClick", function()
+        flip = not flip
+        inst:SortByColumn(flip and "HealingDone" or "DamageDone")
+        refreshAll()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.sortClick })
+end
+
+do
+    local flip = false
+    B:transition("segmentPick", function()
+        flip = not flip
+        inst:SetSessionType(flip and CURRENT or OVERALL)
+        refreshAll()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.segmentPick })
+    inst:SetSessionType(OVERALL)
+    refreshAll()
+end
+
+do
+    local write = NS.HeaderControls and NS.HeaderControls.WriteFrame
+    local down = false
+    B:transition("foldToggle", function()
+        down = not down
+        if write then write(inst, "minimized", down) end
+        refreshAll()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.foldToggle })
+    if down and write then write(inst, "minimized", false) end
+    refreshAll()
+end
+
+do
+    local locked = true
+    B:transition("lockToggle", function()
+        locked = not locked
+        WM:SetLocked(locked)
+        refreshAll()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.lockToggle })
+    if not locked then WM:SetLocked(true) end
+    refreshAll()
+end
+
+B:repaint("reskin", function()
+    WM:Reskin()
+    refreshAll()
+end, { iters = 10, counters = COLUMNS, ceilings = CEIL.reskin })
+
+do
+    local Tooltip = NS:GetModule("Tooltip")
+    local rows = NS.Aggregator.Build(window)
+    local top = rows[1]
+    local anchor = inst.frame
+    B:frame("tooltipCell", function()
+        Tooltip:CellTooltip(top, "DamageDone", anchor, window)
+        Tooltip:Hide()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.tooltipCell })
+    B:frame("tooltipName", function()
+        Tooltip:NameTooltip(top, anchor, window)
+        Tooltip:Hide()
+    end, { iters = 20, counters = COLUMNS, ceilings = CEIL.tooltipName })
+    B:frame("tooltipDeaths", function()
+        Tooltip:CellTooltip(top, "Deaths", anchor, window)
+        Tooltip:Hide()
+    end, { iters = 20, counters = RECAPS, ceilings = CEIL.tooltipDeaths })
+end
+
+-- ── Insights ────────────────────────────────────────────────────────────────
+
+do
+    local View = NS.InsightsView
+    B:open("insightsFirstOpen", function() View.Open(inst) end,
+        { counters = RECAPS, ceilings = CEIL.insightsFirstOpen })
+    assert(View.IsShown(), "Insights did not open")
+    B:repaint("insightsRefresh", function() View.Refresh() end,
+        { iters = 10, counters = RECAPS, ceilings = CEIL.insightsRefresh })
+    local flip = false
+    B:transition("insightsPick", function()
+        flip = not flip
+        View.Pick(flip and "Current" or "Overall")
+    end, { iters = 10, counters = RECAPS, ceilings = CEIL.insightsPick })
+    View.Hide()
+    B:frame("insightsReopen", function() View.Open(inst) end,
+        { iters = 10, counters = RECAPS, ceilings = CEIL.insightsReopen, setup = function() View.Hide() end })
+    View.Hide()
+end
+
+-- ── Export ──────────────────────────────────────────────────────────────────
+
+do
+    local Export = NS.Export
+    inst:SortByColumn("HealingDone")
+    B:open("exportFirstOpen", function() Export.Open(inst) end,
+        { counters = COLUMNS, ceilings = CEIL.exportFirstOpen })
+    B:frame("exportReopen", function() Export.Open(inst) end,
+        { iters = 10, counters = COLUMNS, ceilings = CEIL.exportReopen })
+    B:frame("exportCsv", function() local r = Export.Build(window); Export.CSV(r); return #r end,
+        { iters = 10, counters = COLUMNS, ceilings = CEIL.exportCsv })
+    local showCopy = Export.__showCopy or Export.ShowCopy
+    if showCopy then
+        B:open("exportCopyFirstOpen", function() showCopy(Export.CSV(Export.Build(window))) end,
+            { counters = COLUMNS, ceilings = CEIL.exportCopyFirstOpen })
+    end
+    inst:SortByColumn("DamageDone")
+    refreshAll()
+end
+
+-- ── the settings pages ──────────────────────────────────────────────────────
+
+do
+    local H = NS.Helpers
+    local function page(key)
+        local c = H.__panelFor(key)
+        assert(c and c.panel, "no settings page " .. key)
+        return c
+    end
+    local function show(c) c.panel:Hide(); c.panel:Show() end
+    -- The strip's tab buttons, read fresh: every render rebuilds `__tabKids`, and its last member is
+    -- the tab panel, which has no click.
+    local function tabsOf(c)
+        local out = {}
+        for _, kid in ipairs(c.__tabKids or {}) do
+            if kid.GetScript and kid:GetScript("OnClick") then out[#out + 1] = kid end
+        end
+        return out
+    end
+
+    -- The Windows page: the rail, the window band, the General entry's custom dropdown and name box.
+    local windows = page("windows")
+    B:open("windowsPageFirstOpen", function() show(windows) end, { ceilings = CEIL.windowsPageFirstOpen })
+    local SECTIONS = { "frame", "header", "bars", "columns", "tooltip", "visibility", "windows" }
+    local prev = "windows"
+    for _, key in ipairs(SECTIONS) do
+        local from = prev
+        B:transition("windowsEntry_" .. key, function() H.SelectSection(key) end, { iters = 5,
+            setup = function() H.SelectSection(from) end, ceilings = CEIL["windowsEntry_" .. key] })
+        H.SelectSection(key)
+        for i = 2, #tabsOf(windows) do
+            local name = ("windowsTab_%s%d"):format(key, i)
+            B:transition(name, function() tabsOf(windows)[i]:__fire("OnClick") end, { iters = 5,
+                setup = function() tabsOf(windows)[1]:__fire("OnClick") end, ceilings = CEIL[name] })
+        end
+        prev = key
+    end
+    windows.panel:Hide()
+
+    local general = page("general")
+    B:open("generalPageFirstOpen", function() show(general) end, { ceilings = CEIL.generalPageFirstOpen })
+    for i = 2, #tabsOf(general) do
+        local name = ("generalTab%d"):format(i)
+        B:transition(name, function() tabsOf(general)[i]:__fire("OnClick") end, { iters = 5,
+            setup = function() tabsOf(general)[1]:__fire("OnClick") end, ceilings = CEIL[name] })
+    end
+    general.panel:Hide()
+
+    local profiles = page("profiles")
+    B:open("profilesPageFirstOpen", function() show(profiles) end, { ceilings = CEIL.profilesPageFirstOpen })
+    profiles.panel:Hide()
+end
+
+-- ── the report verbs ────────────────────────────────────────────────────────
+
+B:frame("reportDiagnostics", function() NS.Slash:OnSlash("diagnostics") end,
+    { iters = 3, counters = LINES, ceilings = CEIL.reportDiagnostics })
+B:frame("reportWindowList", function() NS.Slash:OnSlash("window list") end,
+    { iters = 10, counters = LINES, ceilings = CEIL.reportWindowList })
+B:frame("reportList", function() NS.Slash:OnSlash("list") end,
+    { iters = 3, counters = LINES, ceilings = CEIL.reportList })
+
+-- ── the test and sim mode starts (S-4) ──────────────────────────────────────
+
+B:transition("testModeStart", function()
+    WM:SetTestMode(true)
+    refreshAll()
+end, { iters = 10, counters = COLUMNS, ceilings = CEIL.testModeStart,
+    setup = function() WM:SetTestMode(false); refreshAll() end })
+WM:SetTestMode(false)
+refreshAll()
+
+-- The simulator refuses in a group or an instance (modules/Sim.lua), so its start is measured solo
+-- in the open world: the player's own state the verb asks for.
+mocks.setSolo()
+mocks.setInstance("none")
+if NS.Roster and NS.Roster.Refresh then NS.Roster.Refresh() end
+B:transition("simStart", function()
+    local ok, why = NS.Sim:Start{ scenario = "dungeon", seed = 1 }
+    assert(ok, "the simulation refused to start: " .. tostring(why))
+    refreshAll()
+end, { iters = 5, counters = COLUMNS, ceilings = CEIL.simStart,
+    setup = function() if NS.Sim:IsActive() then NS.Sim:Stop() end refreshAll() end })
+if NS.Sim:IsActive() then NS.Sim:Stop() end
+refreshAll()
+
+api.restore()
+return B
