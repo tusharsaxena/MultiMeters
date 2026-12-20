@@ -1,0 +1,7 @@
+PL-R-MultiMeters review fixes. Lenses: correctness (cache invalidation), docs accuracy, perf budget record.
+F1 (Insights.lua:350, cache key lacks mergePets) CONFIRMED: test 'toggling Merge pets while idle' red (no re-read after toggle). Fix: targetKey() adds the mergePets tag to seg and model keys.
+F2 (Insights.lua:355) CONFIRMED, duplicate of F1, same fix.
+F3 (docs/testing.md:270 kit revision 76) CONFIRMED: Kit.VERSION = 78; line updated to 78 / v1.137.0.
+F4 (DebugLogSetup.lua:431 comment claims diagnostics stepped) CONFIRMED: RunDiagnostics writes whole; comment corrected to match docs/performance.md.
+F5 (Insights_View.lua:573 deferred sections frame may exceed 16 ms in client) PLAUSIBLE, not provable offline (9.7 ms, inside budget x factor). Not a code defect; recorded as a residual risk in docs/performance.md Recorded-not-done, measured by INSIGHTS-14, next step named (a section a frame). Counted unconfirmed.
+Gate: tests 2860 passed / 0 failed / 1 skipped; luacheck 0/0 in 211 files; perf.lua exit 0 (55 checks, 0 over); line cap held.
