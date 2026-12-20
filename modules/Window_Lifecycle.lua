@@ -32,6 +32,10 @@ local WindowProto = NS.WindowProto
 local newRowPool  = NS.WindowInternals.newRowPool
 local onUpdate    = NS.WindowInternals.onUpdate
 
+-- The profile groups no meter window draws: a CONFIG_CHANGED naming one (its `group`, the written
+-- path's first segment) re-applies no window. Only the export modal's choices today.
+local WINDOWLESS_GROUPS = { export = true }
+
 -- ---------------------------------------------------------------------------
 -- Bus wiring
 -- ---------------------------------------------------------------------------
@@ -132,9 +136,15 @@ function WindowProto:RegisterBus()
     -- A settings write. The payload names a window id when the change was
     -- window-relative, so a twenty-window profile does not re-apply nineteen
     -- windows because one of them was edited.
+    --
+    -- A write into a profile group no window draws (WINDOWLESS_GROUPS: the export
+    -- modal's choices, which Export.Open seeds on every open that moves the metric)
+    -- re-applies nothing, so a modal's open frame never re-applies every window
+    -- (PL-R-MultiMeters, perf audit W12).
     bus:RegisterMessage(MSG.CONFIG_CHANGED, function(_, payload)
         local id = payload and payload.windowId
         if id ~= nil and id ~= self.id then return end
+        if payload and WINDOWLESS_GROUPS[payload.group] then return end
         self:ApplyConfig()
         self:RefreshVisibility()
         self:MarkDirty()

@@ -847,3 +847,30 @@ test("A refused export names its guard in the log as well as in chat", function(
     assertTrue(inst.NS.DebugLog:FindLine("[Export] open refused:") ~= nil,
         "got: " .. tostring(inst.NS.DebugLog:LastLine()))
 end)
+
+
+-- ---------------------------------------------------------------------------
+-- The open frame (PL-R-MultiMeters, perf audit W12): no window re-applies for an export choice
+-- ---------------------------------------------------------------------------
+
+test("Export.Open: seeding the metric re-applies no meter window", function()
+    -- red under: the seed's CONFIG_CHANGED carrying no window and no group, so every window's
+    -- ApplyConfig, RefreshVisibility and MarkDirty ran in the modal's open frame.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    NS.WindowManager:Create("Second")
+    storeMetric(inst, "DamageDone")
+    local cfg = NS.Database.GetWindows()[1]
+    cfg.data.sortColumn = "HealingDone"
+    local applied = 0
+    for _, w in ipairs(NS.WindowManager.All()) do
+        local real = w.ApplyConfig
+        w.ApplyConfig = function(...) applied = applied + 1 return real(...) end
+    end
+    assertTrue(NS.Export.Open(NS.WindowManager.All()[1]) ~= nil, "the modal did not open")
+    assertEqual(NS.GetSetting("export.metric"), "HealingDone", "the metric was not seeded")
+    assertEqual(applied, 0, "an export choice re-applied a meter window")
+    -- A window setting still re-applies: the filter is the export group's alone.
+    NS.SetByPath("window.frame.scale", 1.25, cfg.id)
+    assertTrue(applied >= 1, "a window write no longer re-applies its window")
+end)

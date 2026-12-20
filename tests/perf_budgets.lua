@@ -57,7 +57,7 @@ local CEIL = {
     insightsRebuild         = { bytes = 1479100, api = 4614, columns = 9, recaps = 0, frames = 0, widgets = 0 },
     insightsPick            = { bytes = 1493900, api = 4725, columns = 9, recaps = 10, frames = 0, widgets = 0 },
     insightsReopen          = { bytes = 257700, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
-    exportFirstOpen         = { bytes = 307100, api = 524, columns = 0, frames = 20, widgets = 0 },
+    exportFirstOpen         = { bytes = 263000, api = 99, columns = 0, applies = 0, frames = 20, widgets = 0 },
     exportReopen            = { bytes = 300, api = 4, columns = 0, frames = 0, widgets = 0 },
     exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
     exportCopyFirstOpen     = { bytes = 941500, api = 2555, columns = 9, frames = 10, widgets = 0 },
@@ -351,8 +351,17 @@ end
 do
     local Export = NS.Export
     inst:SortByColumn("HealingDone")
+    -- The stored metric differs from the window's sort, so the open seeds it (a CONFIG_CHANGED): no
+    -- meter window may re-apply in the open frame (perf audit W12). `applies` counts ApplyConfig.
+    NS.db.profile.export.metric = "DamageDone"
+    local applies = 0
+    local apply = NS.WindowProto.ApplyConfig
+    NS.WindowProto.ApplyConfig = function(...) applies = applies + 1 return apply(...) end
     B:open("exportFirstOpen", function() Export.Open(inst) end,
-        { counters = COLUMNS, ceilings = CEIL.exportFirstOpen })
+        { counters = { columns = function() return columnReads end, applies = function() return applies end },
+          ceilings = CEIL.exportFirstOpen })
+    NS.WindowProto.ApplyConfig = apply
+    assert(NS.GetSetting("export.metric") == "HealingDone", "the export open did not seed the metric")
     B:frame("exportReopen", function() Export.Open(inst) end,
         { iters = 10, counters = COLUMNS, ceilings = CEIL.exportReopen })
     B:frame("exportCsv", function() local r = Export.Build(window); Export.CSV(r); return #r end,
