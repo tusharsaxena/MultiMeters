@@ -603,7 +603,7 @@ Total.
 - PerfSetup: the degraded `/mm perf` answers with the shared cause and its own consequence
 - PerfSetup: a save past the ring's cap says what it dropped, in the console
 
-### test_debuglogsetup.lua (32)
+### test_debuglogsetup.lua (34)
 
 - DebugLogSetup: NS.DebugLog is the library instance and NS.Debug is its bare sink
 - DebugLogSetup: the sink is gated on the flag and costs nothing when it is off
@@ -637,6 +637,8 @@ Total.
 - DebugSteady: a reset makes the next pass speak again
 - DebugSteady: toggling the flag forgets every run
 - DebugSteady: two call sites under ONE tag do not defeat each other
+- DebugLogSetup: a report past REPORT_SYNC_LINES fills a step a frame, and the stand-down stops it
+- OptionsSetup: the font preload and the skin picker's warm wait for the idle slot
 
 ### test_mediasetup.lua (7)
 
@@ -2175,7 +2177,7 @@ Total.
 - Export: a cancel with nothing queued says nothing
 - Export: under test mode a channel send prints and never calls the sender
 
-### test_export_modal.lua (33)
+### test_export_modal.lua (35)
 
 - Export.Open refuses to open at all while restricted
 - Export.ResolveMetric answers the pinned stat
@@ -2210,8 +2212,10 @@ Total.
 - Reopening with the metric unchanged writes nothing and announces nothing
 - A metric the seam refuses is not stored around it
 - A refused export names its guard in the log as well as in chat
+- Export.Open: seeding the metric re-applies no meter window
+- Export [TIMING]: the open writes one line with logging on
 
-### test_insights.lua (26)
+### test_insights.lua (36)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2233,12 +2237,22 @@ Total.
 - Insights view: test mode shows the amber strip under the title bar, and only then
 - Insights view: a session shows the cyan strip
 - Insights view: every section's rows are plain and drawable
+- Insights cache: a refresh of an unchanged segment reads nothing and keeps the model
+- Insights cache: Overall is read once, whichever target asked first
+- Insights cache: a meter event drops the model, and a known recap is never read twice
+- Insights cache: the restriction still wins over a cached model
+- Insights panels: only the recaps the deaths panel shows are read
+- Insights panels: the list rows stop at the panel's first page
+- Insights panels: a refresh that answers the same model redraws nothing
+- Insights first open: the cards in the open frame, the sections a frame later behind the loading state
+- Insights first open: a notice needs no loading state and builds no section chrome
 - Insights: /mm insights opens it on the named window, and names a missing one
 - Insights: the segment menu ends with an Insights entry that opens it
 - Insights: the dungeon scenario ends on an Insights step
 - Sim: a session's Insights step leaves Insights as it found it
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
+- Insights [TIMING]: the open, the first sections and a pick each write one line with logging on
 
 ### test_fade.lua (13)
 
@@ -2312,7 +2326,7 @@ Total.
 - Evaluate's line has no override suffix when nothing overrules the rule
 - Evaluate's line names no forced show when General visibility Never hides the window
 
-### test_windowmanager.lua (49)
+### test_windowmanager.lua (54)
 
 - WindowManager is published under the flat name every caller uses
 - Init builds one live instance per stored config, and is idempotent
@@ -2363,6 +2377,11 @@ Total.
 - Delete, Duplicate and CopyFrom of an unknown window name it too
 - Rename to an empty name answers a sentence, not the row's label
 - A test-mode start refused in combat names its guard in the log
+- Login build: OnEnable builds the first window, the rest one a frame after
+- Login build: a window asked for before its frame is built at once, and once
+- Login build: a delete or a stand-down before the step leaves nothing to build
+- Login build: a profile swap's Init builds every window at once
+- Login build [TIMING]: each window build writes one line with logging on
 
 ### test_schema.lua (41)
 
@@ -3242,6 +3261,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -3272,7 +3297,7 @@ Total.
 | test_defaults.lua | 24 |
 | test_coresetup.lua | 31 |
 | test_perfsetup.lua | 26 |
-| test_debuglogsetup.lua | 32 |
+| test_debuglogsetup.lua | 34 |
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
@@ -3326,12 +3351,12 @@ Total.
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
 | test_export.lua | 95 |
-| test_export_modal.lua | 33 |
-| test_insights.lua | 26 |
+| test_export_modal.lua | 35 |
+| test_insights.lua | 36 |
 | test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
-| test_windowmanager.lua | 49 |
+| test_windowmanager.lua | 54 |
 | test_schema.lua | 41 |
 | test_schema_paths.lua | 50 |
 | test_schema_batch.lua | 13 |
@@ -3378,5 +3403,6 @@ Total.
 | test_skin_switch.lua | 29 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2837** |
+| **Total** | **2859** |

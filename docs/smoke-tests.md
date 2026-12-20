@@ -22,17 +22,17 @@ secret-value rules the checks refer to.
 | PANEL-1 to PANEL-66 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-67 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
+| WIN-1 to WIN-68 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
-| EXPORT-1 to EXPORT-60 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
-| INSIGHTS-1 to INSIGHTS-13 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
+| EXPORT-1 to EXPORT-61 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
+| INSIGHTS-1 to INSIGHTS-15 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-51 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
+| DIAG-1 to DIAG-53 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-26 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
-| SKIN-1 to SKIN-58 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
+| SKIN-1 to SKIN-59 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
 ## Before you start
@@ -1206,6 +1206,12 @@ right. Open the panel with `/mm config`.
   contexts` → that window fades out on *Enter Cage of Carnage* and fades back in on *Enter Slayer's
   Rise*. Fail: a window that pops on or off instead of fading at any of these edges, a window left up
   after combat ended test mode, or a Lua error. Result: pass (owner-marked 2026-12-17)
+- **WIN-68. Every window is up after a login, built one a frame (PL-R-MultiMeters, perf audit rank 3).**
+  With four meter windows in the profile, `/reload` → all four windows show where they were, with no
+  visible gap between the first and the others; a `/reload` mid-pull (at a target dummy, in combat) → all
+  four still show. Then `/mm diagnostics` → its `timing` section lists `Window build: 4x` with a largest
+  figure. Fail: a window missing after the login, one that appears late enough to notice, a window
+  missing after a combat reload, or a Lua error. Result:
 
 ## VIS
 
@@ -1770,6 +1776,12 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   modal at once. Set General → Window → both durations to 0, or untick the fade → it opens and closes at
   once. Fail: a pop at the defaults, a blink on the quick reopen, a fade at 0 s or with the fade off, or a
   Lua error. Result: pass (owner-marked 2026-12-16)
+- **EXPORT-61. Opening Export moves no meter window (PL-R-MultiMeters, perf audit W12).** With two meter
+  windows, sort one by Healing, `/mm debug` on, and open its Export modal → the Metric button reads
+  Healing, and neither meter window flickers or redraws as the modal opens; the console shows
+  `[TIMING] Export (first): <ms> ms (frame ..., controls ...)` without `(over the 50 ms budget)`. Fail:
+  a window flicker on the open, a Metric that did not follow the sort, an over-budget mark, or a Lua
+  error. Result:
 
 ## INSIGHTS
 
@@ -1848,6 +1860,23 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   closes at once; untick the fade → at once too. Escape closes it at once (no fade). `/mm disable` with it
   open → it goes. Fail: a pop at the defaults, a blink on the quick reopen, a fade at 0 s or with the fade
   off, or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **INSIGHTS-14. The first open draws the cards, then the sections (PL-R-MultiMeters, perf audit W9).**
+  `/reload`, `/mm debug` on, play a pull with deaths, then open Insights from a meter window's segment
+  menu → the cards show at once with a **Loading...** line under them, and the Shares, Utility,
+  Avoidable damage and Deaths sections fill in on the next frame, the loading line gone. The console
+  shows `[TIMING] Insights (first): <ms> ms (frame ..., model and draw ...)` and then
+  `[TIMING] Insights sections (first): <ms> ms`, neither saying `(over the ... ms budget)`. Close and
+  reopen it → it draws whole at once, no loading line. Fail: an empty window or a loading line that
+  stays, sections that never fill, an over-budget mark, or a Lua error. Result:
+- **INSIGHTS-15. A reopen, a pick and a new pull (PL-R-MultiMeters, the model cache).** With Insights open
+  on Current after a pull, pick **Overall**, then **Current** again → each pick redraws at once and the
+  console's `[TIMING] Insights pick` lines show no `(over the 16 ms budget)`. Close and reopen → the same
+  figures, instantly. Pull again (a death or two) and open Insights after combat → the cards, the deaths
+  count and the Deaths list show the NEW pull, not the old one. Reset the client's damage meter with
+  Insights closed, then open it → *No data for this segment.* or the fresh
+  figures. In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
+  killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
+  the killing blow was named before, an over-budget pick, or a Lua error. Result:
 
 ## COMBAT
 
@@ -2215,6 +2244,18 @@ stayed empty; "no errors" from a dummy is not evidence here.
   names the verb) → its title bar reads **Multi Meters — Perf Run**. Neither says "Ka0s"; Settings → AddOns,
   Options → Keybindings and the minimap button's tooltip still read **Ka0s Multi Meters**. Fail: "Ka0s" on
   either title bar, or the brand gone from the settings or key-binding lists. Result: pass (owner-marked 2026-12-19)
+- **DIAG-52. The timing section and the long-frame watch (PL-R-MultiMeters, performance-§13).** After
+  opening Insights, Export and a new window once each, `/mm diagnostics` → the report ends with a
+  `timing` section naming `Insights`, `Insights sections`, `Export` and `Window build`, each with a
+  count and its first, last and largest ms. With `/mm debug` on, nothing this addon does writes a
+  `long frame:` line during normal use. Fail: no timing section, a missing label, a `long frame:` line
+  whose last work is this addon's, or a Lua error. Result:
+- **DIAG-53. A long probe report fills over a few frames (PL-R-MultiMeters, stepReports).** `/mm debug
+  feign on`, run a dungeon with a hunter in the group (or any pull with 100+ casts), then `/mm debug
+  feign` → the console shows the report's first lines at once and the rest within a second, in order,
+  and the chat pointer line names the count; `/mm disable` while it is still filling → the console
+  says `<n> report line(s) not written: stopped`. Fail: lines out of order, a report that stops short
+  with no line saying so, a stall on the verb, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2687,6 +2728,13 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
 - **SKIN-56. The tooltip's spell bars and lines for a row with no class follow the skin (SD-SK-MM.5, .6).** Hover a classless row (an NPC, an enemy, a pet) on Ka0s Default → its spell bars draw Ka0s Default's bar fill (no longer the flat gray), its name line is white as before; pick Obsidian → the bars take Obsidian's fill and the name line Obsidian's tooltip value color. A player's row still draws its class color. Tooltip → Bar → Fill: untick **Use the skin's color** → the swatch's gray comes back for the classless row and under Custom. On the name tooltip of a row (Show all statistics on name hover), a statistic with no color of its own reads in the tooltip's value color, or the hint gray when it is not a column. Fail: a classless bar or name line that ignores the skin, a class color overridden, or a Lua error. Result:
 - **SKIN-57. An old profile keeps a picked Custom color (the v27 step; R-2).** Before updating, on a profile with Bar color mode Custom and a color you picked (not the shipped blue), note it; update and `/reload` → the bars still draw your color and that Fill's **Use the skin's color** is unticked; a second profile whose swatches were never touched shows the companions ticked and the skin's colors under Custom. Tick and untick on either, `/reload` → the choice is kept (the step runs once). Fail: a picked color replaced by the skin's, a companion that turns itself back on after a reload, or a Lua error. Result:
 - **SKIN-58. A menu's selected row reads apart in every skin (FB2-MM-01; LibKa0s WidgetsDropdown minor 4, decision D3).** Under Ka0s Default, click a meter window's segment control → the entry the window shows (Current, Overall or a pinned fight) is ticked and its text is gold, plainly apart from the white rows around it. Open the Export modal and its Metric and Channel dropdowns → the stored entry reads the same gold. Pick Azeroth, then Obsidian, then Glass, then WoW Forever, each with no reload → the selected row in each of the three is Ka0s Default's gold in every skin, never the skin's accent, still plainly apart from a plain row. On WoW Forever the same holds under the default WoW Forever skin: the selected row is gold, not its tan accent. Hovering a row never makes the selected one read like the rest. Fail: a selected row whose text matches the plain rows', a skin's accent (WoW Forever's tan included) on a selected row, or a Lua error. (Amended by FB2-MM-02, 2026-11-24, the owner's ruling on round 2, LibKa0s v1.113.0 re-cut: a selected row is gold in every skin, where round 2 kept a skin's accent and only Azeroth went gold.) Result:
+- **SKIN-59. The pickers' faces load in the idle slot; the first-run picker waits a frame after combat
+  (PL-R-MultiMeters, performance-§13).** `/reload` and wait ten seconds out of combat, then open Settings
+  → General's font picker and the Skin tab's picker → each opens without a hitch and every face draws.
+  On a profile that never closed the first-run picker, `/reload` at a target dummy and stay in combat
+  past two seconds → the picker shows just after combat ends, once. Fail: a hitch on the pickers' first
+  open, a face drawn in the default font, the picker showing in combat or twice, or a Lua error. Result:
+
 ## Non-English client
 
 - **LOC-1. The CSV header does not translate.** On a non-English client (German, for example), export
@@ -2838,3 +2886,7 @@ same way.
 
 Owed (WT-MM, the window titles ruling, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): DIAG-51,
 with an empty `Result:`.
+
+Owed (PL-R-MultiMeters, the perf and window-open run, Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/`): INSIGHTS-14, INSIGHTS-15, WIN-68, EXPORT-61, DIAG-52, DIAG-53 and
+SKIN-59, each with an empty `Result:`.
