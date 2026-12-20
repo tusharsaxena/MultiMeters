@@ -368,6 +368,19 @@ if not lib then
         DebugChanged    = function() return false end,
         DebugForget     = function() end,
         DebugAtEnable   = function() return false end,
+        -- The stepped report's stop (LibKa0s-DebugLog 26). With no console the report
+        -- went to chat in one go, so nothing is ever pending: 0 lines dropped.
+        CancelReport    = function() return 0 end,
+        -- The open timer and long-frame watch (DebugLogTiming 1). With no console there
+        -- is no TIMING line and no count to keep: a timer whose Mark and Done do
+        -- nothing (Done answers nil, the no-clock answer), no notes, no timings.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
     }
     D.FormatColored = D.FormatPlain
     NS.DebugLog = D

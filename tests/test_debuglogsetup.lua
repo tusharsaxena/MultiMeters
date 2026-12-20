@@ -220,6 +220,10 @@ test("DebugLogSetup degraded: the stub carries the WHOLE live surface", function
         -- The shell's private view of each line's colored message (DebugLog
         -- minor 23). `__`-private: its API document says no stub carries it.
         "__view",
+        -- DebugLog 26's private seams between DebugLog.lua, DebugLogTiming.lua and the
+        -- library's tests/perf.lua (docs/api/DebugLog/version-26.18.2.6.1-docs.md).
+        "__reportPending", "__reportStep", "__dropReport", "__flushReport",
+        "__statusNote", "__longFrameWatcher",
     })
 end)
 

@@ -122,9 +122,16 @@ end
 --- PLAYER_LOGIN: a bare CreateFrame("Frame") with no size and nothing drawn, shown only in the
 --- sense every new frame is. It is the library's, not this addon's, so a stand-down owes it
 --- nothing, and it draws no pixel to leave on screen.
+---
+--- AND, SINCE LibKa0s v1.137.0, LibKa0s-ForeverDB-1.0's load-scheduler frame (ForeverDBLoad.lua,
+--- `lib.__loadFrame`): made when the file loads, for PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED, bare and
+--- drawing nothing, and shared by every host. This addon reads no ForeverDB data and asks the
+--- scheduler for nothing, so a stand-down owes it nothing either.
 local function isLibraryFrame(inst, frame)
     local skin = inst.mocks.LibStub("LibKa0s-Skin-1.0", true)
-    return skin ~= nil and rawequal(skin.__euiEventFrame, frame)
+    if skin ~= nil and rawequal(skin.__euiEventFrame, frame) then return true end
+    local fdb = inst.mocks.LibStub("LibKa0s-ForeverDB-1.0", true)
+    return fdb ~= nil and rawequal(fdb.__loadFrame, frame)
 end
 
 local function shownFrames(inst)
