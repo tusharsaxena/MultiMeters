@@ -52,10 +52,11 @@ local CEIL = {
     tooltipCell             = { bytes = 323900, api = 276, columns = 0, frames = 22, widgets = 0 },
     tooltipName             = { bytes = 54300, api = 47, columns = 0, frames = 0, widgets = 0 },
     tooltipDeaths           = { bytes = 24600, api = 124, columns = 0, recaps = 4, frames = 0, widgets = 0 },
-    insightsFirstOpen       = { bytes = 4409000, api = 7275, columns = 9, recaps = 123, frames = 174, widgets = 0 },
-    insightsRefresh         = { bytes = 1535000, api = 5336, columns = 9, recaps = 123, frames = 0, widgets = 0 },
-    insightsPick            = { bytes = 2441400, api = 7749, columns = 17, recaps = 123, frames = 0, widgets = 0 },
-    insightsReopen          = { bytes = 1532600, api = 5337, columns = 9, recaps = 123, frames = 0, widgets = 0 },
+    insightsFirstOpen       = { bytes = 4707000, api = 7275, columns = 9, recaps = 123, frames = 174, widgets = 0 },
+    insightsRefresh         = { bytes = 316500, api = 719, columns = 0, recaps = 0, frames = 0, widgets = 0 },
+    insightsRebuild         = { bytes = 1536100, api = 4726, columns = 9, recaps = 0, frames = 0, widgets = 0 },
+    insightsPick            = { bytes = 1650400, api = 5847, columns = 9, recaps = 123, frames = 0, widgets = 0 },
+    insightsReopen          = { bytes = 314100, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
     exportFirstOpen         = { bytes = 307100, api = 524, columns = 0, frames = 20, widgets = 0 },
     exportReopen            = { bytes = 300, api = 4, columns = 0, frames = 0, widgets = 0 },
     exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
@@ -319,6 +320,10 @@ do
     assert(View.IsShown(), "Insights did not open")
     B:repaint("insightsRefresh", function() View.Refresh() end,
         { iters = 10, counters = RECAPS, ceilings = CEIL.insightsRefresh })
+    -- The refresh a meter edge books: the model cache dropped, the segment read again, and every
+    -- recap answered out of the recap cache (modules/Insights.lua).
+    B:repaint("insightsRebuild", function() NS.Insights.Invalidate(); View.Refresh() end,
+        { iters = 10, counters = RECAPS, ceilings = CEIL.insightsRebuild })
     local flip = false
     B:transition("insightsPick", function()
         flip = not flip

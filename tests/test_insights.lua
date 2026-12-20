@@ -382,6 +382,84 @@ test("Insights view: every section's rows are plain and drawable", function()
 end)
 
 -- ---------------------------------------------------------------------------
+-- The model cache (PL-R-MultiMeters, perf audit W10: a refresh re-read every stat and every recap)
+-- ---------------------------------------------------------------------------
+
+--- Count Aggregator.Build and Provider.GetRecap calls until `undo()`.
+local function countReads(NS)
+    local n = { builds = 0, recaps = 0 }
+    local build, recap = NS.Aggregator.Build, NS.Provider.GetRecap
+    NS.Aggregator.Build = function(...) n.builds = n.builds + 1 return build(...) end
+    NS.Provider.GetRecap = function(...) n.recaps = n.recaps + 1 return recap(...) end
+    n.undo = function() NS.Aggregator.Build, NS.Provider.GetRecap = build, recap end
+    return n
+end
+
+test("Insights cache: a refresh of an unchanged segment reads nothing and keeps the model", function()
+    -- red under: View.Refresh calling Insights.Build afresh (every stat, Overall again, every recap).
+    local _, NS = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    local n = countReads(NS)
+    V.Refresh()
+    V.Hide()
+    V.Open()
+    n.undo()
+    assertEqual(n.builds, 0, "an unchanged segment was read again")
+    assertEqual(n.recaps, 0, "a recap was read again")
+    assertTrue(V.state.model == first, "the model was rebuilt")
+end)
+
+test("Insights cache: Overall is read once, whichever target asked first", function()
+    -- red under: a Current model re-reading Overall for its cards, and an Overall pick reading it again.
+    local _, NS = scene()
+    local V = NS.InsightsView
+    local n = countReads(NS)
+    V.Open(currentWindow(NS))
+    assertEqual(n.builds, 2, "Current and Overall, once each")
+    V.Pick("Overall")
+    V.Pick("Current")
+    n.undo()
+    assertEqual(n.builds, 2, "a pick re-read a segment already read")
+    assertEqual(V.state.model.overall.damage, 2000)
+end)
+
+test("Insights cache: a meter event drops the model, and a known recap is never read twice", function()
+    -- red under: no invalidation (a stale model after the event) or no recap cache (two reads again).
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    mocks.setSession(CURRENT, DMG, session{ src(ALPHA, 900), src(GAMMA, 300), src(BETA, 100) })
+    local n = countReads(NS)
+    NS.DeliverEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", DMG, 7)
+    mocks.__fireTimers()
+    n.undo()
+    assertTrue(V.state.model ~= first, "the event left the old model drawn")
+    assertEqual(V.state.model.cards.damage, 1300, "the rebuilt model is not the new segment")
+    assertTrue(n.builds > 0, "the event did not re-read the segment")
+    assertEqual(n.recaps, 0, "a recap already read was read again")
+    -- A hidden window's cache is dropped too: the next open reads the segment afresh.
+    V.Hide()
+    NS.DeliverEvent("DAMAGE_METER_RESET")
+    n = countReads(NS)
+    V.Open()
+    n.undo()
+    assertTrue(n.builds > 0, "a reset while hidden left the cached model in place")
+end)
+
+test("Insights cache: the restriction still wins over a cached model", function()
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    mocks.setRestricted(true)
+    local model, reason = NS.Insights.Model(CURRENT, nil)
+    assertNil(model, "a cached model answered under the restriction")
+    assertEqual(reason, "Available after combat")
+end)
+
+-- ---------------------------------------------------------------------------
 -- The entry points
 -- ---------------------------------------------------------------------------
 

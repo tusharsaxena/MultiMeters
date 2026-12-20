@@ -333,7 +333,9 @@ local function ensureFrame()
 
     local bus = NS.NewBusTarget and NS.NewBusTarget()
     if bus then
-        local function refresh() View.RefreshSoon() end
+        -- Each of these can change what a segment reads, so the model cache goes first
+        -- (modules/Insights.lua, THE MODEL CACHE); the core handlers drop it too, open or not.
+        local function refresh() Insights.Invalidate(); View.RefreshSoon() end
         bus:RegisterMessage(MSG.RESTRICTION_CHANGED, refresh)
         bus:RegisterMessage(MSG.METER_SESSION, refresh)
         bus:RegisterMessage(MSG.METER_RESET, refresh)
@@ -532,9 +534,10 @@ local function draw(f)
     View.Scroll(0)
 end
 
---- Rebuild the model for the shown target and redraw. In combat it reads nothing.
+--- The model for the shown target (out of Insights' cache when nothing moved) and a redraw. In
+--- combat it reads nothing.
 function View.Refresh()
-    state.model, state.reason = Insights.Build(state.sessionType, state.sessionID)
+    state.model, state.reason = Insights.Model(state.sessionType, state.sessionID)
     local f = frame
     if f then draw(f) end
     return state.model, state.reason
