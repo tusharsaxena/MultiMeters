@@ -459,6 +459,57 @@ test("Insights cache: the restriction still wins over a cached model", function(
     assertEqual(reason, "Available after combat")
 end)
 
+--- Fifteen deaths on Current, Gamma's, recap ids 101..115 (the deaths panel draws ten).
+local function manyDeaths(mocks)
+    local list = {}
+    for i = 1, 15 do
+        list[#list + 1] = src(GAMMA, 0, { deathRecapID = 100 + i, deathTimeSeconds = i })
+    end
+    mocks.setSession(CURRENT, DEATHS, session(list))
+end
+
+test("Insights panels: only the recaps the deaths panel shows are read", function()
+    -- red under: readDeaths calling GetRecap for every death of the segment (perf audit W10, item 2).
+    local _, NS, mocks = scene()
+    manyDeaths(mocks)
+    local n = countReads(NS)
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    n.undo()
+    local shown = NS.Insights.DEATH_BLOWS
+    assertEqual(shown, 10, "the deaths panel's first page is Charts' LIST_MAX")
+    assertEqual(#model.deaths, 15, "every death is still listed in the model")
+    assertEqual(n.recaps, shown, "a recap past the panel's first page was read")
+    assertTrue(model.deaths[shown].spell ~= nil, "a shown death lost its killing blow")
+    assertNil(model.deaths[shown + 1].spell, "a death past the panel was resolved")
+end)
+
+test("Insights panels: the list rows stop at the panel's first page", function()
+    -- red under: DeathRows building a row (strings, a tip table) for every death.
+    local _, NS, mocks = scene()
+    manyDeaths(mocks)
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    assertEqual(#V.DeathRows(V.state.model), NS.Insights.DEATH_BLOWS)
+end)
+
+test("Insights panels: a refresh that answers the same model redraws nothing", function()
+    -- red under: draw() releasing and rebuilding every section on every refresh.
+    local _, NS = scene()
+    local V = NS.InsightsView
+    local f = V.Open(currentWindow(NS))
+    local released = 0
+    local real = f.ctx.ReleaseAll
+    f.ctx.ReleaseAll = function(...) released = released + 1 return real(...) end
+    V.Refresh()
+    assertEqual(released, 0, "an unchanged model was redrawn")
+    V.Pick("Overall")
+    assertEqual(released, 1, "a new model was not drawn")
+    V.Hide()
+    V.Open()
+    assertEqual(released, 2, "a reopen did not redraw (the skin may have moved while hidden)")
+    f.ctx.ReleaseAll = real
+end)
+
 -- ---------------------------------------------------------------------------
 -- The entry points
 -- ---------------------------------------------------------------------------

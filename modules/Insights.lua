@@ -69,6 +69,16 @@ Insights.AFTER_COMBAT = L["Available after combat"]
 Insights.ROW_SPELLS   = 3
 Insights.GROUP_SPELLS = 10
 
+--- How many deaths get their killing blow read: the deaths panel's first page, which is
+--- LibKa0s-Charts-1.0's list row ceiling (K.LIST_MAX; renderListPanel draws no more). A raid night's
+--- Overall can hold hundreds of deaths, and a recap read per death nobody sees was the costliest
+--- part of a rebuild (perf audit W10). Every death stays in the model; those past the page carry no
+--- blow. 10 where the library is missing, the figure K.LIST_MAX has always had.
+do
+    local Charts = LibStub and LibStub("LibKa0s-Charts-1.0", true)
+    Insights.DEATH_BLOWS = Charts and Charts.K and Charts.K.LIST_MAX or 10
+end
+
 -- The order the cards are drawn in; Overall's are the first four.
 Insights.CARD_KEYS = { "dps", "hps", "length", "interrupts", "dispels", "deaths", "avoidable", "damage" }
 Insights.OVERALL_CARD_KEYS = { "dps", "hps", "length", "deaths" }
@@ -257,7 +267,8 @@ local function blowOf(id, Provider, killingBlowOf)
     return caster, spell
 end
 
---- Every death, oldest first per player, with the killing blow the recap names (plain or nil).
+--- Every death, oldest first per player, with the killing blow the recap names (plain or nil) for
+--- the first Insights.DEATH_BLOWS of them, the deaths panel's page; no recap is read past it.
 local function readDeaths(model)
     local Provider = mod("Provider")
     local I = NS.TooltipInternals
@@ -268,7 +279,9 @@ local function readDeaths(model)
         for i = n, 1, -1 do
             local id = p.deathIDs[i]
             local caster, spell
-            if id ~= nil then caster, spell = blowOf(id, Provider, killingBlowOf) end
+            if id ~= nil and #deaths < Insights.DEATH_BLOWS then
+                caster, spell = blowOf(id, Provider, killingBlowOf)
+            end
             deaths[#deaths + 1] = { player = p, ordinal = n - i + 1, caster = caster, spell = spell }
         end
     end

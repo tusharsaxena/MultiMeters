@@ -441,20 +441,26 @@ function View.AvoidableRows(model)
     return out
 end
 
---- The group's avoidable spells, ranked, as list rows.
+-- The list panels' first page: Charts' list row ceiling, which renderListPanel draws no more than, so
+-- a row past it is never built (perf audit W10). The model resolves the deaths' blows to the same page.
+local function listMax() return Insights.DEATH_BLOWS end
+
+--- The group's avoidable spells, ranked, as list rows (the panel's first page).
 function View.SpellRows(model)
     local out = {}
-    for _, g in ipairs(model.avoidSpells or {}) do
+    for i, g in ipairs(model.avoidSpells or {}) do
+        if i > listMax() then break end
         out[#out + 1] = { name = g.name, right = amount(g.amount),
             tip = { g.name, L["%d players hit"]:format(g.players) .. SEP .. amount(g.amount) } }
     end
     return out
 end
 
---- Every death with its killing blow, as list rows.
+--- The deaths with their killing blows, as list rows (the panel's first page).
 function View.DeathRows(model)
     local out = {}
-    for _, d in ipairs(model.deaths or {}) do
+    for i, d in ipairs(model.deaths or {}) do
+        if i > listMax() then break end
         local blow = d.spell or ""
         if d.caster then blow = (blow ~= "" and (d.caster .. SEP .. blow)) or d.caster end
         if blow == "" then blow = L["unknown"] end
@@ -509,7 +515,13 @@ function View.NoticeText()
     return nil
 end
 
-local function draw(f)
+--- Redraw the window: the picker always; the charts only when the model or the notice moved since the
+--- last draw, or when `force` (an open: the skin may have moved while the window was hidden). A
+--- refresh that answers the cached model (modules/Insights.lua, THE MODEL CACHE) releases nothing and
+--- builds nothing (perf audit W10).
+local function draw(f, force)
+    local text = View.NoticeText()
+    local same = not force and f.drawn ~= nil and f.drawn.model == state.model and f.drawn.text == text
     if f.picker then
         local options = View.SegmentOptions()
         f.picker:SetOptions(options)
@@ -517,7 +529,8 @@ local function draw(f)
         for _, o in ipairs(options) do if o.value == value then label = o.label end end
         f.picker:SetValue(value, label or L["Segment"])
     end
-    local text = View.NoticeText()
+    if same then return end
+    f.drawn = { model = state.model, text = text }
     if f.ctx then
         f.ctx:ReleaseAll()
         hideChrome(f)
@@ -534,12 +547,13 @@ local function draw(f)
     View.Scroll(0)
 end
 
---- The model for the shown target (out of Insights' cache when nothing moved) and a redraw. In
---- combat it reads nothing.
-function View.Refresh()
+--- The model for the shown target (out of Insights' cache when nothing moved) and a redraw, of the
+--- charts only when the model moved or `force` (see draw). In combat it reads nothing.
+--- @param force boolean|nil  redraw the charts even when the model is the one drawn (an open)
+function View.Refresh(force)
     state.model, state.reason = Insights.Model(state.sessionType, state.sessionID)
     local f = frame
-    if f then draw(f) end
+    if f then draw(f, force) end
     return state.model, state.reason
 end
 
@@ -583,7 +597,7 @@ function View.Open(win)
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end
     local f = ensureFrame()
     View.PlaceStrips()
-    View.Refresh()
+    View.Refresh(true)
     if not f then return nil end
     -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed. Every show of this
     -- frame goes through the fader, the close mark's hide too (makeTitleBar).
