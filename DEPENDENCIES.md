@@ -22,6 +22,10 @@ such rather than listed as a requirement.
   `modules/Provider.lua`. Every statistic comes from it; this addon does not read the combat log.
   When it is unavailable the addon surfaces Blizzard's own `failureReason` in the window.
 
+- **Large data: none** (performance-§14). No LoadOnDemand data addon (no ForeverDB), no embedded data
+  file past the step budget (the largest Lua file is `locales/enUS.lua`, 97 KB) and no SavedVariables
+  table that is walked or indexed as play grows. `docs/performance.md`, *Large data*, says so too.
+
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), so the
   player installs no separate library addon. `## OptionalDeps:` names the vendored libs for load
   ordering, not as things to download.

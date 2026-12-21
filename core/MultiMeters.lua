@@ -282,6 +282,14 @@ end
 
 local MSG = NS.Constants.MSG
 
+--- Drop the Insights model cache (modules/Insights.lua, THE MODEL CACHE): a segment may read
+--- differently after a meter, restriction or combat edge. A wipe of a small table that is empty in
+--- combat, so the hot path below pays one table walk over nothing.
+local function invalidateInsights()
+    local I = NS.Insights
+    if I and I.Invalidate then I.Invalidate() end
+end
+
 --- Is `event` one the client refused at the last enable? A linear scan: the
 --- list is empty on a healthy client and a handful of names at worst.
 local function wasRejected(event)
@@ -421,12 +429,15 @@ end
 --- @param event string|nil
 function NS:OnCombatChanged(event)
     if event then traceEvent(event) end
+    invalidateInsights()
     if event == "PLAYER_REGEN_DISABLED" then
         local M = NS.WindowManager
         if M and M.EndTestModeForCombat then M:EndTestModeForCombat() end
     elseif event == "PLAYER_REGEN_ENABLED" and NS.ResumeSkinPicker then
-        -- A first-run skin picker start combat held (core/SkinSetup.lua) shows now, once.
-        NS.ResumeSkinPicker()
+        -- A first-run skin picker start combat held (core/SkinSetup.lua) shows once, a frame AFTER
+        -- this one: the regen frame carries every addon's deferred combat work, and a build no
+        -- player asked for never stacks on it (performance-§13). No timer: at once, as before.
+        if C_Timer and C_Timer.After then C_Timer.After(0, NS.ResumeSkinPicker) else NS.ResumeSkinPicker() end
     end
     self:SendMessage(MSG.COMBAT_CHANGED)
 end
@@ -549,6 +560,7 @@ function NS:OnRestrictionChanged(event, restrictionType, state)
     if NS.State and NS.Secrets then
         NS.State.SetRestricted(NS.Secrets.IsRestricted())
     end
+    invalidateInsights()
     -- After the flag is refreshed, so `restricted=` is the answer this edge produced.
     traceEvent(event or "ADDON_RESTRICTION_STATE_CHANGED", " type=%s state=%s", restrictionType, state)
     self:SendMessage(MSG.RESTRICTION_CHANGED, { type = restrictionType, state = state })
@@ -572,6 +584,7 @@ end
 function NS:OnMeterUpdated()
     local Perf = NS.Perf
     local t0 = Perf and Perf.on and debugprofilestop()
+    invalidateInsights()
     self:SendMessage(MSG.METER_UPDATED)
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end
 end
@@ -582,6 +595,7 @@ end
 function NS:OnMeterSession(_, statType, sessionID)
     local Perf = NS.Perf
     local t0 = Perf and Perf.on and debugprofilestop()
+    invalidateInsights()
     self:SendMessage(MSG.METER_SESSION, { type = statType, sessionID = sessionID })
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end
 end

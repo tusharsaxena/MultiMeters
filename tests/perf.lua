@@ -8,7 +8,9 @@
 -- produces, how many unit-API walks a roster change costs, and how many bytes a
 -- dormant perf bracket allocates. It asserts NO wall-clock threshold, ever: those
 -- vary with the machine and the CPU governor, and a gate that flakes is a gate
--- everyone learns to bypass.
+-- everyone learns to bypass. The one exception is section 9, the frame budgets
+-- (tests/perf_budgets.lua, performance-§13): the kit holds each worst frame to the
+-- owner's budget times its documented machine factor.
 --
 -- Timings are printed for orientation ONLY. Read them as ratios between scenarios
 -- inside one run, never as absolute numbers to compare across machines.
@@ -957,6 +959,25 @@ do
     assert_(on.columnsPerIter == COLUMNS,
         "a re-ranking refresh must still read each column exactly once")
 end
+
+-- ── 9. THE FRAME BUDGETS (performance-§13) ────────────────────────────
+--
+-- Run LAST, because it moves the fixture to a 40-player raid and opens every window: the
+-- figures above are taken on the state they always were. tests/perf_budgets.lua holds the
+-- scenarios and their ceilings; each prints one `budget:` line through the kit's
+-- tests/_kit/perf_budget.lua, and a breach is a failure here like any other.
+
+local budget = assert(loadfile(root .. "/tests/perf_budgets.lua"))({
+    root = root, NS = NS, mocks = mocks, window = window,
+})
+if budget:finish(true) > 0 then
+    for _, rec in ipairs(budget:results()) do
+        if not rec.ok then
+            assert_(false, ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", ")))
+        end
+    end
+end
+print()
 
 -- ── report ──────────────────────────────────────────────────────────────────
 

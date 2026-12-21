@@ -234,9 +234,11 @@ with the incremental collector running the delta across a loop is whatever survi
 happened to land inside it — a figure that moved kilobytes between identical runs and once reported
 the *armed* arm as cheaper than the dormant one, which is impossible.)
 
-It asserts **no wall-clock threshold, ever**: timings move with the machine, the CPU governor and
-whatever else is running, and a gate that flakes is a gate everyone learns to bypass. Timings are
-printed for orientation only — read them as ratios between scenarios inside one run.
+Its hot-path scenarios assert **no wall-clock threshold**: timings move with the machine, the CPU
+governor and whatever else is running, and a gate that flakes is a gate everyone learns to bypass.
+Timings are printed for orientation only — read them as ratios between scenarios inside one run. The
+one exception is the frame-budget checks below, which hold the largest iteration to the owner's
+budget times the kit's documented machine factor, so the slack is in the rule rather than left out.
 
 ### The fixture
 
@@ -294,6 +296,111 @@ widget calls that the client's C setters make without touching Lua memory. The m
 reads 26194.5. The scenario's ms/iter stays near 0.45 against 0.26 at the release run: the extra
 widget calls are real, each settings write pays them once, and no refresh pays them. Every other
 scenario's bytes/iter held, apart from `refresh20x7`, which lost its one-time 21 bytes.
+
+### The frame budgets (performance-§13)
+
+[`tests/perf_budgets.lua`](../tests/perf_budgets.lua), run last by `tests/perf.lua`, holds one check
+per window first open, repaint and transition through the kit's `tests/_kit/perf_budget.lua`. Each
+prints one `budget:` line, and a breach is a failure of the run. The budgets are the owner's
+(2026-12-19): a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. Offline, ms is
+the largest iteration held to the budget times the kit's factor (2). The deterministic figures are
+held to the file's `CEIL` table, which is the measured figure plus about 2%: bytes, client API calls,
+frames created, AceGUI widgets, `Provider.GetColumn` reads, `Provider.GetRecap` reads, rows and
+report lines.
+
+The fixture is a 40-player raid with every stat on Current and Overall, three deaths per player (120
+recaps) and twelve-spell breakdowns. The checks cover:
+
+- **the meter window:** first build, repaint, drill-down in and out, a sort click, a segment pick,
+  the fold, the lock toggle, a reskin, and the cell, name and deaths tooltips;
+- **Insights:** first open, the first open's deferred sections, refresh (an unchanged model), rebuild
+  (the refresh a meter edge books), a segment pick and a reopen;
+- **Export:** first open (with the metric seed, counting window `applies`), reopen, the CSV build and
+  the copy window;
+- **the settings pages:** the Windows page (first open, every entry and each entry's tabs, the
+  Columns block editor among them), the General page and its tabs, and Profiles;
+- **the report verbs:** `/mm diagnostics`, `/mm window list` and `/mm list`;
+- **the test and sim mode starts;**
+- **the login build:** the login frame (`loginInit`) and the stepped build of the other windows
+  (`loginWindowSteps`, steps exact).
+
+The kit's AceConfigDialog draws nothing, so the Profiles check pins only this addon's own cost. Change
+a ceiling only in a commit that says why.
+
+### What the perf run of 2026-12-20 changed (PL-R-MultiMeters)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (01_AUDIT section 5, MultiMeters). Figures
+are the 40-player fixture above, mock client:
+
+| Fix | Where | Before | After |
+|---|---|---|---|
+| Insights model, segment and recap caches | `modules/Insights.lua` (`Insights.Model`, `Insights.Invalidate`) | a refresh read 8 columns and 120 recaps, 1.5 MB | an unchanged refresh reads nothing and draws nothing (384 bytes); a meter edge's rebuild reads the columns and no known recap |
+| The deaths panel's page | `Insights.DEATH_BLOWS` (Charts `K.LIST_MAX`, 10) | 120 recaps a build | 10 |
+| Redraw only on a new model | `modules/Insights_View.lua` `draw` | every refresh released and rebuilt every section | a refresh with the same model releases nothing |
+| The first open split | `modules/Insights_View.lua` (THE FIRST OPEN IS SPLIT) | 170 frames, 4.2 MB in the open frame | 38 frames, 1.7 MB; the sections (134 frames) a frame later behind `W.LoadingState` |
+| The login build stepped | `modules/WindowManager.lua` (THE LOGIN BUILD IS STEPPED) | every window in the login frame | the first window; the rest one a frame (largest step 1.9-2.6 ms) |
+| Export open | `settings/Schema_Paths.lua` (`group`), `modules/Window_Lifecycle.lua` (`WINDOWLESS_GROUPS`) | the metric seed re-applied every window (api 513) | no window re-applies (api 97) |
+
+The invalidation the caches rest on is named beside them: `Insights.Invalidate` runs from
+core/MultiMeters.lua's meter, restriction and combat handlers (open or not) and from the view's bus
+refresh; a meter reset and a profile swap wipe it with the other `State` caches; test mode, a
+simulation and the addon-wide Merge pets setting (`data.mergePets`, which every read bakes in and whose
+write fires no meter event) are part of every key.
+
+**Recorded, not done:**
+- **The first open's deferred sections frame may go over 16 ms in the client.** The split moved 134 of
+  the about 170 frames (about 2.5 MB) into the frame after the open; offline that frame is 9.7 ms,
+  inside the 16 ms budget times the factor, but performance-§13 puts the mock's understatement at 2 to
+  30 times. INSIGHTS-14's `[TIMING] Insights sections (first)` line is the measurement; if it shows
+  `(over the 16 ms budget)`, the next step is to build the four sections a frame each.
+
+- **No `W.VirtualList` in Insights.** The deaths and avoidable-spell panels are LibKa0s-Charts list
+  panels, which draw a fixed first page (`K.LIST_MAX`, 10 rows) and no more, so they are already
+  visible-rows-first; the model now resolves only that page. A scrolled list of every death would be a
+  new feature, not a fix.
+- **A login step is one window.** A window build (about 130 frames, 4-6 ms offline) is one unit, so the
+  stepped build cannot split it further; offline its largest step is 1.9-2.6 ms against the 5 ms step
+  budget. The first window still builds in the login frame (`OnEnable`): it is on screen at login.
+- **`/mm diagnostics` writes in one frame** (about 225 lines, 7.5-8.2 ms offline, within the 16 ms frame
+  budget times the factor). The console is built with `stepReports = true`, so every `D:Report` past
+  100 lines (the topic probes, `/mm window list` at any size) fills a step a frame, but the library's
+  `RunDiagnostics` does not step its own report. That is LibKa0s's to change (X-9 covers `D:Report`
+  only), not this addon's.
+- **`insightsRebuild` is still about 1.45 MB.** The re-read itself (`Aggregator.Build` over the eight
+  stats) is the remaining cost; it runs only after a meter edge, once a burst (MM-REV).
+
+### Large data and the login, world-entry and regen frames (performance-§14)
+
+- **Large data: none.** No LoadOnDemand dependency, no ForeverDB, no embedded data table (the largest
+  Lua file is `locales/enUS.lua`, 97 KB), and no SavedVariables walk that grows with play. So the
+  diagnostics report has no load line to print, and `DEPENDENCIES.md` says `Large data: none`.
+- **No login timer walks the SavedVariables.** The migrations run once in `OnInitialize`; the only
+  login timer is the first-run skin picker's, two seconds after a login or reload.
+- **Nothing unasked in those frames.** The login frame builds the first meter window only (the rest are
+  stepped); the world-entry frame books the picker two seconds out; the regen frame fans out one
+  message, and a picker combat held shows a frame later (`C_Timer.After(0)`). The LibSharedMedia font
+  preload and the skin picker's warm run in LibKa0s-Stepper's idle slot (`fontPreload = "idle"`,
+  `skinPickerWarm = "idle"`, settings/OptionsSetup.lua).
+- **The static check** runs as `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }` in
+  `tests/run.lua`; this addon calls no `LoadAddOn` of any kind.
+
+### The [TIMING] lines (performance-§13, measured in game)
+
+`NS.OpenTimer(label, kind)` (core/DebugLogSetup.lua, over the console's `OpenTimer`) brackets each open
+and heavy transition. With `/mm debug` on, each writes one `[TIMING]` line with its parts, the heap move,
+`(first)` on its first use in the session and `(over the N ms budget)` past it; the counts are kept with
+logging off too, and `/mm diagnostics` lists them in its `timing` section. `D:WatchLongFrames(true)`
+names any frame past 100 ms while logging is on.
+
+| Label | Kind | Parts | Where |
+|---|---|---|---|
+| `Insights` | open | frame, model and draw | `modules/Insights_View.lua` `View.Open` |
+| `Insights sections` | transition | | the first open's deferred frame |
+| `Insights pick` | transition | | `View.Pick` |
+| `Export` | open | frame, controls | `modules/Export_Modal.lua` `Export.Open` |
+| `Window build` | open | | `modules/WindowManager.lua`: each login step, a pending window built on demand, `/mm window new` |
+
+Smoke rows INSIGHTS-14, INSIGHTS-15, WIN-68, EXPORT-61, DIAG-52, DIAG-53 and SKIN-59 name the lines to read.
 
 ### The disarmed feign trace
 

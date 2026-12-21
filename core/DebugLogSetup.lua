@@ -251,6 +251,14 @@ function NS.DebugSteadyForget(key)
     end
 end
 
+--- An open timer for one window open or transition (`kind` "open" or "transition"), out of the
+--- console: `local t = NS.OpenTimer("Insights", "open")`, `t:Mark(part)`, `t:Done()`, which writes
+--- the [TIMING] line (DebugLogTiming 1). Resolved at call time, so the degraded stub's no-op timer
+--- answers on a load without the library.
+function NS.OpenTimer(label, kind)
+    return NS.DebugLog:OpenTimer(label, kind)
+end
+
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
 if not lib then
@@ -368,6 +376,19 @@ if not lib then
         DebugChanged    = function() return false end,
         DebugForget     = function() end,
         DebugAtEnable   = function() return false end,
+        -- The stepped report's stop (LibKa0s-DebugLog 26). With no console the report
+        -- went to chat in one go, so nothing is ever pending: 0 lines dropped.
+        CancelReport    = function() return 0 end,
+        -- The open timer and long-frame watch (DebugLogTiming 1). With no console there
+        -- is no TIMING line and no count to keep: a timer whose Mark and Done do
+        -- nothing (Done answers nil, the no-clock answer), no notes, no timings.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
     }
     D.FormatColored = D.FormatPlain
     NS.DebugLog = D
@@ -407,6 +428,11 @@ NS.DebugLog = lib:New({
     end,
     font  = NS.Constants and NS.Constants.FONT_MONO,
     slash = "/mm",
+    -- performance-§13: a D:Report past REPORT_SYNC_LINES (100) writes its first lines in the verb's
+    -- frame and the rest a step a frame (DebugLog minor 26). /mm diagnostics (about 225 lines) is NOT
+    -- stepped: the library's RunDiagnostics writes its whole report at once (docs/performance.md,
+    -- Recorded, not done). core/LifecycleSetup.lua's stand-down calls D:CancelReport().
+    stepReports = true,
     -- fontSize omitted: 10 is the library's default and is this addon's value.
 
     -- The flag stays ours. NS.State.debug is session-only — never in
@@ -478,3 +504,9 @@ NS.Debug = NS.DebugLog.Debug
 -- (debug-logging-§8, dependencies once at enable). Bound bare, as NS.Debug is.
 -- Falls back to the gated sink on a console built without the gates file.
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable or NS.Debug
+
+-- The open timer (DebugLogTiming 1, performance-§13 *Measured in game*): each window's open and each
+-- heavy transition is bracketed, and `/mm debug` prints one [TIMING] line per bracket. The counts are
+-- kept with logging off too, and `/mm diagnostics` lists them (core/Diagnostics.lua, `timing`). The
+-- long-frame watch costs nothing while logging is off (the library sets its OnUpdate only with it on).
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end

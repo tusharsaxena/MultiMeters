@@ -58,6 +58,30 @@ NS.WindowManager = M
 -- give the addon two answers to "which window is third".
 local instances = {}
 
+-- THE LOGIN BUILD IS STEPPED (PL-R-MultiMeters, perf audit rank 3; performance-§13, never stacked on
+-- the login frame). OnEnable builds the first window in the registry; every other window waits here,
+-- `pending[id] = true`, and a LibKa0s-Stepper-1.0 stepper builds one a frame after. A window build is
+-- one unit (a frame tree of about 130 frames, 4-6 ms offline), so a step is one window and is not
+-- split further. Anything that asks for a pending window (Get, All, the list report) builds it at
+-- once, so no caller ever sees a configured window missing. A synchronous Init (a profile swap, the
+-- stand-up) builds every pending window, a delete drops it, and the stand-down cancels the stepper.
+-- Combat does not pause it: a /reload mid-pull still puts every window up.
+local pending = {}
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local loginStepper
+
+--- The live instance for `cfg`, building it now when it is still waiting for its login step.
+local function ensure(cfg)
+    local inst = instances[cfg.id]
+    if inst or not pending[cfg.id] then return inst end
+    pending[cfg.id] = nil
+    local t = NS.OpenTimer and NS.OpenTimer("Window build", "open")
+    inst = NS.Window.New(cfg)
+    instances[cfg.id] = inst
+    if t then t:Done() end
+    return inst
+end
+
 -- The config groups a copy can be filtered to. This list is the settings panel's
 -- "Settings to copy" dropdown and the deep-copy filter at once, so a group added
 -- to defaults/Profile.lua's template and not to this list simply never copies —
@@ -138,7 +162,7 @@ end
 --- @return table|nil
 function M.Get(key)
     local cfg = M.Resolve(key)
-    return cfg and instances[cfg.id] or nil
+    return cfg and ensure(cfg) or nil
 end
 
 --- Every live instance, in the registry's order (which is the user's).
@@ -146,7 +170,7 @@ end
 function M.All()
     local out = {}
     for _, cfg in ipairs(windows()) do
-        local inst = instances[cfg.id]
+        local inst = ensure(cfg)
         if inst then out[#out + 1] = inst end
     end
     return out
@@ -207,14 +231,52 @@ end
 -- Lifecycle
 -- ---------------------------------------------------------------------------
 
+--- One login step: build the next pending window in the registry's order. Answers true when none
+--- is left (a pending id with no config left is dropped).
+local function buildStep()
+    for _, cfg in ipairs(windows()) do
+        if pending[cfg.id] then
+            ensure(cfg)
+            return next(pending) == nil
+        end
+    end
+    for id in pairs(pending) do pending[id] = nil end
+    return true
+end
+
+--- How many windows still wait for their login step (tests/perf_budgets.lua reads it).
+function M.PendingCount()
+    local n = 0
+    for _ in pairs(pending) do n = n + 1 end
+    return n
+end
+
+--- Arm the login stepper over whatever is pending; with no Stepper library, build it all now.
+local function stepPending()
+    if next(pending) == nil then return end
+    if Stepper and Stepper.New then
+        loginStepper = loginStepper or Stepper:New{
+            name = "login windows", step = buildStep, combat = "run",
+            debug = function(tag, message) if NS.Debug then NS.Debug(tag, "%s", message) end end,
+        }
+        if loginStepper:Start() then return end
+    end
+    for _, cfg in ipairs(windows()) do ensure(cfg) end
+end
+
 --- Build one instance per stored config, and drop any instance whose config is
 --- gone. Idempotent, and the single path taken on login, on a profile swap and
 --- after any registry change — so there is one answer to "which windows exist
 --- right now" rather than one per entry point.
-function M:Init()
+---
+--- `stepped` (login only, from OnEnable): build the first window now and the
+--- rest one a frame after (THE LOGIN BUILD IS STEPPED, above). Without it every
+--- window, pending ones included, is built now.
+--- @param stepped boolean|nil
+function M:Init(stepped)
     local seen = {}
 
-    for _, cfg in ipairs(windows()) do
+    for i, cfg in ipairs(windows()) do
         seen[cfg.id] = true
         local inst = instances[cfg.id]
         if inst then
@@ -222,8 +284,11 @@ function M:Init()
             -- instance is re-pointed rather than rebuilt: tearing down a frame
             -- to build an identical one is churn the player sees as a flicker.
             inst:SetConfig(cfg)
+        elseif stepped and i > 1 then
+            pending[cfg.id] = true
         else
-            instances[cfg.id] = NS.Window.New(cfg)
+            pending[cfg.id] = true
+            ensure(cfg)
         end
     end
 
@@ -233,6 +298,10 @@ function M:Init()
             instances[id] = nil
         end
     end
+    for id in pairs(pending) do
+        if not seen[id] then pending[id] = nil end
+    end
+    if stepped then stepPending() end
 end
 
 function M:OnEnable()
@@ -248,7 +317,8 @@ function M:OnEnable()
     if NS.IsStoodDown and NS.IsStoodDown() then return end
     -- The registry is built from the profile, so it cannot be built before
     -- core/Database.lua has one. OnEnable runs after OnInitialize's InitDB.
-    self:Init()
+    -- Stepped: the first window now, the rest one a frame after (THE LOGIN BUILD).
+    self:Init(true)
 
     -- A profile swap replaces every config table in the registry, so the whole
     -- set is rebuilt. CONFIG_CHANGED is NOT handled here: each window subscribes
@@ -274,7 +344,9 @@ function M:Create(name)
 
     local list = windows()
     list[#list + 1] = cfg
+    local t = NS.OpenTimer and NS.OpenTimer("Window build", "open")
     instances[id] = NS.Window.New(cfg)
+    if t then t:Done() end
 
     announce(id, "created")
     if NS.Print then NS.Print(L["Window '%s' created."]:format(cfg.name)) end
@@ -305,6 +377,7 @@ function M:Delete(key)
     local inst = instances[id]
     if inst then inst:Destroy() end
     instances[id] = nil
+    pending[id] = nil
 
     -- The settings panel's window-relative schema paths resolve against the
     -- active window; leaving it pointed at a deleted id would make every row on
@@ -803,7 +876,7 @@ end
 function M:BuildListLines()
     local lines = {}
     for _, cfg in ipairs(windows()) do
-        local inst = instances[cfg.id]
+        local inst = ensure(cfg)
         local shown = inst and inst:IsShown()
         lines[#lines + 1] = ("|cFFFFFF00%s|r  %s  %s%d %s|r"):format(
             tostring(cfg.name or "?"),
@@ -827,7 +900,9 @@ end
 --- inside the measurement window, and be attributed to an addon that is supposed
 --- to be doing nothing.
 function M:Suspend()
-    for _, inst in ipairs(M.All()) do inst:Suspend() end
+    -- A window still waiting for its login step stays waiting: the stand-up's Init builds it.
+    if loginStepper then loginStepper:Cancel() end
+    for _, inst in pairs(instances) do inst:Suspend() end
 
     -- AND ACT ON THE LADDER NOW. The hiding itself is still enforced at the source
     -- -- NS.ShouldShow reads the latch as step 0, so nothing can re-show a window
@@ -839,7 +914,7 @@ function M:Suspend()
     -- onChange has run, and by then the whole bus is unregistered -- so the
     -- message the old draw gate relied on to hide the windows now reaches nobody,
     -- correctly, because the addon is off.
-    for _, inst in ipairs(M.All()) do inst:RefreshVisibility() end
+    for _, inst in pairs(instances) do inst:RefreshVisibility() end
 end
 
 --- Restore from CURRENT state rather than from a snapshot: Init first, so a

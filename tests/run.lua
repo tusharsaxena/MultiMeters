@@ -506,6 +506,9 @@ local SUITES = {
     -- Kit revision 68 (LibKa0s v1.123.0): every core\, modules\ or settings\ path a root TOC
     -- comment names must resolve to a tracked file (toc-file-§5). The root defaults to ".".
     { name = "test_toc_paths", dir = "tests/_kit/" },
+    -- Kit revision 78 (LibKa0s v1.137.0): no ForeverDB load outside the library's scheduler
+    -- (performance-§14). This addon reads no ForeverDB data, so the gate has nothing to find.
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 -- ---------------------------------------------------------------------------

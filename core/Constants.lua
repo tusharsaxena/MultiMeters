@@ -577,7 +577,7 @@ local MSG = {
     PROFILE_CHANGED     = "Ka0s_MultiMeters_ProfileChanged",     -- { newProfileKey }
 
     -- settings/ — the single write seam (NS.SetByPath) announces, nobody else.
-    CONFIG_CHANGED      = "Ka0s_MultiMeters_ConfigChanged",      -- { section, windowId }
+    CONFIG_CHANGED      = "Ka0s_MultiMeters_ConfigChanged",      -- { section, windowId, group }
 
     -- modules/WindowManager.lua, when the window REGISTRY changes shape (a
     -- window created, deleted, renamed or duplicated). Distinct from

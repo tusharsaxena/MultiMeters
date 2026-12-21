@@ -37,6 +37,12 @@ local function feignReport(inst)
     local bufN   = buffer and #buffer or 0
 
     inst.NS.Diagnostics.ReportFeign()
+    -- A report past REPORT_SYNC_LINES fills a step a frame (stepReports, performance-§13): let it
+    -- finish before reading the console.
+    for _ = 1, 20 do
+        if not (D and D.__reportPending and D.__reportPending()) then break end
+        inst.mocks.__fireTimers()
+    end
 
     local lines = {}
     if buffer then

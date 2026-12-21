@@ -220,6 +220,10 @@ test("DebugLogSetup degraded: the stub carries the WHOLE live surface", function
         -- The shell's private view of each line's colored message (DebugLog
         -- minor 23). `__`-private: its API document says no stub carries it.
         "__view",
+        -- DebugLog 26's private seams between DebugLog.lua, DebugLogTiming.lua and the
+        -- library's tests/perf.lua (docs/api/DebugLog/version-26.18.2.6.1-docs.md).
+        "__reportPending", "__reportStep", "__dropReport", "__flushReport",
+        "__statusNote", "__longFrameWatcher",
     })
 end)
 
@@ -521,4 +525,37 @@ test("DebugSteady: two call sites under ONE tag do not defeat each other", funct
         end
     end)
     assertEqual(#emitted, 2, "two call sites sharing a tag defeated each other's comparison")
+end)
+
+-- ---------------------------------------------------------------------------
+-- performance-§13: long reports a step a frame, and the library's login work in the idle slot
+-- ---------------------------------------------------------------------------
+
+test("DebugLogSetup: a report past REPORT_SYNC_LINES fills a step a frame, and the stand-down stops it", function()
+    -- red under: a console built without `stepReports`, so a long D:Report (a topic probe such as the
+    -- feign ring's 120 entries) writes whole in the verb's frame.
+    local inst = T.load{ enable = true }
+    local D = inst.NS.DebugLog
+    local lib = inst.mocks.LibStub("LibKa0s-DebugLog-1.0")
+    local function long(out) for i = 1, 150 do out("line " .. i) end end
+    local before = D:BufferSize()
+    D:Report("Diag", "probe", long)
+    local first = D:BufferSize() - before
+    assertTrue(first > 0 and first <= lib.REPORT_SYNC_LINES, "the verb's frame wrote " .. first .. " lines")
+    inst.mocks.__fireTimers()
+    assertTrue(D:BufferSize() - before > first, "the next frame wrote none of the rest")
+    D:Report("Diag", "probe", long)
+    inst.NS.StandDown()
+    local n = D:BufferSize()
+    for _ = 1, 10 do inst.mocks.__fireTimers() end
+    assertEqual(D:BufferSize(), n, "a stood-down console kept filling")
+end)
+
+test("OptionsSetup: the font preload and the skin picker's warm wait for the idle slot", function()
+    -- red under: a descriptor without `fontPreload = "idle"` / `skinPickerWarm = "idle"`, which leaves
+    -- both to a settings page's or the picker's first frame (performance-§13, never stacked).
+    local inst = T.load()
+    local S = inst.mocks.LibStub("LibKa0s-Stepper-1.0")
+    assertEqual(S.IdleState("LibKa0s-Options.fonts"), "queued", "the font preload is not queued idle")
+    assertEqual(S.IdleState("LibKa0s-Options.skinPicker"), "queued", "the picker warm is not queued idle")
 end)

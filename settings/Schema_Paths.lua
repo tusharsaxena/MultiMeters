@@ -384,16 +384,24 @@ local function windowOf(path, rid)
     return nil
 end
 
+--- The profile group a path writes into: its first segment ("export" for `export.metric`).
+local function groupOf(path)
+    return type(path) == "string" and path:match("^([^%.]+)") or nil
+end
+
 --- The tail EVERY write shares: announce once, re-sync the panel.
 ---
 --- @param page string|nil  the CONFIG_CHANGED section
 --- @param windowId number|nil
-local function announceWrite(page, windowId)
+--- @param group string|nil  the profile group every write lands in, nil when they differ
+local function announceWrite(page, windowId, group)
     -- The ONE sender of CONFIG_CHANGED (architecture-§4). `section` is the row's
     -- page key, which is also the window config group it lives in, so a subscriber
-    -- can skip work for a group it does not draw.
+    -- can skip work for a group it does not draw. `group` is the path's first
+    -- segment, so a subscriber can skip a group no window draws (the export modal's
+    -- choices; modules/Window_Lifecycle.lua, perf audit W12).
     if NS.SendMessage then
-        NS:SendMessage(MSG.CONFIG_CHANGED, { section = page, windowId = windowId })
+        NS:SendMessage(MSG.CONFIG_CHANGED, { section = page, windowId = windowId, group = group })
     end
 
     -- In-place scalar refresh, never a structural one. A widget's own set() already
@@ -418,7 +426,7 @@ local function announceOne(row, path, _, rid)
     if row.writeThrough and path == ENABLED_PATH and NS.SyncEnabledHold then
         NS.SyncEnabledHold()
     end
-    announceWrite(row.page, windowOf(path, rid))
+    announceWrite(row.page, windowOf(path, rid), groupOf(path))
 end
 
 --- The runtime's `announceBatch`: a batch announces ONCE, naming the page when
@@ -426,15 +434,17 @@ end
 --- a section must not skip part of a change. The same for the window.
 local function announceMany(writes)
     local page, id = writes[1].row.page, windowOf(writes[1].path, writes[1].rid)
+    local group = groupOf(writes[1].path)
     local latch = false
     for _, w in ipairs(writes) do
         latch = latch or (w.row.writeThrough and w.path == ENABLED_PATH)
         if w.row.page ~= page then page = nil end
         if windowOf(w.path, w.rid) ~= id then id = nil end
+        if groupOf(w.path) ~= group then group = nil end
     end
     -- The batch half of announceOne's latch: a written-through `enabled` among the writes.
     if latch and NS.SyncEnabledHold then NS.SyncEnabledHold() end
-    announceWrite(page, id)
+    announceWrite(page, id, group)
 end
 
 -- ---------------------------------------------------------------------------

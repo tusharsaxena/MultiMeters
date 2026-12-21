@@ -868,3 +868,86 @@ test("A test-mode start refused in combat names its guard in the log", function(
     assertTrue(inst.NS.DebugLog:FindLine("[Test] start refused: in combat") ~= nil,
         "got: " .. tostring(inst.NS.DebugLog:LastLine()))
 end)
+
+
+-- ---------------------------------------------------------------------------
+-- The login build (PL-R-MultiMeters, perf audit rank 3; performance-§13, never stacked on login)
+-- ---------------------------------------------------------------------------
+
+--- A loaded, NOT enabled instance whose profile holds `n` windows and no live instance yet, and a
+--- count of the Window.New calls from here on.
+local function loginScene(n)
+    local inst = T.load()
+    local NS = inst.NS
+    local list = NS.Database.GetWindows()
+    for i = #list + 1, n do
+        local cfg = NS.DefaultWindow(NS.Database.NextWindowId(), "W" .. i)
+        NS.Database.EnsureWindowShape(cfg)
+        list[#list + 1] = cfg
+    end
+    local built = { n = 0 }
+    local real = NS.Window.New
+    NS.Window.New = function(...) built.n = built.n + 1 return real(...) end
+    built.undo = function() NS.Window.New = real end
+    return inst, NS, NS.WindowManager, built
+end
+
+test("Login build: OnEnable builds the first window, the rest one a frame after", function()
+    -- red under: OnEnable building every configured window in the login frame.
+    local inst, _, M, built = loginScene(3)
+    M:OnEnable()
+    assertEqual(built.n, 1, "the login frame built more than the first window")
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 2, "the second window was not built a frame later")
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 3, "the third window was not built a frame later")
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 3, "a window was built twice")
+    assertEqual(#M.All(), 3)
+    built.undo()
+end)
+
+test("Login build: a window asked for before its frame is built at once, and once", function()
+    local inst, NS, M, built = loginScene(3)
+    M:OnEnable()
+    local third = NS.Database.GetWindows()[3]
+    assertTrue(M.Get(third.id) ~= nil, "a pending window answered nil")
+    assertEqual(built.n, 2)
+    assertEqual(#M.All(), 3, "All() left a pending window out")
+    assertEqual(built.n, 3)
+    inst.mocks.__fireTimers()
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 3, "the stepper built a window All() had built")
+    built.undo()
+end)
+
+test("Login build: a delete or a stand-down before the step leaves nothing to build", function()
+    local inst, NS, M, built = loginScene(3)
+    M:OnEnable()
+    local list = NS.Database.GetWindows()
+    assertTrue(M:Delete(list[3].id))
+    M:Suspend()
+    for _ = 1, 3 do inst.mocks.__fireTimers() end
+    assertEqual(built.n, 1, "a stood-down or deleted window was built")
+    M:Resume()
+    assertEqual(built.n, 2, "the stand-up did not build the window left pending")
+    built.undo()
+end)
+
+test("Login build: a profile swap's Init builds every window at once", function()
+    local _, _, M, built = loginScene(3)
+    M:Init()
+    assertEqual(built.n, 3, "a synchronous Init stepped")
+    built.undo()
+end)
+
+test("Login build [TIMING]: each window build writes one line with logging on", function()
+    -- red under: no open timer around a window's build (the login steps, /mm window new).
+    local inst, NS, M, built = loginScene(2)
+    NS.State.debug = true
+    M:OnEnable()
+    inst.mocks.__fireTimers()
+    assertEqual(built.n, 2)
+    assertTrue(NS.DebugLog:FindLine("Window build (first):") ~= nil, "no [TIMING] line for a window build")
+    built.undo()
+end)

@@ -22,6 +22,23 @@
 -- by the open view for as long as it shows that segment, and rebuilt from the client's own session
 -- history when asked again.
 --
+-- THE MODEL CACHE (PL-R-MultiMeters, perf audit W10). The view asks Insights.Model, which answers the
+-- model it built last for the same target (mode, type, segment) until Insights.Invalidate drops it; a
+-- refresh, a reopen or a re-pick of an unchanged segment reads nothing. The segments a model read
+-- (Overall for the cards under a Current one included) are kept beside it, so Overall is read once
+-- however many targets ask for it. INVALIDATION, named here because a cache without it is a bug:
+-- core/MultiMeters.lua calls Insights.Invalidate from the meter, restriction and combat handlers (the
+-- edges after which a segment can read differently), whether or not the window is open, and a meter
+-- reset or a profile swap wipes it with every other State cache. The view's own bus refresh calls it
+-- too. Test mode, a simulation and the Merge pets setting are part of the key, so none of them
+-- ever answers another's model.
+-- The cache is session memory only (State.Cache), never the saved variables. Insights.Build itself
+-- stays uncached: it always reads.
+--
+-- THE RECAP CACHE. A death recap never changes once the client has written it, so each recap id's
+-- killing blow is read once a session and kept (State.Cache("InsightsRecaps"), namespaced by mode,
+-- wiped at a meter reset with the other caches). A nil recap is not kept: it may not be written yet.
+--
 -- TEST MODE needs nothing here: Provider and the aggregator substitute the preview group at their
 -- own seam, so a test-mode Build explains the placeholder rows the windows show.
 
@@ -32,6 +49,12 @@ NS.Insights = Insights
 
 local Const = NS.Constants
 local L     = NS.L
+
+-- Session-only scratch (core/State.lua): the models and segments per target, and each recap id's
+-- killing blow. A load without State (a degraded install) keeps them in plain tables instead.
+local State      = NS.State
+local modelCache = State and State.Cache("Insights") or {}
+local recapCache = State and State.Cache("InsightsRecaps") or {}
 
 local function mod(name)
     local m = NS[name]
@@ -46,6 +69,16 @@ Insights.AFTER_COMBAT = L["Available after combat"]
 --- How many spells an avoidable-damage row names in its hover, and how many the group list holds.
 Insights.ROW_SPELLS   = 3
 Insights.GROUP_SPELLS = 10
+
+--- How many deaths get their killing blow read: the deaths panel's first page, which is
+--- LibKa0s-Charts-1.0's list row ceiling (K.LIST_MAX; renderListPanel draws no more). A raid night's
+--- Overall can hold hundreds of deaths, and a recap read per death nobody sees was the costliest
+--- part of a rebuild (perf audit W10). Every death stays in the model; those past the page carry no
+--- blow. 10 where the library is missing, the figure K.LIST_MAX has always had.
+do
+    local Charts = LibStub and LibStub("LibKa0s-Charts-1.0", true)
+    Insights.DEATH_BLOWS = Charts and Charts.K and Charts.K.LIST_MAX or 10
+end
 
 -- The order the cards are drawn in; Overall's are the first four.
 Insights.CARD_KEYS = { "dps", "hps", "length", "interrupts", "dispels", "deaths", "avoidable", "damage" }
@@ -212,7 +245,39 @@ local function readAvoidable(model)
     model.avoidSpells = list
 end
 
---- Every death, oldest first per player, with the killing blow the recap names (plain or nil).
+--- Which data the meter answers now: "s" in a simulation, "t" under test mode, "l" for live. Part of
+--- every cache key, so no mode ever answers another's model or recap.
+local function modeTag()
+    local Sim = NS.Sim
+    if Sim and Sim.IsActive and Sim:IsActive() then return "s" end
+    if NS.State and NS.State.testMode then return "t" end
+    return "l"
+end
+
+--- The cache key of one target: the mode, the addon-wide Merge pets setting (Insights.SessionConfig
+--- bakes it into every read, and a settings write fires no meter event, so it is keyed rather than
+--- invalidated), the session type and the segment.
+local function targetKey(kind, sessionType, sessionID)
+    local pets = NS.DataSetting and NS.DataSetting("mergePets") and "p" or "u"
+    return kind .. ":" .. modeTag() .. pets .. ":" .. tostring(sessionType) .. ":" .. tostring(sessionID)
+end
+
+--- The killing blow recap `id` names (caster, spell; plain or nil), read once a session per id.
+local function blowOf(id, Provider, killingBlowOf)
+    local Secrets = NS.Secrets
+    local key = (Secrets == nil or Secrets.IsSafeKey(id)) and (modeTag() .. tostring(id)) or nil
+    local hit = key and recapCache[key]
+    if hit then return hit.caster, hit.spell end
+    local recap = Provider and Provider.GetRecap and Provider.GetRecap(id) or nil
+    if not recap then return nil, nil end
+    local caster, spell
+    if killingBlowOf then caster, spell = killingBlowOf(recap) end
+    if key then recapCache[key] = { caster = caster, spell = spell } end
+    return caster, spell
+end
+
+--- Every death, oldest first per player, with the killing blow the recap names (plain or nil) for
+--- the first Insights.DEATH_BLOWS of them, the deaths panel's page; no recap is read past it.
 local function readDeaths(model)
     local Provider = mod("Provider")
     local I = NS.TooltipInternals
@@ -222,9 +287,10 @@ local function readDeaths(model)
         local n = #p.deathIDs
         for i = n, 1, -1 do
             local id = p.deathIDs[i]
-            local recap = id and Provider and Provider.GetRecap and Provider.GetRecap(id) or nil
             local caster, spell
-            if recap and killingBlowOf then caster, spell = killingBlowOf(recap) end
+            if id ~= nil and #deaths < Insights.DEATH_BLOWS then
+                caster, spell = blowOf(id, Provider, killingBlowOf)
+            end
             deaths[#deaths + 1] = { player = p, ordinal = n - i + 1, caster = caster, spell = spell }
         end
     end
@@ -236,19 +302,35 @@ local function isOverall(sessionType, sessionID)
     return sessionType == Const.SESSION_TYPE.Overall and (sessionID == nil or sessionID == Const.NO_SEGMENT)
 end
 
+--- One segment's players, totals and length: read, or out of `cache` (Insights.Model's) when this
+--- generation already read it. Without a cache it always reads.
+local function segment(sessionType, sessionID, cache)
+    if not cache then return readSegment(sessionType, sessionID) end
+    local key = targetKey("seg", sessionType, sessionID)
+    local hit = cache[key]
+    if not hit then
+        local players, totals, duration = readSegment(sessionType, sessionID)
+        if not players then return nil end
+        hit = { players = players, totals = totals, duration = duration }
+        cache[key] = hit
+    end
+    return hit.players, hit.totals, hit.duration
+end
+
 --- Explain one segment. nil and the reason while restricted (nothing is read), or when the
---- aggregate could not be read plainly.
+--- aggregate could not be read plainly. Always reads, unless Insights.Model hands it its `cache`.
 ---
 --- @param sessionType number  Current or Overall
 --- @param sessionID number|nil  a stored segment, or nil for the type's own session
+--- @param cache table|nil  Insights.Model's segment cache; nil reads every segment
 --- @return table|nil model, string|nil reason
-function Insights.Build(sessionType, sessionID)
+function Insights.Build(sessionType, sessionID, cache)
     local ok, reason = Insights.Available()
     if not ok then return nil, reason end
     if sessionID == Const.NO_SEGMENT then sessionID = nil end
     sessionType = sessionType or Const.SESSION_TYPE.Current
 
-    local players, totals, duration = readSegment(sessionType, sessionID)
+    local players, totals, duration = segment(sessionType, sessionID, cache)
     if not players then return nil, Insights.AFTER_COMBAT end
 
     local model = {
@@ -261,10 +343,37 @@ function Insights.Build(sessionType, sessionID)
     readDeaths(model)
 
     if not isOverall(sessionType, sessionID) then
-        local _, overallTotals, overallDuration = readSegment(Const.SESSION_TYPE.Overall, nil)
+        local _, overallTotals, overallDuration = segment(Const.SESSION_TYPE.Overall, nil, cache)
         if overallTotals then model.overall = Insights.Cards(overallTotals, overallDuration) end
     end
     return model, nil
+end
+
+--- The model for one target, out of the cache when nothing has moved since it was built (see THE
+--- MODEL CACHE in the header). The gate is asked first, every time: a cached model never answers
+--- under the restriction or in combat.
+---
+--- @param sessionType number  Current or Overall
+--- @param sessionID number|nil  a stored segment, or nil for the type's own session
+--- @return table|nil model, string|nil reason
+function Insights.Model(sessionType, sessionID)
+    local ok, reason = Insights.Available()
+    if not ok then return nil, reason end
+    if sessionID == Const.NO_SEGMENT then sessionID = nil end
+    sessionType = sessionType or Const.SESSION_TYPE.Current
+    local key = targetKey("model", sessionType, sessionID)
+    local hit = modelCache[key]
+    if hit then return hit, nil end
+    local model, why = Insights.Build(sessionType, sessionID, modelCache)
+    if model then modelCache[key] = model end
+    return model, why
+end
+
+--- Drop every cached model and segment (the recaps stay: a recap never changes). Called on every
+--- edge after which a segment may read differently; cheap enough for the meter's hot path (a wipe
+--- of a small table, empty in combat once the first edge ran).
+function Insights.Invalidate()
+    for k in pairs(modelCache) do modelCache[k] = nil end
 end
 
 -- ---------------------------------------------------------------------------

@@ -267,7 +267,7 @@ staying in chat, and the stub streaming to chat.
 
 ### The kit's own suites
 
-The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.135.0, which kept it).
+The vendored kit is revision 78 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.137.0).
 Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
 `test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
 two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision
@@ -716,7 +716,9 @@ Results live in [`automated-tests/`](automated-tests/) — `RESULTS.md` for the 
 green gate** on purpose: `lua tests/run.lua` does not invoke it and no commit depends on it. What it
 asserts is the deterministic half — how many `C_DamageMeter` reads a refresh makes, how many
 refreshes a burst of events produces, how many unit-API walks a roster change costs, how many bytes
-a dormant perf bracket allocates. It asserts **no** wall-clock threshold, ever.
+a dormant perf bracket allocates. Those hot-path scenarios assert **no** wall-clock threshold. The
+frame-budget checks in `tests/perf_budgets.lua` (performance-§13) hold the worst frame to the owner's
+budgets times the kit's machine factor, alongside their deterministic ceilings.
 
 The scenarios, what they guard and how to read the output are in
 [performance.md](performance.md).

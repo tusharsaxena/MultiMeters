@@ -37,7 +37,7 @@ a subscriber's nil-index again. The table below names messages by key.
 | `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window`, the Insights window (TS-22: its gate reads the player's combat) | — |
 | `PLAYER_STATE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
-| `CONFIG_CHANGED` | `settings/Schema_Paths.lua` (`NS.SetByPath`, and once per batch from `NS.SetByPaths`) | `Format`, every `Window` | `{ section, windowId }` |
+| `CONFIG_CHANGED` | `settings/Schema_Paths.lua` (`NS.SetByPath`, and once per batch from `NS.SetByPaths`) | `Format`, every `Window` | `{ section, windowId, group }` |
 | `WINDOWS_CHANGED` | `modules/WindowManager.lua` (`announce`) | `DrillDown`; the settings panel repaints on the same registry actions through `NS.RefreshOptionsPanel`, by direct call rather than by subscription | `{ windowId, action }` |
 | `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19) | `{ enabled }` |
 | `DRILLDOWN_CHANGED` | `modules/DrillDown.lua` (`announce`) | the addressed `Window` | `{ windowId, active }` |
@@ -55,7 +55,10 @@ drawing rows for sessions that no longer exist.
 `CONFIG_CHANGED` and `WINDOWS_CHANGED` are deliberately distinct: the first is a setting moving
 inside a window that already exists (re-apply and refresh), the second is the registry changing
 *shape* (rebuild, and the panel re-draws its picker). Both carry `windowId`, so a twenty-window
-profile does not re-apply nineteen windows for one edit.
+profile does not re-apply nineteen windows for one edit. `CONFIG_CHANGED` also carries `group`, the
+written path's first segment (nil for a batch across groups), and a window ignores a group it does not
+draw (`WINDOWLESS_GROUPS` in modules/Window_Lifecycle.lua, the export modal's choices): the Export
+modal's metric seed on every open re-applies no meter window (PL-R-MultiMeters, perf audit W12).
 
 ## Bus targets
 

@@ -34,6 +34,12 @@
 -- window never keeps the other mode's model. Nothing in this companion minimizes.
 --
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
+--
+-- THE FIRST OPEN IS SPLIT (PL-R-MultiMeters, perf audit W9). The open frame builds the window, the
+-- model and the cards and shows the library's loading state where the sections go; the section
+-- chrome (headers and list panels) is built and the sections drawn one frame later (C_Timer.After 0),
+-- which hides the loading state. Every later open draws whole in its own frame. A notice (combat, no
+-- data) needs no sections, so it shows at once and builds no section chrome.
 
 local addonName, NS = ...
 
@@ -151,7 +157,9 @@ function View.Pick(value)
     else
         state.sessionType, state.sessionID = Const.SESSION_TYPE.Current, value
     end
+    local t = NS.OpenTimer and NS.OpenTimer("Insights pick", "transition")
     View.Refresh()
+    if t then t:Done() end
 end
 
 --- Point the view at a session type and segment (nil for none) and redraw, or hide the window when
@@ -290,6 +298,19 @@ local function makeBody(f)
         f.overallCards[key] = ctx:card(content, L[CARD_CAPTION[key]])
     end
     f.overallDivider = ctx:sectionDivider(content, L["Overall"])
+    -- The sections' chrome waits for their first draw (ensureSections); the first open shows the
+    -- loading state in a box under the cards meanwhile (THE FIRST OPEN IS SPLIT, above).
+    f.sectionsPending = true
+    if W and W.LoadingState then
+        f.waitBox = CreateFrame("Frame", nil, content)
+        f.loading = W.LoadingState(f.waitBox, { owner = NS.name, anchor = "TOP" })
+    end
+end
+
+--- The section headers and list panels, built on the first draw that has sections.
+local function ensureSections(f)
+    if f.headers then return end
+    local ctx, content = f.ctx, f.content
     f.headers = {
         shares = ctx:sectionHeader(content, L["Shares"]),
         utility = ctx:sectionHeader(content, L["Utility vs output"]),
@@ -333,7 +354,9 @@ local function ensureFrame()
 
     local bus = NS.NewBusTarget and NS.NewBusTarget()
     if bus then
-        local function refresh() View.RefreshSoon() end
+        -- Each of these can change what a segment reads, so the model cache goes first
+        -- (modules/Insights.lua, THE MODEL CACHE); the core handlers drop it too, open or not.
+        local function refresh() Insights.Invalidate(); View.RefreshSoon() end
         bus:RegisterMessage(MSG.RESTRICTION_CHANGED, refresh)
         bus:RegisterMessage(MSG.METER_SESSION, refresh)
         bus:RegisterMessage(MSG.METER_RESET, refresh)
@@ -439,20 +462,26 @@ function View.AvoidableRows(model)
     return out
 end
 
---- The group's avoidable spells, ranked, as list rows.
+-- The list panels' first page: Charts' list row ceiling, which renderListPanel draws no more than, so
+-- a row past it is never built (perf audit W10). The model resolves the deaths' blows to the same page.
+local function listMax() return Insights.DEATH_BLOWS end
+
+--- The group's avoidable spells, ranked, as list rows (the panel's first page).
 function View.SpellRows(model)
     local out = {}
-    for _, g in ipairs(model.avoidSpells or {}) do
+    for i, g in ipairs(model.avoidSpells or {}) do
+        if i > listMax() then break end
         out[#out + 1] = { name = g.name, right = amount(g.amount),
             tip = { g.name, L["%d players hit"]:format(g.players) .. SEP .. amount(g.amount) } }
     end
     return out
 end
 
---- Every death with its killing blow, as list rows.
+--- The deaths with their killing blows, as list rows (the panel's first page).
 function View.DeathRows(model)
     local out = {}
-    for _, d in ipairs(model.deaths or {}) do
+    for i, d in ipairs(model.deaths or {}) do
+        if i > listMax() then break end
         local blow = d.spell or ""
         if d.caster then blow = (blow ~= "" and (d.caster .. SEP .. blow)) or d.caster end
         if blow == "" then blow = L["unknown"] end
@@ -469,8 +498,9 @@ local function hideChrome(f)
     for _, c in pairs(f.cards) do c.frame:Hide() end
     for _, c in pairs(f.overallCards) do c.frame:Hide() end
     f.overallDivider:Hide()
-    for _, h in pairs(f.headers) do h:Hide() end
-    for _, p in pairs(f.panels) do p:Hide() end
+    for _, h in pairs(f.headers or {}) do h:Hide() end
+    for _, p in pairs(f.panels or {}) do p:Hide() end
+    if f.loading then f.loading:Hide() end
 end
 
 --- A list panel at `y` when it has rows; answers the cursor under it.
@@ -480,8 +510,12 @@ local function placePanel(f, key, rows, y, w, rightW)
     return y - h - Charts.K.SECTION_GAP
 end
 
---- Draw the model's sections from `y`; answers the cursor under the last.
-local function drawModel(f, model, w)
+-- How tall the loading box under the cards is on the first open.
+local WAIT_H = 60
+
+--- Draw the model from `y`: the cards, then the sections unless `cardsOnly`; answers the cursor under
+--- the last thing drawn.
+local function drawModel(f, model, w, cardsOnly)
     local ctx, K = f.ctx, Charts.K
     local y = layoutCards(f, f.cards, Insights.CARD_KEYS, model.cards, -PAD, w)
     if model.overall then
@@ -491,6 +525,8 @@ local function drawModel(f, model, w)
         f.overallDivider:Show()
         y = layoutCards(f, f.overallCards, Insights.OVERALL_CARD_KEYS, model.overall, y - K.DIVIDER_H, w)
     end
+    if cardsOnly then return y end
+    ensureSections(f)
     y = ctx:renderStackedBarSection(ctx:Pool("shares"), f.headers.shares, View.ShareRows(model, ctx), y, w, PAD)
     y = ctx:renderBarSection(ctx:Pool("utility"), f.headers.utility, View.UtilityRows(model), y, w, PAD)
     y = ctx:renderBarSection(ctx:Pool("avoidable"), f.headers.avoidable, View.AvoidableRows(model), y, w, PAD)
@@ -507,7 +543,13 @@ function View.NoticeText()
     return nil
 end
 
-local function draw(f)
+--- Redraw the window: the picker always; the charts only when the model or the notice moved since the
+--- last draw, or when `force` (an open: the skin may have moved while the window was hidden). A
+--- refresh that answers the cached model (modules/Insights.lua, THE MODEL CACHE) releases nothing and
+--- builds nothing (perf audit W10).
+local function draw(f, force)
+    local text = View.NoticeText()
+    local same = not force and f.drawn ~= nil and f.drawn.model == state.model and f.drawn.text == text
     if f.picker then
         local options = View.SegmentOptions()
         f.picker:SetOptions(options)
@@ -515,7 +557,8 @@ local function draw(f)
         for _, o in ipairs(options) do if o.value == value then label = o.label end end
         f.picker:SetValue(value, label or L["Segment"])
     end
-    local text = View.NoticeText()
+    if same then return end
+    f.drawn = { model = state.model, text = text }
     if f.ctx then
         f.ctx:ReleaseAll()
         hideChrome(f)
@@ -527,16 +570,50 @@ local function draw(f)
         return
     end
     f.notice:Hide()
+    if f.sectionsPending and View.DeferSections(f) then
+        local y = drawModel(f, state.model, WIDTH, true)
+        if f.waitBox and f.loading then
+            f.waitBox:ClearAllPoints()
+            f.waitBox:SetPoint("TOPLEFT", f.content, "TOPLEFT", 0, y)
+            f.waitBox:SetSize(WIDTH, WAIT_H)
+            f.loading:Show()
+        end
+        f.content:SetHeight(math.max(1, -y + WAIT_H))
+        View.Scroll(0)
+        return
+    end
     local y = drawModel(f, state.model, WIDTH)
     f.content:SetHeight(math.max(1, -y + PAD))
     View.Scroll(0)
 end
 
---- Rebuild the model for the shown target and redraw. In combat it reads nothing.
-function View.Refresh()
-    state.model, state.reason = Insights.Build(state.sessionType, state.sessionID)
+--- Book the first open's section draw one frame ahead (THE FIRST OPEN IS SPLIT). Answers false, and
+--- the caller draws whole now, on a client with no C_Timer.After. A booking already made stands.
+function View.DeferSections(f)
+    if f.sectionsBooked then return true end
+    if not (C_Timer and C_Timer.After) then
+        f.sectionsPending = false
+        return false
+    end
+    f.sectionsBooked = true
+    C_Timer.After(0, function()
+        f.sectionsBooked = false
+        if not (frame == f and NS.FadeShown(f)) or (NS.IsStoodDown and NS.IsStoodDown()) then return end
+        f.sectionsPending = false
+        local t = NS.OpenTimer and NS.OpenTimer("Insights sections", "transition")
+        draw(f, true)
+        if t then t:Done() end
+    end)
+    return true
+end
+
+--- The model for the shown target (out of Insights' cache when nothing moved) and a redraw, of the
+--- charts only when the model moved or `force` (see draw). In combat it reads nothing.
+--- @param force boolean|nil  redraw the charts even when the model is the one drawn (an open)
+function View.Refresh(force)
+    state.model, state.reason = Insights.Model(state.sessionType, state.sessionID)
     local f = frame
-    if f then draw(f) end
+    if f then draw(f, force) end
     return state.model, state.reason
 end
 
@@ -578,9 +655,13 @@ function View.Open(win)
         return nil
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end
+    -- [TIMING] (performance-§13): the frame, then the model and its draw.
+    local t = NS.OpenTimer and NS.OpenTimer("Insights", "open")
     local f = ensureFrame()
+    if t then t:Mark("frame") end
     View.PlaceStrips()
-    View.Refresh()
+    View.Refresh(true)
+    if t then t:Mark("model and draw"); t:Done() end
     if not f then return nil end
     -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed. Every show of this
     -- frame goes through the fader, the close mark's hide too (makeTitleBar).

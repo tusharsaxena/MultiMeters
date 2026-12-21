@@ -264,6 +264,12 @@ local descriptor = {
     end,
 
     getLSM   = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
+    -- performance-§13, never stacked on a frame the player caused: the LibSharedMedia font preload
+    -- and the skin picker's face warm run in LibKa0s-Stepper's idle slot (a few seconds after the
+    -- world is entered, out of combat, stepped, once a session) instead of in a settings page's or
+    -- the picker's first frame (Options minor 42, OptionsScroll minor 14, OptionsSkinPickerQueue 4).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     -- The validator is settings/Schema.lua's — NS.ValidateSchema — and not a
     -- member of the library instance. Read off `helpers()` it was nil, so the
     -- path-resolution and default-agreement checks never ran in game and the one
@@ -409,9 +415,15 @@ if not lib then
         -- instance below the fork. settings/Windows.lua's builder is their only caller,
         -- and it never runs here; the degraded scan and the parity case read them anyway.
         "RenderWindowPage", "RestoreActiveSection", "__bindWindowsPage", "SelectSection",
+        -- ForgetTabs, new at LibKa0s v1.137.0 (OptionsTabbed minor 4): lets kept tab bodies go;
+        -- with no library nothing is kept, so the inert no-op applies.
+        "ForgetTabs",
     }) do
         Helpers[name] = function() end
     end
+    -- ViewSwitch, new at LibKa0s v1.137.0 (OptionsTabbed minor 4): runs fn(ctx) as a change of
+    -- view. With no library there is nothing to keep, but the caller's fn still runs.
+    Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then return fn(ctx) end end
     -- The id-picker's pure lookups (Options minor 18; in their own file, OptionsIds.lua, from
     -- LibKa0s v1.62.0, with no member change). No page calls them yet; with no
     -- library there is nothing to resolve against, so nil ("no id") is the inert answer,

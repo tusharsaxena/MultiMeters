@@ -894,8 +894,11 @@ function Export.Open(a, b)
         return nil
     end
 
+    -- [TIMING] (performance-§13): the frame, then the seed and the controls' refresh.
+    local t = NS.OpenTimer and NS.OpenTimer("Export", "open")
     local frame = EnsureFrame()
     if not frame then return nil end
+    if t then t:Mark("frame") end
 
     -- SEEDED, and this reverses a decision this file used to argue for. The old
     -- shape stored "" — "match whichever column the window is sorted by" — and
@@ -919,6 +922,7 @@ function Export.Open(a, b)
     end
 
     refreshModal()
+    if t then t:Mark("controls"); t:Done() end
     centerOnWindow(frame, win)
     -- THE FADE (LibKa0s#98): in on open, or a fade-out under way reversed; the close mark fades it
     -- out (makeTitleBar). Escape (UISpecialFrames) still hides it at once.

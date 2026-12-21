@@ -1044,5 +1044,9 @@ function Diagnostics.Sections()
     for _, section in ipairs(SECTIONS) do
         list[#list + 1] = { section[1], hosted(section[2]) }
     end
+    -- The open timer's counts (DebugLogTiming 1, performance-§13): each timed open and transition
+    -- this session, its count, first, last and largest ms. The library's section, printed as is.
+    local D = NS.DebugLog
+    if D and type(D.TimingSection) == "function" then list[#list + 1] = { "timing", D.TimingSection } end
     return list
 end

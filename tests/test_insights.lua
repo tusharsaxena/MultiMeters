@@ -382,6 +382,180 @@ test("Insights view: every section's rows are plain and drawable", function()
 end)
 
 -- ---------------------------------------------------------------------------
+-- The model cache (PL-R-MultiMeters, perf audit W10: a refresh re-read every stat and every recap)
+-- ---------------------------------------------------------------------------
+
+--- Count Aggregator.Build and Provider.GetRecap calls until `undo()`.
+local function countReads(NS)
+    local n = { builds = 0, recaps = 0 }
+    local build, recap = NS.Aggregator.Build, NS.Provider.GetRecap
+    NS.Aggregator.Build = function(...) n.builds = n.builds + 1 return build(...) end
+    NS.Provider.GetRecap = function(...) n.recaps = n.recaps + 1 return recap(...) end
+    n.undo = function() NS.Aggregator.Build, NS.Provider.GetRecap = build, recap end
+    return n
+end
+
+test("Insights cache: a refresh of an unchanged segment reads nothing and keeps the model", function()
+    -- red under: View.Refresh calling Insights.Build afresh (every stat, Overall again, every recap).
+    local _, NS = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    local n = countReads(NS)
+    V.Refresh()
+    V.Hide()
+    V.Open()
+    n.undo()
+    assertEqual(n.builds, 0, "an unchanged segment was read again")
+    assertEqual(n.recaps, 0, "a recap was read again")
+    assertTrue(V.state.model == first, "the model was rebuilt")
+end)
+
+test("Insights cache: Overall is read once, whichever target asked first", function()
+    -- red under: a Current model re-reading Overall for its cards, and an Overall pick reading it again.
+    local _, NS = scene()
+    local V = NS.InsightsView
+    local n = countReads(NS)
+    V.Open(currentWindow(NS))
+    assertEqual(n.builds, 2, "Current and Overall, once each")
+    V.Pick("Overall")
+    V.Pick("Current")
+    n.undo()
+    assertEqual(n.builds, 2, "a pick re-read a segment already read")
+    assertEqual(V.state.model.overall.damage, 2000)
+end)
+
+test("Insights cache: a meter event drops the model, and a known recap is never read twice", function()
+    -- red under: no invalidation (a stale model after the event) or no recap cache (two reads again).
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    mocks.setSession(CURRENT, DMG, session{ src(ALPHA, 900), src(GAMMA, 300), src(BETA, 100) })
+    local n = countReads(NS)
+    NS.DeliverEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", DMG, 7)
+    mocks.__fireTimers()
+    n.undo()
+    assertTrue(V.state.model ~= first, "the event left the old model drawn")
+    assertEqual(V.state.model.cards.damage, 1300, "the rebuilt model is not the new segment")
+    assertTrue(n.builds > 0, "the event did not re-read the segment")
+    assertEqual(n.recaps, 0, "a recap already read was read again")
+    -- A hidden window's cache is dropped too: the next open reads the segment afresh.
+    V.Hide()
+    NS.DeliverEvent("DAMAGE_METER_RESET")
+    n = countReads(NS)
+    V.Open()
+    n.undo()
+    assertTrue(n.builds > 0, "a reset while hidden left the cached model in place")
+end)
+
+test("Insights cache: toggling Merge pets while idle is never answered by the old model", function()
+    -- red under: a cache key without data.mergePets (no meter event fires out of combat, so the
+    -- model built before the toggle would be served until the next pull).
+    local _, NS = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    local first = V.state.model
+    V.Hide()
+    NS.db.profile.data.mergePets = not NS.DataSetting("mergePets")
+    local n = countReads(NS)
+    V.Open()
+    n.undo()
+    assertTrue(n.builds > 0, "the segment was not re-read after the Merge pets toggle")
+    assertTrue(V.state.model ~= first, "the model built before the toggle was served")
+end)
+
+test("Insights cache: the restriction still wins over a cached model", function()
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    mocks.setRestricted(true)
+    local model, reason = NS.Insights.Model(CURRENT, nil)
+    assertNil(model, "a cached model answered under the restriction")
+    assertEqual(reason, "Available after combat")
+end)
+
+--- Fifteen deaths on Current, Gamma's, recap ids 101..115 (the deaths panel draws ten).
+local function manyDeaths(mocks)
+    local list = {}
+    for i = 1, 15 do
+        list[#list + 1] = src(GAMMA, 0, { deathRecapID = 100 + i, deathTimeSeconds = i })
+    end
+    mocks.setSession(CURRENT, DEATHS, session(list))
+end
+
+test("Insights panels: only the recaps the deaths panel shows are read", function()
+    -- red under: readDeaths calling GetRecap for every death of the segment (perf audit W10, item 2).
+    local _, NS, mocks = scene()
+    manyDeaths(mocks)
+    local n = countReads(NS)
+    local model = assert(NS.Insights.Build(CURRENT, nil))
+    n.undo()
+    local shown = NS.Insights.DEATH_BLOWS
+    assertEqual(shown, 10, "the deaths panel's first page is Charts' LIST_MAX")
+    assertEqual(#model.deaths, 15, "every death is still listed in the model")
+    assertEqual(n.recaps, shown, "a recap past the panel's first page was read")
+    assertTrue(model.deaths[shown].spell ~= nil, "a shown death lost its killing blow")
+    assertNil(model.deaths[shown + 1].spell, "a death past the panel was resolved")
+end)
+
+test("Insights panels: the list rows stop at the panel's first page", function()
+    -- red under: DeathRows building a row (strings, a tip table) for every death.
+    local _, NS, mocks = scene()
+    manyDeaths(mocks)
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    assertEqual(#V.DeathRows(V.state.model), NS.Insights.DEATH_BLOWS)
+end)
+
+test("Insights panels: a refresh that answers the same model redraws nothing", function()
+    -- red under: draw() releasing and rebuilding every section on every refresh.
+    local _, NS = scene()
+    local V = NS.InsightsView
+    local f = V.Open(currentWindow(NS))
+    local released = 0
+    local real = f.ctx.ReleaseAll
+    f.ctx.ReleaseAll = function(...) released = released + 1 return real(...) end
+    V.Refresh()
+    assertEqual(released, 0, "an unchanged model was redrawn")
+    V.Pick("Overall")
+    assertEqual(released, 1, "a new model was not drawn")
+    V.Hide()
+    V.Open()
+    assertEqual(released, 2, "a reopen did not redraw (the skin may have moved while hidden)")
+    f.ctx.ReleaseAll = real
+end)
+
+test("Insights first open: the cards in the open frame, the sections a frame later behind the loading state", function()
+    -- red under: an open that builds every chart card, header and panel and draws every section in
+    -- its own frame (perf audit W9, item 3).
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    local f = V.Open(currentWindow(NS))
+    assertEqual(f.cards.dps.value:GetText(), NS.Format.Number(10), "the cards wait for the sections")
+    assertTrue(f.loading ~= nil and f.loading:IsShown(), "no loading state while the sections wait")
+    assertTrue(f.headers == nil, "the section chrome was built in the open frame")
+    mocks.__fireTimers()
+    assertTrue(f.headers ~= nil and f.headers.shares:IsShown(), "the sections never drew")
+    assertTrue(f.panels.deaths:IsShown(), "the deaths panel never drew")
+    assertFalse(f.loading:IsShown(), "the loading state outlived the sections")
+    -- Every later open draws whole, in its own frame.
+    V.Hide()
+    V.Open()
+    assertFalse(f.loading:IsShown(), "a second open waited")
+    assertTrue(f.headers.shares:IsShown())
+end)
+
+test("Insights first open: a notice needs no loading state and builds no section chrome", function()
+    local _, NS, mocks = scene{ restricted = true }
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(f.notice:IsShown())
+    assertFalse(f.loading ~= nil and f.loading:IsShown(), "a loading state over a notice")
+    mocks.__fireTimers()
+    assertTrue(f.headers == nil, "a notice built the section chrome")
+end)
+
+-- ---------------------------------------------------------------------------
 -- The entry points
 -- ---------------------------------------------------------------------------
 
@@ -562,4 +736,23 @@ test("Insights: the raid and wipe scenarios open Insights, and the wipe's window
     assertTrue(V.state.model ~= nil and #V.state.model.players > 0, "the window did not fill after the re-pull")
     NS.Sim:Stop()
     undo()
+end)
+
+-- ---------------------------------------------------------------------------
+-- The [TIMING] lines (performance-§13, measured in game)
+-- ---------------------------------------------------------------------------
+
+test("Insights [TIMING]: the open, the first sections and a pick each write one line with logging on", function()
+    -- red under: no open timer around the Insights open, its deferred sections or a pick.
+    local _, NS, mocks = scene()
+    NS.State.debug = true
+    NS.InsightsView.Open(currentWindow(NS))
+    assertTrue(NS.DebugLog:FindLine("Insights (first):") ~= nil, "no [TIMING] line for the open")
+    mocks.__fireTimers()
+    assertTrue(NS.DebugLog:FindLine("Insights sections (first):") ~= nil, "no line for the first sections")
+    NS.InsightsView.Pick("Overall")
+    assertTrue(NS.DebugLog:FindLine("Insights pick (first):") ~= nil, "no line for a pick")
+    local names = {}
+    for _, section in ipairs(NS.Diagnostics.Sections()) do names[section[1]] = true end
+    assertTrue(names.timing, "the diagnostics report lists no timing section")
 end)
