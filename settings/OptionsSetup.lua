@@ -418,6 +418,9 @@ if not lib then
         -- ForgetTabs, new at LibKa0s v1.137.0 (OptionsTabbed minor 4): lets kept tab bodies go;
         -- with no library nothing is kept, so the inert no-op applies.
         "ForgetTabs",
+        -- KeepProbe, new at LibKa0s v1.138.0 (OptionsTabbed minor 5): records a kept body's
+        -- shape while it is drawn; with no library nothing is kept, so the inert no-op applies.
+        "KeepProbe",
     }) do
         Helpers[name] = function() end
     end

@@ -88,7 +88,9 @@ local CEIL = {
     generalTab6             = { bytes = 93500, api = 63, frames = 2, widgets = 2 },
     profilesPageFirstOpen   = { bytes = 1000, api = 3, frames = 0, widgets = 0 },
     reportDiagnostics       = { bytes = 1829400, api = 2238, frames = 1, widgets = 0, lines = 224 },
-    reportWindowList        = { bytes = 3100, api = 3, frames = 0, widgets = 0, lines = 4 },
+    -- bytes 3100 -> 3200 at LibKa0s v1.138.0: the console's report path (DebugLog 27) costs 136 bytes more
+    -- (2977 -> 3113 measured 2026-12-22), plus about 2%.
+    reportWindowList        = { bytes = 3200, api = 3, frames = 0, widgets = 0, lines = 4 },
     reportList              = { bytes = 144000, api = 0, frames = 0, widgets = 0, lines = 240 },
     loginInit               = { bytes = 47400, api = 426, columns = 0, frames = 0, widgets = 0 },
     loginWindowSteps        = { bytes = 1038900, api = 800, columns = 0, frames = 84, widgets = 0 },
@@ -432,6 +434,10 @@ end
 
 B:frame("reportDiagnostics", function() NS.Slash:OnSlash("diagnostics") end,
     { iters = 3, counters = LINES, ceilings = CEIL.reportDiagnostics })
+-- LibKa0s v1.138.0 (DebugLogDiagnostics 19): on this stepReports console the report fills a step
+-- a frame, so the rest of it would land in whichever later scenario fires the frames (the login
+-- steps below measured it). Drain it here, outside any measurement.
+if NS.DebugLog.__flushReport then NS.DebugLog.__flushReport() end
 B:frame("reportWindowList", function() NS.Slash:OnSlash("window list") end,
     { iters = 10, counters = LINES, ceilings = CEIL.reportWindowList })
 B:frame("reportList", function() NS.Slash:OnSlash("list") end,

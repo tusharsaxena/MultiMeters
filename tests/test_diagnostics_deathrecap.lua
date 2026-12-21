@@ -32,6 +32,9 @@ local function report(inst)
     local bufN   = #buffer
 
     D:RunDiagnostics()
+    -- A report past REPORT_SYNC_LINES fills a step a frame on this opted-in console
+    -- (stepReports, DebugLogDiagnostics 19): drain it before reading the buffer.
+    if D.__flushReport then D.__flushReport() end
 
     local lines = {}
     for i = bufN + 1, #buffer do lines[#lines + 1] = buffer[i] end
