@@ -170,7 +170,7 @@ the route for a host that keeps its own.
 | `Feign` | `modules/Feign.lua` | a Feign Death cast noted | — |
 | `Tooltip` | `modules/Row.lua`, `modules/Tooltip_Builders.lua` | row hover, cell and name tooltips — **only** with `/mm debug tooltip` on (above) | yes, per hovered frame |
 | `Columns` | `settings/Columns.lua` | the settings panel's Columns entry painted | — |
-| `Blocks` | `settings/ColumnBlocks.lua` | column blocks released, and the drag list's own trace | — |
+| `Blocks` | `settings/ColumnBlocks.lua` | the pooled list parked before a clear (`parked the list (N rows)`), and the list's own trace (`bound N rows`, the drop) | — |
 | `Cfg` | `LibKa0s-Options-1.0` (the library's) | the settings panel opened, or its open or register held in combat and the parked register's `register flushed (combat ended)`; each write, Defaults, tab, rail or page show the combat lock refused, as `<what> refused (in combat)`, once per text per combat | — |
 | `Launcher` | `LibKa0s-Launcher-1.0` (the library's) | the minimap and compartment button's own trace; its state lines (`registered`, a broker library absent) are held by the at-enable queue and written when logging is turned on | — |
 | `Sim` | `modules/Sim.lua`, `core/SimSetup.lua` (through the seam's `debug`), LibKa0s-Sim-1.0 (through the descriptor's `debug`) | `/mm sim`: a start refused (`start refused: <guard>`), the world built, a real event consumed or delivered during a session, the stop with its counts (`simulation stopped (<reason>): N events, N sends`), and the library's own session lines (a step, gate or listener that failed) | — |

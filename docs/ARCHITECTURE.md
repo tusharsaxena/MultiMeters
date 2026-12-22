@@ -306,6 +306,14 @@ thing is in it before opening it:
   says, and the feign-death filter has no plain key to join on until combat ends.
 - **Serializing mid-pull.** Both halves of export refuse, in a sentence, because `tostring` on a
   secret answers a secret string rather than raising.
+- **The export modal is this addon's own, not the library's `Export.Window`** (LibKa0s#159,
+  IR-R-MultiMeters, 2026-12-22). The CSV is written by `LibKa0s-Export-1.0`'s `Serialize`
+  (`Export.Table`, then `Export.CSV`), but the library modal holds datasets, formats and one button,
+  and this one also carries Print to Chat with its Metric, Channel and Lines selectors, the Whisper-to
+  row and the combat refusal line, all four choices remembered in the profile; moving would drop the
+  chat export. No stepped build either: an export is at most `MAX_ROWS` (40) rows, far under the
+  library's 1000-row step. Re-check when `Export.Window` can host a second action and host rows, or
+  the chat export retires.
 - **What the data source does not carry.** A past death cannot be dated against its run; a feign's
   death row carries nothing a real death's lacks, so the provider cannot filter one
   ([#25](https://github.com/tusharsaxena/MultiMeters/issues/25)); pet attribution has no owner link
@@ -445,6 +453,7 @@ Retired rows keep a one-line pointer here; their reasoning stays in the frozen r
 - **Retired on 2026-08-27: the drag-to-reorder block list.** The second consumer arrived and the
   gesture moved to `LibKa0s-Widgets-1.0` as `ReorderList`
   ([#21](https://github.com/tusharsaxena/MultiMeters/issues/21)). Record: `docs/audits/2026-09-07/`.
+  Since IR-R-MultiMeters (2026-12-22, LibKa0s#161) the rows are the library's too, on `ReorderPool`.
 - **Retired on 2026-08-11: the root `TODO.md`.** The backlog moved to
   [GitHub issues](https://github.com/tusharsaxena/MultiMeters/issues). Record: `docs/audits/2026-09-07/`.
 

@@ -376,6 +376,19 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
   while lines are still to come. Nothing in this addon changed: the opt-in was already there.
   `tests/perf_budgets.lua` drains the stepped report after `reportDiagnostics`, outside any
   measurement.
+- **Icon art through the library's crop** (skinning-§11). `CropIcon` guards a value with
+  `issecretvalue` before it crops, so `drillEnter` and `testModeStart` count about one client call more
+  an icon (api ceilings 28 -> 38 and 341 -> 349, reasons on the rows). Under a frame's noise in time.
+- **The CSV through `LibKa0s-Export-1.0`'s `Serialize`** (LibKa0s#159). The job object, the column
+  closures and the per-cell `CanAccess` add about 42 KB and 100 client calls to `exportCsv` and
+  `exportCopyFirstOpen` over the same 40 rows (still one frame of about 5 ms). No stepped build: 40
+  rows is far under the library's 1000-row step.
+- **The Columns editor on the pooled reorder list** (LibKa0s#161). The first visit builds the list's
+  rows (frames 23 -> 31 on `windowsEntry_columns`); every later visit and every repaint builds none and
+  binds one row a column, held exact by the new `columnsRepaint` check (`built` 0, `binds` 7). The
+  page releases one AceGUI SimpleGroup where it released ten and a Heading, so the next entry measured,
+  `windowsEntry_visibility`, makes the SimpleGroups it used to take warm from AceGUI's pool (bytes
+  507166 -> 736542, an ordering artifact, unchanged with no list drawn at all).
 
 ### Large data and the login, world-entry and regen frames (performance-§14)
 

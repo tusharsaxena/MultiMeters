@@ -252,34 +252,24 @@ formulas.
 
 **A genuinely new column** — one that is not a stat — is two edits.
 
-**1. An identity column** (something the row already knows: guild, realm, item level) goes in
-`LEAD_HEADERS` and in the matching `cells` literal inside `Export.CSV`. The two are positional and
-must stay in step; add to the same index in both.
+**1. An identity column** (something the row already knows: guild, realm, item level) is one entry
+in the identity block at the top of `Export.Table`'s column list, in the position it should export
+at, declaring its header and its plain `export` cell:
 
 ```lua
-local LEAD_HEADERS = { "session", "duration", "name", "class", "spec", "role", "realm" }
-```
-
-```lua
-local cells = {
-    session_, duration,
-    Export.CsvField(row.name),
-    Export.CsvField(row.classFilename),
-    Export.CsvField(row.specIconID),
-    Export.CsvField(row.role),
-    Export.CsvField(row.realm),
-}
+{ key = "realm", export = function(row) return row.realm end },
 ```
 
 **2. A fourth *kind* of stat column** (a per-stat maximum, say) is a case in `Export.Columns`'s `add`
-loop and a matching branch in `Export.CSV`'s per-column `if`. Both are three lines, and both must be
-touched — a kind emitted by one and unknown to the other produces a header with no data under it.
+loop and a matching branch in `Export.Table`'s per-column `export`. Both are three lines, and both
+must be touched — a kind emitted by one and unknown to the other produces a header with no data
+under it.
 
-**Everything goes through `Export.CsvField` and nothing goes around it.** That function is the
-laundering point of the whole file: upstream of it a value may be an opaque meter handle, downstream
-of it everything is a plain Lua string, which is the *only* reason the row assembly below is allowed
-to use `table.concat` at all. Skip it for one field and that row's `concat` raises the moment
-somebody exports during a pull.
+**The CSV is the library's.** `Export.CSV` hands `Export.Table` to `LibKa0s-Export-1.0`'s
+`Serialize` (LibKa0s#159), and the library's `Cell` is the laundering point: it asks `CanAccess`
+before any `tostring`, so a column's `export` returns the raw value (an opaque meter handle
+included) and never formats, compares or concatenates it. `Export.CsvField` is one library cell, for
+a caller that needs a single field.
 
 **Gotchas.**
 - **Raw values, never formatted ones.** `4821993`, not `Format.Number`'s `4.8M`. A spreadsheet wants
@@ -288,12 +278,12 @@ somebody exports during a pull.
   the column unaverageable. `percentField` does that formatting, and `cell.percent` is already scaled
   0..100 and is a plain number or nil, because the aggregator computes it only when the division
   behind it was legal.
-- **A nil field is `""`, never `"nil"`.** `CsvField` answers the empty string for nil and for an
-  inaccessible value alike, and an absent cell is the common case rather than an error — most players
+- **A nil field is `""`, never `"nil"`.** The library's `Cell` answers the empty string for nil and
+  for an inaccessible value alike, and an absent cell is the common case rather than an error — most players
   have no row in Dispels, Interrupts or Deaths.
 - **Do not strip the realm.** `modules/Row_NameCell.lua` gates its realm strip on the GUID for
   display; a CSV is interchange and `Name-Realm` is the more useful answer. It needs no quoting
-  either — `CsvField` quotes only on `[,"\r\n]`, so `Crenna Earth-Daughter` travels unquoted and intact.
+  either — the library's csv rule quotes only on `[,"\r\n]`, so `Crenna Earth-Daughter` travels unquoted and intact.
 - **Add the case to `tests/test_export.lua`.** The pure half of that file is reachable from the
   headless harness, so a new column is one assertion on the header line and one on a row, and the
   suite already asserts the `_ps`/`_pct` invariants that a careless `add` breaks.
