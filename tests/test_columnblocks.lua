@@ -867,3 +867,23 @@ test("Blocks: the returned list is the caller's own, and a park does not empty i
     inst.NS.CancelReorder(ctx)
     assertEqual(#blocks, #ITEMS, "the caller's list was emptied by a park it does not own")
 end)
+
+test("Blocks: the library's list lines follow the debug flag as it is NOW, not at first paint", function()
+    -- The list is built once and kept on the ctx for the session, so its `debug` option must
+    -- read the flag at FIRE time. Resolved at construction, a page first opened with debug off
+    -- never logs the list's bind and drag lines after the player turns it on -- and the reverse.
+    -- red under: `debug = (NS.State.debug and NS.Debug) and function ... end or nil`.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.debug = false
+    local _, _, ctx = render(inst)
+    assertEqual(NS.DebugLog:FindLine("bound " .. #ITEMS .. " rows"), nil,
+        "a bind with debug off must say nothing")
+
+    NS.State.debug = true
+    render(inst, nil, ctx)
+    NS.State.debug = false
+    assertTrue(NS.DebugLog:FindLine("bound " .. #ITEMS .. " rows") ~= nil,
+        "the list's bind line never reached the log after debug was turned on; last line: "
+        .. tostring(NS.DebugLog:LastLine()))
+end)

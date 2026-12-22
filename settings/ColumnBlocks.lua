@@ -294,8 +294,11 @@ local function ensureList(state, parent)
         -- this addon's skin, read again on every Refresh. No `panel`: a list is panel-scoped by
         -- default, so while the owner ignores its settings panel it draws as the client would.
         owner      = NS.name,
-        debug      = (NS.State and NS.State.debug and NS.Debug)
-            and function(fmt, ...) NS.Debug("Blocks", fmt, ...) end or nil,
+        -- The flag read at FIRE time: this list lives for the session, so a flag read
+        -- here at construction would hold whatever it was on the first visit.
+        debug      = function(fmt, ...)
+            if NS.State and NS.State.debug and NS.Debug then NS.Debug("Blocks", fmt, ...) end
+        end,
     })
     return state.list, true
 end

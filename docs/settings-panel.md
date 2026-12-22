@@ -742,7 +742,7 @@ Five details worth knowing:
   finished its layout pass — all three of which are true at different moments during a drag.
 
 The **gesture** — the handle, the copy carried under the cursor, the insertion line, the index
-arithmetic and the clamp — is `LibKa0s-Widgets-1.0`'s `ReorderList`, shared with ConsumableMaster's
+arithmetic and the clamp — is `LibKa0s-Widgets-1.0`'s reorder engine (`ReorderList` until IR-R-MultiMeters, the pooled `ReorderPool` since, LibKa0s#161), shared with ConsumableMaster's
 priority list since Widgets minor 8. **`settings/ColumnBlocks.lua`** keeps the row: the glyph, the
 label, the dimming and the rule. The library owns no row content at all, deliberately — the two
 adopting lists draw nothing alike, and a callback wide enough for both would be a hole shaped like

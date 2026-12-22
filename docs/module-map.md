@@ -656,7 +656,7 @@ Sim, Skin and Widgets. Eleven are reached through a seam file of their own (`cor
 `core/SkinSetup.lua`, `core/PoolSetup.lua`, `core/LauncherSetup.lua`, `settings/Slash.lua`,
 `settings/OptionsSetup.lua`); Widgets has no seam file and
 is resolved at each of its two call sites — `modules/Export_Modal.lua`, which builds the addon's only
-dropdowns, and `settings/ColumnBlocks.lua`, whose block list is the library's `ReorderList` — because
+dropdowns, and `settings/ColumnBlocks.lua`, whose block list is the library's `ReorderPool` — because
 both widgets are built lazily on first use rather than wired at load. Every one of the twelve degrades
 rather than erroring when `libs/LibKa0s` is absent (Sim to its reference stubs, which say so only when
 `/mm sim` is typed). Three of them pass the addon's own **folder name** to the library, and all three now say so
