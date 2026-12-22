@@ -26,7 +26,7 @@ secret-value rules the checks refer to.
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
-| EXPORT-1 to EXPORT-63 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
+| EXPORT-1 to EXPORT-65 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
 | INSIGHTS-1 to INSIGHTS-16 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
@@ -1635,10 +1635,16 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   collection's close icon (the one the window header draws), gray at rest and red under the pointer; a
   thin gray multiplication sign means LibKa0s was not told the addon folder or the art is missing.
   Result: pass (owner-marked 2026-10-10)
-- **EXPORT-3. The modal's layout.** Three selectors stacked, **Metric**, **Channel**, **Lines**, each
-  reading `Label: value`, and two action buttons, **Export to CSV** and **Print to Chat**. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-4. Action icons.** A spreadsheet icon left of Export to CSV's label and a speech bubble left
-  of Print to Chat's; the words stay, centered. Result: pass (owner-marked 2026-10-10)
+- **EXPORT-3. The modal's layout (FU-MM-EXPORT, LibKa0s#163).** The modal is LibKa0s's export window now. Three selectors
+  stacked, **Metric**, **Lines**, **Channel** (in that order, the owner's O1), each reading
+  `Label: value`, with no Data set or Format row, then two buttons side by side, **Export to CSV** at the
+  left and **Print to Chat** at the right, the same width. Fail: a Format row, Channel above Lines, or a
+  Lua error.
+  Result:
+- **EXPORT-4. Action icons (FU-MM-EXPORT, LibKa0s#163).** A spreadsheet icon left of Export to CSV's label and a speech
+  bubble left of Print to Chat's; the words stay, centered, in each half-width button. Each selector
+  ends in this addon's chevron, not Blizzard's gold arrow.
+  Result:
 - **EXPORT-5. One modal, reused.** Open it from window 1, close it, open it from window 2 → it
   re-centers on window 2 and exports window 2's segment. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-6. Closing.** Esc closes it, and so does the close button. Result: pass (owner-marked 2026-10-10)
@@ -1660,23 +1666,29 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   "Match the window" entry. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-14. A pick holds until the next open.** Pick Deaths → the button reads Deaths and the chat
   dump ranks by Deaths. Close, re-open from a window sorted by Healing → **Healing** again. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-15. The whisper row.** Walk Channel through every entry → a fourth row, `Whisper to: ` in
-  gold with an edit field in the same flat box, exists only for **Whisper**; the modal grows by one row
-  with the warning line and buttons moving down, nothing overlapping; back to **Self only** → the row
-  goes and the modal shrinks. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-16. The name box shows its text.** Type a full name → fully visible, on the caption's
-  baseline. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-17. The name is stored without Enter.** Type a name and press Enter → stored, focus leaves
-  the box. Type a name and click away → stored anyway. Type a name and click **Print to Chat** straight
-  away → it is whispered. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-18. Esc in the box.** Esc → focus clears and the modal stays; a second Esc closes it.
-  Result: pass (owner-marked 2026-10-10)
-- **EXPORT-19. The name is kept.** Switch to another channel and back to Whisper → your name is still
-  there. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-20. A blank whisper is refused.** Whisper with the box empty (or spaces), Print to Chat →
-  one line *Enter a name to whisper to.*; nothing sent, no error. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-21. Cross-realm whispers.** Channel **Whisper**, type a player from another realm in the
-  box as `Name-Realm` (the form `/w` takes), **Print to Chat** → the lines reach that player. Result: pass (owner-marked 2026-10-10)
+- **EXPORT-15. The whisper row (FU-MM-EXPORT, LibKa0s#163).** Walk Channel through every entry → a row, `Whisper to: ` in
+  gold with an edit field in the same flat box, appears directly under **Channel** and only for
+  **Whisper**; the modal grows by one row with the buttons moving down, nothing overlapping; back to
+  **Self only** → the row goes and the modal shrinks.
+  Result:
+- **EXPORT-16. The name box shows its text (FU-MM-EXPORT, LibKa0s#163).** Type a full name → fully visible, on the caption's
+  baseline.
+  Result:
+- **EXPORT-17. The name is stored without Enter (FU-MM-EXPORT, LibKa0s#163).** Type a name and press Enter → stored, focus
+  leaves the box. Type a name and click away → stored anyway. Type a name and click **Print to Chat**
+  straight away → it is whispered.
+  Result:
+- **EXPORT-18. Esc in the box (FU-MM-EXPORT, LibKa0s#163).** Esc → focus clears and the modal stays; a second Esc closes it.
+  Result:
+- **EXPORT-19. The name is kept (FU-MM-EXPORT, LibKa0s#163).** Switch to another channel and back to Whisper → your name is
+  still there.
+  Result:
+- **EXPORT-20. A blank whisper is refused (FU-MM-EXPORT, LibKa0s#163).** Whisper with the box empty (or spaces), Print to
+  Chat → one line *Enter a name to whisper to.*; nothing sent, no error.
+  Result:
+- **EXPORT-21. Cross-realm whispers (FU-MM-EXPORT, LibKa0s#163).** Channel **Whisper**, type a player from another realm in
+  the box as `Name-Realm` (the form `/w` takes), **Print to Chat** → the lines reach that player.
+  Result:
 - **EXPORT-22. The CSV window.** With several players in the segment, **Export to CSV** → a wider
   window opens above the modal (the modal stays visible under it), centered on the meter window,
   titled **Export — Ctrl+C, then Esc**, ending in the same close icon, its text in the bundled
@@ -1718,39 +1730,52 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   ranking with healing beside it. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-37. The line cap.** Walk all five Lines choices; Lines 3 → four lines (header plus three);
   Lines 40 in a five-player group → six lines, not forty. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-38. The channels.** Say reaches people nearby, Party and Raid the group, Instance a dungeon
-  or LFR group, Guild the guild; each sends the same lines without the `[MM]` banner. A Party export
-  that only prints to you, after *This client has no way to send chat messages, so the export was
-  printed to you instead.*, is the failure. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-39. The channel list.** Channel offers Say, Party, Raid, Instance, Guild, Whisper, Whisper my
-  target and Self only; there is no Automatic. A profile that stored the retired `AUTO` opens on Self
-  only. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-40. Say outdoors.** In a city, Lines 20, Say → every line leaves inside the click, after a
-  one-line warning that the server may drop some; only the header arriving is the failure. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-41. Say inside an instance.** Lines 20, Say inside a dungeon or raid → staggered, about seven
-  seconds, all twenty arrive. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-42. The pause every fifth line.** Lines 20 to Party → five quick lines, a beat, five more.
-  Result: pass (owner-marked 2026-10-10)
-- **EXPORT-43. Whisper.** With a name in the box → it reaches that character and nobody else. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-44. Whisper my target.** The box is hidden. Target a group member → they get it; a
+- **EXPORT-38. The channels (FU-MM-EXPORT, LibKa0s#163).** The send is the library's now. Say reaches people nearby, Party
+  and Raid the group, Instance a dungeon or LFR group, Guild the guild; each sends the same lines
+  without the `[MM]` banner, and a group send ends with *Exported N rows to chat.* in your own chat. A
+  Party export that only prints to you, after *This client has no way to send chat messages, so the
+  export was printed to you instead.*, is the failure.
+  Result:
+- **EXPORT-39. The channel list (FU-MM-EXPORT, LibKa0s#163).** Channel offers Say, Party, Raid, Instance, Guild, Whisper,
+  Whisper my target and Self only, in that order; there is no Automatic. A profile that stored the
+  retired `AUTO` (`/mm set` refuses it; hand-edit the SavedVariables) opens on Self only.
+  Result:
+- **EXPORT-40. Say outdoors (FU-MM-EXPORT, LibKa0s#163).** In a city, Lines 20, Say → every line leaves inside the click,
+  after a one-line warning that the server may drop some; only the header arriving is the failure.
+  Result:
+- **EXPORT-41. Say inside an instance (FU-MM-EXPORT, LibKa0s#163).** Lines 20, Say inside a dungeon or raid → staggered,
+  about seven seconds, all twenty arrive.
+  Result:
+- **EXPORT-42. The pause every fifth line (FU-MM-EXPORT, LibKa0s#163).** Lines 20 to Party → five quick lines, a beat, five
+  more.
+  Result:
+- **EXPORT-43. Whisper (FU-MM-EXPORT, LibKa0s#163).** With a name in the box → it reaches that character and nobody else.
+  Result:
+- **EXPORT-44. Whisper my target (FU-MM-EXPORT, LibKa0s#163).** The box is hidden. Target a group member → they get it; a
   cross-realm member → it still arrives. Nothing targeted → *You have no target to whisper to.*; a boss
-  or NPC → *Your target is not a player.*; neither sends or prints the dump to you. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-45. The target is read at the click.** Open the modal on one target, switch targets, send →
-  it goes to the second. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-46. A whisper to nobody stops.** Whisper a nonsense name, Lines 20 → after the game's "No
-  player named ..." the addon says once *There is nobody called '...' to whisper to. The rest of the
-  export was not sent.* and the other nineteen lines are dropped. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-47. No line is cut.** A long NPC ally name on a line with a share → the line arrives whole.
-  Result: pass (owner-marked 2026-10-10)
+  or NPC → *Your target is not a player.*; neither sends or prints the dump to you.
+  Result:
+- **EXPORT-45. The target is read at the click (FU-MM-EXPORT, LibKa0s#163).** Open the modal on one target, switch targets,
+  send → it goes to the second.
+  Result:
+- **EXPORT-46. A whisper to nobody stops (FU-MM-EXPORT, LibKa0s#163).** Whisper a nonsense name, Lines 20 → after the game's
+  "No player named ..." the addon says once *There is nobody called '...' to whisper to. The rest of
+  the export was not sent.* and the other nineteen lines are dropped.
+  Result:
+- **EXPORT-47. No line is cut (FU-MM-EXPORT, LibKa0s#163).** A long NPC ally name on a line with a share → the line arrives
+  whole (the library cuts only a line over 255 bytes, which no ranked line reaches).
+  Result:
 - **EXPORT-48. An empty segment.** Out of combat, click the header's reset control and accept (the
   window reads *No combat data yet*, WIN-17; a fresh login is no substitute, since the old
   fights survive it, INSTALL-5), open the export modal, Channel **Self only**, **Print to Chat**, then
   **Export to CSV** → each prints one line *There is nothing to export.*; nothing is sent, no copy
   window opens, no error. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-49. What is remembered.** Set Metric Healing, Channel Party, Lines 20 and a whisper name;
-  close; `/reload`; re-open → Channel, Lines and the name are as you left them for every window (they
-  are addon-wide); Metric reads the opening window's sort column. With `/mm debug on`, re-open on the
-  same window → no `[Set] export.metric` line. Result: pass (owner-marked 2026-10-10)
+- **EXPORT-49. What is remembered (FU-MM-EXPORT, LibKa0s#163).** Set Metric Healing, Channel Party, Lines 20 and a whisper
+  name; close; `/reload`; re-open → Channel, Lines and the name are as you left them for every window
+  (they are addon-wide, the same `export.*` settings as before: nothing was migrated); Metric reads the
+  opening window's sort column. With `/mm debug on`, re-open on the same window → no
+  `[Set] export.metric` line.
+  Result:
 - **EXPORT-50. No Export group in the panel.** General shows no Export group; the modal is the only
   place these are set. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-51. The CLI reaches the export rows.** `/mm get export.channel` answers; with the modal
@@ -1816,9 +1841,21 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   → columns line up. Print to Chat, its Metric, Channel and Lines choices and the Whisper-to row work as
   before. Fail: a changed header, a shifted column, a missing row, a chat export gone, or a Lua error.
   Result:
-- **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open the
-  Export modal under Ka0s Default and under one other skin → "Export" sits centered in the title band,
-  clear of the close mark, in one line. Fail: a title under the close mark, wrapped, or off center.
+- **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters;
+  FU-MM-EXPORT).** The title band is the library window's now. Open the Export modal under Ka0s Default
+  and under one other skin → "Export" sits centered in the title band, clear of the close mark, in one
+  line. Fail: a title under the close mark, wrapped, or off center.
+  Result:
+- **EXPORT-64. A pull with the modal open grays it at once (FU-MM-EXPORT, LibKa0s#163).** Open the Export modal out of
+  combat, then pull (or wait for the restriction) → the red status line *Export is not available while
+  the game restricts combat data.* appears above the buttons, both buttons gray and the modal grows by
+  the line; a click on either says the same sentence once in chat and sends nothing. After combat → the
+  line goes and both buttons light again. Fail: a lit button mid-pull, a send mid-pull, or a Lua error.
+  Result:
+- **EXPORT-65. Test mode keeps the real pacing (FU-MM-EXPORT, LibKa0s#163).** `/mm test`, Channel **Party**, Lines 20, Print
+  to Chat → the `[test] PARTY: …` lines arrive in your own chat at the real send's pace (five quick
+  lines, a beat, five more), then *Exported 20 rows to chat.* after the first. Nobody else sees
+  anything (EXPORT-59).
   Result:
 
 ## INSIGHTS
@@ -2950,3 +2987,8 @@ SKIN-59, each with an empty `Result:`.
 Owed (IR-R-MultiMeters, the LibKa0s v1.138.0 run, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`):
 PANEL-67, PANEL-68, WIN-69, TIP-45, EXPORT-62, EXPORT-63, INSIGHTS-16, DIAG-54 and SKIN-60, each with an
 empty `Result:`.
+
+Owed (FU-MM-EXPORT, the export modal moved onto LibKa0s-Export-1.0's window, LibKa0s#163, the IR
+follow-ups run, Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`): EXPORT-3, EXPORT-4, EXPORT-15 to
+EXPORT-21, EXPORT-38 to EXPORT-47, EXPORT-49 and EXPORT-63 re-opened and reworded, and EXPORT-64 and
+EXPORT-65 new, each with an empty `Result:`.

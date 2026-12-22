@@ -60,8 +60,12 @@ local CEIL = {
     insightsRebuild         = { bytes = 1479100, api = 4614, columns = 9, recaps = 0, frames = 0, widgets = 0 },
     insightsPick            = { bytes = 1493900, api = 4725, columns = 9, recaps = 10, frames = 0, widgets = 0 },
     insightsReopen          = { bytes = 257700, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
-    exportFirstOpen         = { bytes = 265100, api = 105, columns = 0, applies = 0, frames = 20, widgets = 0 },
-    exportReopen            = { bytes = 1800, api = 9, columns = 0, frames = 0, widgets = 0 },
+    -- exportFirstOpen and exportReopen move at FU-MM-EXPORT (LibKa0s#163): the modal is
+    -- LibKa0s-Export-1.0's window, which builds its title band, status line and whisper row up front
+    -- and re-fills its rows' options from `memory` on every open (frames 20 -> 25, bytes 265100 ->
+    -- 347889 first, 1800 -> 13716 again, measured 2026-12-22), plus about 2%. One click's frame.
+    exportFirstOpen         = { bytes = 354900, api = 124, columns = 0, applies = 0, frames = 25, widgets = 0 },
+    exportReopen            = { bytes = 14000, api = 9, columns = 0, frames = 0, widgets = 0 },
     -- exportCsv and exportCopyFirstOpen move at IR-R-MultiMeters (LibKa0s#159): the CSV is written by
     -- LibKa0s-Export-1.0's Serialize, its job, column closures and per-cell CanAccess guard over the
     -- same 40 rows (bytes 854183 -> 896127, api 2469 -> 2572; 923512 -> 965456 and 2507 -> 2610
@@ -71,7 +75,10 @@ local CEIL = {
     windowsPageFirstOpen    = { bytes = 583600, api = 128, frames = 15, widgets = 23 },
     windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
     windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },
-    windowsTab_frame3       = { bytes = 261800, api = 66, frames = 2, widgets = 19 },
+    -- windowsTab_frame3 moves at FU-MM-EXPORT: bisected to the export copy window the run opens
+    -- before it, now built by LibKa0s-Export-1.0's window with the CopyWindow defaults (bytes 257865 ->
+    -- 265925, measured 2026-12-22; skipping the copy open puts it back), plus about 2%.
+    windowsTab_frame3       = { bytes = 271200, api = 66, frames = 2, widgets = 19 },
     windowsTab_frame4       = { bytes = 343600, api = 84, frames = 2, widgets = 29 },
     windowsEntry_header     = { bytes = 276700, api = 104, frames = 0, widgets = 16 },
     windowsTab_header2      = { bytes = 272400, api = 70, frames = 0, widgets = 21 },
@@ -387,7 +394,10 @@ do
         { iters = 10, counters = COLUMNS, ceilings = CEIL.exportReopen })
     B:frame("exportCsv", function() local r = Export.Build(window); Export.CSV(r); return #r end,
         { iters = 10, counters = COLUMNS, ceilings = CEIL.exportCsv })
-    local showCopy = Export.__showCopy or Export.ShowCopy
+    -- The copy window is the export window's (LibKa0s-Export-1.0), built on its first show.
+    local handle = Export.Handle and Export.Handle()
+    local copy = handle and handle:GetCopyWindow()
+    local showCopy = copy and function(text) copy:Show(text) end
     if showCopy then
         B:open("exportCopyFirstOpen", function() showCopy(Export.CSV(Export.Build(window))) end,
             { counters = COLUMNS, ceilings = CEIL.exportCopyFirstOpen })

@@ -280,14 +280,14 @@ test("Header band: the Export modal's bar takes its band's rect, its title and c
         local band = NS.Skin.Band(modal)
         assertTrue(band ~= nil, key .. ": the modal has no band")
         assertEqual(modal.titleBar.__allPoints, band, key .. ": the bar does not take the band's rect")
-        local _, rel, _, _, y = modal.closeButton:GetPoint(1)
-        assertEqual(rel, modal.titleBar, key .. ": the close is not on the bar")
-        assertEqual(y, 0, key .. ": the close is off the bar's middle")
+        -- The close's anchor is the library window's S.Header (FU-MM-EXPORT); on the middle still.
+        local _, _, _, _, y = modal.closeButton:GetPoint(1)
+        assertEqual(y or 0, 0, key .. ": the close is off the bar's middle")
+        -- The caption's anchor is the library window's S.Header too; on the middle still.
         for i = 1, modal.title:GetNumPoints() do
-            local point, trel, _, _, ty = modal.title:GetPoint(i)
+            local point, _, _, _, ty = modal.title:GetPoint(i)
             assertTrue(point == "LEFT" or point == "RIGHT" or point == "CENTER",
                 key .. ": the caption is anchored " .. tostring(point))
-            assertEqual(trel, modal.titleBar, key .. ": the caption is not on the bar")
             assertEqual(ty or 0, 0, key .. ": the caption is off the bar's middle")
         end
     end

@@ -192,8 +192,8 @@ local EVENTS = {
     { "UNIT_SPELLCAST_SUCCEEDED", "OnSpellSucceeded" },
 
     -- System chat, for one line of it: the server's answer to a whisper aimed at
-    -- a name nobody is playing. modules/Export.lua sends a chat dump one line at
-    -- a time, so a mistyped whisper target is that error repeated once per line
+    -- a name nobody is playing. The export window (LibKa0s-Export-1.0, through
+    -- modules/Export.lua) sends a chat dump one line at a time, so a mistyped whisper target is that error repeated once per line
     -- with no way to stop it — and the client is the last to know the name is
     -- bad, because only the server can say. See OnSystemMessage.
     { "CHAT_MSG_SYSTEM", "OnSystemMessage" },

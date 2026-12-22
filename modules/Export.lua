@@ -48,20 +48,16 @@
 --      produce a blank cell. It can never produce an error.
 --
 -- ---------------------------------------------------------------------------
--- THE TWO HALVES, AND WHY THEY ARE TWO FILES
+-- WHAT IS HERE, AND WHAT IS THE LIBRARY'S
 -- ---------------------------------------------------------------------------
 --
--- Everything here is PURE: no frames, no globals beyond the ones the fields come
--- from, and every function reachable from the headless harness
--- (tests/test_export.lua). The other half is the export modal, and it now lives
--- in modules/Export_Modal.lua: built lazily on the first Open and guarded on
--- CreateFrame so it loads in a harness that has no client at all -- the UI half
--- degrades to nil and this half still works.
---
--- They were one file until it went over layout-§1's 1500-line cap. The seam is
--- the one this banner already drew; nothing moved across it. Three file-locals
--- the modal still needs are published at the bottom of this file, and that is the
--- only thing the peel changed.
+-- The serializing half is PURE: no frames, no globals beyond the ones the fields
+-- come from, and every function reachable from the headless harness
+-- (tests/test_export.lua). The modal, its Print to Chat and the send policy are
+-- LibKa0s-Export-1.0's window (ExportWindow 4, ExportChat 1; FU-MM-EXPORT); the
+-- section at the bottom of this file hands it what only this addon knows. The
+-- window answers nil on a harness with no client, so this half still loads and
+-- works there.
 
 local _, NS = ...
 
@@ -69,11 +65,10 @@ local _, NS = ...
 -- OnEnable to run and nothing to wire at load: it is called directly
 -- (NS.Export:Open) and nothing else.
 --
--- It does take ONE bus subscription, and only once a modal has been built:
+-- It does take ONE bus subscription, and only once the window has been built:
 -- RESTRICTION_CHANGED, on a private target, so an open dialog grays its buttons
 -- when a pull starts instead of waiting for a click to explain itself. Its only
--- other lasting state is the window it was opened from and the two lazily built
--- frames.
+-- other lasting state is the window it was opened from and the library's handle.
 NS.Export = NS.Export or {}
 local Export = NS.Export
 
@@ -83,19 +78,6 @@ local L     = NS.L
 -- U+2014 EM DASH, spelled in bytes. The source files in this addon are read and
 -- edited by tools whose encoding cannot be assumed; the escape always survives.
 local EM_DASH = " \226\128\148 "
-
--- The shape of a staggered chat dump. See "Getting a dump past the server" for
--- the rules these three numbers answer to.
---
--- CHAT_STAGGER is roughly three lines a second: inside the byte budget, and fast
--- enough that a five-line ranking is on screen before anybody has read the first
--- line. CHAT_BATCH_GAP is the extra second taken every CHAT_BATCH lines, which is
--- what keeps a long dump under the "too many messages" counter public channels
--- keep as well as under the byte rate. A forty-line dump takes about twenty
--- seconds, and arriving whole is the point.
-local CHAT_STAGGER   = 0.3
-local CHAT_BATCH     = 5
-local CHAT_BATCH_GAP = 1.0
 
 --- Resolve a collaborator by either shape it can have: a plain table hung on NS,
 --- or an AceAddon module in the registry. Same helper modules/Window.lua uses,
@@ -569,367 +551,166 @@ function Export.ChatLines(result, statKey, limit, session)
 end
 
 -- ---------------------------------------------------------------------------
--- Channels
--- ---------------------------------------------------------------------------
-
---- One row out of the channel catalog, by key.
----
---- @param key string|nil
---- @return table|nil
-local function channelRow(key)
-    if key == nil then return nil end
-
-    -- The BY_KEY map first: core/Constants.lua builds it from the array so the
-    -- two cannot disagree, and it names this module as the consumer it exists
-    -- for. The scan below is the degraded path only — a load where the map is
-    -- absent but the array is not — rather than a second lookup with its own
-    -- opinion about what a key means.
-    local byKey = Const.EXPORT_CHANNEL_BY_KEY
-    if type(byKey) == "table" then return byKey[key] end
-
-    local catalog = Const.EXPORT_CHANNELS
-    if type(catalog) ~= "table" then return nil end
-    for _, row in ipairs(catalog) do
-        if row.key == key then return row end
-    end
-    return nil
-end
-
---- Who the player currently has targeted, as a name a whisper can be addressed to.
----
---- THE POINT OF THE "Whisper my target" CHANNEL. It is not a mode of the Whisper
---- row: the two differ in where the name comes from — a box the player types
---- into, or the game — and that is the whole feature. Clicking a name in the
---- grid and pressing the glyph beats typing "Mockflame-Mockrealm" correctly.
----
---- READ AT SEND TIME, never stored. A remembered target is a name that was true
---- when the modal was opened and is a stranger by the time the button is pressed.
----
---- GetUnitName with `showServerName` is what qualifies a cross-realm target as
---- Name-Realm, which is the form a whisper needs; UnitName drops the realm and
---- would address the whisper to whoever holds that name on THIS realm. It falls
---- back to UnitName only where the client has no GetUnitName at all.
----
---- The two refusals are separate strings because they are separate mistakes:
---- nothing targeted at all, and a target that cannot read a whisper.
----
---- @return string|nil name, string|nil reason  exactly one is non-nil
-function Export.TargetName()
-    local exists = _G.UnitExists
-    if exists and not exists("target") then
-        return nil, L["You have no target to whisper to."]
-    end
-
-    local isPlayer = _G.UnitIsPlayer
-    if isPlayer and not isPlayer("target") then
-        return nil, L["Your target is not a player."]
-    end
-
-    local get = _G.GetUnitName
-    local name = get and get("target", true)
-    if type(name) ~= "string" or name == "" then
-        local plain = _G.UnitName
-        name = plain and plain("target")
-    end
-    if type(name) ~= "string" or name == "" then
-        return nil, L["You have no target to whisper to."]
-    end
-
-    return name, nil
-end
-
---- Turn a stored channel choice into the pair SendChatMessage wants.
----
---- SELF answers nil, and that is why it is the default: a misclick on a modal
---- that defaulted to RAID is a wipe-night apology, while a misclick on SELF is
---- three lines in your own chat frame.
----
---- AUTO IS RETIRED and is named here anyway. It used to resolve itself at send
---- time and was removed as ambiguous (core/Constants.lua's catalog comment says
---- why); core/Database_Migrations.lua's v3 -> v4 step folds the stored key to SELF. This
---- line is for the profile that arrives afterwards from a copy or a hand edit:
---- without it the fallback below would hand SendChatMessage a chat type of
---- "AUTO", which is not one.
----
---- Anything else uses the catalog row's chatType when there is one and the key
---- itself otherwise; the keys ARE the chat types ("SAY", "PARTY", "GUILD"), so
---- this keeps working on a load where core/Constants.lua's catalog is missing.
----
---- @param channel string|nil  a key from Const.EXPORT_CHANNELS
---- @param target string|nil   the whisper recipient, for WHISPER
---- @return string|nil chatType, string|nil target
-function Export.ResolveChannel(channel, target)
-    if type(channel) ~= "string" or channel == "" then channel = "SELF" end
-    channel = channel:upper()
-
-    if channel == "SELF" then return nil, nil end
-
-    -- The recipient comes off the game rather than off the profile, and a
-    -- missing one lands on the same "keep it to yourself" nil the empty box
-    -- does. onPrintToChat asks FIRST, where there is a specific sentence to say
-    -- about which of the two mistakes it was.
-    if channel == "TARGET" then
-        local name = Export.TargetName()
-        if not name then return nil, nil end
-        return "WHISPER", name
-    end
-
-    if channel == "WHISPER" then
-        if type(target) ~= "string" then target = nil end
-        if target then target = target:gsub("^%s+", ""):gsub("%s+$", "") end
-        -- A whisper with nobody to whisper to is not an error to report at the
-        -- send site; it is the same "keep it to yourself" SELF means.
-        if not target or target == "" then return nil, nil end
-        return "WHISPER", target
-    end
-
-    if channel == "AUTO" then return nil, nil end
-
-    -- Everything past here is a plain channel, and every plain key in the
-    -- catalog IS its own chat type ("SAY", "RAID", "GUILD"). SELF and WHISPER
-    -- are the only two that are not, and both answered above.
-    local row = channelRow(channel)
-    return (row and row.chatType) or channel, nil
-end
-
--- ---------------------------------------------------------------------------
--- Getting a dump past the server
+-- The export window: LibKa0s-Export-1.0's (FU-MM-EXPORT, LibKa0s#163)
 -- ---------------------------------------------------------------------------
 --
--- Two independent rules stand between a ranked list and the people meant to read
--- it, and they pull in opposite directions.
+-- This addon drew its own modal (modules/Export_Modal.lua) and sent its own chat
+-- (Send, SendDelay, ResolveChannel, TargetName and the player-not-found watch)
+-- until the library's window grew what it lacked: host rows, a Channel row with
+-- its Whisper-to row, Print to Chat, a status line and a host-owned memory
+-- (LibKa0s v1.139.0, the owner's C7, row order O1). Both now live there, written
+-- once for the collection. What stays here is everything only this addon knows:
 --
--- RULE ONE — THE FLOOD. The server rate-limits outbound chat. ChatThrottleLib,
--- which is the collection's reference for this, holds addon traffic to 800
--- characters a second after a 4000-byte burst, on the reading that ~2000 CPS is
--- safe and a sustained 3000 CPS disconnects you. Public channels are stricter
--- again and count MESSAGES rather than bytes: more than about three in quick
--- succession answers with "the number of messages that can be sent to this
--- channel is limited". A forty-line dump fired in one frame therefore arrives
--- truncated, at the one moment a truncated ranking is worst. Hence the stagger
--- below, and the extra second every CHAT_BATCH lines on top of it.
+--   * WHAT TO EXPORT. The CSV dataset (Export.Table over Export.Build) and the
+--     chat lines (Export.ChatLines over a build ranked by the chosen metric).
+--   * WHERE THE CHOICES LIVE. `memory` maps the window's keys onto the four
+--     hidden schema rows at `export.*`, through NS.GetSetting and NS.SetByPath,
+--     so validation, logging, CONFIG_CHANGED and WINDOWLESS_GROUPS keep working
+--     and no SavedVariables key moved (no migration).
+--   * WHEN EXPORTING IS LEGAL. `available` is Export.Available: the secret-value
+--     rule, not a frame budget. The open refuses before the window is asked.
+--   * THE WORDS, THE CHANNEL LIST, THE PRINTER AND THE SENDER (test mode).
 --
--- RULE TWO — THE HARDWARE EVENT. Since patch 8.2.5 SendChatMessage on SAY, YELL
--- and CHANNEL is only permitted from inside a hardware event — a real click or
--- keypress — with SAY and YELL exempted inside instances and CHANNEL never
--- exempted. A C_Timer callback is not a hardware event, so a staggered SAY dump
--- delivered the first line (sent inside the click) and SILENTLY dropped every
--- line after it. That was the bug: "print to Say only prints the header".
---
--- The two rules cannot both be honored, so the channel decides which one binds.
--- Where a hardware event is required the whole dump goes out inside the click,
--- flood risk and all, because a message that is rate-limited MIGHT arrive and a
--- message sent off a timer certainly will not. Everywhere else the stagger wins.
--- onPrintToChat warns before taking the burst path with more than one batch.
+-- The window is built lazily, once, by the library (`Export.Handle`), and keeps
+-- the names it always had (MultiMetersExportWindow, MultiMetersExportCopyWindow).
 
---- Chat types Blizzard restricts to hardware events.
-local HARDWARE_EVENT_TYPES = { SAY = true, YELL = true, CHANNEL = true }
+local EXPORT_GROUP = "export"
 
---- Must this chat type be sent from inside the click that asked for it?
+-- The window's memory keys that are this addon's schema rows. Anything else the
+-- library remembers (its "format" and "dataset:<title>") stays in its session
+-- memory: this addon exports CSV from one dataset and stores neither.
+local MEMORY_KEYS = { metric = true, channel = true, whisperTo = true, lines = true }
+
+--- Read one remembered export choice: NS.GetSetting, else the raw profile.
 ---
---- CHANNEL always. SAY and YELL only OUTSIDE an instance: Blizzard's exemption
---- is exactly "SAY/YELL within instances", which covers the dungeon and raid
---- content this addon is read in, so the staggered path is the one a raid
---- actually takes and the burst is the open-world edge.
+--- The raw fallback is for a degraded or partial load with settings/Schema.lua
+--- absent, where GetSetting is missing. Writes never take a fallback (below).
 ---
---- A client with no IsInInstance (the headless harness) is treated as outdoors,
---- which is the restrictive answer and the one that cannot invent a send.
----
---- @param chatType string|nil  a SendChatMessage chat type
---- @return boolean
-function Export.NeedsHardwareEvent(chatType)
-    if not HARDWARE_EVENT_TYPES[chatType] then return false end
-    if chatType == "CHANNEL" then return true end
-    local inInstance = _G.IsInInstance and _G.IsInInstance()
-    return not inInstance
+--- @param key string       the leaf name under `export.`
+--- @param fallback any     what to answer when nothing is stored
+--- @return any
+local function readExport(key, fallback)
+    if type(NS.GetSetting) == "function" then
+        local v = NS.GetSetting(EXPORT_GROUP .. "." .. key)
+        if v ~= nil then return v end
+    end
+    local db = NS.db
+    local group = db and db.profile and db.profile[EXPORT_GROUP]
+    local stored = group and group[key]
+    if stored ~= nil then return stored end
+    return fallback
 end
 
---- How many lines go out between two batch gaps.
---- @return number
-function Export.ChatBatch()
-    return CHAT_BATCH
+--- Remember one export choice, through the seam or not at all.
+---
+--- All four choices are rows (settings/Schema_General.lua), so NS.SetByPath
+--- validates, logs and announces each. A value the seam refuses is NOT stored
+--- around it: that is what the refusal means. The window keeps its own session
+--- copy, so the choice still holds until the modal is next opened.
+---
+--- @param key string
+--- @param value any
+--- @return boolean  whether it was stored
+local function writeExport(key, value)
+    if type(NS.SetByPath) ~= "function" then return false end
+    return NS.SetByPath(EXPORT_GROUP .. "." .. key, value) and true or false
 end
 
---- How long after the click line `index` should go out.
+-- The window an Open was invoked from. Module-level because the window is built
+-- once and reused for every meter window: the view's dataset, the chat lines and
+-- the anchor all read it at call time.
+local invoker
+
+-- The choices the Lines selector offers. Not 1..40 in a spinner: the point of a
+-- chat dump is that it is short, and five numbers are quicker to hit than a
+-- slider. The last one is the aggregator's own ceiling rather than a literal 40,
+-- so a change to MAX_ROWS moves both.
+local LINE_CHOICES = { 3, 5, 10, 20, Const.MAX_ROWS }
+
+--- Which stat the chat dump actually ranks by, right now.
 ---
---- CHAT_STAGGER between neighbors, plus one CHAT_BATCH_GAP for every whole
---- batch already sent. The batch gap is the answer to the public-channel rule
---- above: three-a-second is comfortably inside the byte budget and still trips
---- the "too many messages" counter on a long run, and a pause every fifth line
---- lets that counter drain. Line 1 is always 0 — a button that appears to do
---- nothing for a third of a second is a button people press twice.
+--- The stored choice, when the catalog still answers for it. It always does on a
+--- profile this build wrote: Export.Open SEEDS the invoking window's sort column
+--- on the way in, so the selector shows a real stat before anyone has touched it.
 ---
---- Published so the arithmetic is checkable out of game; the timers themselves
---- are not.
+--- The two fallbacks below are for the profiles that predate that. `""` was once
+--- a deliberate choice meaning "match whichever column the window is sorted by",
+--- and a build that offered a stat this one dropped leaves a key the catalog has
+--- never heard of. Both read as unset, both land on the window's own column, and
+--- neither needs a migration step — which is why there is not one.
 ---
---- @param index number  1-based line number
---- @return number  seconds
-function Export.SendDelay(index)
-    if type(index) ~= "number" or index < 2 then return 0 end
-    local sent = index - 1
-    return sent * CHAT_STAGGER + math.floor(sent / CHAT_BATCH) * CHAT_BATCH_GAP
+--- @param win table|nil  a Window instance or config; the invoking window if nil
+--- @return string  a key that Const.STAT_BY_KEY answers for
+function Export.ResolveMetric(win)
+    if win == Export then win = nil end
+
+    local stored = readExport("metric", nil)
+    if stored ~= nil and Const.STAT_BY_KEY[stored] then return stored end
+
+    local data = cfgOf(win or invoker).data or {}
+    local sortColumn = data.sortColumn
+    if sortColumn and Const.STAT_BY_KEY[sortColumn] then return sortColumn end
+    return Const.STATS[1].key
 end
 
--- Bumped by every send and by every cancellation, and captured by each queued
--- line. A line whose generation is stale does not send: the belt to
--- queuedTimers' braces, so a line already past its cancel can never go out.
-local sendGeneration = 0
+--- The Metric selector's options: the catalog, in catalog order.
+--- @return table
+local function metricOptions()
+    local out = {}
+    for i, stat in ipairs(Const.STATS) do
+        out[i] = { value = stat.key, label = L[stat.label] or stat.label }
+    end
+    return out
+end
 
--- The whisper dump currently in flight, or nil: { target, generation }. Read by
--- NoteSystemMessage below, which is the only thing that looks at it.
-local pendingWhisper
+--- The Lines selector's options: the five choices, plus a stored count that is
+--- not one of them (the schema row takes any 1..MAX_ROWS, and `/mm set` can
+--- write 12). Offered rather than dropped, because the library falls back to the
+--- default for a remembered value its options do not hold.
+--- @return table
+local function linesOptions()
+    local counts, seen = {}, {}
+    for _, n in ipairs(LINE_CHOICES) do counts[#counts + 1], seen[n] = n, true end
+    local stored = tonumber(readExport("lines", nil))
+    if stored and stored >= 1 and stored <= Const.MAX_ROWS and stored % 1 == 0 and not seen[stored] then
+        counts[#counts + 1] = stored
+        table.sort(counts)
+    end
+    local out = {}
+    for i, n in ipairs(counts) do out[i] = { value = n, label = tostring(n) } end
+    return out
+end
 
--- The generation of a staggered dump whose tail is still queued, or nil. Read
--- only by the cancel trace below, so a cancel that drops nothing says nothing.
-local queuedGeneration
+--- The channel list in the library's row shape (LibKa0s-Export-1.0 CHAT_CHANNELS:
+--- `needsName`, `usesTarget`, `selfOnly`), built from core/Constants.lua's catalog
+--- with each label localized. The catalog stays the one list: the settings panel
+--- reads it too.
+--- @return table
+local function chatChannels()
+    local out = {}
+    for _, row in ipairs(Const.EXPORT_CHANNELS or {}) do
+        out[#out + 1] = {
+            key = row.key, label = L[row.label] or row.label, chatType = row.chatType,
+            needsName = row.needsTarget, usesTarget = row.usesUnitTarget, selfOnly = row.selfOnly,
+        }
+    end
+    return out
+end
 
--- The C_Timer.NewTimer handles of the queued tail, canceled together by
--- cancelQueue so a dropped dump leaves nothing armed (slash-commands-§7).
-local queuedTimers = {}
-
---- The [Export] trace (debug-logging-§8, Diagnosis: deferred work). A staggered
---- dump is work HELD on a clock, and "my export only half arrived" is the report
---- it answers: the send line says how many lines went and how, a flush line says
---- the queued tail went out, and a cancel line says the tail was dropped and why.
---- Gated before anything is formatted.
+--- The [Export] trace (debug-logging-§8), gated before anything is formatted.
+--- The library hands its send and build lines here already formatted.
 local function traceExport(pattern, ...)
     if NS.State and NS.State.debug and NS.Debug then NS.Debug("Export", pattern, ...) end
 end
 
---- The game's own "no such player" error, as a Lua pattern with the name captured.
+--- Say why an export did not happen, to the player and to the log (debug-logging-§8,
+--- Diagnosis: a refusal names its guard). `act` is which button or open was refused.
 ---
---- Built from the client's ERR_CHAT_PLAYER_NOT_FOUND_S rather than from an
---- English literal, so it holds on a non-English client. Escaped first and
---- un-escaped at the `%s` second, in that order: doing it the other way round
---- would escape the capture group back into a literal.
----
---- @return string
-local function playerNotFoundPattern()
-    local template = _G.ERR_CHAT_PLAYER_NOT_FOUND_S
-    if type(template) ~= "string" or template == "" then
-        template = "No player named \"%s\" is currently playing."
-    end
-    local escaped = template:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
-    return "^" .. escaped:gsub("%%%%s", "(.+)") .. "$"
-end
-
---- Drop everything still queued. `reason` names what canceled it, for the trace.
-local function cancelQueue(reason)
-    if queuedGeneration == sendGeneration then
-        traceExport("canceled the queued rest of a dump: %s", reason or "?")
-    end
-    queuedGeneration = nil
-    sendGeneration = sendGeneration + 1
-    pendingWhisper = nil
-    for i = #queuedTimers, 1, -1 do
-        queuedTimers[i]:Cancel()
-        queuedTimers[i] = nil
-    end
-end
-
---- The same, published.
----
---- `core/LifecycleSetup.lua`'s stand-down calls it: a staggered chat dump rides
---- its own C_Timer.NewTimer handles, which `NS:CancelAllTimers()` does not reach,
---- so this cancels every queued line's handle -- nothing is left to wake -- and
---- an addon the player has switched off finishing a whisper dump into a raid is
---- exactly the kind of thing slash-commands-§7 means by "not running".
-function Export.CancelSend()
-    cancelQueue("stood down")
-end
-
---- One CHAT_MSG_SYSTEM line, offered by core/MultiMeters.lua's fan-out.
----
---- WHY THIS IS A CALL AND NOT A SUBSCRIPTION. architecture-§4 gives
---- core/MultiMeters.lua every game event, and the choice left is whether the
---- system message reaches the bus. It does not, for the reason the feign filter
---- gives on the same page: republishing every system line in a raid to save one
---- string match here would cost more than the match, and the only reader is this
---- one. So the fan-out hands it over the way it hands a feign cast to
---- modules/Feign.lua, and the FILTER lives with the thing that cares.
----
---- Cheap in the common case on purpose: no whisper in flight is a nil test, and
---- that is what this is for every system message the player will ever see except
---- the handful that follow a mistyped name.
----
---- THE POINT IS THE TAIL, not the error itself. A twenty-line whisper to a name
---- nobody is playing is twenty identical system errors and no way to stop them;
---- catching the first drops the other nineteen and says once, in the addon's own
---- voice, what went wrong. The name is not checked BEFORE sending because there
---- is no client-side way to ask — only the server knows who is playing.
----
---- @param message string|nil  the system line
---- @return boolean  whether it was the error this watches for
-function Export.NoteSystemMessage(message)
-    local pending = pendingWhisper
-    if not pending then return false end
-    if pending.generation ~= sendGeneration then
-        pendingWhisper = nil
-        return false
-    end
-    if type(message) ~= "string" then return false end
-    if not message:match(playerNotFoundPattern()) then return false end
-
-    local target = pending.target
-    cancelQueue("no player named " .. tostring(target))
-    if NS.Print then
-        NS.Print(L["There is nobody called '%s' to whisper to. The rest of the export was not sent."]
-            :format(tostring(target)))
-    end
-    return true
-end
-
---- LOCAL PRINTING IS NOT A SEND and is not throttled: NS.Print writes straight
---- into the player's own chat frame, reaches nobody, and the server never
---- sees it. This is also the path a client with no chat sender takes, so an
---- export there degrades to "printed to yourself" rather than to silence —
---- and says so first, since the player asked for a channel and got none.
----
---- @return boolean  whether anything was emitted
-local function printLocally(lines, chatType)
-    if not NS.Print then return false end
-    if chatType then
-        NS.Print(L["This client has no way to send chat messages, so the export was printed to you instead."])
-    end
-    traceExport("printed %d lines locally (asked for %s)", #lines, tostring(chatType or "SELF"))
-    for _, line in ipairs(lines) do NS.Print(line) end
-    return true
-end
-
---- Line 1 now, every later line on its own C_Timer.NewTimer, all of them
---- canceled the moment a newer send or the stand-down calls cancelQueue.
-local function sendStaggered(lines, chatType, to, send, newTimer, generation)
-    local last = #lines
-    -- HELD AND FLUSHED, as a pair (debug-logging-§8, Diagnosis: deferred work).
-    -- The hold line says a tail was queued; the flush line below says it went
-    -- out. Without the second, a dump that finished and a dump whose timers
-    -- never ran read the same in the log, and "held, never flushed" is exactly
-    -- the case the pair exists to make stand out. A one-line dump queues
-    -- nothing, so it says so rather than claiming a tail.
-    if last > 1 then
-        traceExport("sent line 1 of %d to %s, the rest queued", last, chatType)
-        queuedGeneration = generation
-    else
-        traceExport("sent 1 line to %s", chatType)
-    end
-
-    send(lines[1], chatType, nil, to)
-    for i = 2, last do
-        local line = lines[i]
-        queuedTimers[#queuedTimers + 1] = newTimer(Export.SendDelay(i), function()
-            if generation ~= sendGeneration then return end
-            send(line, chatType, nil, to)
-            -- The dump is over, so nothing is waiting on a system message any
-            -- more. Disarming here rather than on a second timer keeps the two
-            -- facts — "lines are still queued" and "a failure can still cancel
-            -- them" — as one.
-            if i == last then
-                pendingWhisper, queuedGeneration = nil, nil
-                for k = #queuedTimers, 1, -1 do queuedTimers[k] = nil end
-                traceExport("sent the queued rest of a dump (%d lines) to %s", last - 1, chatType)
-            end
-        end)
-    end
+--- @param act string     csv | chat | open
+--- @param line string    the sentence
+local function refuse(act, line)
+    traceExport("%s refused: %s", act, NS.SafeToString and NS.SafeToString(line) or tostring(line))
+    if NS.Print then NS.Print(line) end
 end
 
 --- Whether the simulator's test mode is on (NS.State.testMode).
@@ -940,83 +721,242 @@ end
 --- Under test mode nothing is sent (events-frames-taint-§11). Every column the
 --- export read is invented, so a channel export prints each line locally in the
 --- simulator's own shape (core/SimSetup.lua's `[sim] <chatType>[ -> target]:`)
---- with a `[test]` prefix, and the sender is never resolved.
---- @return boolean  true: the lines were emitted (locally)
-local function printTestMode(lines, chatType, to)
-    local arrow = to and (" -> " .. to) or ""
-    for _, line in ipairs(lines) do
-        NS.Print(("[test] %s%s: %s"):format(chatType, arrow, tostring(line)))
-    end
-    return true
+--- with a `[test]` prefix. Handed to the library as the sender, so its pacing,
+--- warning and confirmation run exactly as they would for real.
+local function printTestMode(line, chatType, _, to)
+    if not NS.Print then return end
+    local arrow = to and (" -> " .. tostring(to)) or ""
+    NS.Print(("[test] %s%s: %s"):format(tostring(chatType), arrow, tostring(line)))
 end
 
---- Put a set of chat lines where the player asked for them.
+--- The function a chat line goes out through: the test-mode printer, else
+--- NS.Compat.ChatSender's (C_ChatInfo.SendChatMessage, else the global). Asked at
+--- every send, so test mode and the simulator's swapped sender are read live.
+--- Published as the window's `chat.sender` seam, and for the simulator suite.
 ---
---- SELF goes through NS.Print, which is the addon's prefixed chat printer and
---- reaches nobody else. Everything else goes through the sender
---- NS.Compat.ChatSender resolves (C_ChatInfo.SendChatMessage, else the
---- deprecated global) one line at a time — the API's 255-byte ceiling is per
---- message, and no line built above comes close, because every field in one is
---- a formatted number or a player name.
----
---- Falls back to printing when the client has no sender at all (the headless
---- harness does not define one), so a test of the caller does not need a stub
---- to avoid an error. When a real channel was asked for, one notice line says
---- so first: a RAID export that silently printed to the player would look sent
---- when nothing reached the raid. SELF says nothing, because nothing was lost.
---- A client with no C_Timer sends everything at once, which is the old behavior
---- and still better than not sending.
----
---- @param lines table|nil     array of strings
---- @param channel string|nil  a key from Const.EXPORT_CHANNELS
---- @param target string|nil   the whisper recipient
---- @return boolean  whether anything was emitted
-function Export.Send(lines, channel, target)
-    if type(lines) ~= "table" or #lines == 0 then return false end
-
-    local chatType, to = Export.ResolveChannel(channel, target)
-    -- UNDER TEST MODE NOTHING IS SENT (events-frames-taint-§11): see printTestMode.
-    -- SELF never left the client anyway and keeps its own path.
-    if chatType and inTestMode() then return printTestMode(lines, chatType, to) end
-    local send = chatType and NS.Compat and NS.Compat.ChatSender and NS.Compat.ChatSender()
-    if not send then return printLocally(lines, chatType) end
-
-    -- A new send supersedes whatever the last one still had queued.
-    cancelQueue("superseded by a new send")
-    local generation = sendGeneration
-
-    local newTimer = _G.C_Timer and _G.C_Timer.NewTimer
-    -- Inside the click or not at all: see "Getting a dump past the server".
-    if Export.NeedsHardwareEvent(chatType) or not newTimer then
-        traceExport("sent %d lines to %s at once", #lines, chatType)
-        for _, line in ipairs(lines) do send(line, chatType, nil, to) end
-        return true
-    end
-
-    sendStaggered(lines, chatType, to, send, newTimer, generation)
-
-    -- Armed only for a whisper, and only while its own lines are still queued:
-    -- the error this watches for is the server's answer to a name nobody is
-    -- playing, and it is worth catching exactly once per dump.
-    if chatType == "WHISPER" then
-        pendingWhisper = { target = to, generation = generation }
-    end
-
-    return true
+--- @return function|nil
+function Export.ChatSender()
+    if inTestMode() then return printTestMode end
+    local Compat = NS.Compat
+    return Compat and Compat.ChatSender and Compat.ChatSender() or nil
 end
 
--- ---------------------------------------------------------------------------
--- What modules/Export_Modal.lua reaches for
--- ---------------------------------------------------------------------------
---
--- Three file-locals above are read by BOTH halves, so the peel had to publish
--- them rather than copy them: a second EM_DASH or a second channel lookup is two
--- things to keep in step, which is exactly what the split must not create. The
--- `__` prefix is this file's existing spelling for a private published only
--- because something out of reach needs it (`Export.__geometry`,
--- `Export.__copyWindow`). They are not API: nothing outside this pair may read
--- them, and the modal resolves all three at FILE SCOPE, which is why its TOC line
--- has to sit after this one.
-Export.__EM_DASH    = EM_DASH
-Export.__cfgOf      = cfgOf
-Export.__channelRow = channelRow
+--- The CSV dataset: the invoking window's segment, every stat in the catalog.
+--- `false, reason` is the library's refusal: a window showing "No combat data
+--- yet" has nothing to serialize, and a click answered with nothing reads as broken.
+local function segmentTable()
+    local result = Export.Build(invoker)
+    if not result or #result == 0 then
+        traceExport("csv refused: %s", L["There is nothing to export."])
+        return false, L["There is nothing to export."]
+    end
+    return Export.Table(result, Export.SessionLabel(invoker))
+end
+
+--- The chat lines, built in the click: a build ranked by the chosen metric, so
+--- "top 5 healing" is the top five healers rather than the top five damage
+--- dealers listed with their healing beside them. The library has already
+--- checked the restriction and the recipient, in that order, before it asks.
+local function chatLines(_, choices)
+    local statKey = choices and choices.metric
+    if not Const.STAT_BY_KEY[statKey] then statKey = Export.ResolveMetric() end
+    local result = Export.Build(invoker, statKey)
+    if not result or #result == 0 then
+        traceExport("chat refused: %s", L["There is nothing to export."])
+        return nil, L["There is nothing to export."]
+    end
+    return Export.ChatLines(result, statKey, choices and choices.lines or readExport("lines", 5),
+        Export.SessionLabel(invoker))
+end
+
+--- A flat button in the skin's colors, the library's `makeButton` seam. S.Button
+--- paints the box, the label at rest, under the pointer and disabled, and the
+--- icon's tint. THE ICON IS BESIDE THE LABEL, NEVER INSTEAD OF IT: one button opens
+--- a copy window, the other writes to a channel other people read.
+local function makeButton(parent, text, width, height, onClick, icon)
+    local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    button:SetSize(width, height)
+    local path = icon and NS.Icon and NS.Icon(icon)
+    if path then
+        local art = button:CreateTexture(nil, "OVERLAY")
+        art:SetPoint("LEFT", button, "LEFT", 10, 0)
+        art:SetSize(14, 14)
+        art:SetTexture(path)
+        button.icon = art
+    end
+    local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("CENTER")
+    label:SetText(text)
+    button.text = label
+    button:SetScript("OnClick", onClick)
+    if NS.Skin then NS.Skin.Button(button) end
+    return button
+end
+
+--- Every sentence the window says, in this addon's locale (the library has none).
+local function windowStrings()
+    return {
+        title     = L["Export"],
+        button    = L["Export to CSV"],   -- CSV only; the library formats in the label it would say
+        channel   = L["Channel: "],
+        whisperTo = L["Whisper to:"] .. " ",
+        print     = L["Print to Chat"],
+        noName    = L["Enter a name to whisper to."],
+        noTarget  = L["You have no target to whisper to."],
+        notPlayer = L["Your target is not a player."],
+        burstWarn = L["Say and Yell go out all at once outside instances, so the server may drop some of %d lines. Fewer lines, or a group channel, will arrive whole."],
+        sent      = L["Exported %d rows to chat."],
+        notFound  = L["There is nobody called '%s' to whisper to. The rest of the export was not sent."],
+        noSender  = L["This client has no way to send chat messages, so the export was printed to you instead."],
+    }
+end
+
+--- The descriptor: names, chrome, rows, chat, memory and the gate.
+local function descriptor()
+    return {
+        addonName  = NS.name,
+        name       = "MultiMetersExportWindow",
+        copyName   = "MultiMetersExportCopyWindow",
+        copyTitle  = L["Export"] .. EM_DASH .. L["Ctrl+C, then Esc"],
+        font       = Const.FONT_MONO,
+        fontSize   = 10,
+        -- DIALOG (LAYERS.STRATA.MODAL): above the HUD windows, below the copy window
+        -- and the shared dropdown menu (frame-layering-§4).
+        strata     = Const.LAYERS.STRATA.MODAL,
+        -- The window's ANCHOR, never its visible frame: the visible frame has held
+        -- secret meter values, and anchoring to it would propagate that (rule R3).
+        anchorTo   = function() return type(invoker) == "table" and invoker.anchor or nil end,
+        makeButton = makeButton,
+        lifecycle  = NS.lifecycle,
+        debug      = function(_, message) traceExport("%s", tostring(message)) end,
+        strings    = windowStrings(),
+        hideSingleFormat = true,
+        chevron    = NS.Icon and NS.Icon("chevron-down") or nil,
+        statusRole = "mm.warn",
+        available  = function() return Export.Available() end,
+        memory     = {
+            get = function(key) if MEMORY_KEYS[key] then return readExport(key, nil) end end,
+            set = function(key, value) if MEMORY_KEYS[key] then writeExport(key, value) end end,
+        },
+        rows = {
+            { key = "metric", label = L["Metric: "], options = metricOptions,
+              default = function() return Export.ResolveMetric() end },
+            { key = "lines", label = L["Lines: "], options = linesOptions, default = 5 },
+        },
+        chat = {
+            lines       = chatLines,
+            channels    = chatChannels(),
+            print       = function(line) if NS.Print then NS.Print(line) end end,
+            sender      = Export.ChatSender,
+            -- core/MultiMeters.lua's CHAT_MSG_SYSTEM fan-out feeds Export.NoteSystemMessage
+            -- (architecture-§4: core gets every game event), so the library arms no listener.
+            noteSystem  = false,
+            headerLines = 1,
+        },
+    }
+end
+
+-- The view: one dataset, CSV only. Every function in it reads `invoker` at call
+-- time, so one table serves every Open.
+local VIEW = {
+    title    = L["Export"],
+    formats  = { "csv" },
+    datasets = { { key = "segment", label = L["Segment"], get = segmentTable } },
+}
+
+-- Built lazily, kept forever (frames are never destroyed in WoW).
+local handle
+
+--- The library's window handle, built on first use; nil without the library's
+--- window or a client to build it on.
+---
+--- @return table|nil
+function Export.Handle()
+    if handle then return handle end
+    local Lib = exportLib()
+    if not (Lib and type(Lib.Window) == "function") then return nil end
+    handle = Lib.Window(descriptor())
+    if handle then
+        -- THE RESTRICTION ARRIVES WHILE THE MODAL IS OPEN, and that is the ordinary
+        -- case: a player opens this between pulls and the tank pulls. Refresh reads
+        -- `available` again, grays both buttons and shows the reason. One private
+        -- bus target, taken once with the handle; nil on a degraded load.
+        local bus = NS.NewBusTarget and NS.NewBusTarget()
+        if bus and Const.MSG then
+            bus:RegisterMessage(Const.MSG.RESTRICTION_CHANGED, function() handle:Refresh() end)
+        end
+    end
+    return handle
+end
+
+--- Show the export modal for one window.
+---
+--- Callable as `NS.Export:Open(win)` (what the header glyph does) and as
+--- `NS.Export.Open(cfg)` (what the slash verb does).
+---
+--- Refuses to open at all while restricted, rather than opening a modal with two
+--- dead buttons — the sentence in chat is the useful half of that interaction.
+---
+--- @param a table|nil  Export, or a Window instance / config
+--- @param b table|nil  a Window instance / config when called with a colon
+--- @return table|nil  the modal, or nil when it did not open
+function Export.Open(a, b)
+    local win = (a == Export) and b or a
+
+    local available, reason = Export.Available()
+    if not available then
+        refuse("open", reason)
+        return nil
+    end
+
+    invoker = win
+
+    -- [TIMING] (performance-§13): the seed, then the library's open.
+    local t = NS.OpenTimer and NS.OpenTimer("Export", "open")
+
+    -- SEEDED from the invoking window's sort column, through the seam, and only
+    -- when it CHANGES: the write is a global CONFIG_CHANGED, and a reopen on the
+    -- metric already stored would buy nothing for that. A window that has never
+    -- been sorted leaves whatever was chosen last time.
+    local seed = (cfgOf(win).data or {}).sortColumn
+    if seed and Const.STAT_BY_KEY[seed] and readExport("metric", nil) ~= seed then
+        writeExport("metric", seed)
+    end
+    if t then t:Mark("seed") end
+
+    -- SPEC §10. No window, no modal: three labels that open nothing look like a
+    -- broken addon; a sentence looks like a missing library, which is what it is.
+    local h = Export.Handle()
+    if not (h and h:Open(VIEW)) then
+        refuse("open", L["The export window needs LibKa0s."])
+        return nil
+    end
+    local frame = h:GetFrame()
+    -- TOPLEVEL and raised on every open, so it comes up over a meter the player
+    -- put at Dialog strata and over the library's panels that share DIALOG.
+    if frame and frame.Raise then frame:Raise() end
+    if t then t:Mark("window"); t:Done() end
+    return frame
+end
+
+--- Drop the queued rest of a chat dump. core/LifecycleSetup.lua's stand-down
+--- calls it: a staggered dump rides its own C_Timer.NewTimer handles, which
+--- `NS:CancelAllTimers()` does not reach (slash-commands-§7). The window's
+--- `lifecycle` latch drops a line that wakes anyway.
+---
+--- @return boolean  whether a tail was dropped
+function Export.CancelSend()
+    return handle ~= nil and handle:CancelSend() or false
+end
+
+--- One CHAT_MSG_SYSTEM line, offered by core/MultiMeters.lua's fan-out. While a
+--- whisper dump's tail is queued, the server's "no player named" line for its
+--- name drops the tail and says so once (the library's match). A nil test with
+--- no handle, a plain false with no whisper in flight: that is every system
+--- message the player will see but a handful.
+---
+--- @param message string|nil  the system line
+--- @return boolean  whether it was the error this watches for
+function Export.NoteSystemMessage(message)
+    return handle ~= nil and handle:NoteSystemMessage(message) or false
+end

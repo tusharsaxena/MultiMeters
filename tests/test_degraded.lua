@@ -44,7 +44,7 @@ local SEAMS = {
     { major = "LibKa0s-DebugLog-1.0", file = "core/DebugLogSetup.lua" },
     { major = "LibKa0s-Slash-1.0",    file = "settings/Slash.lua" },
     { major = "LibKa0s-Options-1.0",  file = "settings/OptionsSetup.lua" },
-    { major = "LibKa0s-Widgets-1.0",  file = "modules/Export_Modal.lua" },
+    { major = "LibKa0s-Export-1.0",   file = "modules/Export.lua" },
     -- The spell and spec readers and the secret guards (LibKa0s v1.55.0). Two files
     -- reach for it -- core/Secrets.lua wires the guards -- and both are checked by
     -- tests/test_compat.lua's degraded cases; this row holds the premise and the

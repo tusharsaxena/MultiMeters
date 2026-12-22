@@ -174,22 +174,23 @@ the defaults validator see them and no tab ever does. The modal writes all four 
 keeps them one preference rather than two.
 
 **In code**, the entry points are all on `NS.Export`, a plain table on `NS` like `NS.Slash` rather
-than an AceAddon module. The feature is two files: the serializers and the send path in
-`modules/Export.lua`, and the modal — every frame this feature draws — in `modules/Export_Modal.lua`,
-which hangs `Export.Open` and `Export.ResolveMetric` on the same table:
+than an AceAddon module, all in `modules/Export.lua`. The modal, its Print to Chat and the send
+policy are `LibKa0s-Export-1.0`'s export window (ExportWindow 4, ExportChat 1; FU-MM-EXPORT,
+LibKa0s#163); the file hands it a descriptor (its Metric and Lines rows, the channel list, the words,
+the printer, the sender seam, the `export.*` memory and the `Export.Available` gate):
 
 ```lua
 local result = NS.Export.Build(win, "HealingDone")        -- an Aggregator.Build result
 local csv    = NS.Export.CSV(result, NS.Export.SessionLabel(win))
 local lines  = NS.Export.ChatLines(result, "HealingDone", 5, label)
-NS.Export.Send(lines, "PARTY")
-NS.Export:Open(win)                                       -- the modal
+NS.Export:Open(win)                                       -- the modal (the library's window)
+NS.Export.Handle():Print("PARTY")                         -- Print to Chat, headless
 ```
 
 Every one of them takes **either a Window instance or a bare config table** — the glyph has only the
 instance, the slash verb has only the config, and each unwraps with `(win and win.config) or win`.
 
-**Four things about the pair are load-bearing.**
+**Four things about it are load-bearing.**
 
 - **It has no data path of its own.** `Export.SessionConfig` builds a *synthetic* window config —
   every catalog stat enabled, the invoking window's segment, `rows.maxRows = Const.MAX_ROWS` — and
@@ -207,12 +208,12 @@ instance, the slash verb has only the config, and each unwraps with `(win and wi
   own guards. To rank by a different stat, pass that stat as `Export.Build`'s `sortColumn` — which is
   exactly what Print to Chat does, so "top 5 healing" is the top five healers rather than the top
   five damage dealers with their healing beside them.
-- **The split between the two files IS the pure/UI line, and the peel that made it a file boundary
-  did not move it.** `modules/Export.lua` is pure and unit-tested (`tests/test_export.lua`);
-  `modules/Export_Modal.lua` is UI, built lazily on the first `Open` and guarded on `CreateFrame` so
-  it loads in a harness with no client at all (`tests/test_export_modal.lua`). Keep new serialization
-  in `modules/Export.lua`. Its TOC position is load-bearing: the modal resolves three of that file's
-  published file-locals at file scope, so it must load after it.
+- **The serializers are pure; the window is the library's.** The serializers in `modules/Export.lua`
+  are unit-tested (`tests/test_export.lua`); the window is built lazily on the first `Open` by
+  `LibKa0s-Export-1.0`, which answers nil with no client, so the file loads in a harness with none.
+  `tests/test_export_modal.lua` drives the hand-off: the rows in O1 order, the memory, the refusals,
+  the chat lines. Its choices are the four `export.*` rows through `NS.GetSetting` / `NS.SetByPath`
+  (`memory`), so no SavedVariables key moved.
 
 **Gotchas.**
 - **The 40-row ceiling** is `Constants.MAX_ROWS`, inherited from `Aggregator.ApplyRowLimit`. A raid of
@@ -220,11 +221,10 @@ instance, the slash verb has only the config, and each unwraps with `(win and wi
 - **`SELF` is the default channel and must stay so.** The trigger is a glyph in a title bar, and a
   misclick that reaches a raid is a wipe-night apology where a misclick that prints to your own frame
   is three lines nobody else sees.
-- The copy window is **LibKa0s-Widgets-1.0's**, and what stays in `modules/Export_Modal.lua` is the
-  descriptor — global name, size, face, title, skin and anchor. It used to be a deliberate local copy
-  that called itself the third in the collection and was really the fourth, because no register was
-  tracking them; four skins to keep in step is how a collection stops reading as one author's work.
-  Do not re-localize it.
+- The modal and its copy window are **the library's**, and what stays in `modules/Export.lua` is the
+  descriptor: global names, face, title, strata, anchor, rows, words and seams. Both used to be local
+  copies; copies are skins to keep in step, which is how a collection stops reading as one author's
+  work. Do not re-localize them.
 - The header glyph is **not** wired to the restriction, on purpose: an icon that grays and ungrays
   four times a second through a pull is worse than a modal that opens and says why.
 

@@ -406,7 +406,14 @@ test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left t
     local inst, NS = scene()
     local sent = 0
     inst.mocks.C_ChatInfo = { SendChatMessage = function() sent = sent + 1 end }
-    assertTrue(NS.Export.Send({ "one", "two", "three", "four" }, "RAID"))
+    -- Through the export window's Print to Chat (LibKa0s-Export-1.0, FU-MM-EXPORT): a header
+    -- and three ranked lines, off a stubbed build so the case is about the cancel.
+    local rows = {}
+    for i = 1, 3 do rows[i] = { name = "Mock" .. i, values = {} } end
+    rows.rows = rows
+    NS.Export.Build = function() return rows end
+    assertTrue(NS.Export.Open(NS.WindowManager.All()[1]) ~= nil, "the modal opened")
+    assertTrue(NS.Export.Handle():Print("RAID") ~= nil, "the dump was sent")
     assertEqual(sent, 1, "line 1 goes now, the rest are queued")
     assertTrue(#inst.mocks.__timers() >= 3, "the fixture needs the tail queued")
 

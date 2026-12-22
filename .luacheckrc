@@ -21,9 +21,10 @@ exclude_files = { "libs/", "tests/_kit/", "docs/audits/", "docs/reviews/", "_dev
 -- `211/addonName` were fixed at source, not moved into a narrower suppression: thirty-two files
 -- opened `local addonName, NS = ...` over a folder name they never read and now open
 -- `local _, NS = ...`, which is what core/PoolSetup.lua already spelled and what ConsumableMaster
--- does. Exactly TEN files do read it -- CoreSetup, DebugLogSetup, EnvSetup, MediaSetup,
+-- does. TEN files read it then -- CoreSetup, DebugLogSetup, EnvSetup, MediaSetup,
 -- MultiMeters, Namespace, PerfSetup, modules/Export_Modal, modules/Minimap and
--- settings/Schema_Compose -- each handing it to a vendored library or a registry that cannot
+-- settings/Schema_Compose -- and NINE now, modules/Export_Modal having been retired for
+-- LibKa0s-Export-1.0's window (FU-MM-EXPORT) -- each handing it to a vendored library or a registry that cannot
 -- infer which folder it was copied into, and those keep the name. Two of those ten answer to a
 -- different name than they did at `M4c-06`, and the count still reading TEN is a coincidence
 -- rather than a sign that nothing moved: the layout-§1 peels (issue #28) split

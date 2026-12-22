@@ -289,9 +289,10 @@ end
 -- an older Widgets with no fader).
 --
 -- WHAT IS ROUTED: each meter window (modules/Window_Placement.lua), the Insights
--- window (modules/Insights_View.lua) and the Export modal (modules/Export_Modal.lua).
+-- window (modules/Insights_View.lua).
 -- The library's own windows (the debug console, the copy windows, the perf and sim
--- panels) fade by themselves under the same owner. NOT routed: rows, cells, bars,
+-- panels, and the export modal: LibKa0s-Export-1.0's window) fade by themselves
+-- under the same owner. NOT routed: rows, cells, bars,
 -- strips and notices inside a window, which show and hide per pass (plan call C8),
 -- and tooltips and menus, which are transient companions.
 --

@@ -898,7 +898,8 @@ end
 --- The bare `SendChatMessage` global has been deprecated since patch 11.2.0
 --- (Blizzard's Deprecated_ChatInfo.lua) in favor of `C_ChatInfo.SendChatMessage`, which
 --- takes the same `(text, chatType, languageID, target)`. This file is the only
---- one allowed to name the global (compat), so modules/Export.lua asks here.
+--- one allowed to name the global (compat), so modules/Export.lua asks here
+--- (Export.ChatSender, the export window's `chat.sender` seam).
 --- Resolved at CALL time, not captured at load, so a namespace that arrives
 --- late still wins and a test can swap either one. Nil means the export has no
 --- way to reach a channel, and the caller says so rather than pretending.
@@ -906,7 +907,8 @@ end
 --- A host member, not a LibKa0s-Compat one: it has two consumers in the
 --- collection (DropWatcher, MultiMeters) and no content beyond a presence
 --- guard. Promotion was rejected at LibKa0s#49; the record is LibKa0s
---- docs/api/Compat "What is not here" and the standard's open-evolutions.
+--- docs/api/Compat "What is not here", re-ruled at v1.139.0 to point at
+--- LibKa0s-Export-1.0's ExportChat (the send policy, never Compat).
 ---
 --- @return function|nil
 function Compat.ChatSender()

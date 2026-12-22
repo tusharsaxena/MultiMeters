@@ -104,8 +104,10 @@ Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 202
   take `gtip.title`, `gtip.value` and `mm.tipHint` (X8), and the tooltip's bars, borders and face
   follow the HUD companions above. `modules/Tooltip.lua` still sets the font on the GameTooltip lines
   it writes and restores Blizzard's object on teardown (D10). Class and statistic colors stay theirs.
-- **The export modal** wears `S.Shell`, `S.TitleBar`, `S.Button`, `S.Inset`, `S.Text` and `S.Font`;
-  its copy window and dropdowns take the owner. Under Ka0s Default it gains a title band and its
+- **The export modal** is `LibKa0s-Export-1.0`'s window since FU-MM-EXPORT (LibKa0s#163): it wears the
+  owner's Shell and `S.Header` (the library's chrome), this addon's `S.Button` on its two buttons
+  (`makeButton`), `S.Inset`, `S.Text` and `S.EditBox` on its whisper row, and its status line in
+  `mm.warn` (`statusRole`); its copy window and dropdowns take the owner. Under Ka0s Default it gains a title band and its
   buttons' fill, edge, icon and disabled gray move slightly (D8), and its strings, like the empty
   state's two lines (`S.Text`), draw Ka0s Default's own face (Ka0s Prototype since LibKa0s v1.82.0, Oxanium before it) where they drew Friz Quadrata:
   v1.79.0's Ka0s Default reaching every surface the skin paints, kept unless **Ignore fonts** is

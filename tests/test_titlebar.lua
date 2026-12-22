@@ -10,8 +10,8 @@
 --     `close.hot` under the pointer.
 --
 -- Two windows carry a title bar of their own: the meter window (seven controls, modules/
--- HeaderControls.lua) and the Export modal (the library's close, modules/Export_Modal.lua). The
--- copy window the modal opens is the library's, and its own suite holds it.
+-- HeaderControls.lua) and the Export modal (LibKa0s-Export-1.0's window, its close the library's).
+-- The copy window the modal opens is the library's, and its own suite holds it.
 --
 -- EACH CASE ON ITS OWN INSTANCE: a skin change is library session state.
 

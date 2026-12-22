@@ -418,7 +418,7 @@ names any frame past 100 ms while logging is on.
 | `Insights` | open | frame, model and draw | `modules/Insights_View.lua` `View.Open` |
 | `Insights sections` | transition | | the first open's deferred frame |
 | `Insights pick` | transition | | `View.Pick` |
-| `Export` | open | frame, controls | `modules/Export_Modal.lua` `Export.Open` |
+| `Export` | open | seed, window | `modules/Export.lua` `Export.Open` (the window is LibKa0s-Export-1.0's) |
 | `Window build` | open | | `modules/WindowManager.lua`: each login step, a pending window built on demand, `/mm window new` |
 
 Smoke rows INSIGHTS-14, INSIGHTS-15, WIN-68, EXPORT-61, DIAG-52, DIAG-53 and SKIN-59 name the lines to read.

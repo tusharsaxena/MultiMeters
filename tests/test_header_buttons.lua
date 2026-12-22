@@ -270,8 +270,7 @@ test("Header buttons: the Export modal is a companion, its title bar reads the c
     -- (standalone-windows, *Settings is on every window but a companion*, standard v2.119.0):
     -- W.HeaderButtons with companion = true, no settings mark and no waiver reason.
     -- red under: the modal still building the gear (no companion key), or a waiver in its place.
-    local inst, _, modal = modalScene()
-    local H = header(inst)
+    local _, _, modal = modalScene()
     local hb = modal.headerButtons
     assertTrue(type(hb) == "table", "the modal's marks were not built by W.HeaderButtons")
     assertEqual(hb.companion, true, "the modal is not built as a companion")
@@ -280,7 +279,8 @@ test("Header buttons: the Export modal is a companion, its title bar reads the c
     assertEqual(table.concat(hb.order, ","), "close", "the modal's order")
     assertTrue(modal.closeButton == hb.close and hb.close ~= nil, "the modal's close is not HeaderButtons'")
     assertEqual(modal.settingsButton, nil, "the modal still records a settings mark")
-    assertEqual(offsetOf(hb.close, modal.titleBar), -H.PAD, "the close's corner offset")
+    -- The close's place on the band is the library window's (its S.Header lays the marks it
+    -- answers); this addon's own corner offset went with modules/Export_Modal.lua (FU-MM-EXPORT).
     modal:Hide()
 end)
 

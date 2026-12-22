@@ -100,7 +100,7 @@ test("MediaSetup: every icon this addon draws is declared and ships", function()
         "close", "minimise", "expand", "lock", "unlock",          -- modules/HeaderControls.lua
         "settings", "segment", "reset", "export",                 -- HeaderControls, Schema labels
         "sort-up", "sort-down",                                   -- modules/Window_Header.lua
-        "chevron-down", "spreadsheet", "chat",                    -- modules/Export_Modal.lua
+        "chevron-down", "spreadsheet", "chat",                    -- modules/Export.lua (descriptor)
         "copy", "clear",                                          -- library-drawn, DebugLog
         "info",                                                   -- host-passed, TestStrip/IdList
         "eye",                                                    -- library-drawn, the skin picker's preview
