@@ -255,7 +255,11 @@ markers carrying the brand (`Ka0s Multi Meters`), the identity header, a pcall a
 (a raise costs one `section <name> failed` line), the plain-text strip and the line cap: 1200
 lines or the buffer's 3000 less 100, whichever is smaller, ending in a `truncated` line and then the end
 marker when a report runs past it. It appends after the trace already in the buffer, clears
-nothing, and writes through the ungated append (`debug-logging-§12`).
+nothing, and writes through the ungated append (`debug-logging-§12`). This console is built with
+`stepReports = true` (`core/DebugLogSetup.lua`), so from LibKa0s v1.138.0 (DebugLogDiagnostics 19,
+LibKa0s#154) a report over 100 lines writes its begin marker in the verb's frame and the rest at most
+50 lines a step, each line under its own tag; while lines are still to come the chat line reads
+"Diagnostics: N lines written, M to come". Copy writes the rest first; Clear drops it.
 
 **The sections are this addon's,** handed over by `core/Diagnostics.lua`'s `Sections()` through the
 descriptor field `diagnostics`, in this order:

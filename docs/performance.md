@@ -361,13 +361,21 @@ write fires no meter event) are part of every key.
 - **A login step is one window.** A window build (about 130 frames, 4-6 ms offline) is one unit, so the
   stepped build cannot split it further; offline its largest step is 1.9-2.6 ms against the 5 ms step
   budget. The first window still builds in the login frame (`OnEnable`): it is on screen at login.
-- **`/mm diagnostics` writes in one frame** (about 225 lines, 7.5-8.2 ms offline, within the 16 ms frame
-  budget times the factor). The console is built with `stepReports = true`, so every `D:Report` past
-  100 lines (the topic probes, `/mm window list` at any size) fills a step a frame, but the library's
-  `RunDiagnostics` does not step its own report. That is LibKa0s's to change (X-9 covers `D:Report`
-  only), not this addon's.
 - **`insightsRebuild` is still about 1.45 MB.** The re-read itself (`Aggregator.Build` over the eight
   stats) is the remaining cost; it runs only after a meter edge, once a burst (MM-REV).
+
+### What the LibKa0s v1.138.0 run changed (IR-R-MultiMeters)
+
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
+
+- **`/mm diagnostics` fills a step a frame** (LibKa0s#154, DebugLogDiagnostics 19). The console was
+  already built with `stepReports = true`, so every `D:Report` past 100 lines stepped, but the
+  library's `RunDiagnostics` wrote its whole report (about 225 lines, 7.5-8.2 ms offline) in the verb's
+  frame, which this page recorded as a limitation. It now writes the begin marker in the verb's frame
+  and the rest at most 50 lines and 5 ms a step; chat reads "Diagnostics: N lines written, M to come"
+  while lines are still to come. Nothing in this addon changed: the opt-in was already there.
+  `tests/perf_budgets.lua` drains the stepped report after `reportDiagnostics`, outside any
+  measurement.
 
 ### Large data and the login, world-entry and regen frames (performance-§14)
 
