@@ -437,8 +437,8 @@ restated a control met only in the dialog — with a standing chance of the two 
 is selected.
 
 **Hidden rather than deleted**, and the difference is which seam writes them. The modal writes them
-through `NS.SetByPath`, which **refuses a path with no row**, and `writeExport` stores nothing around
-a refusal. `export.metric` shows what an absent row cost: with none, every pick in the modal's Metric
+through `NS.SetByPath` (the library window's `memory`, `modules/Export.lua`), which **refuses a path
+with no row**, and `writeExport` stores nothing around a refusal. `export.metric` shows what an absent row cost: with none, every pick in the modal's Metric
 dropdown and every seed from `Export.Open` was refused and fell through to a raw profile write. The
 dropdown chooses the value, so under `architecture-§5` it is a preference, and it has a hidden row
 again.

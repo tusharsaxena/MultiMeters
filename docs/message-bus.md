@@ -33,7 +33,7 @@ a subscriber's nil-index again. The table below names messages by key.
 | `ROSTER_CHANGED` | `core/MultiMeters.lua` | `Roster`, `Feign`, `Visibility`, every `Window` | — |
 | `ZONE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `ENTERING_WORLD` | `core/MultiMeters.lua` | `Provider`, `Roster`, `Feign`, `Visibility`, every `Window` | `{ isLogin, isReload }` |
-| `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export_Modal.lua`), the Insights window (`modules/Insights_View.lua`) | `{ type, state }` |
+| `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export.lua`'s target, repainting LibKa0s-Export-1.0's window through `win:Refresh()`), the Insights window (`modules/Insights_View.lua`) | `{ type, state }` |
 | `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window`, the Insights window (TS-22: its gate reads the player's combat) | — |
 | `PLAYER_STATE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
 | `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
@@ -66,7 +66,7 @@ modal's metric seed on every open re-applies no meter window (PL-R-MultiMeters, 
 one message on the same object silently clobber each other and only the last registrant fires. This
 addon is unusually exposed — every window subscribes to the same refresh messages and there can be
 many windows. AceAddon modules are their own targets; each `Window` instance, `modules/Format.lua`,
-`modules/Targets.lua`, the export modal in `modules/Export_Modal.lua`, the Insights window in
+`modules/Targets.lua`, the export modal's handle in `modules/Export.lua`, the Insights window in
 `modules/Insights_View.lua` and `settings/Profiles.lua`'s
 page own a private target from `NS.NewBusTarget()`. Nothing registers on the shared addon object.
 

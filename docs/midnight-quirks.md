@@ -378,14 +378,13 @@ serializer's whole job is to look at the characters of a value. A serializer tha
 mid-pull is worse than one that says no.
 
 So the export path says no at four points rather than one, because the restriction can activate
-between any two of them — and since the layout-§1 peel those four sit in **three files** rather than
-one, which is worth knowing before going looking for them. `Export.Available()` is the single gate,
-in `modules/Export.lua`, and answers false; `/mm export` asks it in `settings/Slash.lua`'s `doExport`
-and prints the sentence rather than opening anything; `Export.Open` in `modules/Export_Modal.lua`
-refuses to open the modal at all; and `Export.CSV` / `Export.ChatLines`, back in
-`modules/Export.lua`, refuse again at their own first line for a caller that reached them anyway.
-The modal asks three more times after it is open — once in its refresh, and once inside each of the
-two action-button handlers — because a dialog opened out of combat can be clicked ten seconds into a
+between any two of them. `Export.Available()` is the single gate, in `modules/Export.lua`, and
+answers false; `/mm export` asks it in `settings/Slash.lua`'s `doExport` and prints the sentence
+rather than opening anything; `Export.Open`, in the same file, refuses to open the modal at all; and
+`Export.CSV` / `Export.ChatLines` refuse again at their own first line for a caller that reached
+them anyway. The modal (LibKa0s-Export-1.0's window, handed `Export.Available` as its `available`)
+asks again after it is open — on every `RESTRICTION_CHANGED` through `win:Refresh()`, and inside each
+of the two buttons' clicks — because a dialog opened out of combat can be clicked ten seconds into a
 pull, and a grayed-out button is a hint rather than a guarantee. Underneath all of them, and
 independent of them, every field passes `Secrets.CanAccess` on its way into a cell and yields `""`
 when it fails — so a race between the check and the walk can produce a blank cell, and can never

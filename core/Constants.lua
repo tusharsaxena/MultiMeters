@@ -501,8 +501,8 @@ Constants.NAME_COLUMN_MIN = 46
 -- player wants to be certain of, before pressing a button that puts their
 -- numbers in front of other people, is WHICH other people. It was removed as
 -- ambiguous; core/Database_Migrations.lua's v3 -> v4 step folds a stored "AUTO" back to
--- SELF, and modules/Export.lua names the retired key one last time so a profile
--- that escaped the migration cannot reach SendChatMessage with it.
+-- SELF, and a profile that escaped the migration opens the export window on SELF:
+-- LibKa0s-Export-1.0's window falls back to it for a key this list does not hold.
 Constants.EXPORT_CHANNELS = {
     { key = "SAY",           label = "Say",             chatType = "SAY" },
     { key = "PARTY",         label = "Party",           chatType = "PARTY" },

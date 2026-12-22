@@ -155,7 +155,8 @@ NS.SKIN_TOKENS = {
     -- TS-21): the cyan of the library's sim strip (Widgets' STRIP_FILL.sim, opaque), following
     -- `sem.info`, the nearest role (0.3, 0.8, 1 under Ka0s Default).
     ["mm.simWord"]   = { default = { 0.35, 0.80, 1, 1 }, follow = "sem.info" },
-    -- The export modal's refusal line (modules/Export_Modal.lua): 0.9, 0.25, 0.25 where `sem.off`
+    -- The export modal's status line (the library window's `statusRole`, modules/Export.lua):
+    -- 0.9, 0.25, 0.25 where `sem.off`
     -- is 0.9, 0.3, 0.3.
     ["mm.warn"]      = { default = { 0.9, 0.25, 0.25, 1 }, follow = "sem.off" },
     -- The tooltip's spell bar backdrop, opacity included: black at 0.1 where `bar.bg` is 0.5.

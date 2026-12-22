@@ -172,8 +172,9 @@ end
 --- A profile still holding the key would otherwise reach SendChatMessage with a
 --- chat type of "AUTO", which is not one, so it folds to SELF — the shipped
 --- default, and the only landing that cannot put a ranking somewhere the player
---- did not ask for. modules/Export.lua's ResolveChannel names the retired key as
---- well, for a profile that arrives from a copy or a hand edit after this ran.
+--- did not ask for. A profile that arrives from a copy or a hand edit after this
+--- ran opens the export window on Self only: LibKa0s-Export-1.0's window falls back
+--- to SELF for a channel key the list modules/Export.lua hands it does not hold.
 migrations[3] = function(db)
     for _, profile in ipairs(allProfiles(db)) do
         local export = profile.export

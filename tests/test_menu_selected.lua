@@ -9,7 +9,8 @@
 -- builds no menu or picker list of its own and paints no row color of its own:
 --   * the meter window's segment menu (modules/Window_Header.lua, OpenSkinnedSegmentMenu): a
 --     W.ContextMenu whose shown segment is a ticked `radio` row (`selected` / `isActive`);
---   * the Export modal's Metric and Channel dropdowns (modules/Export_Modal.lua): W.Dropdown.
+--   * the Export modal's Metric and Channel dropdowns (LibKa0s-Export-1.0's window, rows handed by
+--     modules/Export.lua): W.Dropdown.
 -- Neither passes a value color (`opt.color`), so the selected row's color is the library's
 -- W.SelectedColor(owner) alone. The settings panel's dropdowns are AceGUI's (the schema's value
 -- rows, and settings/Windows.lua's Source window and Settings to copy, which SetValue the current
@@ -130,5 +131,5 @@ function()
     assertTrue(selLabel ~= nil and plain ~= nil, "a stored metric and another to compare it with")
     local modal = NS.Export.Open({})
     assertTrue(type(modal) == "table", "the modal opened")
-    walkSkins(inst, function() modal.metricDD:__fire("OnClick") end, selLabel, plain)
+    walkSkins(inst, function() modal.hostRows[1]:__fire("OnClick") end, selLabel, plain)
 end)

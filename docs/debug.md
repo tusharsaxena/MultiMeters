@@ -164,8 +164,8 @@ the route for a host that keeps its own.
 | `Test` | `core/State.lua`, `modules/WindowManager.lua` | test mode on or off; `start refused: in combat` | — |
 | `DrillDown` | `modules/DrillDown.lua` | entering and leaving a drill view, a recap opened | — |
 | `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn | yes |
-| `Export` | `modules/Export.lua` | a chat dump sent (at once, staggered, or printed locally); a staggered dump's hold (`sent line 1 of N to X, the rest queued`) pairs with `sent the queued rest of a dump (N-1 lines) to X` when the last queued line goes out, or with `canceled the queued rest of a dump: <why>` when the tail is dropped — a hold with neither is a tail whose timers never ran | — |
-| `Export` | `modules/Export_Modal.lua` | `csv`, `chat` or `open refused: <sentence>` — the refusal the player was shown | — |
+| `Export` | `modules/Export.lua` (the lines are LibKa0s-Export-1.0's ExportChat, through the window's `debug`) | a chat dump sent (at once, staggered, or printed locally); a staggered dump's hold (`sent line 1 of N to X, the rest queued`) pairs with `sent the queued rest of a dump (N-1 lines) to X` when the last queued line goes out, or with `canceled the queued rest of a dump: <why>` when the tail is dropped — a hold with neither is a tail whose timers never ran | — |
+| `Export` | `modules/Export.lua` | `open refused: <sentence>`, and `csv` or `chat refused: There is nothing to export.` — the refusal the player was shown (a click refused by the restriction or a recipient is said in chat by the library window, with no log line) | — |
 | `Format` | `modules/Format.lua` | the number formatter degrading at build (no breakpoints, no floor) | — |
 | `Feign` | `modules/Feign.lua` | a Feign Death cast noted | — |
 | `Tooltip` | `modules/Row.lua`, `modules/Tooltip_Builders.lua` | row hover, cell and name tooltips — **only** with `/mm debug tooltip` on (above) | yes, per hovered frame |

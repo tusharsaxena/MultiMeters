@@ -116,26 +116,30 @@ test("Skin chrome: the empty state and the notice take the skin's text tokens", 
 end)
 
 test("Skin chrome: the export modal paints through the facade, its refusal in mm.warn", function()
-    -- red under: makeButton's NS.SKIN backdrop and OnEnter/OnLeave colors, the whisper row's
-    -- typed backdrop, or the warning's 0.9, 0.25, 0.25 typed back in.
+    -- red under: makeButton's NS.SKIN backdrop and OnEnter/OnLeave colors, a descriptor without
+    -- `statusRole = "mm.warn"`, or the status line's 0.9, 0.25, 0.25 typed back in.
     local inst, NS, _, Skin = scene()
     local modal = inst.NS.Export.Open({})
     assertTrue(modal ~= nil, "the modal did not open")
-    sameColor({ modal.warning:GetTextColor() }, { 0.9, 0.25, 0.25 }, "the refusal keeps its pixel")
-    sameColor({ modal.csvButton.text:GetTextColor() }, { NS.Skin.Color("btn.text") }, "the label is btn.text")
+    -- The status line shows only while it has a reason: the restriction, repainted on the bus.
+    inst.mocks.setRestricted(true)
+    NS:SendMessage(NS.Constants.MSG.RESTRICTION_CHANGED)
+    assertTrue(modal.status:IsShown(), "the status line is up")
+    sameColor({ modal.status.text:GetTextColor() }, { 0.9, 0.25, 0.25 }, "the refusal keeps its pixel")
+    sameColor({ modal.button.text:GetTextColor() }, { NS.Skin.Color("btn.text") }, "the label is btn.text")
 
     Skin:SetChoice(OWNER, "ka0s", "obsidian")
-    sameColor({ modal.warning:GetTextColor() }, { NS.Skin.Color("mm.warn") }, "the refusal follows the skin")
+    sameColor({ modal.status.text:GetTextColor() }, { NS.Skin.Color("mm.warn") }, "the refusal follows the skin")
     assertFalse(near(NS.Skin.Color("mm.warn"), 0.9) and near(select(2, NS.Skin.Color("mm.warn")), 0.25),
         "obsidian draws the refusal in Ka0s Default's red: the case is moot")
 
-    local src = source("modules/Export_Modal.lua")
+    local src = source("modules/Export.lua")
     assertFalse(src:find("NS.SKIN", 1, true) ~= nil, "a constants-table look read (#107)")
     assertFalse(src:find("applySkin%s*=") ~= nil, "applySkin runs INSTEAD of the owner's skin")
     -- The frame mock's backdrop methods are not the frame's own (rawget), so the primitive paints
     -- the row as regions here; the source is what says the row's look is the skin's.
     assertFalse(src:find(":SetBackdrop(", 1, true) ~= nil, "a typed backdrop on a modal control")
-    assertTrue(src:find("NS.Skin.Inset(whisperRow)", 1, true) ~= nil, "the whisper row is an inset")
+    assertTrue(src:find('statusRole%s*=%s*"mm.warn"') ~= nil, "the status line is mm.warn")
     for line in src:gmatch("[^\n]+") do
         if not line:match("^%s*%-%-") then
             assertFalse(line:find("Set%a*Color%(%s*[%d%.]") ~= nil, "a typed color: " .. line)

@@ -57,9 +57,10 @@
 -- SHIPS is the CLAUDE.md `LibKa0s icons:` line, which the re-vendor prunes the
 -- payload to: a name used here must be added there, or it draws blank.
 --
---   "chevron-down" — modules/Export.lua's three modal selectors (Metric,
---   Channel, Lines). Asked ONCE, in that file's `makeSelector` factory, and
---   passed as `opts.chevron` to LibKa0s-Widgets-1.0's Dropdown constructor;
+--   "chevron-down" — the export modal's three selectors (Metric, Lines,
+--   Channel). Asked ONCE, in modules/Export.lua's descriptor, and passed as
+--   `chevron` to LibKa0s-Export-1.0's window, which hands it to every
+--   LibKa0s-Widgets-1.0 Dropdown it makes;
 --   three selectors resolving their own art is three skins to keep in step, so
 --   there is one place to change and this note names it. NS.Icon degrading to
 --   nil there is exactly the Dropdown's own fallback: the widget draws

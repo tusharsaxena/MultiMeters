@@ -215,10 +215,12 @@ because it is the largest single block on that side — enough on its own to put
 cap — and because it has the clearest lifecycle of anything here: it exists for issue #1 and goes out
 with it.
 
-`tests/test_export_modal.lua` is the half of the export that needs a frame: the modal, its three
-selectors, the copy window and the Print to Chat click. What it guards is that the refusal is
-re-checked **at the click** — a modal can sit open across the edge into a pull, so `Export.Open`
-declining while the Combat restriction is active is not enough on its own. Everything that is a pure
+`tests/test_export_modal.lua` is the half of the export that needs a frame: the modal (LibKa0s-Export-1.0's
+window since FU-MM-EXPORT), its three selectors in the order O1, the profile memory, the copy window
+and the Print to Chat click. The library's own suites pin its layout and its send policy; this one pins
+what this addon hands it. What it guards is that the refusal is re-checked **at the click** — a modal
+can sit open across the edge into a pull, so `Export.Open` declining while the Combat restriction is
+active is not enough on its own. Everything that is a pure
 function of its arguments stays in `tests/test_export.lua`, which is why that suite needs no frame at
 all.
 

@@ -15,9 +15,9 @@
 -- so step i's fight has ended) by wrapping NS.SimHost.Play, and the last step after the drain.
 -- The same assertions then run over both runs' observations.
 --
--- Cross-cutting, in every run: no call reaches the mock's C_DamageMeter while the session runs; an
--- Export.Send(lines, "RAID") mid-run prints `[sim] RAID` lines and sends nothing; the
--- SavedVariables snapshot is byte-identical after the stop; Build answers from the mock's live
+-- Cross-cutting, in every run: no call reaches the mock's C_DamageMeter while the session runs; a
+-- RAID export mid-run (the library's ChatSend through Export.ChatSender) prints `[sim] RAID` lines
+-- and sends nothing; the SavedVariables snapshot is byte-identical after the stop; Build answers from the mock's live
 -- meter again after it; and NS.SimSeam:Unwrapped() is empty.
 
 local T = _G.MULTIMETERS_TEST
@@ -149,7 +149,11 @@ local MID   -- per scenario, filled below
 
 --- The mid-run export, sent while step EXPORT_AT's world is shown.
 local function export(inst)
-    inst.NS.Export.Send({ "Multi Meters: Damage Done", "1. Someone 1.2M" }, "RAID")
+    -- Through the library's send with this addon's sender seam, the one the export window hands it
+    -- (FU-MM-EXPORT): the simulator's swapped Compat.ChatSender is what answers it.
+    local Lib = inst.mocks.LibStub("LibKa0s-Export-1.0")
+    Lib.ChatSend({ "Multi Meters: Damage Done", "1. Someone 1.2M" },
+        { channel = "RAID", sender = inst.NS.Export.ChatSender, print = inst.NS.Print })
 end
 
 --- After the stop: every cross-cutting claim.

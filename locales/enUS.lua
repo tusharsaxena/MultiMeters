@@ -1026,17 +1026,18 @@ L["Expand window"] = "Expand window"
 L["Open settings"] = "Open settings"
 L["Choose a segment"] = "Choose a segment"
 
--- SPEC §10. Printed instead of opening the modal when LibKa0s-Widgets-1.0 is
--- absent: the modal's three selectors need it to draw at all, and a modal with
+-- SPEC §10. Printed instead of opening the modal when LibKa0s-Export-1.0's window
+-- (or the LibKa0s-Widgets-1.0 dropdowns it draws) is absent: a modal with
 -- three labels that open nothing reads as a broken addon rather than as a
 -- missing library.
 L["The export window needs LibKa0s."] = "The export window needs LibKa0s."
 
--- The three selector buttons render "Label: value", composed here rather than in
--- the module so a translation can move the colon or drop it entirely.
-L["Metric: %s"] = "Metric: %s"
-L["Channel: %s"] = "Channel: %s"
-L["Lines: %s"] = "Lines: %s"
+-- The three selectors' prefixes. The library's export window (LibKa0s-Export-1.0,
+-- ExportWindow 4) draws each as "<prefix><value>", so a translation can move or
+-- drop the colon but not the value: it always follows.
+L["Metric: "] = "Metric: "
+L["Channel: "] = "Channel: "
+L["Lines: "] = "Lines: "
 
 L["Export to CSV"] = "Export to CSV"
 L["Print to Chat"] = "Print to Chat"

@@ -3,7 +3,7 @@
 Where each responsibility lives, what each file publishes, and what it consumes. `MultiMeters.toc`
 is the source of truth for load order — check this map against it before editing.
 
-Seventy-eight non-vendored source files: 1 locale, 23 `core/`, 1 `defaults/`, 35 `modules/`,
+Seventy-seven non-vendored source files: 1 locale, 23 `core/`, 1 `defaults/`, 34 `modules/`,
 18 `settings/`.
 
 Thirteen of those arrived on one day, 2026-09-09, and **not one of them is a new module.** They are
@@ -238,14 +238,10 @@ MultiMeters (AceAddon; the private NS table is promoted in place — no _G.Multi
 │   │                     the spell row inside a breakdown. The part a feature adds to
 │   ├── DrillDown.lua   — per-player per-stat breakdown rendered through the SAME
 │                         row path, right-click-to-leave, and the death-recap hand-off
-│   ├── Export.lua      — the PURE half: a segment as CSV or as ranked chat lines,
-│   │                     the channel resolution and the throttled send. Draws no
-│   │                     frame. Refuses outright while restricted
-│   ├── Export_Modal.lua — the UI half: the dialog the header glyph and `/mm export`
-│   │                     open, its three selectors, the whisper row, the two action
-│   │                     buttons and the copy-paste window. Every frame this
-│   │                     feature draws is here. Re-checks the combat refusal on
-│   │                     every click, because a pull can start while it is open
+│   ├── Export.lua      — a segment as CSV or as ranked chat lines (pure), and the
+│   │                     descriptor that hands both to LibKa0s-Export-1.0's export
+│   │                     window: its rows, words, memory, sender and gate. Draws no
+│   │                     frame of its own. Refuses outright while restricted
 │   ├── Insights.lua    — issue #61's PURE half: one segment as a plain model (the
 │   │                     cards, the players, the avoidable spells, the deaths),
 │   │                     built out of combat only and never persisted
@@ -394,8 +390,7 @@ restated: Damage · Healing · Interrupts · Dispels · Avoidable Damage · Deat
 | `Tooltip_Lines.lua` | — | **One pooled line, as a widget**: the carrier frame and its bar, the text measurement every width rests on, the slot layout, the resolved style and the draw itself — plus the four death helpers that decide what a death line's label says before anything is drawn | `Tooltip.WidthParts(style)`, and the drawing primitives it fills in on the second half of `NS.TooltipInternals` | every name it uses off `NS.TooltipInternals`, **at file scope** — a position before `modules/Tooltip.lua` would freeze a table of nils in for the session — plus `NS.L` and `NS.Compat` |
 | `Tooltip_Builders.lua` | — | **What a hover says**: the death events behind one death (issue #1), and the four tooltips the primitives assemble — Targets (which enemies this player hit), the per-cell spell breakdown, the name tooltip that summarizes every tracked statistic for one player, and the spell row inside a breakdown. This is the part a feature adds to | `Tooltip:CellTooltip`, `Tooltip:NameTooltip`, `Tooltip:SpellTooltip` | `NS.TooltipInternals` **at file scope**, and the second half of that table is not filled until `modules/Tooltip_Lines.lua` has run — so its TOC line follows **both**. Also `NS.Constants`, `NS.Compat`, `NS.State`, `NS.Debug`, `NS.L`. The secrets rule binds hardest here, because this is where "just show the top five" and "put the total at the bottom" would be written |
 | `DrillDown.lua` | AceAddon | Per-window view state (session-only, in `State.Cache`), the spell-row contract, click routing, the death recap | `NS.DrillDown` — `GetState`, `IsActive`, `Enter`, `Exit`, `ExitAll`, `OnCellClick`, `OnRowClick` (the right-click way out, called from `Row.lua`), `BuildRows`, `Title` | `NS.Provider`, `NS.Secrets`, `NS.Compat`, `NS.Database.FindWindow`. Subscribes `METER_RESET`, `PROFILE_CHANGED`, `WINDOWS_CHANGED`. **The one `DRILLDOWN_CHANGED` sender** |
-| `Export.lua` | plain table | **The pure half**, which is the seam this file's own header had been naming since it was written: the two serializers and everything they need. `HeaderName` and `Columns` derive the CSV shape from the stat catalog rather than restating it, `Table` declares it as a `LibKa0s-Export-1.0` table and `CSV` writes it with the library's `Serialize` (`CsvField` is one library cell); `SessionConfig` builds the synthetic window config the aggregator is asked with; `ResolveChannel`, `ChatBatch`, `SendDelay` and `Send` carry the throttled dump and its whisper-failure watch. **Draws no frame.** **Refuses entire while the Combat restriction is active** — `tostring` is not a permitted operation on a secret | `NS.Export` — `Available`, `HeaderName`, `CsvField`, `Columns`, `SessionConfig`, `Build`, `SessionLabel`, `Table`, `CSV`, `ChatLines`, `ResolveChannel`, `TargetName`, `NeedsHardwareEvent`, `ChatBatch`, `SendDelay`, `Send`, `NoteSystemMessage` — plus the three privates the modal reads, `Export.__EM_DASH`, `__cfgOf` and `__channelRow` | `LibKa0s-Export-1.0` (`Serialize`, at call time), `NS.Aggregator.Build`, `NS.Format`, `NS.Constants` (`STATS`, `STAT_BY_KEY`, `MAX_ROWS`, `SESSION_TYPE`, `EXPORT_CHANNELS`, `EXPORT_CHANNEL_BY_KEY`), `NS.Compat.ChatSender` (the only way `Send` reaches a channel), and `NS.Secrets` — resolved through its own `mod()` lookup at **call** time, never captured, so the pure half holds no sibling as an upvalue |
-| `Export_Modal.lua` | — | **The UI half**: the dialog the header glyph and `/mm export` open, its three selectors — `LibKa0s-Widgets-1.0` dropdowns since the collection grew a shared one — the whisper row, the two action buttons and the copy-paste window. Every frame this feature draws is here and nowhere else; all of it is built lazily on the first `Open` and reused forever, so a session in which nobody exports never pays for it. The combat refusal is enforced **again** here, and deliberately more than once — `Available()` on open, again inside each click handler, and once more inside the serializers — because the restriction can activate while the modal sits open, and the click is the last moment anyone can check. It fades in on `Open` and out from its close mark through the fade seam (`NS.FadeShow` / `NS.FadeHide`, LibKa0s#98); Escape still hides it at once | `NS.Export.Open`, `NS.Export.ResolveMetric` | `Export.__EM_DASH` / `__cfgOf` / `__channelRow` **at file scope**, which is what pins its TOC line after `modules/Export.lua`; plus `NS.Constants` (including `FONT_MONO` for the copy window), `NS.L`, `NS.GetSetting` / `NS.SetByPath`, `NS.ApplySkin`, `NS.MakeCloseButton`, `NS.NewBusTarget`, and `LibKa0s-Widgets-1.0` looked up directly — the one library this pair reaches for itself rather than through a `core/*Setup.lua` seam, because the widget is built lazily inside `Open` rather than wired at load; it calls `W.CloseMenu()` from the modal's `OnHide`, since the popup is process-wide and the modal's own `Hide` does not reach it. Subscribes exactly one message — `RESTRICTION_CHANGED`, on a private target taken with the modal frame, so an open dialog grays itself when a pull starts — and sends none |
+| `Export.lua` | plain table | **The pure half**, which is the seam this file's own header had been naming since it was written: the two serializers and everything they need. `HeaderName` and `Columns` derive the CSV shape from the stat catalog rather than restating it, `Table` declares it as a `LibKa0s-Export-1.0` table and `CSV` writes it with the library's `Serialize` (`CsvField` is one library cell); `SessionConfig` builds the synthetic window config the aggregator is asked with. **The modal is the library's** (FU-MM-EXPORT, LibKa0s#163): `Handle` builds `LibKa0s-Export-1.0`'s window once with this addon's descriptor (the Metric and Lines rows, O1; the channel list; the words; `memory` over the four `export.*` rows through `NS.GetSetting` / `NS.SetByPath`, so no SavedVariables migration; `available` = `Available`; `hideSingleFormat`, `chevron`, `statusRole = "mm.warn"`; `chat.sender` = `ChatSender`, the test-mode printer else `NS.Compat.ChatSender`), and the library sends, paces, cuts and cancels. `Open` refuses while restricted, seeds the metric from the window's sort column and opens it; `CancelSend` (the stand-down) and `NoteSystemMessage` (the CHAT_MSG_SYSTEM fan-out) reach the handle. **Draws no frame of its own.** **Refuses entire while the Combat restriction is active** — `tostring` is not a permitted operation on a secret | `NS.Export` — `Available`, `HeaderName`, `CsvField`, `Columns`, `SessionConfig`, `Build`, `SessionLabel`, `Table`, `CSV`, `ChatLines`, `ResolveMetric`, `ChatSender`, `Handle`, `Open`, `CancelSend`, `NoteSystemMessage` | `LibKa0s-Export-1.0` (`Serialize` and `Window`, at call time), `NS.Aggregator.Build`, `NS.Format`, `NS.Constants` (`STATS`, `STAT_BY_KEY`, `MAX_ROWS`, `SESSION_TYPE`, `EXPORT_CHANNELS`, `FONT_MONO`, `LAYERS`), `NS.Compat.ChatSender`, `NS.GetSetting` / `NS.SetByPath`, `NS.Skin.Button`, `NS.Icon`, `NS.NewBusTarget`, `NS.lifecycle`, and `NS.Secrets` — siblings resolved through its own `mod()` lookup at **call** time, never captured |
 | `Insights.lua` | plain table | **The Insights view's pure half** (issue #61): `Build(sessionType, sessionID)` reads one segment through `Aggregator.Build` over every catalog stat (the export's synthetic config, ranked by damage) and answers a model of plain numbers: the cards (`Cards`: group DPS and HPS over the length, the length, interrupts, dispels, deaths, avoidable damage, damage), each player's figures and damage rank, each hit player's top avoidable spells and the group's (off `Provider.GetSourceDetail`), every death with its killing blow (`Provider.GetRecap` and the tooltip's `killingBlowOf`), and Overall's cards beside a non-Overall segment. `Shares` and `Utility` shape two sections. **The gate is `Available()`**, asked once before anything is read: restricted, or with the player in combat (`NS.Compat.UnitAffectingCombat`, TS-22), `Build` reads nothing and answers nil and *Available after combat*; past it every value goes through `Plain` (`Secrets.CanAccess`), and an identity pass is refused whole. Holds nothing between calls | `NS.Insights` — `Available`, `Plain`, `SessionConfig`, `Cards`, `Build`, `Shares`, `Utility`, `AFTER_COMBAT`, `CARD_KEYS`, `OVERALL_CARD_KEYS` | `NS.Aggregator`, `NS.Provider`, `NS.Secrets`, `NS.Compat.GetSpellInfo`, `NS.TooltipInternals.killingBlowOf`, `NS.DataSetting`, `NS.Constants`, all at call time |
 | `Insights_View.lua` | plain table | **The Insights window** (issue #61): a companion (no settings mark, no saved position) with a title bar on `HeaderButtons`, a `W.Dropdown` segment picker of its own (the stored segments, Current, Overall; it never moves the meter window's), and a scroll body drawn on a `LibKa0s-Charts-1.0` context (`owner` this addon): the cards, Overall's cards under a divider, Shares (a stacked bar per stat, class colors), Utility vs output, Avoidable damage, and two list panels (avoidable spells, deaths with the killing blow). Built on the first `Open` and reused. Refresh rebuilds the model; restricted, the charts are released and the notice says *Available after combat*. The library's two mode strips sit under its title bar (test-sim 2026-12-14, TS-19): amber under test mode, cyan in a session, the picker and the body moved down by the shown strip's `BodyOffset`, no title word. A private bus target refreshes an open window on `RESTRICTION_CHANGED`, `COMBAT_CHANGED` (TS-22), `METER_SESSION` and `METER_RESET`, and places the strips and refreshes on `TEST_MODE_CHANGED` and `SIM_CHANGED`; `Open` refuses while stood down and `core/LifecycleSetup.lua`'s stand-down hides it. It fades in on `Open` and out on `Hide` and from its close mark through the fade seam (LibKa0s#98); `IsShown` is the logical state | `NS.InsightsView` — `Open`, `Hide`, `IsShown`, `Refresh`, `PlaceStrips`, `Pick`, `SetTarget`, `Frame`, `TargetOf`, `SegmentOptions`, the row builders `ShareRows` / `UtilityRows` / `AvoidableRows` / `SpellRows` / `DeathRows` | `NS.Insights` **at file scope** — the reason its TOC line follows `modules\Insights.lua` — and, at call time, `NS.Provider`, `NS.Format`, `NS.ClassRGB`, `NS.Skin`, `NS.Pool`, `NS.NewBusTarget`, `NS.IsStoodDown`, `LibKa0s-Widgets-1.0` and `LibKa0s-Charts-1.0` |
 | `Visibility.lua` | AceAddon | The context translation table and the predicate: context first, then the hide-shaped vetoes, then the two combat rules. No frame is touched and no message is sent | `NS.Visibility` — `GetContext`, `ShouldShow`, `Allows`, `Evaluate`, `Refresh`, `LastResult`, `Forget` | `NS.Database.GetWindows`, the instance and player-state APIs through `_G`, and `NS.Compat` for the delve / skyriding / housing probes. Subscribes `ZONE_CHANGED`, `ENTERING_WORLD`, `ROSTER_CHANGED`, `COMBAT_CHANGED`, `PLAYER_STATE_CHANGED`, `PROFILE_CHANGED` — for the Evaluate pass only, which runs only under debug and feeds its debug line and `/mm diagnostics`'s per-window "last pass" lines; the window re-runs the ladder off the same two messages, because this module publishes nothing |
@@ -508,7 +503,7 @@ draws) come from `core/LauncherSetup.lua` at load.
    **`Aggregator_Identity` → `Aggregator_Preview` → `Aggregator_Order`** → `WindowManager` → `Window` →
    **`Window_Frame` → `Window_Render` → `Window_Lifecycle` → `Window_Header` → `Window_Placement`** → `HeaderControls` → `Row` → **`Row_Border`** → **`Row_Cells`** → **`Row_NameCell`** → `Row_Anim` →
    `Targets` → `Tooltip` → **`Tooltip_Lines` → `Tooltip_Builders`** → `DrillDown` → `Export` →
-   **`Export_Modal`** → `Insights` → **`Insights_View`** → `Visibility` → `Sim` → `SimWorld` → `SimDrivers` → `SimScenario`.
+   `Insights` → **`Insights_View`** → `Visibility` → `Sim` → `SimWorld` → `SimDrivers` → `SimScenario`.
 
    `Sim` builds `NS.Sim` with the host's own tables (`NS.SimHost.SCENARIOS` and `PANEL`), which the
    simulator files after it fill in place, so it loads ahead of all of them (a LOAD-BEARING TOC
@@ -540,8 +535,7 @@ draws) come from `core/LauncherSetup.lua` at load.
    `NS.RowInternals.RowProto` and `NS.WindowProto`, so it follows both (issue #62).
    `Tooltip_Lines.lua` resolves `NS.TooltipInternals` after `modules/Tooltip.lua`, and
    `Tooltip_Builders.lua` must follow **both**, because the second half of that table is not filled
-   until `Tooltip_Lines.lua` has run. `Export_Modal.lua` resolves `Export.__EM_DASH`, `__cfgOf` and
-   `__channelRow` after `modules/Export.lua`.
+   until `Tooltip_Lines.lua` has run.
 
    `Row.lua` loads
    before `Tooltip.lua` and `DrillDown.lua` and therefore resolves both at *call* time. `Targets.lua`
@@ -616,11 +610,10 @@ mid-pull re-enables the addon inside an already active restriction, and there is
 builds one `NS.Window.New(cfg)` instance per stored config. Windows are re-pointed with `SetConfig`
 on a profile swap rather than torn down and rebuilt — a rebuild is a flicker the player sees.
 
-`modules/Export.lua` and `modules/Export_Modal.lua` appear nowhere in that sequence and need to.
-Between them they are one plain table with no `OnEnable` and nothing to wire at load; the two frames
-are built by `Export_Modal.lua` on the first `Open` and never before, so a session in which nobody
-exports never pays for it. The one thing the pair does keep is taken with the modal rather than at
-load: a private bus target carrying `RESTRICTION_CHANGED`, so a dialog left open across a pull grays
+`modules/Export.lua` appears nowhere in that sequence and need not. It is one plain table with no
+`OnEnable` and nothing to wire at load; the library's window and copy window are built on the first
+`Open` and never before, so a session in which nobody exports never pays for them. The one thing it
+does keep is taken with the window's handle rather than at load: a private bus target carrying `RESTRICTION_CHANGED`, so a dialog left open across a pull grays
 its own buttons.
 
 ## Bus-target discipline
@@ -637,8 +630,8 @@ windows.
   peels, `modules/Tooltip_Lines.lua` and `modules/Tooltip_Builders.lua`, register nothing either —
   the peel moved no subscription, because there was none to move.
 - Everything else — each `Window` instance, `modules/Format.lua`, `modules/Targets.lua`, the Profiles
-  page in `settings/Profiles.lua`, and the export modal in `modules/Export_Modal.lua` once it has
-  been built — owns a private target from `NS.NewBusTarget()`.
+  page in `settings/Profiles.lua`, and the export modal's handle in `modules/Export.lua` once it
+  has been built — owns a private target from `NS.NewBusTarget()`.
 - Nothing registers on the shared addon object.
 
 ## LibKa0s seams
@@ -655,9 +648,9 @@ Sim, Skin and Widgets. Eleven are reached through a seam file of their own (`cor
 `core/MediaSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`, `core/EnvSetup.lua`, `core/SimSetup.lua`,
 `core/SkinSetup.lua`, `core/PoolSetup.lua`, `core/LauncherSetup.lua`, `settings/Slash.lua`,
 `settings/OptionsSetup.lua`); Widgets has no seam file and
-is resolved at each of its two call sites — `modules/Export_Modal.lua`, which builds the addon's only
-dropdowns, and `settings/ColumnBlocks.lua`, whose block list is the library's `ReorderPool` — because
-both widgets are built lazily on first use rather than wired at load. Every one of the twelve degrades
+is resolved at its call sites — among them `settings/ColumnBlocks.lua`, whose block list is the
+library's `ReorderPool` — because the widgets are built lazily on first use rather than wired at load.
+The export modal's dropdowns are `LibKa0s-Export-1.0`'s window's, which resolves Widgets itself. Every one of the twelve degrades
 rather than erroring when `libs/LibKa0s` is absent (Sim to its reference stubs, which say so only when
 `/mm sim` is typed). Three of them pass the addon's own **folder name** to the library, and all three now say so
 explicitly: `core/CoreSetup.lua`'s `MakeCloseButton` wrapper, and the descriptors in

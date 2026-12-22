@@ -331,11 +331,12 @@ end)
 -- ── the factories ────────────────────────────────────────────────────────────────────────────
 
 test("Skin seam: every library widget factory this addon calls is handed the owner", function()
-    -- Dropdown (the export modal's channel picker), ReorderPool (the column blocks) and the two
-    -- TestStrips (test mode, simulation) each skin themselves for `owner`, and draw stock without
-    -- it. red under: a factory call added or kept without `owner = NS.name`.
+    -- ReorderPool (the column blocks) and the two TestStrips (test mode, simulation) each skin
+    -- themselves for `owner`, and draw stock without it. The export modal's dropdowns are the
+    -- library window's, handed `addonName` (FU-MM-EXPORT). red under: a factory call added or kept
+    -- without `owner = NS.name`.
     local files = {
-        ["modules/Export_Modal.lua"] = 1, ["settings/ColumnBlocks.lua"] = 1, ["modules/Window_Frame.lua"] = 2,
+        ["settings/ColumnBlocks.lua"] = 1, ["modules/Window_Frame.lua"] = 2,
         ["modules/Window_Header.lua"] = 1,
     }
     for path, want in pairs(files) do

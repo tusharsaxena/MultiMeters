@@ -78,7 +78,7 @@ end)
 
 test("LAYERS: no strata literal and no absolute or sibling level in the addon", function()
     -- frame-layering-§5: every SetFrameStrata and SetFrameLevel reads the table.
-    -- red under: modules/Export_Modal.lua's old SetFrameStrata("DIALOG"), or
+    -- red under: the retired modules/Export_Modal.lua's old SetFrameStrata("DIALOG"), or
     -- HeaderControls' dragBar:GetFrameLevel() + 5.
     local files = {}
     for _, rel in ipairs(T.loadedAddonFiles) do

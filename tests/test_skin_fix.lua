@@ -422,12 +422,13 @@ test("L9: the title takes the skin's alignment while its companion is on", funct
     assertEqual(window.frame.title.__justifyH, "RIGHT")
 end)
 
-test("L9: the Export modal's title bar is the skin's height", function()
-    -- red under: the typed 26. Its rows moved down with it.
+test("L9: the Export modal's rows start under the title band", function()
+    -- The modal is LibKa0s-Export-1.0's window (FU-MM-EXPORT): its 30 px band and the rows'
+    -- 40 px start are the library's grid. red under: a host row laid over the band.
     local inst = T.load{}
-    local NS = inst.NS
-    assertEqual(NS.Export.__geometry.metricTop, 40)
-    assertEqual(NS.Export.__geometry.height, 240)
+    local modal = inst.NS.Export.Open({})
+    local _, _, _, _, y = modal.hostRows[1]:GetPoint(1)
+    assertEqual(y, -40)
 end)
 
 -- ── Review pins: each case reads what was drawn, through the real path ──────────────────────
@@ -613,18 +614,14 @@ test("D4: with no library the tooltip bar's backdrop is the player's color and o
     sameColor(style.barBgColor, { 0.2, 0.3, 0.4, 0.6 }, "the stored backdrop")
 end)
 
-test("L9: the Export modal's title bar places its own text", function()
-    -- red under: S.TitleBar without `place`, which leaves the title where the build put it.
+test("L9: the Export modal's title reads Export", function()
+    -- The band and the caption's place are the library window's S.Header (FU-MM-EXPORT; this
+    -- addon's S.TitleBar `place` went with modules/Export_Modal.lua, and the library pins its
+    -- own). red under: a view without its title, which reads the library's default.
     local inst = T.load{}
     local NS = inst.NS
-    local seen
-    local real = NS.Skin.TitleBar
-    NS.Skin.TitleBar = function(bar, o) seen = o; return real(bar, o) end
     local modal = NS.Export.Open(NS.Database.GetWindows()[1])
-    NS.Skin.TitleBar = real
-    assertTrue(seen ~= nil, "no S.TitleBar")
-    assertEqual(seen.place, true)
-    assertEqual(seen.text, modal.title)
+    assertEqual(modal.title:GetText(), NS.L["Export"])
 end)
 
 test("skin gate: every allow row names a cause of the run's SKIN_CAUSES.md, or MC", function()

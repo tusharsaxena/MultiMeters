@@ -171,9 +171,6 @@ modules\Tooltip_Lines.lua
 modules\Tooltip_Builders.lua
 modules\DrillDown.lua
 modules\Export.lua
-# The export modal, peeled off modules\Export.lua for layout-§1. LOAD-BEARING POSITION:
-# it resolves that file's three published file-locals at FILE SCOPE, so it must load after it.
-modules\Export_Modal.lua
 # The Insights view (issue #61): the pure half, a segment's plain model built out of combat only.
 modules\Insights.lua
 # The Insights window. LOAD-BEARING POSITION: it captures NS.Insights (modules\Insights.lua) at FILE

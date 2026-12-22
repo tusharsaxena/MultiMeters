@@ -2081,7 +2081,7 @@ Total.
 - BuildRows on every refresh while drilled in logs its rows line once, not once per pass
 - BuildRows' rows line names the stat and the count, and the deaths branch says so
 
-### test_export.lua (98)
+### test_export.lua (67)
 
 - Export is a plain table on NS, not an AceAddon module
 - Export.Available says yes out of combat, with nothing to explain
@@ -2144,45 +2144,14 @@ Total.
 - Export.ChatLines names a row that has no cell for the metric anyway
 - Export.ChatLines reads the rows off result.rows when it is not the result itself
 - Export.ChatLines answers a header and nothing under it for a result with no rows
-- Export.ResolveChannel answers nothing for SELF, which is the default
-- Export.ResolveChannel folds the RETIRED "AUTO" key to self only
 - The channel catalog no longer offers AUTO
-- Export.ResolveChannel trims a whisper target and refuses an empty one
-- The TARGET channel whispers whoever the player has targeted
-- A cross-realm target keeps its realm, because a whisper needs it
-- TargetName refuses no target and a target that is not a player, separately
-- TARGET with nothing targeted resolves to SELF rather than to a broken send
-- Export.ResolveChannel takes every other key from the catalog
-- Export.ResolveChannel treats an unknown key as its own chat type
-- Export.Send prints to the player alone for SELF
-- Export.Send hands one message per line to the client
-- Export.Send sends every line at once on a client with no C_Timer
-- Export.Send prints locally for SELF and sends nothing to any channel
-- Export.Send sends through C_ChatInfo when the client has both senders
-- Export.Send names a missing sender once before printing a channel export to self
-- Export.Send prints SELF with no notice even when the client has no sender
-- Export.SendDelay takes an extra second every batch, to duck the message counter
-- Export.NeedsHardwareEvent is true for Say outdoors and false inside an instance
-- Say outdoors sends the WHOLE dump inside the click, not off timers
-- Say INSIDE an instance keeps the stagger, because the restriction lifts there
-- A whisper to nobody drops the rest of the dump and says so once
-- An unrelated system message leaves a whisper dump alone
-- A system message with no dump in flight is a cheap no
-- A second send supersedes whatever the first still had queued
-- Export.Send does nothing with nothing to send
-- Export.Send answers false, emitting nothing, with neither a sender nor a printer
 - Export.SessionLabel asks the window, never the provider
 - Export.SessionLabel survives a window whose label raises
 - Export.SessionLabel names what a bare config can name on its own
 - Export.Build goes through the aggregator and nowhere near the meter API
 - Export.Build answers nil when there is no aggregator to ask
-- Export: a staggered dump traces its send, and a cancel traces the tail it dropped
-- Export: a staggered dump that finishes traces its flush, once
-- Export: a one-line dump claims no queued tail
-- Export: a cancel with nothing queued says nothing
-- Export: under test mode a channel send prints and never calls the sender
 
-### test_export_modal.lua (35)
+### test_export_modal.lua (46)
 
 - Export.Open refuses to open at all while restricted
 - Export.ResolveMetric answers the pinned stat
@@ -2192,16 +2161,20 @@ Total.
 - Export.ResolveMetric falls back to the first catalog stat
 - Export.ResolveMetric is callable through the colon form
 - The Metric selector offers exactly the catalog, with no sentinel entry
-- The modal's whisper row is a row, not an overlap
+- Export: the modal is the library's window, under the name it always had
+- Export: Metric, Lines, Channel, then the two buttons; no Data set or Format row
+- Export: choosing Whisper puts the name row directly under Channel
+- Export: every dropdown the window makes wears this addon's chevron
 - Hiding the export modal closes an open dropdown menu (LibKa0s-Widgets-1.0)
 - Hiding the export modal with no menu ever opened is a safe no-op
 - Clicking a Metric row builds a real menu row and stores that metric
 - Opening Channel after Metric repaints the pooled rows and stores a channel
-- Export: the copy window comes from LibKa0s-Widgets-1.0
-- Export: showing the copy window puts the text in it
-- Export: the copy window is built once and reused
+- Export: Export to CSV puts the segment's CSV in the copy window
+- Export: Export to CSV says so rather than opening an empty copy window
 - Export: the copy window is a companion of the modal, its title bar the close alone
+- Export: modules/Export.lua builds no EditBox and no copy window of its own
 - Print to Chat re-checks the restriction at the click, not at the open
+- The restriction arriving while the modal is open repaints it at once
 - Print to Chat names a blank whisper recipient before it builds anything
 - Print to Chat asks the game for the target at the click
 - Print to Chat whispers the player currently targeted
@@ -2209,8 +2182,15 @@ Total.
 - Print to Chat builds with the chosen metric as the SORT COLUMN
 - Print to Chat leaves the lines themselves as the confirmation on SELF
 - Print to Chat confirms a send that left the client, without counting the header
+- Print to Chat sends a stored Lines count the five choices do not hold
 - Print to Chat warns BEFORE a Say dump the server may truncate
 - Print to Chat does not warn where the stagger is available or the dump is short
+- A stored channel the catalog lost (the retired AUTO) opens on Self only
+- Export: under test mode a channel send prints and never calls the sender
+- A whisper to nobody drops the rest of the dump and says so once
+- A system message with no window built is a cheap no
+- Export.CancelSend drops a queued tail, and the trace says why
+- Export: a pick in the window lands in the profile through the settings seam
 - export.metric is a hidden row beside the other three export choices
 - export.metric takes a stat the catalog holds, and refuses anything else
 - Opening the modal seeds the metric through the seam, and says so
@@ -2916,7 +2896,7 @@ Total.
 - SG-MM-1: the column-header strip clips its children too, it sits outside the body
 - SG-MM-1: the strip's clip box is the window's width, not the columns' (anchored to both corners)
 - L9: the title takes the skin's alignment while its companion is on
-- L9: the Export modal's title bar is the skin's height
+- L9: the Export modal's rows start under the title band
 - A1: turning Show icons off takes the border down through the settings path
 - A1: the companion off takes the border down with no new row drawn
 - D4: Ka0s Default draws no stripe and no self edge with both settings off
@@ -2928,7 +2908,7 @@ Total.
 - D4: a skin's border art takes the class tint with Show border on
 - D4: the tooltip's bar border thickness is the skin's real style's, the player's under None
 - D4: with no library the tooltip bar's backdrop is the player's color and opacity
-- L9: the Export modal's title bar places its own text
+- L9: the Export modal's title reads Export
 - skin gate: every allow row names a cause of the run's SKIN_CAUSES.md, or MC
 
 ### test_skin_fonts.lua (15)
@@ -3357,8 +3337,8 @@ Total.
 | test_tooltip_deaths.lua | 60 |
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
-| test_export.lua | 98 |
-| test_export_modal.lua | 35 |
+| test_export.lua | 67 |
+| test_export_modal.lua | 46 |
 | test_insights.lua | 37 |
 | test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
@@ -3412,4 +3392,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2866** |
+| **Total** | **2846** |

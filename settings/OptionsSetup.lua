@@ -421,6 +421,10 @@ if not lib then
         -- KeepProbe, new at LibKa0s v1.138.0 (OptionsTabbed minor 5): records a kept body's
         -- shape while it is drawn; with no library nothing is kept, so the inert no-op applies.
         "KeepProbe",
+        -- KeepOwn and KeepDefer, new at LibKa0s v1.139.0 (OptionsTabbed minor 6): hang a host's
+        -- own objects and a later fill on a kept body; with no library nothing is kept, and no
+        -- page of this addon calls either, so the inert no-op applies.
+        "KeepOwn", "KeepDefer",
     }) do
         Helpers[name] = function() end
     end

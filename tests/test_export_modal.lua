@@ -1,36 +1,32 @@
--- tests/test_export_modal.lua — modules/Export_Modal.lua: the window a player
--- actually clicks, and the two things it can do.
+-- tests/test_export_modal.lua — the export window a player actually clicks: the
+-- library's (LibKa0s-Export-1.0, ExportWindow 4 and ExportChat 1), handed this
+-- addon's rows, words, memory and chat lines by modules/Export.lua (FU-MM-EXPORT).
 --
--- The serializer half is next door. tests/test_export.lua drives everything that
--- is a function of its arguments — CsvField, the column derivation, SessionConfig,
--- CSV, ChatLines and the channels block — and it can, because none of that touches
--- a frame. This file is the other half of that split: the modal itself, its three
--- selectors, the copy window and the Print to Chat click, all of which are frame
--- work and reach the module through the headless frame mock rather than through a
--- return value.
+-- The serializer half is next door: tests/test_export.lua drives everything that
+-- is a function of its arguments. The library's own suites pin its layout, its
+-- send policy and its memory rules (tests/test_export_window_chat.lua,
+-- tests/test_export_chat.lua). What this file guards is the HAND-OFF: that the
+-- window this addon opens carries its three selectors in the order O1, that every
+-- choice lands in the profile through the settings seam, that the refusals are
+-- this addon's sentences, and that the chat lines are this addon's ranking.
 --
--- Three things are worth stating before the first case, because they are what the
--- file is really guarding:
+-- Three things are worth stating before the first case:
 --
 --   1. THE REFUSAL IS RE-CHECKED AT THE CLICK. A modal can sit open across the
 --      edge into a pull, so `Export.Open` refusing while the Combat restriction is
---      active is not enough on its own — the button has to refuse too, with the
---      restriction read at the moment it is pressed. Both halves of that are
---      asserted here rather than trusted.
+--      active is not enough on its own: the button refuses too, with the
+--      restriction read at the moment it is pressed.
 --   2. THE POOLED ROWS ARE THE HALF NOBODY REACHED. LibKa0s-Widgets-1.0 builds a
 --      dropdown's row buttons on the first click, and a case that seeds a stand-in
---      row never runs that constructor. v1.11.0 shipped a first-click crash
---      straight past 553 green library cases for exactly that reason. The two
---      selector cases below open real dropdowns and let the library build real
---      rows.
+--      row never runs that constructor. The selector cases below open real
+--      dropdowns and let the library build real rows.
 --   3. NOTHING THE MODAL OWNS MAY OUTLIVE IT. The shared menu is parented to
 --      UIParent, not to this modal, and Escape hides the modal without going
 --      through any handler this addon wrote.
 --
 -- Where a case needs a result table it hand-builds one rather than going through
--- the aggregator, for the same reason the serializer suite does: a click driven
--- off a real join would also be a case about the join, and tests/test_aggregator.lua
--- owns that.
+-- the aggregator: a click driven off a real join would also be a case about the
+-- join, and tests/test_aggregator.lua owns that.
 
 local T = _G.MULTIMETERS_TEST
 
@@ -210,22 +206,75 @@ test("The Metric selector offers exactly the catalog, with no sentinel entry", f
 end)
 
 -- ---------------------------------------------------------------------------
--- The modal's own geometry
+-- The window is the library's, in the order O1
 -- ---------------------------------------------------------------------------
 
-test("The modal's whisper row is a row, not an overlap", function()
-    -- red under: the InputBoxTemplate layout, where the box sat at -126 and the
-    -- warning line at -154 with a 20px box between them and a fixed modal height
-    -- that accounted for neither. The numbers are read off the module rather than
-    -- restated, so this fails if a later edit moves one and not the others.
-    local inst = T.load()
-    local geom = inst.NS.Export.__geometry
-    assertTrue(type(geom) == "table", "the modal's geometry is inspectable")
+--- The anchor offset of a region's first point.
+local function top(region)
+    local _, _, _, _, y = region:GetPoint(1)
+    return y
+end
 
-    assertTrue(geom.whisperTop + geom.rowHeight <= geom.warningTop,
-        "the whisper row clears the warning line rather than drawing over it")
-    assertEqual(geom.heightWithWhisper - geom.height, geom.rowHeight + geom.rowGap,
-        "and the modal grows by exactly one row when it appears")
+test("Export: the modal is the library's window, under the name it always had", function()
+    -- red under: modules/Export_Modal.lua's own frame, or a descriptor with no name.
+    local inst = T.load()
+    local modal = inst.NS.Export.Open({})
+    assertTrue(type(modal) == "table", "the modal opened")
+    assertEqual(modal:GetName(), "MultiMetersExportWindow")
+    assertTrue(inst.NS.Export.Handle():GetFrame() == modal, "the frame is the handle's")
+    assertNil(io.open((T.root or ".") .. "/modules/Export_Modal.lua", "r"),
+        "the addon's own modal is retired")
+end)
+
+test("Export: Metric, Lines, Channel, then the two buttons; no Data set or Format row", function()
+    -- The owner's O1 (C7): the host's rows, then Channel, the whisper row directly
+    -- under it. 86 + 32 per row: 214 with three rows and the buttons.
+    -- red under: hideSingleFormat left off, which draws a one-choice Format row.
+    local inst = T.load()
+    inst.NS.db.profile.export.channel = "SELF"
+    local modal = inst.NS.Export.Open({})
+    assertFalse(modal.dataset:IsShown(), "one dataset draws no Data set row")
+    assertFalse(modal.format:IsShown(), "CSV only draws no Format row")
+    assertEqual(top(modal.hostRows[1]), -40, "Metric first")
+    assertEqual(top(modal.hostRows[2]), -72, "then Lines")
+    assertEqual(top(modal.channel), -104, "then Channel")
+    assertFalse(modal.whisper:IsShown(), "no whisper row off Whisper")
+    assertEqual(top(modal.button), -136, "the buttons under them")
+    assertEqual(top(modal.print), -136)
+    assertEqual(modal:GetHeight(), 214)
+    assertTrue(tostring(modal.hostRows[1].text:GetText()):find("Metric: ", 1, true) == 1,
+        "the Metric row reads 'Metric: <stat>': " .. tostring(modal.hostRows[1].text:GetText()))
+    assertTrue(tostring(modal.hostRows[2].text:GetText()):find("Lines: ", 1, true) == 1)
+    assertTrue(tostring(modal.channel.text:GetText()):find("Channel: Self only", 1, true) == 1)
+    assertEqual(modal.button.text:GetText(), "Export to CSV")
+    assertEqual(modal.print.text:GetText(), "Print to Chat")
+end)
+
+test("Export: choosing Whisper puts the name row directly under Channel", function()
+    local inst = T.load()
+    inst.NS.db.profile.export.channel = "WHISPER"
+    inst.NS.db.profile.export.whisperTo = "Mockflame"
+    local modal = inst.NS.Export.Open({})
+    assertTrue(modal.whisper:IsShown(), "the whisper row shows on Whisper")
+    assertEqual(top(modal.whisper), -136)
+    assertEqual(modal.whisperBox:GetText(), "Mockflame", "the remembered name is in the box")
+    assertEqual(modal.whisper.caption:GetText(), "Whisper to: ")
+    assertEqual(modal:GetHeight(), 246)
+end)
+
+test("Export: every dropdown the window makes wears this addon's chevron", function()
+    -- red under: a descriptor without `chevron`, which draws the Widgets default arrow.
+    local inst = T.load()
+    local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local real, got = W.Dropdown, {}
+    W.Dropdown = function(parent, width, opts)
+        got[#got + 1] = opts and opts.chevron
+        return real(parent, width, opts)
+    end
+    inst.NS.Export.Open({})
+    W.Dropdown = real
+    assertTrue(#got >= 3, "the window made its dropdowns")
+    for _, chevron in ipairs(got) do assertEqual(chevron, inst.NS.Icon("chevron-down")) end
 end)
 
 -- ---------------------------------------------------------------------------
@@ -236,10 +285,10 @@ end)
 -- FULLSCREEN_DIALOG (docs/api/Widgets/version-4-docs.md, "Behavior a host must
 -- know", in the LibKa0s repo) — not to this modal, so the modal's own Hide() does
 -- not reach it. This modal is in UISpecialFrames, so Escape hides it without going
--- through onExportCsv/onPrintToChat or any other click handler this file controls;
+-- through any click handler;
 -- an open Metric/Channel/Lines menu would be left orphaned above the game with the
--- modal that owned it already gone. modules/Export.lua's EnsureFrame wires
--- modal:SetScript("OnHide", function() W.CloseMenu() end) to close it.
+-- modal that owned it already gone. LibKa0s-Export-1.0's window closes it in its
+-- OnHide (ExportWindow's `build`).
 --
 -- The shared menu is a file-local inside WidgetsDropdown.lua (Widgets.lua until
 -- Widgets minor 26) with no getter, so the only way to observe it is the way
@@ -265,7 +314,7 @@ test("Hiding the export modal closes an open dropdown menu (LibKa0s-Widgets-1.0)
         made[#made + 1] = f
         return f
     end
-    modal.metricDD:__fire("OnClick")
+    modal.hostRows[1]:__fire("OnClick")
     inst.mocks.CreateFrame = savedCreateFrame
 
     local menu = made[1]
@@ -304,8 +353,8 @@ end)
 -- empties the option list first proves only that the click handler runs; the
 -- rows it would have built are what the crash was in.
 --
--- NO OPTION THIS ADDON SETS CARRIES A GLYPH. metricOptions, channelOptions and
--- linesOptions each build `{ value =, label = }` and nothing else, so the modal
+-- NO OPTION THIS ADDON SETS CARRIES A GLYPH. metricOptions, linesOptions and
+-- the channel list each build `{ value =, label = }` and nothing else, so the modal
 -- passes no `opts.glyphFont` — which is CORRECT rather than an oversight, and
 -- must stay that way: glyphFont is a precondition for a row carrying `glyph`
 -- (version-4-docs.md, "Behavior a host must know"), not decoration to add
@@ -354,13 +403,12 @@ test("Clicking a Metric row builds a real menu row and stores that metric", func
     local modal = NS.Export.Open({})
     assertTrue(type(modal) == "table", "the modal opened")
 
-    local ok, err = pcall(function() modal.metricDD:__fire("OnClick") end)
+    local ok, err = pcall(function() modal.hostRows[1]:__fire("OnClick") end)
     inst.mocks.CreateFrame = savedCreateFrame
     assertTrue(ok, "the first click built the menu and its rows without raising: " .. tostring(err))
 
     -- The shared popup is the one UNNAMED Frame parented straight to UIParent:
-    -- the modal is named (MODAL_NAME) and everything else this modal builds
-    -- hangs off the modal, not off UIParent.
+    -- the modal is named and everything else it builds hangs off it.
     local menu
     for _, call in ipairs(calls) do
         if call.ftype == "Frame" and call.name == nil and call.parent == inst.mocks.UIParent then
@@ -390,7 +438,7 @@ test("Clicking a Metric row builds a real menu row and stores that metric", func
     assertEqual(NS.GetSetting("export.metric"), target.key,
         "clicking the row stored that metric")
     assertEqual(menu:IsShown(), false, "and a single-select pick closed the menu behind it")
-    assertTrue(tostring(modal.metricDD.text:GetText()):find(target.label, 1, true) ~= nil,
+    assertTrue(tostring(modal.hostRows[1].text:GetText()):find(target.label, 1, true) ~= nil,
         "and the collapsed button repainted to the metric that was picked")
 end)
 
@@ -421,8 +469,8 @@ test("Opening Channel after Metric repaints the pooled rows and stores a channel
     local modal = NS.Export.Open({})
     assertTrue(type(modal) == "table", "the modal opened")
 
-    modal.metricDD:__fire("OnClick")
-    local ok, err = pcall(function() modal.channelDD:__fire("OnClick") end)
+    modal.hostRows[1]:__fire("OnClick")
+    local ok, err = pcall(function() modal.channel:__fire("OnClick") end)
     inst.mocks.CreateFrame = savedCreateFrame
     assertTrue(ok, "opening a second selector over the first did not raise: " .. tostring(err))
 
@@ -442,8 +490,7 @@ test("Opening Channel after Metric repaints the pooled rows and stores a channel
 
     -- Whatever the Channel list is, its rows are the pooled ones the Metric
     -- menu just used; the row at position i is its i-th option.
-    -- channelOptions() is file-local; it walks this catalog in this order, so
-    -- the catalog is the row order without a seam cut into the module for it.
+    -- The window lists the catalog in this order, so the catalog is the row order.
     local channels = NS.Constants.EXPORT_CHANNELS
     assertTrue(type(channels) == "table" and #channels > 1,
         "the catalog offers more than one channel to pick between")
@@ -465,80 +512,14 @@ end)
 -- The copy window
 -- ---------------------------------------------------------------------------
 --
--- This addon's copy frame described itself as "the third in the collection". It
--- was the fourth — BankLedger had one too, and nobody was looking. It is now
--- none of them: the frame belongs to LibKa0s-Widgets-1.0 and this file passes a
--- descriptor.
---
--- The handle and the show call are published as `Export.__copyWindow` and
--- `Export.__showCopy` because an EditBox is WRITE-ONLY through the frame API as
--- this addon uses it — nothing else in the module ever reads the text back — so
--- there is no other seam from which to assert what the window is showing.
+-- LibKa0s-Widgets-1.0's, built by the export window (win:GetCopyWindow()). This
+-- addon hands it a name, a face and a title; the CSV it shows is this addon's.
 
-test("Export: the copy window comes from LibKa0s-Widgets-1.0", function()
-    -- The modal half moved to modules/Export_Modal.lua when modules/Export.lua was
-    -- peeled for layout-§1 (issue #32), and the copy window went with it — it is
-    -- frame work, and the seam the file's own ":50" banner draws puts every frame
-    -- on that side. This case still measures the same property in the same way;
-    -- only the file it reads moved.
-    local fh = assert(io.open((T.root or ".") .. "/modules/Export_Modal.lua", "r"))
-    local source = fh:read("*a")
-    fh:close()
-
-    local _, builders = source:gsub('CreateFrame%("EditBox"', "")
-    assertEqual(builders, 1,
-        "only the whisper box builds an EditBox here now; the copy window's belongs to the library")
-    assertTrue(source:find("CopyWindow", 1, true) ~= nil, "the descriptor call is present")
-end)
-
-test("Export: showing the copy window puts the text in it", function()
-    local text = "Metric,Value\r\nDPS,1234\r\n"
-    T.NS.Export.__showCopy(text)
-    assertEqual(T.NS.Export.__copyWindow:GetText(), text)
-end)
-
-test("Export: the copy window is built once and reused", function()
-    T.NS.Export.__showCopy("first")
-    local f = T.NS.Export.__copyWindow:GetFrame()
-    T.NS.Export.__showCopy("second")
-    assertTrue(T.NS.Export.__copyWindow:GetFrame() == f,
-        "a rebuild per open leaks a frame per open — frames are never destroyed in WoW")
-end)
-
-test("Export: the copy window is a companion of the modal, its title bar the close alone", function()
-    -- LibKa0s-Widgets-1.0's CopyWindow 7 (v1.112.0) builds the copy window as a companion
-    -- (standalone-windows, *Settings is on every window but a companion*, standard v2.119.0).
-    -- red under: a vendored WidgetsCopyWindow older than 7, which still builds the gear.
-    T.NS.Export.__showCopy("csv")
-    local f = T.NS.Export.__copyWindow:GetFrame()
-    assertEqual(f.settingsButton, nil, "the copy window still carries a settings mark")
-    assertTrue(f.closeButton ~= nil, "the copy window lost its close")
-end)
-
--- ---------------------------------------------------------------------------
--- The Print to Chat click
--- ---------------------------------------------------------------------------
---
--- The button's handler is a file-local, so these cases reach it the way a player
--- does: `modal.chatButton:__fire("OnClick")`. Nothing above this divider touched
--- it, and it is where the module's five refusals, the flood warning and the
--- confirmation line actually live — every one of them a string a player reads,
--- and therefore contract.
---
--- WHY EXPORT.BUILD IS STUBBED. tests/test_aggregator.lua owns what comes through
--- that door and the end-to-end case above proves this module goes through it. A
--- click driven off a hand-built result is a case about the CLICK: which refusal
--- fires, in which order, and what leaves the client. The stub also records the
--- sort column, which is the one argument the click chooses rather than passes on.
-
---- A modal open on a stubbed build, with everything it says and sends captured.
----
---- @param result table|nil  what Export.Build should answer
---- @return table  { inst, modal, said, sent, sortColumn }
-local function printer(result)
+--- A modal open on a stubbed build, with what it prints captured. `choices` are
+--- written to the profile BEFORE the open, because the window reads its memory there.
+local function opened(result, choices)
     local inst = T.load()
     local ctx = { inst = inst, said = {}, sent = {} }
-
     inst.NS.Print = function(msg) ctx.said[#ctx.said + 1] = msg end
     inst.mocks.SendChatMessage = function(text, chatType, _, target)
         ctx.sent[#ctx.sent + 1] = { text = text, chatType = chatType, target = target }
@@ -547,30 +528,58 @@ local function printer(result)
         ctx.built, ctx.sortColumn = true, sortColumn
         return result
     end
-
+    local profile = inst.NS.db.profile
+    profile.export = profile.export or {}
+    for k, v in pairs(choices or {}) do profile.export[k] = v end
     ctx.modal = inst.NS.Export.Open({ data = { sessionType = Const.SESSION_TYPE.Current } })
     return ctx
 end
 
---- Store an export choice the way the modal's selectors do.
----
---- @param ctx table
---- @param key string
---- @param value any
-local function choose(ctx, key, value)
-    local profile = ctx.inst.NS.db.profile
-    profile.export = profile.export or {}
-    profile.export[key] = value
-end
+test("Export: Export to CSV puts the segment's CSV in the copy window", function()
+    local result = built({ row("Mockflame", { DamageDone = cell(100) }) }, 60)
+    local ctx = opened(result)
+    ctx.modal.button:__fire("OnClick")
+    local copy = ctx.inst.NS.Export.Handle():GetCopyWindow()
+    assertEqual(copy:GetText(), (ctx.inst.NS.Export.CSV(result, "Current")))
+    assertEqual(copy:GetFrame():GetName(), "MultiMetersExportCopyWindow")
+end)
 
---- Press Print to Chat.
---- @param ctx table
-local function click(ctx)
-    ctx.modal.chatButton:__fire("OnClick")
-end
+test("Export: Export to CSV says so rather than opening an empty copy window", function()
+    -- red under: a dataset `get` answering an empty table, which shows a header alone.
+    local ctx = opened(built({}, 60))
+    ctx.modal.button:__fire("OnClick")
+    assertEqual(#ctx.said, 1)
+    assertEqual(ctx.said[1], "There is nothing to export.")
+end)
+
+test("Export: the copy window is a companion of the modal, its title bar the close alone", function()
+    local ctx = opened(built({ row("Mockflame", { DamageDone = cell(100) }) }, 60))
+    ctx.modal.button:__fire("OnClick")
+    local f = ctx.inst.NS.Export.Handle():GetCopyWindow():GetFrame()
+    assertEqual(f.settingsButton, nil, "the copy window still carries a settings mark")
+    assertTrue(f.closeButton ~= nil, "the copy window lost its close")
+end)
+
+test("Export: modules/Export.lua builds no EditBox and no copy window of its own", function()
+    local fh = assert(io.open((T.root or ".") .. "/modules/Export.lua", "r"))
+    local source = fh:read("*a"):gsub("%-%-[^\r\n]*", "")
+    fh:close()
+    assertTrue(source:find('CreateFrame("EditBox"', 1, true) == nil, "the whisper box is the library's")
+    assertTrue(source:find("W.CopyWindow(", 1, true) == nil, "the copy window is the library's")
+end)
+
+-- ---------------------------------------------------------------------------
+-- The Print to Chat click
+-- ---------------------------------------------------------------------------
+--
+-- Reached the way a player does: `modal.print:__fire("OnClick")`. Export.Build is
+-- stubbed (see `opened`), because tests/test_aggregator.lua owns what comes
+-- through that door; the stub records the sort column, the one argument the
+-- click chooses.
+
+local function click(ctx) ctx.modal.print:__fire("OnClick") end
 
 --- Two ranked rows, in the order they are meant to come back out in.
---- @return table
 local function printFixture()
     return built({
         row("Mockflame", { DamageDone = cell(4821993, { rate = 84210, percent = 31.2 }),
@@ -581,35 +590,35 @@ local function printFixture()
 end
 
 test("Print to Chat re-checks the restriction at the click, not at the open", function()
-    -- The grayed-out button is a HINT rather than a guarantee: the modal may have
-    -- been opened out of combat and pressed ten seconds into a pull. The click
-    -- says the reason and repaints, so the modal that just refused is also the
-    -- modal that now explains itself.
     -- red under: trusting the enabled state the open left behind.
-    local ctx = printer(printFixture())
+    local ctx = opened(printFixture())
     ctx.inst.mocks.setRestricted(true)
     click(ctx)
-
     assertEqual(#ctx.said, 1)
     assertEqual(ctx.said[1], RESTRICTED_REASON)
     assertEqual(#ctx.sent, 0, "nothing may leave the client while the restriction is up")
     assertNil(ctx.built, "and nothing may be built, either")
-    assertEqual(ctx.modal.warning:GetText(), RESTRICTED_REASON,
+    assertEqual(ctx.modal.status.text:GetText(), RESTRICTED_REASON,
         "the refusal repainted the modal rather than only printing")
 end)
 
+test("The restriction arriving while the modal is open repaints it at once", function()
+    -- red under: no RESTRICTION_CHANGED target, which leaves both buttons lit and
+    -- the status line blank until a click explains it.
+    local ctx = opened(printFixture())
+    assertFalse(ctx.modal.status:IsShown(), "no status line out of combat")
+    ctx.inst.mocks.setRestricted(true)
+    ctx.inst.NS:SendMessage(Const.MSG.RESTRICTION_CHANGED)
+    assertTrue(ctx.modal.status:IsShown(), "the status line shows")
+    assertEqual(ctx.modal.status.text:GetText(), RESTRICTED_REASON)
+    assertEqual(#ctx.said, 0, "a repaint says nothing in chat")
+end)
+
 test("Print to Chat names a blank whisper recipient before it builds anything", function()
-    -- A whisper with nobody named resolves to the silent SELF inside
-    -- ResolveChannel, which is safe and reads as broken. Caught HERE, while there
-    -- is still a name box on screen to point at — and caught BEFORE the build, so
-    -- an empty segment cannot answer with the wrong sentence.
     -- red under: moving the whisper check below Export.Build.
     for _, blank in ipairs({ "", "   " }) do
-        local ctx = printer(printFixture())
-        choose(ctx, "channel", "WHISPER")
-        choose(ctx, "whisperTo", blank)
+        local ctx = opened(printFixture(), { channel = "WHISPER", whisperTo = blank })
         click(ctx)
-
         assertEqual(#ctx.said, 1, "one sentence, and only one")
         assertEqual(ctx.said[1], "Enter a name to whisper to.")
         assertNil(ctx.built, "the refusal comes before the aggregator is asked")
@@ -618,41 +627,28 @@ test("Print to Chat names a blank whisper recipient before it builds anything", 
 end)
 
 test("Print to Chat asks the game for the target at the click", function()
-    -- READ AT SEND TIME, never stored: a remembered target is a name that was true
-    -- when the modal opened and is a stranger by the time the button is pressed.
-    -- The two refusals are separate sentences because they are separate mistakes.
-    local ctx = printer(printFixture())
-    choose(ctx, "channel", "TARGET")
-
+    local ctx = opened(printFixture(), { channel = "TARGET" })
     ctx.inst.mocks.setUnit("target", nil)
     click(ctx)
     assertEqual(ctx.said[#ctx.said], "You have no target to whisper to.")
-
     ctx.inst.mocks.setUnit("target",
         { guid = "Creature-1-00000001", name = "Ulgrax", isPlayer = false })
     click(ctx)
     assertEqual(ctx.said[#ctx.said], "Your target is not a player.")
-
     assertNil(ctx.built, "neither refusal reached the aggregator")
     assertEqual(#ctx.sent, 0)
 end)
 
 test("Print to Chat whispers the player currently targeted", function()
-    -- The other arm: a real player target is resolved to a WHISPER addressed to
-    -- them, which is the whole point of the "Whisper my target" channel.
-    local ctx = printer(printFixture())
-    choose(ctx, "channel", "TARGET")
+    local ctx = opened(printFixture(), { channel = "TARGET" })
     ctx.inst.mocks.setUnit("target", { guid = "Player-1-0000000B", name = "Sampleblade", isPlayer = true })
     click(ctx)
-
     assertEqual(ctx.sent[1].chatType, "WHISPER")
     assertEqual(ctx.sent[1].target, "Sampleblade")
 end)
 
 test("Print to Chat says so rather than swallowing a click with nothing to export", function()
-    -- A window showing "No combat data yet" has nothing to rank, and a dialog
-    -- that answers a press with nothing at all reads as broken rather than empty.
-    local ctx = printer(built({}, 60))
+    local ctx = opened(built({}, 60))
     click(ctx)
     assertEqual(#ctx.said, 1)
     assertEqual(ctx.said[1], "There is nothing to export.")
@@ -660,43 +656,26 @@ test("Print to Chat says so rather than swallowing a click with nothing to expor
 end)
 
 test("Print to Chat builds with the chosen metric as the SORT COLUMN", function()
-    -- So "top 5 healing" is the top five healers rather than the top five damage
-    -- dealers listed with their healing beside them. The same key then picks the
-    -- column the lines print, which is why the header below names it too.
     -- red under: Export.Build(invoker) with no sort column.
-    local ctx = printer(printFixture())
-    choose(ctx, "metric", "Deaths")
-    choose(ctx, "lines", 5)
+    local ctx = opened(printFixture(), { metric = "Deaths", lines = 5, channel = "SELF" })
     click(ctx)
-
     assertEqual(ctx.sortColumn, "Deaths")
     assertEqual(ctx.said[1], "Multi Meters" .. EM_DASH .. "Deaths" .. EM_DASH .. "Current (2:14)")
     assertEqual(ctx.said[2], "1. Mockflame 1")
 end)
 
 test("Print to Chat leaves the lines themselves as the confirmation on SELF", function()
-    -- The lines are sitting in the chat frame; a summary under them would be one
-    -- line of noise per export.
     -- red under: confirming unconditionally.
-    local ctx = printer(printFixture())
-    choose(ctx, "channel", "SELF")
-    choose(ctx, "lines", 5)
+    local ctx = opened(printFixture(), { channel = "SELF", lines = 5 })
     click(ctx)
-
     assertEqual(#ctx.said, 3, "a header and two ranked lines, and nothing else")
     assertEqual(ctx.said[3], "2. Sampleblade 4.1M (71.9K, 26.6%)")
     assertEqual(#ctx.sent, 0, "SELF never reaches the server")
 end)
 
 test("Print to Chat confirms a send that left the client, without counting the header", function()
-    -- The header line is not a ranked row. A confirmation that counted it would
-    -- report three rows for a two-player group, which is the sort of off-by-one
-    -- nobody reports and everybody notices.
-    local ctx = printer(printFixture())
-    choose(ctx, "channel", "PARTY")
-    choose(ctx, "lines", 5)
+    local ctx = opened(printFixture(), { channel = "PARTY", lines = 5 })
     click(ctx)
-
     assertEqual(#ctx.said, 1)
     assertEqual(ctx.said[1], "Exported 2 rows to chat.")
     assertEqual(ctx.sent[1].chatType, "PARTY", "the first line leaves inside the click")
@@ -704,22 +683,24 @@ test("Print to Chat confirms a send that left the client, without counting the h
     assertEqual(#ctx.sent, 3, "and the staggered tail follows")
 end)
 
-test("Print to Chat warns BEFORE a Say dump the server may truncate", function()
-    -- SAID BEFORE THE SEND, and only where it is true. Say and Yell out in the
-    -- world have to leave inside this click, so the stagger that keeps a long dump
-    -- whole is not available and the server may drop the tail. A player who sees
-    -- four of their ten lines arrive deserves to know it was the flood rule.
-    -- red under: warning after Export.Send, where the truncation has happened.
+test("Print to Chat sends a stored Lines count the five choices do not hold", function()
+    -- The schema row takes any 1..40 (`/mm set export.lines 12`). red under: options
+    -- that drop it, where the library falls back to the default 5.
     local rows = {}
     for i = 1, 12 do rows[i] = row("Mock" .. i, { DamageDone = cell(1000 - i) }) end
-    local ctx = printer(built(rows, 60))
-    choose(ctx, "channel", "SAY")
-    choose(ctx, "lines", 12)
+    local ctx = opened(built(rows, 60), { channel = "SELF", lines = 12 })
+    assertTrue(tostring(ctx.modal.hostRows[2].text:GetText()):find("12", 1, true) ~= nil)
+    click(ctx)
+    assertEqual(#ctx.said, 13, "the header and twelve ranked lines")
+end)
+
+test("Print to Chat warns BEFORE a Say dump the server may truncate", function()
+    -- red under: warning after the send, where the truncation has happened.
+    local rows = {}
+    for i = 1, 12 do rows[i] = row("Mock" .. i, { DamageDone = cell(1000 - i) }) end
+    local ctx = opened(built(rows, 60), { channel = "SAY", lines = 12 })
     ctx.inst.mocks.setInstance(nil)
     click(ctx)
-
-    -- The count is the LINE count, header included: thirteen messages is what the
-    -- server is being asked to take in one frame.
     assertEqual(ctx.said[1],
         "Say and Yell go out all at once outside instances, so the server may drop some of "
         .. "13 lines. Fewer lines, or a group channel, will arrive whole.")
@@ -728,30 +709,110 @@ test("Print to Chat warns BEFORE a Say dump the server may truncate", function()
 end)
 
 test("Print to Chat does not warn where the stagger is available or the dump is short", function()
-    -- Two arms of the same guard. Inside an instance Blizzard exempts SAY, so the
-    -- staggered path is the one a raid actually takes and there is nothing to warn
-    -- about; outdoors, a dump inside one batch cannot trip the counter either.
     -- red under: warning on every SAY, which would cry wolf on the common case.
     local rows = {}
     for i = 1, 12 do rows[i] = row("Mock" .. i, { DamageDone = cell(1000 - i) }) end
 
-    local inside = printer(built(rows, 60))
-    choose(inside, "channel", "SAY")
-    choose(inside, "lines", 12)
+    local inside = opened(built(rows, 60), { channel = "SAY", lines = 12 })
     inside.inst.mocks.setInstance("raid")
     click(inside)
     assertEqual(#inside.said, 1, "the confirmation alone")
     assertEqual(inside.said[1], "Exported 12 rows to chat.")
     assertEqual(#inside.sent, 1, "and the tail is on timers, which is the point of not warning")
 
-    local short = printer(built(rows, 60))
-    choose(short, "channel", "SAY")
-    choose(short, "lines", 4)
+    local short = opened(built(rows, 60), { channel = "SAY", lines = 3 })
     short.inst.mocks.setInstance(nil)
     click(short)
     assertEqual(#short.said, 1)
-    assertEqual(short.said[1], "Exported 4 rows to chat.",
-        "five lines is not more than one batch, so there is nothing to warn about")
+    assertEqual(short.said[1], "Exported 3 rows to chat.",
+        "four lines is not more than one batch, so there is nothing to warn about")
+end)
+
+test("A stored channel the catalog lost (the retired AUTO) opens on Self only", function()
+    -- core/Database_Migrations.lua's v3 -> v4 step folds AUTO; this is the guard for
+    -- a profile that arrives from a copy or a hand edit afterwards.
+    local ctx = opened(printFixture(), { channel = "AUTO", lines = 5 })
+    assertEqual(ctx.inst.NS.Export.Handle():GetChannel(), "SELF")
+    click(ctx)
+    assertEqual(#ctx.sent, 0, "nothing reached a chat type called AUTO")
+end)
+
+test("Export: under test mode a channel send prints and never calls the sender", function()
+    -- events-frames-taint-§11: a test grid's rows are invented, and a Party or Raid
+    -- export would post sample names as the player (test-sim 2026-12-09, TS-1).
+    -- red under: a chat.sender with no test-mode branch.
+    local ctx = opened(printFixture(), { channel = "RAID", lines = 5 })
+    local sends = 0
+    ctx.inst.mocks.C_ChatInfo = { SendChatMessage = function() sends = sends + 1 end }
+    ctx.inst.mocks.SendChatMessage = function() sends = sends + 1 end
+    ctx.inst.NS.State.testMode = true
+    click(ctx)
+    ctx.inst.mocks.__fireTimers()
+    assertEqual(sends, 0, "the sender was called under test mode")
+    -- Line 1 in the click, the confirmation, then the staggered tail off the timers.
+    assertTrue(tostring(ctx.said[1]):find("[test] RAID: Multi Meters", 1, true) == 1, tostring(ctx.said[1]))
+    assertEqual(ctx.said[2], "Exported 2 rows to chat.")
+    assertTrue(tostring(ctx.said[4]):find("[test] RAID: 2. Sampleblade", 1, true) == 1, tostring(ctx.said[4]))
+    ctx.inst.NS.State.testMode = false
+    click(ctx)
+    assertEqual(sends, 1, "with test mode off the send goes out again")
+end)
+
+test("A whisper to nobody drops the rest of the dump and says so once", function()
+    -- core/MultiMeters.lua's CHAT_MSG_SYSTEM fan-out feeds Export.NoteSystemMessage.
+    -- red under: an Export.NoteSystemMessage that no longer reaches the window's send.
+    local ctx = opened(printFixture(), { channel = "WHISPER", whisperTo = "Nosuchname", lines = 5 })
+    click(ctx)
+    assertEqual(#ctx.sent, 1, "line 1 left in the click")
+    local M = ctx.inst.mocks
+    assertFalse(ctx.inst.NS.Export.NoteSystemMessage("Someone has come online."))
+    assertTrue(ctx.inst.NS.Export.NoteSystemMessage(M.ERR_CHAT_PLAYER_NOT_FOUND_S:format("Nosuchname")))
+    M.__fireTimers()
+    assertEqual(#ctx.sent, 1, "the tail was dropped")
+    assertEqual(ctx.said[#ctx.said],
+        "There is nobody called 'Nosuchname' to whisper to. The rest of the export was not sent.")
+end)
+
+test("A system message with no window built is a cheap no", function()
+    local inst = T.load()
+    assertFalse(inst.NS.Export.NoteSystemMessage("No player named \"X\" is currently playing."))
+    assertFalse(inst.NS.Export.CancelSend())
+end)
+
+test("Export.CancelSend drops a queued tail, and the trace says why", function()
+    -- debug-logging-§8, Diagnosis: deferred work, held and flushed.
+    local ctx = opened(printFixture(), { channel = "PARTY", lines = 5 })
+    ctx.inst.NS.State.debug = true
+    click(ctx)
+    local NS = ctx.inst.NS
+    assertTrue(NS.DebugLog:FindLine("[Export] sent line 1 of 3 to PARTY, the rest queued") ~= nil,
+        "got: " .. tostring(NS.DebugLog:LastLine()))
+    assertTrue(NS.Export.CancelSend(), "there was a tail to drop")
+    ctx.inst.mocks.__fireTimers()
+    assertEqual(#ctx.sent, 1, "nothing woke after the cancel")
+    assertTrue(NS.DebugLog:FindLine("[Export] canceled the queued rest of a dump") ~= nil)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The window's memory is the profile (no SavedVariables migration)
+-- ---------------------------------------------------------------------------
+
+test("Export: a pick in the window lands in the profile through the settings seam", function()
+    -- red under: a descriptor with no `memory`, which keeps the choice for the session.
+    local inst = T.load()
+    local NS = inst.NS
+    local modal = NS.Export.Open({})
+    local paths, real = {}, NS.SetByPath
+    NS.SetByPath = function(path, ...) paths[#paths + 1] = path; return real(path, ...) end
+    modal.hostRows[2].onSelect(10)
+    modal.channel.onSelect("GUILD")
+    modal.whisperBox:SetText("Mockflame")
+    modal.whisperBox:__fire("OnEditFocusLost")
+    NS.SetByPath = real
+    assertEqual(NS.GetSetting("export.lines"), 10)
+    assertEqual(NS.GetSetting("export.channel"), "GUILD")
+    assertEqual(NS.GetSetting("export.whisperTo"), "Mockflame")
+    assertEqual(table.concat(paths, ","), "export.lines,export.channel,export.whisperTo")
 end)
 
 -- ---------------------------------------------------------------------------
