@@ -62,8 +62,12 @@ local CEIL = {
     insightsReopen          = { bytes = 257700, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
     exportFirstOpen         = { bytes = 265100, api = 105, columns = 0, applies = 0, frames = 20, widgets = 0 },
     exportReopen            = { bytes = 1800, api = 9, columns = 0, frames = 0, widgets = 0 },
-    exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
-    exportCopyFirstOpen     = { bytes = 941500, api = 2555, columns = 9, frames = 10, widgets = 0 },
+    -- exportCsv and exportCopyFirstOpen move at IR-R-MultiMeters (LibKa0s#159): the CSV is written by
+    -- LibKa0s-Export-1.0's Serialize, its job, column closures and per-cell CanAccess guard over the
+    -- same 40 rows (bytes 854183 -> 896127, api 2469 -> 2572; 923512 -> 965456 and 2507 -> 2610
+    -- measured 2026-12-22), plus about 2%. Still one frame of about 5 ms: the build is most of it.
+    exportCsv               = { bytes = 914100, api = 2624, rows = 41, columns = 9, frames = 0, widgets = 0 },
+    exportCopyFirstOpen     = { bytes = 984800, api = 2663, columns = 9, frames = 10, widgets = 0 },
     windowsPageFirstOpen    = { bytes = 583600, api = 128, frames = 15, widgets = 23 },
     windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
     windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },

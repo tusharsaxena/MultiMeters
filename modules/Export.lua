@@ -42,7 +42,8 @@
 --      inside each click handler, and once more at the top of the serializers.
 --      The restriction can activate while the modal sits open; the click is the
 --      last moment anyone can check.
---   2. PER VALUE. Every field passes Secrets.CanAccess on its way in and yields
+--   2. PER VALUE. Every field passes CanAccess on its way in (LibKa0s-Export-1.0's
+--      Cell, which writes every CSV this file makes, LibKa0s#159) and yields
 --      "" when it fails. A race between the check and the walk can therefore
 --      produce a blank cell. It can never produce an error.
 --
@@ -140,6 +141,17 @@ end
 -- Serialization — pure
 -- ---------------------------------------------------------------------------
 
+--- LibKa0s-Export-1.0, the serializer every export is written by (LibKa0s#159),
+--- resolved at CALL time like every other collaborator here. nil on a payload
+--- without it, and the CSV then answers empty with the missing-library reason.
+---
+--- @return table|nil
+local function exportLib()
+    local Lib = LibStub and LibStub("LibKa0s-Export-1.0", true)
+    if Lib and type(Lib.Serialize) == "function" then return Lib end
+    return nil
+end
+
 --- Is exporting legal right now?
 ---
 --- The one gate the whole file hangs off. False while the Combat restriction is
@@ -175,27 +187,24 @@ function Export.HeaderName(statKey)
 end
 
 --- One CSV field, RFC-4180 quoted: wrapped when it contains a comma, a quote, a
---- CR or an LF, with embedded quotes doubled.
+--- CR or an LF, with embedded quotes doubled. LibKa0s-Export-1.0's own field rule
+--- (LibKa0s#159): one cell written by the library's Serialize with no header and
+--- its line end taken off, so this addon carries no quoter of its own.
 ---
 --- This is the LAUNDERING POINT of the whole file. Everything upstream of it may
---- be an opaque meter handle; everything downstream is a plain Lua string, which
---- is why the row assembly below is allowed to use table.concat at all.
----
---- The CanAccess guard is the per-value half of the combat rule. `tostring` on a
+--- be an opaque meter handle; everything downstream is a plain Lua string. The
+--- library's Cell asks CanAccess before any `tostring`, because `tostring` on a
 --- secret answers a secret string rather than raising, and a secret string
---- poisons the `find` and the `gsub` on the next two lines — so the value is
---- asked first and a blank field is the answer when it says no. A blank cell in
---- a race is a cost worth paying for a serializer that cannot error.
+--- poisons the quoting behind it -- so a value it may not look at is a blank field.
 ---
 --- @param v any     a plain value, or an opaque meter handle, or nil
 --- @return string
 function Export.CsvField(v)
-    if v == nil then return "" end
-    local Secrets = mod("Secrets")
-    if Secrets and Secrets.CanAccess and not Secrets.CanAccess(v) then return "" end
-    local s = tostring(v)
-    if s:find('[,"\r\n]') then s = '"' .. s:gsub('"', '""') .. '"' end
-    return s
+    local Lib = exportLib()
+    if not Lib then return "" end
+    local text = Lib.Serialize({ columns = { { label = "", export = function() return v end } },
+        rows = { true } }, "csv", { header = false })
+    return (text:sub(1, -3))
 end
 
 --- The stat half of the CSV column set, in catalog order.
@@ -233,12 +242,6 @@ function Export.Columns()
 
     return columns
 end
-
--- The identity columns every row leads with. Session and duration ride on EVERY
--- row rather than sitting in a preamble on purpose: two exports concatenated in
--- one sheet then still mean something, and a pivot table can group by fight
--- without anyone hand-editing the file first.
-local LEAD_HEADERS = { "session", "duration", "name", "class", "spec", "role" }
 
 --- The window config an export is built from: every stat in the catalog, the
 --- invoking window's segment, and the aggregator's own row ceiling.
@@ -361,12 +364,55 @@ local function durationField(seconds)
     return string.format("%d", math.floor(seconds + 0.5))
 end
 
---- An Aggregator.Build result as CSV text.
+--- An Aggregator.Build result as an export table: LibKa0s-Export-1.0's shape
+--- (`{ columns, rows }`), the identity columns first and the derived stat columns
+--- after, each column declaring the plain `export` cell it writes. The rows are the
+--- build's own row objects, handed over with no copy; the library asks CanAccess of
+--- every cell before it looks at it (its Cell), so a secret is a blank field.
+---
+--- @param result table        an Aggregator.Build result
+--- @param session string|nil  the segment's name, for the leading column
+--- @return table
+function Export.Table(result, session)
+    local duration = durationField(result.durationSeconds)
+    -- The identity columns every row leads with. Session and duration ride on EVERY
+    -- row rather than sitting in a preamble on purpose: two exports concatenated in
+    -- one sheet then still mean something, and a pivot table can group by fight
+    -- without anyone hand-editing the file first.
+    local columns = {
+        { key = "session",  export = function() return session end },
+        { key = "duration", export = function() return duration end },
+        { key = "name",     export = function(row) return row.name end },
+        { key = "class",    export = function(row) return row.classFilename end },
+        { key = "spec",     export = function(row) return row.specIconID end },
+        { key = "role",     export = function(row) return row.role end },
+    }
+    for _, column in ipairs(Export.Columns()) do
+        local statKey, kind = column.statKey, column.kind
+        columns[#columns + 1] = { key = column.header, export = function(row)
+            -- An absent cell is the COMMON case, not an error: most players have
+            -- no row in Dispels, Interrupts or Deaths. It exports as blank.
+            local cell = row.values and row.values[statKey]
+            if kind == "pct" then return percentField(cell) end
+            if kind == "rate" then return cell and cell.rate end
+            return cell and cell.total
+        end }
+    end
+    -- `result.rows` and `result` are the same table in a normal build; the
+    -- degenerate "no config" build returns a `rows` that is a separate empty
+    -- array. Reading the field first is correct for both.
+    return { columns = columns, rows = result.rows or result }
+end
+
+--- An Aggregator.Build result as CSV text, written by LibKa0s-Export-1.0's
+--- serializer (LibKa0s#159) over Export.Table.
 ---
 --- Pure CSV: no preamble, no comment line, CRLF endings and a trailing CRLF, so
---- it pastes into a sheet without anyone deleting a header block first.
+--- it pastes into a sheet without anyone deleting a header block first. At most
+--- MAX_ROWS (40) rows, so it is written in the click's frame: the library's
+--- stepped job (`Job`) earns a step only past its 1000-row slice.
 ---
---- Refuses outright while the Combat restriction is active — see the file
+--- Refuses outright while the Combat restriction is active -- see the file
 --- header. The refusal is an EMPTY STRING rather than nil so a caller that hands
 --- the answer straight to an EditBox cannot be the thing that errors; the reason
 --- rides on the second return for a caller that wants to say why.
@@ -378,53 +424,9 @@ function Export.CSV(result, session)
     local ok, reason = Export.Available()
     if not ok then return "", reason end
     if type(result) ~= "table" then return "", nil end
-
-    local columns = Export.Columns()
-
-    local header = {}
-    for i, name in ipairs(LEAD_HEADERS) do header[i] = name end
-    for _, column in ipairs(columns) do header[#header + 1] = column.header end
-
-    local lines = { table.concat(header, ",") }
-
-    -- `result.rows` and `result` are the same table in a normal build; the
-    -- degenerate "no config" build returns a `rows` that is a separate empty
-    -- array. Reading the field first is correct for both.
-    local rows     = result.rows or result
-    local session_ = Export.CsvField(session)
-    local duration = Export.CsvField(durationField(result.durationSeconds))
-
-    for _, row in ipairs(rows) do
-        local cells = {
-            session_,
-            duration,
-            Export.CsvField(row.name),
-            Export.CsvField(row.classFilename),
-            Export.CsvField(row.specIconID),
-            Export.CsvField(row.role),
-        }
-
-        for _, column in ipairs(columns) do
-            -- An absent cell is the COMMON case, not an error: most players have
-            -- no row in Dispels, Interrupts or Deaths. It exports as blank.
-            local cell = row.values and row.values[column.statKey]
-            local value
-            if column.kind == "pct" then
-                value = percentField(cell)
-            elseif column.kind == "rate" then
-                value = cell and cell.rate
-            else
-                value = cell and cell.total
-            end
-            cells[#cells + 1] = Export.CsvField(value)
-        end
-
-        -- table.concat is legal here and nowhere near a meter value: every entry
-        -- came out of CsvField, which answers a plain string or "".
-        lines[#lines + 1] = table.concat(cells, ",")
-    end
-
-    return table.concat(lines, "\r\n") .. "\r\n", nil
+    local Lib = exportLib()
+    if not Lib then return "", NS.LIBKA0S_MISSING end
+    return (Lib.Serialize(Export.Table(result, session), "csv")), nil
 end
 
 --- One player's name, as a string safe to concatenate into a chat line.
