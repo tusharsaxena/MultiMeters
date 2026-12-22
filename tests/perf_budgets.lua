@@ -41,7 +41,10 @@ local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 local CEIL = {
     meterWindowFirstBuild   = { bytes = 2563900, api = 3428, columns = 9, frames = 130, widgets = 0 },
     meterRepaint40          = { bytes = 718000, api = 1473, columns = 8, frames = 0, widgets = 0 },
-    drillEnter              = { bytes = 33700, api = 28, columns = 0, frames = 0, widgets = 0 },
+    -- api 28 -> 38 at IR-R-MultiMeters: an icon is cropped by the library's CropIcon (skinning-§11),
+    -- whose secret guard reads issecretvalue once per crop, a client call the old hand-written
+    -- SetTexCoord did not make (27 -> 37 measured 2026-12-22), plus about 2%.
+    drillEnter              = { bytes = 33700, api = 38, columns = 0, frames = 0, widgets = 0 },
     drillExit               = { bytes = 716400, api = 1473, columns = 8, frames = 0, widgets = 0 },
     sortClick               = { bytes = 769000, api = 1906, columns = 8, frames = 0, widgets = 0 },
     segmentPick             = { bytes = 763000, api = 1898, columns = 8, frames = 0, widgets = 0 },
@@ -94,7 +97,9 @@ local CEIL = {
     reportList              = { bytes = 144000, api = 0, frames = 0, widgets = 0, lines = 240 },
     loginInit               = { bytes = 47400, api = 426, columns = 0, frames = 0, widgets = 0 },
     loginWindowSteps        = { bytes = 1038900, api = 800, columns = 0, frames = 84, widgets = 0 },
-    testModeStart           = { bytes = 105100, api = 341, columns = 8, frames = 0, widgets = 0 },
+    -- api 341 -> 349 at IR-R-MultiMeters: the same issecretvalue per CropIcon as drillEnter, the
+    -- class fallback's cell guarded on its four coords as well (334 -> 342 measured 2026-12-22).
+    testModeStart           = { bytes = 105100, api = 349, columns = 8, frames = 0, widgets = 0 },
     simStart                = { bytes = 682300, api = 305, columns = 8, frames = 38, widgets = 0 },
 }
 

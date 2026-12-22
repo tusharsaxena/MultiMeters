@@ -333,8 +333,8 @@ test("The slot falls back to the CLASS where no spec is known", function()
     local icons = row.nameCell.icons
     assertEqual(icons.unit:IsShown(), true, "a row with a class but no spec drew nothing")
     local c = inst.mocks.CLASS_ICON_TCOORDS.MAGE
-    -- The cell of the class sheet, cropped 0.07 of the cell per side (R4-ZOOM).
-    assertTrue(math.abs(select(1, icons.unit:GetTexCoord()) - (c[1] + (c[2] - c[1]) * 0.07)) < 1e-9,
+    -- The cell of the class sheet, cropped 0.08 of the cell per side (the owner's R10, 2026-12-21).
+    assertTrue(math.abs(select(1, icons.unit:GetTexCoord()) - (c[1] + (c[2] - c[1]) * 0.08)) < 1e-9,
         "the fallback is not the class icon")
 end)
 
@@ -375,12 +375,12 @@ test("A breakdown row draws the SPELL's icon, not a unit's", function()
         "a breakdown row drew a unit icon instead of its spell's")
 end)
 
-test("Every unit icon crops at least 0.07 of its art per side (R4-ZOOM)", function()
-    -- The owner's 2026-11-03 ruling: a HUD icon inside its black edge never shows Blizzard's
-    -- rounded native icon edge, so each art crops at least 0.07 per side (LibKa0s's own
-    -- S.IconBorder zoom). The spell and spec icons are whole files, cropped 0.07..0.93; the class
-    -- fallback is one cell of a sheet, so its crop is 0.07 of the CELL, inside its coords.
-    -- red under: any branch of drawUnitIcon handing SetTexCoord an uncropped edge.
+test("Every unit icon crops exactly the library's 0.08 of its art per side (R10)", function()
+    -- The owner's 2026-12-21 ruling (R10, superseding R4-ZOOM's 0.07): game icon art is cropped
+    -- LibKa0s's ICON_CROP, 0.08, a side, through the library's CropIcon rather than a hand-written
+    -- constant. The spell and spec icons are whole files, cropped 0.08..0.92; the class fallback
+    -- is one cell of a sheet, so its crop is 0.08 of the CELL, inside its coords.
+    -- red under: any branch of drawUnitIcon handing SetTexCoord its own constant (0.07).
     local inst, window, row = bench()
     row:ApplyLayout(window.layout)
     local EPS = 1e-9
@@ -393,7 +393,7 @@ test("Every unit icon crops at least 0.07 of its art per side (R4-ZOOM)", functi
     local function assertCropped(label, ...)
         local sides = { ... }
         for i = 1, 4 do
-            assertTrue(sides[i] >= 0.07 - EPS, ("%s: side %d crops %.4f"):format(label, i, sides[i]))
+            assertTrue(math.abs(sides[i] - 0.08) < EPS, ("%s: side %d crops %.4f"):format(label, i, sides[i]))
         end
     end
 

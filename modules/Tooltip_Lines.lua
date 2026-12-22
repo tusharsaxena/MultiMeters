@@ -728,10 +728,7 @@ local function addSpellLine(spell, numberStyle, max, style, sourceTotal)
         caption = (spellID ~= nil) and string.format("#%s", spellID) or "#?"
     end
 
-    local label = string.format("|T%s:%d:%d:0:0:64:64:5:59:5:59|t %s",
-        iconID or FALLBACK_ICON,
-        TOOLTIP_ICON_SIZE, TOOLTIP_ICON_SIZE,
-        caption)
+    local label = string.format("%s %s", NS.IconText(iconID or FALLBACK_ICON, TOOLTIP_ICON_SIZE), caption)
 
     -- The amount and the share go onto our OWN widgets, in their own fixed slots,
     -- so this line is added with a LEFT SIDE ONLY. Handing them to AddDoubleLine
