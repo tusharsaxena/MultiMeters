@@ -1831,7 +1831,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
 - **EXPORT-61. Opening Export moves no meter window (PL-R-MultiMeters, perf audit W12).** With two meter
   windows, sort one by Healing, `/mm debug` on, and open its Export modal → the Metric button reads
   Healing, and neither meter window flickers or redraws as the modal opens; the console shows
-  `[TIMING] Export (first): <ms> ms (frame ..., controls ...)` without `(over the 50 ms budget)`. Fail:
+  `[TIMING] Export (first): <ms> ms (seed ..., window ...)` without `(over the 50 ms budget)`. Fail:
   a window flicker on the open, a Metric that did not follow the sort, an over-budget mark, or a Lua
   error. Result:
 - **EXPORT-62. The CSV is the library's serializer (LibKa0s#159, IR-R-MultiMeters).** Out of combat, open

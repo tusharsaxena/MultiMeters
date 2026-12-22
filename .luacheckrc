@@ -23,8 +23,13 @@ exclude_files = { "libs/", "tests/_kit/", "docs/audits/", "docs/reviews/", "_dev
 -- `local _, NS = ...`, which is what core/PoolSetup.lua already spelled and what ConsumableMaster
 -- does. TEN files read it then -- CoreSetup, DebugLogSetup, EnvSetup, MediaSetup,
 -- MultiMeters, Namespace, PerfSetup, modules/Export_Modal, modules/Minimap and
--- settings/Schema_Compose -- and NINE now, modules/Export_Modal having been retired for
--- LibKa0s-Export-1.0's window (FU-MM-EXPORT) -- each handing it to a vendored library or a registry that cannot
+-- settings/Schema_Compose -- by M4c-06's count, which was already short: a recount at FU-MM-REV
+-- (modules/Export_Modal retired for LibKa0s-Export-1.0's window by FU-MM-EXPORT) finds
+-- SEVENTEEN: core/ CoreSetup, DebugLogSetup, EnvSetup, Constants, MediaSetup, LifecycleSetup,
+-- PerfSetup, Namespace, MultiMeters, LauncherSetup, SkinSetup and SimSetup; modules/
+-- HeaderControls, Insights_View and Window_Frame; settings/ Schema_Compose and OptionsSetup.
+-- luacheck's 211 is the check, not this list: a file that stops reading the name warns. Each
+-- reader hands it to a vendored library or a registry that cannot
 -- infer which folder it was copied into, and those keep the name. Two of those ten answer to a
 -- different name than they did at `M4c-06`, and the count still reading TEN is a coincidence
 -- rather than a sign that nothing moved: the layout-§1 peels (issue #28) split
