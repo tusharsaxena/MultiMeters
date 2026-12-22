@@ -190,7 +190,7 @@ test("Columns: dragging a block reorders the stored array", function()
     local block = blocks[1]
     inst.mocks.setMouseDown("LeftButton", true)
     inst.mocks.setCursor(0, 1000)
-    block.mmHandle:_run("OnMouseDown")
+    block.handle:_run("OnMouseDown")
     local ghost = W and W.__DragGhost
     assertTrue(ghost ~= nil, "the press built no drag ghost to carry the poll")
     inst.mocks.setCursor(0, 1000 - 2 * inst.NS.BLOCK_STRIDE)
@@ -213,7 +213,7 @@ test("Columns: a drag that goes nowhere writes nothing", function()
     local block = blocks[2]
     inst.mocks.setMouseDown("LeftButton", true)
     inst.mocks.setCursor(0, 1000)
-    block.mmHandle:_run("OnMouseDown")
+    block.handle:_run("OnMouseDown")
     local ghost = W and W.__DragGhost
     assertTrue(ghost ~= nil, "the press built no drag ghost to carry the poll")
     ghost:_run("OnUpdate", 0.1)
@@ -373,22 +373,22 @@ end)
 
 test("Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear",
 function()
-    -- ClearScroll hands the page's AceGUI containers back to a process-wide pool, and a drag
-    -- handle stays parented to one until the controller is canceled. Canceling after the clear
-    -- hands some unrelated widget a frame with a live handle on it.
+    -- ClearScroll hands the page's AceGUI containers back to a process-wide pool, and the
+    -- pooled list (LibKa0s#161) stays parented to one until it is parked. Parking after the clear
+    -- hands some unrelated widget a frame with a live list on it.
     -- red under: an H.ClearScroll in the tab's onSelect, or any tab switch that clears without
     -- re-entering render() -- which is what RenderTabbedSchema's own click does.
     local inst, ctx, blocks = openPage()
     local NS = inst.NS
     inst.mocks.setMouseDown("LeftButton", true)
     inst.mocks.setCursor(0, 1000)
-    blocks[1].mmHandle:_run("OnMouseDown")
-    assertTrue(ctx.mmReorder ~= nil, "the press left no live reorder to cancel")
+    blocks[1].handle:_run("OnMouseDown")
+    assertTrue(ctx.mmPool.list:IsDragging(), "the press left no live reorder to cancel")
 
     local order = {}
     local realCancel, realClear = NS.CancelReorder, NS.Helpers.ClearScroll
     NS.CancelReorder = function(c)
-        order[#order + 1] = c.mmReorder and "cancel-live" or "cancel"
+        order[#order + 1] = (c.mmPool and c.mmPool.list:IsDragging()) and "cancel-live" or "cancel"
         return realCancel(c)
     end
     NS.Helpers.ClearScroll = function(c)
@@ -404,7 +404,8 @@ function()
     assertEqual(order[1], "cancel-live", "the first thing the switch did was not the cancel: "
         .. table.concat(order, ","))
     assertEqual(order[2], "clear", "no scroll clear followed the cancel: " .. table.concat(order, ","))
-    assertTrue(ctx.mmReorder == nil, "the reorder controller survived the switch")
+    assertFalse(ctx.mmPool.list:IsDragging(), "the drag survived the switch")
+    assertFalse(ctx.mmPool.list.frame:IsShown(), "the list was left on the page the clear gives away")
 end)
 
 test("Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)",

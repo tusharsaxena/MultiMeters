@@ -96,15 +96,24 @@ local function renderBlocks(NS)
     return NS.ReorderableBlocks(ctx, { items = ITEMS, onToggle = function() end, onMove = function() end })
 end
 
-test("Skin settings: the column blocks paint their slots and boundary rule", function()
-    -- red under: dropping NS.SkinPaintAce from drawBlock or addBoundaryRule (settings/ColumnBlocks.lua).
+test("Skin settings: the column blocks paint their one slot, and the rule wears the skin's divider", function()
+    -- The list is LibKa0s' pooled list (LibKa0s#161) on ONE AceGUI SimpleGroup, painted for this
+    -- addon's skin; the boundary rule is the last enabled row's own line, in the divider token.
+    -- red under: dropping NS.SkinPaintAce from ReorderableBlocks, or a rule colored by a literal.
     local inst = T.load{}
     local NS = inst.NS
+    local Skin = inst.mocks.LibStub("LibKa0s-Skin-1.0")
+    Skin:SetIgnore(OWNER, false, nil)
     recordingPaint(NS, function(seen)
-        renderBlocks(NS)
+        local blocks = renderBlocks(NS)
         local types = typesOf(seen)
-        assertEqual(types.SimpleGroup, 2, "one painted slot per block")
-        assertEqual(types.Heading, 1, "the boundary rule is painted")
+        assertEqual(types.SimpleGroup, 1, "the list's one slot is painted")
+        assertEqual(types.Heading, nil, "no AceGUI Heading rule any more")
+        local rule = blocks[1].mmRule
+        assertTrue(rule:IsShown(), "the rule under the last enabled block is not shown")
+        local want = { NS.SkinPanelColor("divider") }
+        local got = rule.__colorTexture
+        for c = 1, 3 do assertEqual(got[c], want[c], "the rule is not in the skin's divider") end
     end)
 end)
 
@@ -112,7 +121,7 @@ test("Skin settings: under another skin the column-block labels take its accent 
     -- Ka0s Default's gold and gray are pinned in tests/test_columnblocks.lua, and so is the stock
     -- pair while the owner ignores its settings panel (on for a new profile), so this case wears the
     -- panel: Ignore settings panel off.
-    -- red under: the literal 1, 0.82, 0 / 0.5 gray back in applyBlock.
+    -- red under: the literal 1, 0.82, 0 / 0.5 gray back in bindRow.
     local inst = T.load{}
     local NS = inst.NS
     local Skin = inst.mocks.LibStub("LibKa0s-Skin-1.0")

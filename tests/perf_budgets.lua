@@ -79,14 +79,24 @@ local CEIL = {
     windowsEntry_bars       = { bytes = 779400, api = 190, frames = 0, widgets = 59 },
     windowsTab_bars2        = { bytes = 416000, api = 88, frames = 0, widgets = 35 },
     windowsTab_bars3        = { bytes = 129700, api = 45, frames = 0, widgets = 9 },
-    windowsEntry_columns    = { bytes = 660900, api = 241, frames = 23, widgets = 12 },
+    -- frames 23 -> 31 at IR-R-MultiMeters (LibKa0s#161): the first visit builds the pooled list, a
+    -- frame, handle and box a row plus the list's own (30 measured 2026-12-22); a later visit binds
+    -- and builds none (columnsRepaint). widgets falls 11 -> 5: one SimpleGroup holds the list.
+    windowsEntry_columns    = { bytes = 660900, api = 241, frames = 31, widgets = 12 },
     windowsTab_columns2     = { bytes = 420200, api = 130, frames = 0, widgets = 35 },
     windowsEntry_tooltip    = { bytes = 223200, api = 113, frames = 0, widgets = 14 },
     windowsTab_tooltip2     = { bytes = 297500, api = 76, frames = 0, widgets = 25 },
     windowsTab_tooltip3     = { bytes = 512500, api = 119, frames = 0, widgets = 45 },
     windowsTab_tooltip4     = { bytes = 437800, api = 76, frames = 0, widgets = 20 },
-    windowsEntry_visibility = { bytes = 516000, api = 147, frames = 0, widgets = 47 },
+    -- bytes 516000 -> 751300 at IR-R-MultiMeters: an AceGUI-pool artifact, not a cost of this entry.
+    -- The Columns entry now releases one SimpleGroup where it released ten and a Heading, so this
+    -- entry, measured after it, makes the SimpleGroups it used to take warm from AceGUI's pool
+    -- (507166 -> 736542 measured 2026-12-22, unchanged with no list drawn at all), plus about 2%.
+    windowsEntry_visibility = { bytes = 751300, api = 147, frames = 0, widgets = 47 },
     windowsEntry_windows    = { bytes = 259400, api = 105, frames = 0, widgets = 21 },
+    -- IR-R-MultiMeters (LibKa0s#161): measured 2026-12-22 plus about 2%; `built` 0 and `binds` 7, one a
+    -- row of the fixture window's seven stored columns, are exact (the migration guide's step 7).
+    columnsRepaint          = { bytes = 116900, api = 186, frames = 0, widgets = 5, built = 0, binds = 7 },
     generalPageFirstOpen    = { bytes = 540400, api = 119, frames = 10, widgets = 26 },
     generalTab2             = { bytes = 208800, api = 76, frames = 2, widgets = 14 },
     generalTab3             = { bytes = 258000, api = 87, frames = 2, widgets = 18 },
@@ -423,6 +433,16 @@ do
         end
         prev = key
     end
+    -- The Columns block editor's repaint (LibKa0s#161, IR-R-MultiMeters): the pooled list makes no
+    -- row frame after its first visit and binds every row once, held exact by `built` and `binds`.
+    H.SelectSection("columns")
+    tabsOf(windows)[1]:__fire("OnClick")
+    local pool = windows.mmPool and windows.mmPool.list
+    assert(pool, "the Columns entry built no pooled list")
+    B:transition("columnsRepaint", function() H.RefreshPanel(windows, true) end, { iters = 5,
+        counters = { built = function() return pool:Stats().built end,
+                     binds = function() return pool:Stats().binds end },
+        ceilings = CEIL.columnsRepaint })
     windows.panel:Hide()
 
     local general = page("general")

@@ -613,8 +613,8 @@ end
 --- Render the Windows page: the Active window band, the nav rail, then the entry's
 --- strip and body -- the library's draw order, PageBanner, NavRail, TabStrip.
 function Helpers.RenderWindowPage(ctx)
-    -- FIRST, before anything clears. The Columns entry's drag handles stay parented
-    -- to the scroll's pooled containers until the controller is canceled
+    -- FIRST, before anything clears. The Columns entry's pooled reorder list stays
+    -- parented to one of the scroll's pooled containers until it is parked
     -- (settings/ColumnBlocks.lua), and the seven entries share this one ctx: a rail
     -- click, a window switch and Columns' own tab click all land here, and each
     -- clears the scroll next. A no-op when nothing is being dragged.
