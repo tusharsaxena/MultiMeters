@@ -3052,7 +3052,7 @@ Total.
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_columnblocks.lua (42)
+### test_columnblocks.lua (43)
 
 - Blocks: one block per item, each carrying its index and its label
 - Blocks: the glyph says enabled or disabled, and clicking it toggles
@@ -3096,6 +3096,7 @@ Total.
 - Blocks: parking twice parks once, and the next render binds the same rows
 - Blocks: the park is announced on the debug log, with the row count
 - Blocks: the returned list is the caller's own, and a park does not empty it
+- Blocks: the library's list lines follow the debug flag as it is NOW, not at first paint
 
 ### test_columns.lua (15)
 
@@ -3396,7 +3397,7 @@ Total.
 | test_skin_settings.lua | 5 |
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
-| test_columnblocks.lua | 42 |
+| test_columnblocks.lua | 43 |
 | test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
 | test_confirm_combat.lua | 4 |
@@ -3411,4 +3412,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2865** |
+| **Total** | **2866** |
