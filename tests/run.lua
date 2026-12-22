@@ -96,7 +96,7 @@ do
         -- payload missing one raises nothing: without SlashParse.lua every `/mm set` refuses with a
         -- line naming it; without PerfSampler.lua or PerfCommands.lua `/mm perf` answers one line
         -- and the brackets are inert; without WidgetsReorder.lua settings/ColumnBlocks.lua has no
-        -- ReorderList to draw.
+        -- reorder engine for its ReorderPool to draw.
         "SlashParse.lua", "PerfSampler.lua", "PerfCommands.lua", "WidgetsReorder.lua",
         -- THE LATCH. Perf.lua RETURNS BEFORE NewLibrary without it from minor 12, so a payload
         -- missing this file loses the perf probe outright rather than finding out mid-run -- and

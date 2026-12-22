@@ -159,6 +159,28 @@ test("CoreSetup: the secret-safe members are the library's own, published by ref
     assertTrue(NS.SafeToString == lib.SafeToString)
 end)
 
+test("CoreSetup: the icon crop is the library's, published by reference (skinning-§11)", function()
+    -- Game icon art is cropped LibKa0s's ICON_CROP (0.08) through the library's own calls, never a
+    -- number of this addon's (the owner's R10 of 2026-12-21): CropIcon from Core, IconText from
+    -- Widgets.
+    -- red under: a host wrapper or a hand-written crop behind either name.
+    local lib = mocks.LibStub("LibKa0s-Core-1.0", true)
+    local W = mocks.LibStub("LibKa0s-Widgets-1.0", true)
+    assertTrue(NS.CropIcon == lib.CropIcon, "NS.CropIcon is not the library's")
+    assertTrue(NS.IconText == W.IconText, "NS.IconText is not the library's")
+    assertEqual(NS.IconText(237275, 14), "|T237275:14:14:0:0:100:100:8:92:8:92|t")
+end)
+
+test("CoreSetup: without the library the icon crop degrades to whole art, never a host number", function()
+    -- The crop is the library's number; a degraded install draws its art whole rather than
+    -- carrying a copy of it.
+    -- red under: a fallback that crops by a constant of this addon's.
+    local inst = T.load{ libFiles = {} }
+    assertEqual(inst.NS.CropIcon({ SetTexCoord = function() error("cropped") end }), false)
+    assertEqual(inst.NS.IconText(237275, 14), "|T237275:14:14|t")
+    assertEqual(inst.NS.IconText(nil, 14), "")
+end)
+
 -- ── the secret sentinel (MultiMeters#58) ────────────────────────────────────
 
 test("CoreSetup: NS.SECRET is the library's sentinel, published by reference", function()

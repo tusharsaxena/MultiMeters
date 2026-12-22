@@ -170,7 +170,7 @@ the route for a host that keeps its own.
 | `Feign` | `modules/Feign.lua` | a Feign Death cast noted | — |
 | `Tooltip` | `modules/Row.lua`, `modules/Tooltip_Builders.lua` | row hover, cell and name tooltips — **only** with `/mm debug tooltip` on (above) | yes, per hovered frame |
 | `Columns` | `settings/Columns.lua` | the settings panel's Columns entry painted | — |
-| `Blocks` | `settings/ColumnBlocks.lua` | column blocks released, and the drag list's own trace | — |
+| `Blocks` | `settings/ColumnBlocks.lua` | the pooled list parked before a clear (`parked the list (N rows)`), and the list's own trace (`bound N rows`, the drop) | — |
 | `Cfg` | `LibKa0s-Options-1.0` (the library's) | the settings panel opened, or its open or register held in combat and the parked register's `register flushed (combat ended)`; each write, Defaults, tab, rail or page show the combat lock refused, as `<what> refused (in combat)`, once per text per combat | — |
 | `Launcher` | `LibKa0s-Launcher-1.0` (the library's) | the minimap and compartment button's own trace; its state lines (`registered`, a broker library absent) are held by the at-enable queue and written when logging is turned on | — |
 | `Sim` | `modules/Sim.lua`, `core/SimSetup.lua` (through the seam's `debug`), LibKa0s-Sim-1.0 (through the descriptor's `debug`) | `/mm sim`: a start refused (`start refused: <guard>`), the world built, a real event consumed or delivered during a session, the stop with its counts (`simulation stopped (<reason>): N events, N sends`), and the library's own session lines (a step, gate or listener that failed) | — |
@@ -255,7 +255,11 @@ markers carrying the brand (`Ka0s Multi Meters`), the identity header, a pcall a
 (a raise costs one `section <name> failed` line), the plain-text strip and the line cap: 1200
 lines or the buffer's 3000 less 100, whichever is smaller, ending in a `truncated` line and then the end
 marker when a report runs past it. It appends after the trace already in the buffer, clears
-nothing, and writes through the ungated append (`debug-logging-§12`).
+nothing, and writes through the ungated append (`debug-logging-§12`). This console is built with
+`stepReports = true` (`core/DebugLogSetup.lua`), so from LibKa0s v1.138.0 (DebugLogDiagnostics 19,
+LibKa0s#154) a report over 100 lines writes its begin marker in the verb's frame and the rest at most
+50 lines a step, each line under its own tag; while lines are still to come the chat line reads
+"Diagnostics: N lines written, M to come". Copy writes the rest first; Clear drops it.
 
 **The sections are this addon's,** handed over by `core/Diagnostics.lua`'s `Sections()` through the
 descriptor field `diagnostics`, in this order:

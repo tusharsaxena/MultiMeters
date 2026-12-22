@@ -149,7 +149,7 @@ test("Export is a plain table on NS, not an AceAddon module", function()
     -- OnEnable had nothing to do.
     assertEqual(NS.Export.OnEnable, nil, "Export must not carry a module lifecycle")
     for _, name in ipairs({ "Available", "CsvField", "Columns", "HeaderName",
-                            "SessionConfig", "Build", "SessionLabel", "CSV",
+                            "SessionConfig", "Build", "SessionLabel", "Table", "CSV",
                             "ChatLines", "ResolveChannel", "ResolveMetric", "Send",
                             "Open" }) do
         assertEqual(type(NS.Export[name]), "function", "Export." .. name .. " must be published")
@@ -573,6 +573,39 @@ test("Export.CSV answers nothing at all for something that is not a result", fun
     local text, reason = T.NS.Export.CSV(nil, "Ulgrax")
     assertEqual(text, "")
     assertNil(reason, "an absent result is not a refusal and has nothing to explain")
+end)
+
+test("Export.CSV is the library's export serializer over Export.Table (LibKa0s#159)", function()
+    -- The CSV is LibKa0s-Export-1.0's: Export.Table declares the columns and hands the rows over,
+    -- and the library's Serialize (its stepped Job run to its end) writes the bytes, its Cell
+    -- asking CanAccess before any tostring. A copy of the quoter here would be the third in the
+    -- collection again.
+    -- red under: Export.CSV assembling its own lines.
+    local Lib = T.mocks.LibStub("LibKa0s-Export-1.0", true)
+    local Export = T.NS.Export
+    local tbl = Export.Table(csvFixture(), "Ulgrax")
+    assertEqual(Export.CSV(csvFixture(), "Ulgrax"), (Lib.Serialize(tbl, "csv")))
+    assertEqual(#tbl.rows, 2)
+    assertEqual(#tbl.columns, 6 + #Export.Columns())
+end)
+
+test("Export.CSV without the library's export major answers empty, saying why", function()
+    -- A payload without LibKa0s-Export-1.0 writes nothing rather than a CSV of its own.
+    -- red under: a fallback quoter in modules/Export.lua.
+    local inst = T.load{ libFiles = {} }
+    local text, reason = inst.NS.Export.CSV({ rows = {} }, "Ulgrax")
+    assertEqual(text, "")
+    assertEqual(reason, inst.NS.LIBKA0S_MISSING)
+    assertEqual(inst.NS.Export.CsvField("Mockflame"), "")
+end)
+
+test("modules/Export.lua carries no CSV quoter of its own (LibKa0s#159)", function()
+    -- red under: a `'[,"\r\n]'` find or a `'""'` doubling written back into the file.
+    local fh = assert(io.open(T.root .. "/modules/Export.lua", "r"))
+    local src = fh:read("*a")
+    fh:close()
+    assertNil(src:find('[,"\\r\\n]', 1, true), "modules/Export.lua quotes CSV itself")
+    assertNil(src:find("'\"\"'", 1, true), "modules/Export.lua doubles quotes itself")
 end)
 
 test("Export.CSV refuses while the Combat restriction is active", function()

@@ -370,7 +370,7 @@ Total.
 - Diagnostics: the sections are handed to the LibKa0s helper, not run by hand
 - Diagnostics: the report carries both markers with the addon's brand
 - Diagnostics: the report is plain text, with no color escapes left in it
-- Diagnostics: the report prints exactly one chat line, naming Copy
+- Diagnostics: the report prints exactly one chat line, with its count
 - Diagnostics: with LibKa0s absent both forms print the placeholder and nothing else
 - Diagnostics: every section appears
 - Diagnostics: the rejected event names are printed, or `none`
@@ -540,7 +540,7 @@ Total.
 - Defaults: NS.C aliases the profile defaults rather than copying them
 - Defaults: the debug flag is NOT a profile default
 
-### test_coresetup.lua (31)
+### test_coresetup.lua (33)
 
 - CoreSetup: the harness loads the vendored LibKa0s majors, so nothing measures a stub
 - CoreSetup: the runner FEEDS the derived library list, and it is not empty
@@ -553,6 +553,8 @@ Total.
 - CoreSetup: IsConcatSafe rejects a value table.concat would raise on
 - CoreSetup: SafeToString renders a secret as the sentinel rather than raising
 - CoreSetup: the secret-safe members are the library's own, published by reference
+- CoreSetup: the icon crop is the library's, published by reference (skinning-§11)
+- CoreSetup: without the library the icon crop degrades to whole art, never a host number
 - CoreSetup: NS.SECRET is the library's sentinel, published by reference
 - CoreSetup: SafeToString's sentinel IS NS.SECRET on both paths
 - CoreSetup: no addon file spells the secret sentinel outside the degraded stub
@@ -1759,7 +1761,7 @@ Total.
 - The slot falls back to the CLASS where no spec is known
 - A ROLE icon is never drawn, whatever the row carries
 - A breakdown row draws the SPELL's icon, not a unit's
-- Every unit icon crops at least 0.07 of its art per side (R4-ZOOM)
+- Every unit icon crops exactly the library's 0.08 of its art per side (R10)
 - Turning the icon off hides it rather than destroying it
 - An icon turned off STAYS off across the next refresh
 - The name starts clear of the icon, with a gap you can see
@@ -1973,8 +1975,8 @@ Total.
 - Tooltip: the death tooltip reserves a WIDER minimum than a spell breakdown
 - Tooltip: a Deaths cell's rows carry a FULL bar, not an empty one
 - Tooltip: every death line in a Deaths cell carries the skull icon
-- Tooltip: a death line's skull is cropped past the art's own bevel (R5-ICON)
-- Tooltip: every inline icon the tooltips write is cropped 5..59 of 64 (R5-ICON)
+- Tooltip: a death line's skull is cropped 0.08 past the art's own bevel (R10)
+- Tooltip: no inline icon the tooltips write carries a hand-written crop (R10)
 - Tooltip: a Deaths cell's time sits at the right edge, where a share does
 - Tooltip: the caster column's CAP is narrower than the spell column's
 - Tooltip: both name columns refuse to wrap, so the engine clips them
@@ -2079,7 +2081,7 @@ Total.
 - BuildRows on every refresh while drilled in logs its rows line once, not once per pass
 - BuildRows' rows line names the stat and the count, and the deaths branch says so
 
-### test_export.lua (95)
+### test_export.lua (98)
 
 - Export is a plain table on NS, not an AceAddon module
 - Export.Available says yes out of combat, with nothing to explain
@@ -2115,6 +2117,9 @@ Total.
 - Export.CSV writes a header and nothing else for an empty result
 - Export.CSV reads the degenerate build's separate rows array
 - Export.CSV answers nothing at all for something that is not a result
+- Export.CSV is the library's export serializer over Export.Table (LibKa0s#159)
+- Export.CSV without the library's export major answers empty, saying why
+- modules/Export.lua carries no CSV quoter of its own (LibKa0s#159)
 - Export.CSV refuses while the Combat restriction is active
 - Export.ChatLines heads the dump with the addon, the metric and the segment
 - Export.ChatLines omits the segment from the header when there is none
@@ -3031,7 +3036,7 @@ Total.
 
 - Skin settings: the Profiles page paints the tree AceConfigDialog drew, after each Open
 - Skin settings: the Windows page paints its own dropdowns and the window-name box
-- Skin settings: the column blocks paint their slots and boundary rule
+- Skin settings: the column blocks paint their one slot, and the rule wears the skin's divider
 - Skin settings: under another skin the column-block labels take its accent and disabled text
 - Skin settings: degraded, PaintAce and PaintAceTree paint nothing and raise nothing
 
@@ -3047,7 +3052,7 @@ Total.
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_columnblocks.lua (42)
+### test_columnblocks.lua (43)
 
 - Blocks: one block per item, each carrying its index and its label
 - Blocks: the glyph says enabled or disabled, and clicking it toggles
@@ -3057,12 +3062,12 @@ Total.
 - Blocks: leaving the glyph hides the tooltip it owns
 - Blocks: leaving the glyph leaves a tooltip another frame took over
 - Blocks: a repaint gives every block back before it takes any out
-- Blocks: a released block is off its AceGUI frame, not merely hidden
+- Blocks: a parked list is off its AceGUI frame, not merely hidden
 - Blocks: a reused block reports the index it now carries, not the one it was built with
 - Blocks: a drag reports where it landed
 - Blocks: the page hands LibKa0s the boundary, so a shown column stops at the rule
 - Blocks: a hidden column has no handle, because its order means nothing
-- Blocks: a repaint cancels the controller the render before it built
+- Blocks: a repaint ends a drag in flight and binds the SAME list again (LibKa0s#161)
 - Blocks: a drag that lands where it started reports nothing
 - Blocks: an enabled block cannot be dragged past the last enabled one
 - Blocks: a list with nothing disabled drags end to end
@@ -3072,25 +3077,26 @@ Total.
 - Blocks: the rule is drawn once, under the last enabled block
 - Blocks: a spec that is not a table is refused, and refused without touching the page
 - Blocks: with AceGUI absent the page refuses rather than half-drawing
-- Blocks: an empty item list still builds and finishes a controller
+- Blocks: an empty item list still builds the list, with no rows
 - Blocks: the boundary is a COUNT of enabled items, never a scan for the first disabled
-- Blocks: the rule is an empty AceGUI Heading, sitting after the boundary block
+- Blocks: the rule is the last enabled row's own line, in the gap under it
 - Blocks: no rule is drawn when there is no divide to mark, at either end
 - Blocks: the label is gold when the column is shown and gray when it is not
 - Blocks: the carried copy says the same thing the row does
 - Blocks: the page's own colors stand down with Ignore settings panel, and follow the skin without it
 - Blocks: the carried copy wears the block's mark and tint with the Scope cleared, the art without
 - Blocks: a block's glyph and label go through S.Mark and S.Text on every apply
-- Blocks: every hidden row is registered, so the indices the library moves are the real ones
+- Blocks: every hidden row is a row of the list, so the indices the library moves are the real ones
 - Blocks: the geometry handed to the library is the published pair, not a private copy
 - Blocks: the handle offers the localized drag tooltip, and the cataloged icon
 - Blocks: the glyph sits clear of the library's handle gutter
 - Blocks: a reused block comes back at full alpha
 - Blocks: an item with no label draws an empty string, not a nil
 - Blocks: CancelReorder survives a page that never rendered a list
-- Blocks: canceling twice releases the blocks once
-- Blocks: the release is announced on the debug log, with the count
-- Blocks: the returned list and the list parked on the ctx are two tables, same contents
+- Blocks: parking twice parks once, and the next render binds the same rows
+- Blocks: the park is announced on the debug log, with the row count
+- Blocks: the returned list is the caller's own, and a park does not empty it
+- Blocks: the library's list lines follow the debug flag as it is NOW, not at first paint
 
 ### test_columns.lua (15)
 
@@ -3296,7 +3302,7 @@ Total.
 | test_diagnostics_feign.lua | 19 |
 | test_diagnostics_runtime.lua | 23 |
 | test_defaults.lua | 24 |
-| test_coresetup.lua | 31 |
+| test_coresetup.lua | 33 |
 | test_perfsetup.lua | 26 |
 | test_debuglogsetup.lua | 34 |
 | test_mediasetup.lua | 7 |
@@ -3351,7 +3357,7 @@ Total.
 | test_tooltip_deaths.lua | 60 |
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
-| test_export.lua | 95 |
+| test_export.lua | 98 |
 | test_export_modal.lua | 35 |
 | test_insights.lua | 37 |
 | test_fade.lua | 13 |
@@ -3391,7 +3397,7 @@ Total.
 | test_skin_settings.lua | 5 |
 | test_skin_tools.lua | 5 |
 | test_glyphs.lua | 1 |
-| test_columnblocks.lua | 42 |
+| test_columnblocks.lua | 43 |
 | test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
 | test_confirm_combat.lua | 4 |
@@ -3406,4 +3412,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2860** |
+| **Total** | **2866** |

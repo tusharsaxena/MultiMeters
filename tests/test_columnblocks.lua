@@ -8,9 +8,9 @@
 -- everything statistic-shaped is settings/Columns.lua's.
 --
 -- THE GESTURE ITSELF IS NOT TESTED HERE ANY MORE. It belongs to
--- LibKa0s-Widgets-1.0's ReorderList since minor 8 -- the handle, the carried
--- copy, the insertion line, the clamp -- and LibKa0s' own tests/test_widgets.lua
--- covers it once for every consumer. Re-asserting it here would be two suites
+-- LibKa0s-Widgets-1.0's ReorderPool since IR-R-MultiMeters (LibKa0s#161; ReorderList
+-- before it) -- the rows, the handle, the carried copy, the insertion line, the
+-- clamp -- and LibKa0s' own suites cover it once for every consumer. Re-asserting it here would be two suites
 -- claiming the same thing, and one of them going stale.
 --
 -- What is left is what this file owns: the row, and the wiring. Drags still run
@@ -70,7 +70,7 @@ end
 --- now drives nothing, and a drag driven that way lands nowhere.
 local function drag(inst, blocks, from, rows)
     local block  = blocks[from]
-    local handle = block.mmHandle
+    local handle = block.handle
     local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
 
     inst.mocks.setMouseDown("LeftButton", true)
@@ -130,7 +130,7 @@ end)
 
 test("Blocks: the glyph's tooltip is placed beside its group, like the drag handle's, never at a corner", function()
     -- AD-92-MM. The page sits on the Settings canvas, which standalone-windows *Tooltip placement*
-    -- does not bind, but the glyph shares its row with LibKa0s' ReorderList handle, whose tooltip
+    -- does not bind, but the glyph shares its row with LibKa0s' reorder handle, whose tooltip
     -- LibKa0s-Tooltip-1.0's PlaceBeside places (the library's own sites); the glyph now matches it
     -- instead of hanging off its own top-right corner. red under: SetOwner(glyph, "ANCHOR_RIGHT"),
     -- or a tooltip owned at ANCHOR_NONE and never placed.
@@ -223,21 +223,23 @@ test("Blocks: a repaint gives every block back before it takes any out", functio
     end
 end)
 
-test("Blocks: a released block is off its AceGUI frame, not merely hidden", function()
+test("Blocks: a parked list is off its AceGUI frame, not merely hidden", function()
     -- Hiding is not enough. The frame goes back to a process-wide pool and the next widget to take
     -- it inherits whatever is still parented to it -- shown or not, a stray child is a stray child
-    -- the moment something calls Show on the container.
+    -- the moment something calls Show on the container. So CancelReorder, which runs before every
+    -- clear, takes the pooled list off the page's SimpleGroup as well as hiding it.
+    -- red under: a CancelReorder that only calls the list's Cancel.
     local inst = T.load()
-    local blocks, _, ctx = render(inst)
-    local block = blocks[1]
-    local slot  = block:GetParent()
+    local _, _, ctx = render(inst)
+    local frame = ctx.mmPool.list.frame
+    local slot  = frame:GetParent()
     assertTrue(slot ~= nil)
 
     inst.NS.CancelReorder(ctx)
 
-    assertFalse(block:IsShown(), "a released block must not be visible")
-    assertFalse(block:GetParent() == slot,
-        "a released block is still on the AceGUI frame the page is about to give away")
+    assertFalse(frame:IsShown(), "a parked list must not be visible")
+    assertFalse(frame:GetParent() == slot,
+        "a parked list is still on the AceGUI frame the page is about to give away")
 end)
 
 test("Blocks: a reused block reports the index it now carries, not the one it was built with", function()
@@ -286,37 +288,43 @@ test("Blocks: a hidden column has no handle, because its order means nothing", f
     -- The hidden group HAS an order -- it is where a column lands when you tick it back on -- but
     -- nothing reads it, so dragging one was a gesture that appeared to do something and did not.
     --
-    -- The row is still REGISTERED with the library, which is why the case checks both halves: drop
-    -- the registration and the indices shift, and the rule a shown column clamps against is the
-    -- first hidden row's own top edge.
-    -- red under: draggable not passed, or the hidden rows not registered at all.
+    -- The row is still a ROW of the list, which is why the case checks both halves: a hidden
+    -- column's row still counts for indices, and the rule a shown column clamps against is under
+    -- the last shown row.
+    -- red under: draggable not answered from bind, or the hidden rows not counted.
     local inst = T.load()
-    local blocks = render(inst)
+    local blocks, _, ctx = render(inst)
 
-    assertTrue(blocks[1].mmHandle ~= nil, "a shown column must be draggable")
-    assertTrue(blocks[3].mmHandle ~= nil, "the last shown column too")
-    assertEqual(blocks[4].mmHandle, nil, "a hidden column must not offer a handle")
-    assertEqual(blocks[5].mmHandle, nil)
+    assertTrue(blocks[1].handle:IsShown(), "a shown column must be draggable")
+    assertTrue(blocks[3].handle:IsShown(), "the last shown column too")
+    assertFalse(blocks[4].handle:IsShown(), "a hidden column must not offer a handle")
+    assertFalse(blocks[5].handle:IsShown())
+    assertEqual(ctx.mmPool.list:Stats().count, #ITEMS, "the hidden rows are not rows of the list")
 end)
 
-test("Blocks: a repaint cancels the controller the render before it built", function()
-    -- A drag must not outlive the list it was describing. The chrome it leaves on screen -- the
-    -- carried copy, the insertion line -- names rows that may not be there any more, and putting
-    -- it away is the library's job once this file says the list is gone.
-    -- red under: ReorderableBlocks not calling Cancel on ctx.mmReorder.
+test("Blocks: a repaint ends a drag in flight and binds the SAME list again (LibKa0s#161)", function()
+    -- A drag must not outlive the render it was describing: the chrome it leaves on screen -- the
+    -- carried copy, the insertion line -- names rows that may not be there any more. The pooled
+    -- list ends it on the park before the clear and on the Refresh, and keeps every row: a repaint
+    -- makes no frame, it binds.
+    -- red under: a new ReorderPool per render, or a repaint that leaves the drag live.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
 
     inst.mocks.setMouseDown("LeftButton", true)
     inst.mocks.setCursor(0, 1000)
-    blocks[1].mmHandle:_run("OnMouseDown")
+    blocks[1].handle:_run("OnMouseDown")
 
-    local before = ctx.mmReorder
-    assertTrue(before ~= nil, "no controller was built")
+    local list = ctx.mmPool.list
+    assertTrue(list:IsDragging(), "the press started no drag")
+    local built, binds = list:Stats().built, list:Stats().binds
 
     render(inst, nil, ctx)
-    assertTrue(before.dead, "the previous render's controller was left live")
-    assertFalse(ctx.mmReorder == before, "a repaint must build a fresh controller")
+    inst.mocks.setMouseDown("LeftButton", false)
+    assertFalse(list:IsDragging(), "the previous render's drag was left live")
+    assertTrue(ctx.mmPool.list == list, "a repaint must bind the one list, never build a new one")
+    assertEqual(list:Stats().built, built, "a repaint made row frames")
+    assertEqual(list:Stats().binds, binds + #ITEMS, "a repaint binds every row once")
 end)
 
 test("Blocks: a drag that lands where it started reports nothing", function()
@@ -380,12 +388,11 @@ test("Blocks: the library's box is behind every row, muted for a hidden column",
     local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
     assertTrue(W ~= nil, "the fixture needs the vendored widget library")
 
-    local _, _, ctx = render(inst)
-    local rows = ctx.mmReorder and ctx.mmReorder.rows
-    assertTrue(rows ~= nil and #rows == #ITEMS, "the controller registered every row")
+    local blocks = render(inst)
+    assertEqual(#blocks, #ITEMS, "the list bound every row")
 
     for i, item in ipairs(ITEMS) do
-        local box = rows[i].box
+        local box = blocks[i].box
         assertTrue(box ~= nil, "row " .. i .. " got no box")
         local want = item.enabled and W.ROW_BOX.FILL or W.ROW_BOX.FILL_DIM
         local got = box.fill.__colorTexture
@@ -401,22 +408,19 @@ test("Blocks: the handle's gutter is the library's, never restated here", functi
     local inst = T.load()
     local W = inst.mocks.LibStub("LibKa0s-Widgets-1.0", true)
     local blocks = render(inst)
-    assertEqual(blocks[1].mmHandle:GetWidth(), W.ROW_BOX.HANDLE_W)
+    assertEqual(blocks[1].handle:GetWidth(), W.ROW_BOX.HANDLE_W)
 end)
 
 test("Blocks: the rule is drawn once, under the last enabled block", function()
     -- It marks where the shown columns stop. A list with nothing disabled has no
     -- boundary to mark, and drawing one would claim a group that is not there.
+    -- red under: showing the rule on every row, or on the last row rather than the last enabled.
     local inst = T.load()
     local blocks = render(inst)
     assertEqual(#blocks, #ITEMS, "the rule must not be counted as a block")
-
-    local allOn = {}
-    for i, item in ipairs(ITEMS) do
-        allOn[i] = { key = item.key, label = item.label, enabled = true }
+    for i = 1, #ITEMS do
+        assertEqual(blocks[i].mmRule:IsShown(), i == 3, "row " .. i .. "'s rule is wrong")
     end
-    local onlyOn = render(inst, allOn)
-    assertEqual(#onlyOn, #ITEMS)
 end)
 
 -- ---------------------------------------------------------------------------
@@ -431,15 +435,14 @@ end)
 
 test("Blocks: a spec that is not a table is refused, and refused without touching the page",
 function()
-    -- The guard is the first line of the member and it runs BEFORE ctx.mmReorder and ctx.mmBlocks
-    -- are re-parked -- which is the half that matters. A refusal that cleared them would strand the
-    -- previous render's blocks on AceGUI frames the page is free to hand out, with nothing left
-    -- holding a reference to release them. That is the ghost-label bug arriving through the door
-    -- marked "bad input".
+    -- The guard is the first line of the member and it runs BEFORE ctx.mmPool is written -- which
+    -- is the half that matters. A refusal that replaced it would strand the live list on an AceGUI
+    -- frame the page is free to hand out, with nothing left holding a reference to park it. That is
+    -- the ghost-label bug arriving through the door marked "bad input".
     -- red under: moving the ctx writes above the guard, or returning nil instead of {}.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
-    local liveList, liveCtl = ctx.mmBlocks, ctx.mmReorder
+    local state, list, items = ctx.mmPool, ctx.mmPool.list, ctx.mmPool.items
 
     for _, bad in ipairs({ "nope", 7, true }) do
         local got = inst.NS.ReorderableBlocks(ctx, bad)
@@ -449,9 +452,10 @@ function()
     local got = inst.NS.ReorderableBlocks(ctx)   -- and no spec at all
     assertEqual(#got, 0)
 
-    assertTrue(ctx.mmBlocks == liveList, "a refusal orphaned the previous render's blocks")
-    assertTrue(ctx.mmReorder == liveCtl, "a refusal dropped the live controller on the floor")
-    assertEqual(#liveList, #blocks, "and the parked list must still name every one of them")
+    assertTrue(ctx.mmPool == state, "a refusal replaced the page's list state")
+    assertTrue(state.list == list, "a refusal dropped the live list on the floor")
+    assertTrue(state.items == items, "a refusal rewrote the items the list binds")
+    assertEqual(list:Stats().count, #blocks, "and the list must still hold every row")
 end)
 
 test("Blocks: with AceGUI absent the page refuses rather than half-drawing", function()
@@ -468,30 +472,24 @@ test("Blocks: with AceGUI absent the page refuses rather than half-drawing", fun
 
     assertTrue(ok, "the refusal raised instead of returning: " .. tostring(got))
     assertEqual(#got, 0)
-    assertEqual(ctx.mmReorder, nil, "no controller may be built on a page that cannot draw rows")
-    assertEqual(ctx.mmBlocks, nil)
+    assertEqual(ctx.mmPool, nil, "no list may be built on a page that cannot draw rows")
 end)
 
-test("Blocks: an empty item list still builds and finishes a controller", function()
+test("Blocks: an empty item list still builds the list, with no rows", function()
     -- `items` absent is not the same refusal as a bad spec: the member falls through to an empty
-    -- walk and still hands the library a list, because the ctx must end the render owning a LIVE
-    -- controller -- it is what the next repaint calls Cancel on. A version that returned early on
-    -- `count == 0` would leave the previous render's controller parked and canceled twice, and the
-    -- one after that never canceled at all.
+    -- list and the ctx still owns it, because it is what the next render binds again and what
+    -- the next clear parks. An early return for the empty case would leave the page's next render
+    -- building a second list.
     -- red under: an early return for the empty case.
     local inst = T.load()
     local ctx = inst.NS.Helpers.CreatePanel("MultiMetersBlockEmptyPanel", "Blocks", {})
     local blocks = inst.NS.ReorderableBlocks(ctx, { items = {} })
 
     assertEqual(#blocks, 0)
-    assertTrue(ctx.mmReorder ~= nil, "an empty list still owns a controller")
-    assertEqual(#ctx.mmReorder.rows, 0)
-    assertEqual(ctx.mmReorder.boundary, 0)
-    -- Finish NAMES the line's container and builds nothing (Widgets minor 10): the line is taken
-    -- per drag from the library's free list, so what proves Finish ran is the container it
-    -- recorded, and a line at rest would be one riding back into AceGUI's pool.
-    assertTrue(ctx.mmReorder.container ~= nil, "Finish must run even with nothing to finish")
-    assertEqual(ctx.mmReorder.line, nil, "no insertion line may be held while nothing is dragged")
+    assertTrue(ctx.mmPool and ctx.mmPool.list ~= nil, "an empty list is still a list")
+    assertEqual(ctx.mmPool.list:Stats().count, 0)
+    assertEqual(ctx.mmPool.list:Height(), 0)
+    assertEqual(ctx.mmPool.list.boundary, 0)
 end)
 
 test("Blocks: the boundary is a COUNT of enabled items, never a scan for the first disabled",
@@ -511,44 +509,44 @@ function()
         { key = "c", label = "Charlie", enabled = true  },
     }
     local _, _, ctx = render(inst, mixed)
-    assertEqual(ctx.mmReorder.boundary, 2, "the boundary counted, it did not scan")
+    assertEqual(ctx.mmPool.list.boundary, 2, "the boundary counted, it did not scan")
 end)
 
-test("Blocks: the rule is an empty AceGUI Heading, sitting after the boundary block", function()
-    -- What "the rule" IS, rather than what it is not. The cases above only check that it is not
-    -- counted as a block; a split that dropped the widget entirely, or drew it with text in it, or
-    -- put it after the wrong row, passes every one of them.
-    -- red under: hoisting the rule out of the loop and appending it at the end, which draws it under
-    -- the LAST block rather than the last enabled one.
+test("Blocks: the rule is the last enabled row's own line, in the gap under it", function()
+    -- What "the rule" IS, rather than what it is not. The pooled list's rows are one stack at one
+    -- stride (LibKa0s#161), so the rule is no longer an AceGUI Heading between two slots: it is a
+    -- 1 px line the row carries, centered in the stride's gap under the row, and the page holds the
+    -- whole list in ONE SimpleGroup.
+    -- red under: an AceGUI Heading back in the scroll, or the line anchored inside the row.
     local inst = T.load()
-    local _, _, ctx = render(inst)          -- ITEMS is three enabled, then two disabled
+    local blocks, _, ctx = render(inst)          -- ITEMS is three enabled, then two disabled
+    local NS = inst.NS
     local kids = ctx.scroll.children
 
-    assertEqual(#kids, #ITEMS + 1, "one slot per item, plus exactly one rule")
-    for i = 1, #kids do
-        assertEqual(kids[i].type, i == 4 and "Heading" or "SimpleGroup",
-            "child " .. i .. " is the wrong widget")
-    end
-    local rule = kids[4]
-    assertEqual(rule.text, "", "the rule is a bare line: a caption would name a group that has none")
-    assertEqual(rule.height, 12)
-    assertTrue(rule.fullWidth, "a rule that stops short of the edge does not read as a divide")
+    assertEqual(#kids, 1, "one slot holds the whole list, and no Heading sits in it")
+    assertEqual(kids[1].type, "SimpleGroup")
+    local rule = blocks[3].mmRule
+    assertEqual(rule:GetHeight(), 1)
+    local p, rel, relP, _, y = rule:GetPoint(1)
+    assertEqual(p, "TOPLEFT")
+    assertTrue(rel == blocks[3], "the rule hangs off a row that is not the last enabled one")
+    assertEqual(relP, "BOTTOMLEFT")
+    assertEqual(y, -math.floor((NS.BLOCK_STRIDE - NS.BLOCK_HEIGHT) / 2), "the rule is not in the gap")
 end)
 
 test("Blocks: no rule is drawn when there is no divide to mark, at either end", function()
-    -- Two arms of `i == boundary and boundary < count`, and they fail differently. All enabled:
+    -- Two arms of `index == boundary and boundary < count`, and they fail differently. All enabled:
     -- boundary equals count, so the rule would sit under the last row with nothing beneath it.
-    -- All disabled: boundary is 0, so `i == boundary` is never true and there is no last-enabled
-    -- row to hang it from -- a version that anchored the rule to `boundary + 1` instead would draw
-    -- one above row one.
-    -- red under: dropping the `boundary < count` half, or rewriting the test as `i > boundary`.
+    -- All disabled: boundary is 0, so `index == boundary` is never true and there is no
+    -- last-enabled row to hang it from.
+    -- red under: dropping the `boundary < count` half, or rewriting the test as `index > boundary`.
     local inst = T.load()
 
-    local function shapes(items)
-        local _, _, ctx = render(inst, items)
-        local out = {}
-        for i, kid in ipairs(ctx.scroll.children) do out[i] = kid.type end
-        return table.concat(out, ",")
+    local function shown(items)
+        local blocks = render(inst, items)
+        local n = 0
+        for _, b in ipairs(blocks) do if b.mmRule:IsShown() then n = n + 1 end end
+        return n
     end
 
     local allOn, allOff = {}, {}
@@ -557,10 +555,8 @@ test("Blocks: no rule is drawn when there is no divide to mark, at either end", 
         allOff[i] = { key = item.key, label = item.label, enabled = false }
     end
 
-    assertEqual(shapes(allOn), "SimpleGroup,SimpleGroup,SimpleGroup,SimpleGroup,SimpleGroup",
-        "a list with nothing hidden has no boundary to mark")
-    assertEqual(shapes(allOff), "SimpleGroup,SimpleGroup,SimpleGroup,SimpleGroup,SimpleGroup",
-        "a list with nothing shown has no boundary to mark either")
+    assertEqual(shown(allOn), 0, "a list with nothing hidden has no boundary to mark")
+    assertEqual(shown(allOff), 0, "a list with nothing shown has no boundary to mark either")
 end)
 
 test("Blocks: the label is gold when the column is shown and gray when it is not", function()
@@ -591,7 +587,7 @@ test("Blocks: the carried copy says the same thing the row does", function()
     -- from something else, or that forgets ghostIcon and leaves the carried copy blank.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
-    local rows = ctx.mmReorder.rows
+    local rows = ctx.mmPool.list.rows
 
     for i, item in ipairs(ITEMS) do
         assertEqual(rows[i].ghostText, item.label, "row " .. i .. " carries the wrong name")
@@ -609,7 +605,7 @@ test("Blocks: the page's own colors stand down with Ignore settings panel, and f
 function()
     -- The Columns editor is a settings page, and three of its colors are this file's own, read off
     -- the skin: the block label, the carried copy's text and the glyph's tooltip line. The library's
-    -- ReorderList gives its own colors back while the owner ignores its settings panel (WidgetsReorder
+    -- reorder list gives its own colors back while the owner ignores its settings panel (WidgetsReorder
     -- minor 3), so a host color that kept the skin would mix two looks on one page (Ka0sAddonsCommonTasks
     -- 2026-10-30-SKIN_LIBRARY_FOLLOWUPS DECISIONS D-03). Ember, because its accent is not the gold.
     -- red under: any of the three read through NS.SkinColor rather than NS.SkinPanelColor.
@@ -624,7 +620,7 @@ function()
         local blocks, _, ctx = render(inst)
         blocks[1].mmGlyph:_run("OnEnter")
         local tip = inst.mocks.GameTooltip.__lines[1]
-        local ghost = ctx.mmReorder.rows[4].ghostTextColor
+        local ghost = ctx.mmPool.list.rows[4].ghostTextColor
         return rgb(blocks[1].mmLabel:GetTextColor()), rgb(blocks[4].mmLabel:GetTextColor()),
             rgb(ghost[1], ghost[2], ghost[3]), rgb(tip.r, tip.g, tip.b)
     end
@@ -653,7 +649,7 @@ test("Blocks: the carried copy wears the block's mark and tint with the Scope cl
     local Skin = inst.mocks.LibStub("LibKa0s-Skin-1.0")
     Skin:SetIgnore("MultiMeters", false, nil)
     local _, _, ctx = render(inst)
-    local rows = ctx.mmReorder.rows
+    local rows = ctx.mmPool.list.rows
     assertEqual(rows[1].ghostIcon, NS.Icon("confirm"))
     assertEqual(rows[4].ghostIcon, NS.Icon("close"))
     local good = { NS.Skin.Color("sem.good") }
@@ -662,7 +658,7 @@ test("Blocks: the carried copy wears the block's mark and tint with the Scope cl
 
     Skin:SetIgnore("MultiMeters", true, nil)
     _, _, ctx = render(inst)
-    rows = ctx.mmReorder.rows
+    rows = ctx.mmPool.list.rows
     assertEqual(rows[1].ghostIcon, "Interface\\RaidFrame\\ReadyCheck-Ready")
     assertEqual(rows[4].ghostIcon, "Interface\\RaidFrame\\ReadyCheck-NotReady")
     assertEqual(rows[1].ghostIconColor, nil, "the client's art takes no tint of ours")
@@ -690,46 +686,47 @@ test("Blocks: a block's glyph and label go through S.Mark and S.Text on every ap
     assertEqual(texts[1].o.panel, true)
 end)
 
-test("Blocks: every hidden row is registered, so the indices the library moves are the real ones",
+test("Blocks: every hidden row is a row of the list, so the indices the library moves are the real ones",
 function()
-    -- The half the handle case cannot see. `draggable = false` returns nil from AddRow, so a split
-    -- that skipped AddRow entirely for a hidden column would leave `blocks[i].mmHandle` nil either
-    -- way and pass -- while the library's row list silently lost two entries, the boundary stopped
-    -- matching anything, and a shown column dragged down ran off the end of a three-row list.
-    -- red under: `if item.enabled then list:AddRow(...) end`.
+    -- The half the handle case cannot see. A count that answered only the shown columns would
+    -- leave the hidden rows unbound -- while the library's row list silently lost two entries, the
+    -- boundary stopped matching anything, and a shown column dragged down ran off the end of a
+    -- three-row list.
+    -- red under: `count = function() return state.boundary end`.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
-    local rows = ctx.mmReorder.rows
+    local rows = ctx.mmPool.list.rows
 
-    assertEqual(#rows, #ITEMS, "the hidden rows were not registered")
+    assertEqual(#rows, #ITEMS, "the hidden rows are not rows of the list")
+    local handles = 0
     for i = 1, #ITEMS do
-        assertEqual(rows[i].index, i, "row " .. i .. " is registered out of order")
+        assertEqual(rows[i].index, i, "row " .. i .. " is bound out of order")
         assertTrue(rows[i].frame == blocks[i], "row " .. i .. " names a frame that is not its block")
+        if blocks[i].handle:IsShown() then handles = handles + 1 end
     end
-    assertEqual(#ctx.mmReorder.handles, 3, "exactly the three shown columns may be picked up")
+    assertEqual(handles, 3, "exactly the three shown columns may be picked up")
 end)
 
 test("Blocks: the geometry handed to the library is the published pair, not a private copy",
 function()
     -- settings/Columns.lua's suite computes drop distances from NS.BLOCK_STRIDE, so the number the
-    -- controller does its arithmetic on and the number that is published have to be the one number.
-    -- A split that passed a literal here would still drag correctly and would make that suite lie.
-    -- red under: `stride = 34` or `height = 30` written out in the descriptor.
+    -- list does its arithmetic on and the number that is published have to be the one number.
+    -- red under: `stride = 34` or `rowHeight = 30` written out in the options.
     local inst = T.load()
     local NS = inst.NS
-    local _, _, ctx = render(inst)
+    local blocks, _, ctx = render(inst)
+    local list = ctx.mmPool.list
 
     assertEqual(NS.BLOCK_STRIDE, NS.BLOCK_HEIGHT + 4, "the stride is the height plus its gap")
-    assertEqual(ctx.mmReorder.stride, NS.BLOCK_STRIDE, "the library is doing its arithmetic on a copy")
+    assertEqual(list.stride, NS.BLOCK_STRIDE, "the library is doing its arithmetic on a copy")
+    assertEqual(list.rowHeight, NS.BLOCK_HEIGHT)
     for i = 1, #ITEMS do
-        assertEqual(ctx.mmReorder.rows[i].height, NS.BLOCK_HEIGHT, "row " .. i .. " is the wrong height")
+        assertEqual(blocks[i]:GetHeight(), NS.BLOCK_HEIGHT, "row " .. i .. " is the wrong height")
     end
-    -- The SLOT is a stride tall and the BLOCK is a height tall: the difference is the gap between
-    -- one row and the next, and a slot sized to the block would close it up.
-    for i = 1, #ITEMS do
-        assertEqual(ctx.scroll.children[i <= 3 and i or i + 1].height, NS.BLOCK_STRIDE,
-            "slot " .. i .. " is not one stride tall")
-    end
+    -- The SLOT is a stride a block: the list's height plus the gap under its last row, so what the
+    -- page draws next sits a block's gap below, as it did when each block had its own slot.
+    assertEqual(ctx.scroll.children[1].height, #ITEMS * NS.BLOCK_STRIDE,
+        "the list's slot is not one stride a block")
 end)
 
 test("Blocks: the handle offers the localized drag tooltip, and the cataloged icon", function()
@@ -737,10 +734,10 @@ test("Blocks: the handle offers the localized drag tooltip, and the cataloged ic
     -- dropped `handleTooltip` leaves a control with no explanation, and one that dropped
     -- `handleIcon` falls back to the library's own art and quietly leaves this list wearing
     -- different furniture than the rest of the collection.
-    -- red under: either key going missing from the ReorderList descriptor.
+    -- red under: either key going missing from the ReorderPool options.
     local inst = T.load()
     local blocks = render(inst)
-    local handle = blocks[1].mmHandle
+    local handle = blocks[1].handle
 
     assertEqual(handle.__tooltip, inst.NS.L["Drag to reorder"])
     assertEqual(handle.art:GetTexture(), inst.NS.Icon("segment"),
@@ -766,12 +763,10 @@ test("Blocks: the glyph sits clear of the library's handle gutter", function()
 end)
 
 test("Blocks: a reused block comes back at full alpha", function()
-    -- A block the library faded for a drag is a block the pool hands out faded. The library restores
-    -- its own row on Cancel, but the block that comes OUT of this file's pool has been through a
-    -- Hide, a reparent and an unanchor since then, and applyBlock is the only place that can speak
-    -- for it. Skipping the restore left a ghost-pale row on the next render, which reads as a
-    -- disabled column that is not one.
-    -- red under: dropping SetAlpha from applyBlock on the grounds that the library already did it.
+    -- A row the library faded for a drag is a row the pool binds again. The library restores the
+    -- row it was carrying, but nothing else speaks for a row's alpha but bind: skipping the restore
+    -- left a ghost-pale row on the next render, which reads as a disabled column that is not one.
+    -- red under: dropping SetAlpha from bindRow on the grounds that the library already did it.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
     blocks[1]:SetAlpha(0.35)
@@ -802,7 +797,7 @@ test("Blocks: CancelReorder survives a page that never rendered a list", functio
     -- It is called unconditionally at the top of every render, including the first one and including
     -- pages that turn out to have no list on them at all. A guard that assumed a live ctx would turn
     -- the first paint of the columns page into a raise.
-    -- red under: `ctx.mmReorder:Cancel()` without the nil check, or indexing ctx before testing it.
+    -- red under: `ctx.mmPool.list:Cancel()` without the nil check, or indexing ctx before testing it.
     local inst = T.load()
     local NS = inst.NS
 
@@ -811,40 +806,36 @@ test("Blocks: CancelReorder survives a page that never rendered a list", functio
 
     local ctx = NS.Helpers.CreatePanel("MultiMetersBlockVirginPanel", "Blocks", {})
     assertTrue(pcall(NS.CancelReorder, ctx), "CancelReorder on an unrendered page raised")
-    assertEqual(ctx.mmReorder, nil)
+    assertEqual(ctx.mmPool, nil)
 end)
 
-test("Blocks: canceling twice releases the blocks once", function()
-    -- The parked list is emptied as it is walked, so the second Cancel finds nothing. It matters
-    -- because Cancel runs at the top of every render AND from the page's own teardown: a release
-    -- that ran twice would push each block into the free list twice and hand the same frame to two
-    -- rows of the next render -- one visible block, two indices, and a click that toggles whichever
-    -- of them was applied last.
-    -- red under: releaseBlocks reading `ctx.mmBlocks` without clearing it as it goes.
+test("Blocks: parking twice parks once, and the next render binds the same rows", function()
+    -- Cancel runs at the top of every render AND from the page's own teardown, so it must be
+    -- idempotent: the second park finds the list already off the page. The next render puts the
+    -- one list back and binds the rows it already has -- every block the same frame, each once.
+    -- red under: a park that rebuilt or re-pooled the rows, or one that raised on a parked list.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
+    local built = ctx.mmPool.list:Stats().built
     inst.NS.CancelReorder(ctx)
     inst.NS.CancelReorder(ctx)
 
-    assertEqual(#ctx.mmBlocks, 0, "the parked list was not emptied as it was walked")
-
-    -- The pool must not be holding any block twice: a second render asks for exactly as many
-    -- blocks as there are items and every one of them must be a different frame.
     local again = render(inst, nil, ctx)
     local seen = {}
     for i, b in ipairs(again) do
         assertFalse(seen[b], "block " .. i .. " is the same frame as an earlier one in the same render")
         seen[b] = true
+        assertTrue(b == blocks[i], "row " .. i .. " is not the frame it was")
     end
     assertEqual(#again, #ITEMS)
-    for _, b in ipairs(blocks) do assertTrue(seen[b], "a released block never came back") end
+    assertEqual(ctx.mmPool.list:Stats().built, built, "the repaint built rows")
+    assertTrue(ctx.mmPool.list.frame:IsShown(), "the list did not come back onto the page")
 end)
 
-test("Blocks: the release is announced on the debug log, with the count", function()
-    -- debug-logging: the release count is the one number that says whether the pool is balanced, and
-    -- a leak shows up here as a count that stops matching the row count. It is gated on the flag and
-    -- on there being something to say -- a render that released nothing must stay silent, or every
-    -- first paint in the game logs a zero.
+test("Blocks: the park is announced on the debug log, with the row count", function()
+    -- debug-logging: the park is the one event that says the list left the page before a clear.
+    -- It is gated on the flag and on there being a list -- a render with no list must stay silent,
+    -- or every first paint in the game logs a zero.
     -- red under: logging unconditionally, or losing the count from the line.
     local inst = T.load()
     local NS = inst.NS
@@ -852,32 +843,47 @@ test("Blocks: the release is announced on the debug log, with the count", functi
 
     local ctx = NS.Helpers.CreatePanel("MultiMetersBlockDebugPanel", "Blocks", {})
     NS.CancelReorder(ctx)
-    assertEqual(NS.DebugLog:FindLine("released 0 blocks"), nil,
-        "a render with nothing to release must say nothing")
+    assertEqual(NS.DebugLog:FindLine("parked the list"), nil,
+        "a page with no list must say nothing")
 
     NS.Helpers.ClearScroll(ctx)
     NS.ReorderableBlocks(ctx, { items = ITEMS, onToggle = function() end, onMove = function() end })
     NS.CancelReorder(ctx)
     NS.State.debug = false
 
-    local line = NS.DebugLog:FindLine("released " .. #ITEMS .. " blocks")
-    assertTrue(line ~= nil, "the release count never reached the log; last line: "
+    local line = NS.DebugLog:FindLine("parked the list (" .. #ITEMS .. " rows)")
+    assertTrue(line ~= nil, "the park never reached the log; last line: "
         .. tostring(NS.DebugLog:LastLine()))
 end)
 
-test("Blocks: the returned list and the list parked on the ctx are two tables, same contents",
-function()
-    -- The caller gets a list it may keep; the ctx gets the one the NEXT render empties. Handing back
-    -- the SAME table means the next release wipes the caller's copy out from under it -- and
-    -- settings/Columns.lua holds on to what it was given.
-    -- red under: `ctx.mmBlocks = blocks`.
+test("Blocks: the returned list is the caller's own, and a park does not empty it", function()
+    -- The caller gets a list it may keep; settings/Columns.lua holds on to what it was given.
+    -- Handing back the library's own frames table would let the next Refresh rewrite it.
+    -- red under: `return list.frames`.
     local inst = T.load()
     local blocks, _, ctx = render(inst)
 
-    assertFalse(blocks == ctx.mmBlocks, "the caller was handed the ctx's own working list")
-    assertEqual(#blocks, #ctx.mmBlocks)
-    for i = 1, #blocks do assertTrue(blocks[i] == ctx.mmBlocks[i], "the two lists diverge at " .. i) end
-
+    assertFalse(blocks == ctx.mmPool.list.frames, "the caller was handed the library's own table")
     inst.NS.CancelReorder(ctx)
-    assertEqual(#blocks, #ITEMS, "the caller's list was emptied by a release it does not own")
+    assertEqual(#blocks, #ITEMS, "the caller's list was emptied by a park it does not own")
+end)
+
+test("Blocks: the library's list lines follow the debug flag as it is NOW, not at first paint", function()
+    -- The list is built once and kept on the ctx for the session, so its `debug` option must
+    -- read the flag at FIRE time. Resolved at construction, a page first opened with debug off
+    -- never logs the list's bind and drag lines after the player turns it on -- and the reverse.
+    -- red under: `debug = (NS.State.debug and NS.Debug) and function ... end or nil`.
+    local inst = T.load()
+    local NS = inst.NS
+    NS.State.debug = false
+    local _, _, ctx = render(inst)
+    assertEqual(NS.DebugLog:FindLine("bound " .. #ITEMS .. " rows"), nil,
+        "a bind with debug off must say nothing")
+
+    NS.State.debug = true
+    render(inst, nil, ctx)
+    NS.State.debug = false
+    assertTrue(NS.DebugLog:FindLine("bound " .. #ITEMS .. " rows") ~= nil,
+        "the list's bind line never reached the log after debug was turned on; last line: "
+        .. tostring(NS.DebugLog:LastLine()))
 end)

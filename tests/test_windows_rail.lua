@@ -287,13 +287,13 @@ test("Windows rail: leaving Columns on the rail mid-drag cancels the reorder BEF
     end
     inst.mocks.setMouseDown("LeftButton", true)
     inst.mocks.setCursor(0, 1000)
-    blocks[1].mmHandle:_run("OnMouseDown")
-    assertTrue(ctx.mmReorder ~= nil, "the press left no live reorder to cancel")
+    blocks[1].handle:_run("OnMouseDown")
+    assertTrue(ctx.mmPool.list:IsDragging(), "the press left no live reorder to cancel")
 
     local order = {}
     local realCancel, realClear = NS.CancelReorder, NS.Helpers.ClearScroll
     NS.CancelReorder = function(c)
-        order[#order + 1] = c.mmReorder and "cancel-live" or "cancel"
+        order[#order + 1] = (c.mmPool and c.mmPool.list:IsDragging()) and "cancel-live" or "cancel"
         return realCancel(c)
     end
     NS.Helpers.ClearScroll = function(c)
@@ -311,7 +311,8 @@ test("Windows rail: leaving Columns on the rail mid-drag cancels the reorder BEF
     -- pooled frame), or canceling only when the Columns entry is the one being drawn
     assertEqual(order[1], "cancel-live", "the first thing the switch did was not the cancel: " .. table.concat(order, ","))
     assertEqual(order[2], "clear", "no scroll clear followed the cancel: " .. table.concat(order, ","))
-    assertTrue(ctx.mmReorder == nil, "the reorder controller survived the rail switch")
+    assertFalse(ctx.mmPool.list:IsDragging(), "the drag survived the rail switch")
+    assertFalse(ctx.mmPool.list.frame:IsShown(), "the list was left on the page the clear gives away")
 end)
 
 -- Review Focus 2 (NR-MM-02).

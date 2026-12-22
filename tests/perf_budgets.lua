@@ -41,7 +41,10 @@ local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 local CEIL = {
     meterWindowFirstBuild   = { bytes = 2563900, api = 3428, columns = 9, frames = 130, widgets = 0 },
     meterRepaint40          = { bytes = 718000, api = 1473, columns = 8, frames = 0, widgets = 0 },
-    drillEnter              = { bytes = 33700, api = 28, columns = 0, frames = 0, widgets = 0 },
+    -- api 28 -> 38 at IR-R-MultiMeters: an icon is cropped by the library's CropIcon (skinning-§11),
+    -- whose secret guard reads issecretvalue once per crop, a client call the old hand-written
+    -- SetTexCoord did not make (27 -> 37 measured 2026-12-22), plus about 2%.
+    drillEnter              = { bytes = 33700, api = 38, columns = 0, frames = 0, widgets = 0 },
     drillExit               = { bytes = 716400, api = 1473, columns = 8, frames = 0, widgets = 0 },
     sortClick               = { bytes = 769000, api = 1906, columns = 8, frames = 0, widgets = 0 },
     segmentPick             = { bytes = 763000, api = 1898, columns = 8, frames = 0, widgets = 0 },
@@ -59,8 +62,12 @@ local CEIL = {
     insightsReopen          = { bytes = 257700, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
     exportFirstOpen         = { bytes = 265100, api = 105, columns = 0, applies = 0, frames = 20, widgets = 0 },
     exportReopen            = { bytes = 1800, api = 9, columns = 0, frames = 0, widgets = 0 },
-    exportCsv               = { bytes = 871300, api = 2519, rows = 41, columns = 9, frames = 0, widgets = 0 },
-    exportCopyFirstOpen     = { bytes = 941500, api = 2555, columns = 9, frames = 10, widgets = 0 },
+    -- exportCsv and exportCopyFirstOpen move at IR-R-MultiMeters (LibKa0s#159): the CSV is written by
+    -- LibKa0s-Export-1.0's Serialize, its job, column closures and per-cell CanAccess guard over the
+    -- same 40 rows (bytes 854183 -> 896127, api 2469 -> 2572; 923512 -> 965456 and 2507 -> 2610
+    -- measured 2026-12-22), plus about 2%. Still one frame of about 5 ms: the build is most of it.
+    exportCsv               = { bytes = 914100, api = 2624, rows = 41, columns = 9, frames = 0, widgets = 0 },
+    exportCopyFirstOpen     = { bytes = 984800, api = 2663, columns = 9, frames = 10, widgets = 0 },
     windowsPageFirstOpen    = { bytes = 583600, api = 128, frames = 15, widgets = 23 },
     windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
     windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },
@@ -72,14 +79,24 @@ local CEIL = {
     windowsEntry_bars       = { bytes = 779400, api = 190, frames = 0, widgets = 59 },
     windowsTab_bars2        = { bytes = 416000, api = 88, frames = 0, widgets = 35 },
     windowsTab_bars3        = { bytes = 129700, api = 45, frames = 0, widgets = 9 },
-    windowsEntry_columns    = { bytes = 660900, api = 241, frames = 23, widgets = 12 },
+    -- frames 23 -> 31 at IR-R-MultiMeters (LibKa0s#161): the first visit builds the pooled list, a
+    -- frame, handle and box a row plus the list's own (30 measured 2026-12-22); a later visit binds
+    -- and builds none (columnsRepaint). widgets falls 11 -> 5: one SimpleGroup holds the list.
+    windowsEntry_columns    = { bytes = 660900, api = 241, frames = 31, widgets = 12 },
     windowsTab_columns2     = { bytes = 420200, api = 130, frames = 0, widgets = 35 },
     windowsEntry_tooltip    = { bytes = 223200, api = 113, frames = 0, widgets = 14 },
     windowsTab_tooltip2     = { bytes = 297500, api = 76, frames = 0, widgets = 25 },
     windowsTab_tooltip3     = { bytes = 512500, api = 119, frames = 0, widgets = 45 },
     windowsTab_tooltip4     = { bytes = 437800, api = 76, frames = 0, widgets = 20 },
-    windowsEntry_visibility = { bytes = 516000, api = 147, frames = 0, widgets = 47 },
+    -- bytes 516000 -> 751300 at IR-R-MultiMeters: an AceGUI-pool artifact, not a cost of this entry.
+    -- The Columns entry now releases one SimpleGroup where it released ten and a Heading, so this
+    -- entry, measured after it, makes the SimpleGroups it used to take warm from AceGUI's pool
+    -- (507166 -> 736542 measured 2026-12-22, unchanged with no list drawn at all), plus about 2%.
+    windowsEntry_visibility = { bytes = 751300, api = 147, frames = 0, widgets = 47 },
     windowsEntry_windows    = { bytes = 259400, api = 105, frames = 0, widgets = 21 },
+    -- IR-R-MultiMeters (LibKa0s#161): measured 2026-12-22 plus about 2%; `built` 0 and `binds` 7, one a
+    -- row of the fixture window's seven stored columns, are exact (the migration guide's step 7).
+    columnsRepaint          = { bytes = 116900, api = 186, frames = 0, widgets = 5, built = 0, binds = 7 },
     generalPageFirstOpen    = { bytes = 540400, api = 119, frames = 10, widgets = 26 },
     generalTab2             = { bytes = 208800, api = 76, frames = 2, widgets = 14 },
     generalTab3             = { bytes = 258000, api = 87, frames = 2, widgets = 18 },
@@ -88,11 +105,15 @@ local CEIL = {
     generalTab6             = { bytes = 93500, api = 63, frames = 2, widgets = 2 },
     profilesPageFirstOpen   = { bytes = 1000, api = 3, frames = 0, widgets = 0 },
     reportDiagnostics       = { bytes = 1829400, api = 2238, frames = 1, widgets = 0, lines = 224 },
-    reportWindowList        = { bytes = 3100, api = 3, frames = 0, widgets = 0, lines = 4 },
+    -- bytes 3100 -> 3200 at LibKa0s v1.138.0: the console's report path (DebugLog 27) costs 136 bytes more
+    -- (2977 -> 3113 measured 2026-12-22), plus about 2%.
+    reportWindowList        = { bytes = 3200, api = 3, frames = 0, widgets = 0, lines = 4 },
     reportList              = { bytes = 144000, api = 0, frames = 0, widgets = 0, lines = 240 },
     loginInit               = { bytes = 47400, api = 426, columns = 0, frames = 0, widgets = 0 },
     loginWindowSteps        = { bytes = 1038900, api = 800, columns = 0, frames = 84, widgets = 0 },
-    testModeStart           = { bytes = 105100, api = 341, columns = 8, frames = 0, widgets = 0 },
+    -- api 341 -> 349 at IR-R-MultiMeters: the same issecretvalue per CropIcon as drillEnter, the
+    -- class fallback's cell guarded on its four coords as well (334 -> 342 measured 2026-12-22).
+    testModeStart           = { bytes = 105100, api = 349, columns = 8, frames = 0, widgets = 0 },
     simStart                = { bytes = 682300, api = 305, columns = 8, frames = 38, widgets = 0 },
 }
 
@@ -412,6 +433,16 @@ do
         end
         prev = key
     end
+    -- The Columns block editor's repaint (LibKa0s#161, IR-R-MultiMeters): the pooled list makes no
+    -- row frame after its first visit and binds every row once, held exact by `built` and `binds`.
+    H.SelectSection("columns")
+    tabsOf(windows)[1]:__fire("OnClick")
+    local pool = windows.mmPool and windows.mmPool.list
+    assert(pool, "the Columns entry built no pooled list")
+    B:transition("columnsRepaint", function() H.RefreshPanel(windows, true) end, { iters = 5,
+        counters = { built = function() return pool:Stats().built end,
+                     binds = function() return pool:Stats().binds end },
+        ceilings = CEIL.columnsRepaint })
     windows.panel:Hide()
 
     local general = page("general")
@@ -432,6 +463,10 @@ end
 
 B:frame("reportDiagnostics", function() NS.Slash:OnSlash("diagnostics") end,
     { iters = 3, counters = LINES, ceilings = CEIL.reportDiagnostics })
+-- LibKa0s v1.138.0 (DebugLogDiagnostics 19): on this stepReports console the report fills a step
+-- a frame, so the rest of it would land in whichever later scenario fires the frames (the login
+-- steps below measured it). Drain it here, outside any measurement.
+if NS.DebugLog.__flushReport then NS.DebugLog.__flushReport() end
 B:frame("reportWindowList", function() NS.Slash:OnSlash("window list") end,
     { iters = 10, counters = LINES, ceilings = CEIL.reportWindowList })
 B:frame("reportList", function() NS.Slash:OnSlash("list") end,

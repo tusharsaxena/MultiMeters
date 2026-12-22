@@ -119,6 +119,15 @@ local function stubSafeRegisterEvents(target, events, handler, rejected)
     return n
 end
 
+-- The icon crop's two degraded forms: no crop at all, and whole-art markup. Used where the library
+-- (or the member) is missing; never a crop number of this addon's own (skinning-§11).
+local function plainCropIcon() return false end
+local function plainIconText(icon, size, width)
+    if icon == nil then return "" end
+    size = tonumber(size) or 0
+    return ("|T%s:%d:%d|t"):format(tostring(icon), size, tonumber(width) or size)
+end
+
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
 if not lib then
@@ -220,6 +229,11 @@ if not lib then
     -- the user can live without, it is how every bar and every label gets its
     -- color out of the profile at all, and a degraded install still renders rows.
     NS.RGBA            = fallbackRGBA
+    -- The icon crop degrades to NOTHING, like the window edge: the crop is the library's number
+    -- (skinning-§11), and a host copy of it is the hand-written constant the rule retires. A
+    -- degraded install draws its icon art whole.
+    NS.CropIcon        = plainCropIcon
+    NS.IconText        = plainIconText
     NS.SafeRegisterEvent     = stubSafeRegisterEvent
     NS.SafeRegisterUnitEvent = stubSafeRegisterUnitEvent
     NS.SafeRegisterEvents    = stubSafeRegisterEvents
@@ -249,6 +263,18 @@ NS.RGBA = lib.RGBA or fallbackRGBA
 NS.SafeRegisterEvent     = lib.SafeRegisterEvent     or stubSafeRegisterEvent
 NS.SafeRegisterUnitEvent = lib.SafeRegisterUnitEvent or stubSafeRegisterUnitEvent
 NS.SafeRegisterEvents    = lib.SafeRegisterEvents    or stubSafeRegisterEvents
+
+-- THE ICON CROP (skinning-§11, the owner's R10 of 2026-12-21). Game icon art -- a spell, spec or
+-- class icon -- is cropped the library's ICON_CROP (0.08) a side, through the library's calls and
+-- never a number of this addon's: `CropIcon(tex[, z[, coords]])` for a Texture (Core, CoreIcon.lua;
+-- `coords` crops inside a class atlas's cell), and `IconText(icon, size)` for inline `|T` markup in
+-- a tooltip line (Widgets, exactly 8..92 of 100). By reference, both lib-level and stateless; a
+-- payload without either member draws the art whole, as the degraded arm does.
+NS.CropIcon = lib.CropIcon or plainCropIcon
+do
+    local W = LibStub("LibKa0s-Widgets-1.0", true)
+    NS.IconText = (W and W.IconText) or plainIconText
+end
 
 -- ONE CLASS-COLOR RESOLVER FOR THE COLLECTION (options-ui-§17). `lib.ClassColor`
 -- arrived at Core minor 7 and reads RAID_CLASS_COLORS -- the table every other UI

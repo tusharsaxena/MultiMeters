@@ -112,10 +112,12 @@ Ka0s Multi Meters wears a LibKa0s skin (skinning-§1 to §7), adopted in the 202
   ticked ([SKIN-2](smoke-tests.md)).
 - **The settings pages** follow the owner through the library unless **Ignore settings panel** is on
   (the shipped default). The AceGUI widgets this addon acquires itself (the Windows page's action
-  dropdown and window-name box, the Columns blocks' slots and rule, the Profiles page's
-  AceConfigDialog tree) are painted through `NS.SkinPaintAce` / `NS.SkinPaintAceTree`. The Columns
-  editor's reorder list (`W.ReorderList`, its drop line, carried copy and drag handle) is panel-scoped
-  by the library (WidgetsReorder minor 3), and the three colors this addon paints there itself (the
+  dropdown and window-name box, the Columns list's one slot, the Profiles page's
+  AceConfigDialog tree) are painted through `NS.SkinPaintAce` / `NS.SkinPaintAceTree`. The rule under
+  the last shown column is the row's own 1 px texture, colored `NS.SkinPanelColor('divider')` on every
+  bind (`settings/ColumnBlocks.lua`). The Columns
+  editor's reorder list (`W.ReorderPool`, its rows, drop line, carried copy and drag handle) is panel-scoped
+  by the library (WidgetsReorderPool 1, LibKa0s#161), and the three colors this addon paints there itself (the
   block labels, the carried copy's text, the glyph's tooltip line) read `NS.SkinPanelColor`, which
   answers the stock pixel while `Skin:GetIgnore` says the panel is ignored (the skin library
   follow-ups' D-03), so the page never mixes two looks.

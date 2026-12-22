@@ -125,9 +125,9 @@ end
 --- shown it draws nothing. Its anchor is the icon, on a cell that may hold a secret: nothing reads it
 --- or the edge back (rule R3). A frame here is what modules/Row_Border.lua avoids, so
 --- docs/smoke-tests.md's SKIN-34 checks it mid-pull. The library draws a flat 1 px outline in every
---- skin and never SetBackdrops it (LibKa0s R3-L3: `icon.borderStyle` is not read). Its 0.07 zoom
---- lands on this bare Texture, not on the icon: drawUnitIcon crops a spec, spell or class icon to the same
---- 0.07 itself. Without the library there is no border to draw and no Texture.
+--- skin and never SetBackdrops it (LibKa0s R3-L3: `icon.borderStyle` is not read). Its zoom (the
+--- library's ICON_CROP, 0.08) lands on this bare Texture, not on the icon: drawUnitIcon crops a spec,
+--- spell or class icon to the same 0.08 through the library's CropIcon. Without the library there is no border to draw and no Texture.
 --- The meter is the in-combat HUD, so the edge passes `hud = true` (LibKa0s R4-L4): it draws the HUD's
 --- `icon.border`, black under Ka0s Default, never R4-L3's window outline `icon.outline` (#4D4D57).
 ---
@@ -260,11 +260,21 @@ function Cell:ApplyIcons(layout)
     return consumed
 end
 
--- The crop applied to a square icon FILE, so the art fills its slot without the
--- transparent border most icon textures carry. Written as the two edges rather
--- than as an inset and a subtraction: these four numbers go straight to
--- SetTexCoord and are compared literally by the render tests.
-local ICON_TRIM_MIN, ICON_TRIM_MAX = 0.07, 0.93
+-- The crop a square icon FILE takes, so the art fills its slot without the bevel
+-- most icon textures carry: the library's ICON_CROP (0.08) a side, through
+-- NS.CropIcon (core/CoreSetup.lua, LibKa0s Core.CropIcon), never a number of this
+-- addon's (skinning-§11, the owner's R10 of 2026-12-21). Read at draw time, so a
+-- suite that swaps the seam is honored. A degraded install (no crop) still draws
+-- a class atlas's own CELL, whole, and never the whole sheet.
+local function cropIcon(tex, coords)
+    local crop = NS.CropIcon
+    if crop and crop(tex, nil, coords) then return end
+    if coords then
+        tex:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+    else
+        tex:SetTexCoord(0, 1, 0, 1)
+    end
+end
 
 -- The default cap, restated nowhere else: settings/Schema.lua's row carries the
 -- same number as its `default`, and this is the fallback for a window whose
@@ -405,7 +415,7 @@ local function drawUnitIcon(tex, entry)
     if entry.isDrillDown then
         if entry.icon then
             tex:SetTexture(entry.icon)
-            tex:SetTexCoord(ICON_TRIM_MIN, ICON_TRIM_MAX, ICON_TRIM_MIN, ICON_TRIM_MAX)
+            cropIcon(tex)
             tex:Show()
         else
             tex:Hide()
@@ -415,7 +425,7 @@ local function drawUnitIcon(tex, entry)
 
     if entry.specIconID then
         tex:SetTexture(entry.specIconID)
-        tex:SetTexCoord(ICON_TRIM_MIN, ICON_TRIM_MAX, ICON_TRIM_MIN, ICON_TRIM_MAX)
+        cropIcon(tex)
         tex:Show()
         return
     end
@@ -423,12 +433,10 @@ local function drawUnitIcon(tex, entry)
     local coords = _G.CLASS_ICON_TCOORDS
     local c = coords and entry.classFilename and coords[entry.classFilename]
     if c then
-        -- One cell of a sheet, so the 0.07 crop the spell and spec icons take is 0.07 of the
-        -- CELL, inside its coords (R4-ZOOM: no Blizzard art edge inside the black outline).
-        local w, h = c[2] - c[1], c[4] - c[3]
+        -- One cell of a sheet, so the 0.08 crop the spell and spec icons take is 0.08 of the
+        -- CELL, inside its coords (no Blizzard art edge inside the black outline).
         tex:SetTexture(CLASS_TEXTURE)
-        tex:SetTexCoord(c[1] + w * ICON_TRIM_MIN, c[2] - w * ICON_TRIM_MIN,
-            c[3] + h * ICON_TRIM_MIN, c[4] - h * ICON_TRIM_MIN)
+        cropIcon(tex, c)
         tex:Show()
     else
         tex:Hide()

@@ -34,6 +34,9 @@ local function report(inst)
     local bufN   = #buffer
 
     D:RunDiagnostics()
+    -- A report past REPORT_SYNC_LINES fills a step a frame on this opted-in console
+    -- (stepReports, DebugLogDiagnostics 19): drain it before reading the buffer.
+    if D.__flushReport then D.__flushReport() end
 
     local lines = {}
     for i = bufN + 1, #buffer do lines[#lines + 1] = buffer[i] end
@@ -114,7 +117,7 @@ test("Diagnostics: the report is plain text, with no color escapes left in it", 
     end
 end)
 
-test("Diagnostics: the report prints exactly one chat line, naming Copy", function()
+test("Diagnostics: the report prints exactly one chat line, with its count", function()
     -- STD-09: the lines go to the console, and chat gets one tagged line with the
     -- count. Chat interleaves everything with combat spam, so the report itself
     -- never lands there.
@@ -127,8 +130,12 @@ test("Diagnostics: the report prints exactly one chat line, naming Copy", functi
     local lines = fromBegin(added)
     assertEqual(#inst.mocks.__chat, chatN + 1, "the report spammed chat, or said nothing")
     local said = inst.mocks.__chat[#inst.mocks.__chat]
-    assertTrue(said:find(tostring(#lines), 1, true) ~= nil, "the line names the count: " .. said)
-    assertTrue(said:find("Copy", 1, true) ~= nil, "and names Copy: " .. said)
+    -- LibKa0s v1.138.0 (DebugLogDiagnostics 19): a report this long steps on the opted-in
+    -- console, so its one chat line is DIAG_QUEUED, the lines written now and the lines to
+    -- come, which add up to the whole report (DIAG_WRITTEN, naming Copy, is a short report's).
+    local now, later = said:match("(%d+) lines written, (%d+) to come")
+    assertTrue(now ~= nil, "the line is the queued count: " .. said)
+    assertEqual(tonumber(now) + tonumber(later), #lines, "the two counts add up to the report: " .. said)
 end)
 
 test("Diagnostics: with LibKa0s absent both forms print the placeholder and nothing else", function()
@@ -340,6 +347,7 @@ test("Diagnostics: the report lands in the debug console, not in chat", function
 
     local chatN, bufN = #inst.mocks.__chat, #D.buffer
     D:RunDiagnostics()
+    D.__flushReport()
 
     assertTrue(#D.buffer > bufN + 10, "the report did not reach the console buffer")
     -- Two chat lines with logging off: the seam's `debug logging ON` (the run

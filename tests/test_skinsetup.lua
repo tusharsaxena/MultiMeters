@@ -331,7 +331,7 @@ end)
 -- ── the factories ────────────────────────────────────────────────────────────────────────────
 
 test("Skin seam: every library widget factory this addon calls is handed the owner", function()
-    -- Dropdown (the export modal's channel picker), ReorderList (the column blocks) and the two
+    -- Dropdown (the export modal's channel picker), ReorderPool (the column blocks) and the two
     -- TestStrips (test mode, simulation) each skin themselves for `owner`, and draw stock without
     -- it. red under: a factory call added or kept without `owner = NS.name`.
     local files = {

@@ -19,20 +19,20 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-66 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
+| PANEL-1 to PANEL-68 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
-| WIN-1 to WIN-68 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
+| WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
-| TIP-1 to TIP-44 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
-| EXPORT-1 to EXPORT-61 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
-| INSIGHTS-1 to INSIGHTS-15 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
+| TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
+| EXPORT-1 to EXPORT-63 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
+| INSIGHTS-1 to INSIGHTS-16 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-53 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
+| DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-26 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
-| SKIN-1 to SKIN-59 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
+| SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
 ## Before you start
@@ -748,6 +748,22 @@ right. Open the panel with `/mm config`.
   shipped values. ..."; set both sliders to 0.5, press Defaults → both back at 0.20 and the fade ticked.
   `/mm set general.fadeIn 0.4` → the slider reads 0.40. Fail: a missing or misplaced tab, a slider live while
   the fade is off, a value Defaults left alone, or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **PANEL-67. The Columns editor on the pooled list (LibKa0s#161, IR-R-MultiMeters).** Settings → Windows →
+  Columns → Column list. Every statistic is one block; ticked ones first, a thin line in the divider color
+  sits in the gap under the last ticked block (no wider heading gap any more), hidden blocks are dimmed
+  and have no handle. Drag a ticked block two rows down → it lands there and the window's columns follow;
+  drag it toward the hidden group → it stops at the line. Tick a hidden one → it joins the end of the
+  ticked group and the line moves under it. Switch the Active window, then click Frame and back to Columns
+  on the rail, then the Column header tab and back → the list redraws each time with no stray handle,
+  block or line left on another entry. Mid-drag, click Frame on the rail → the drag ends, nothing moves,
+  no ghost stays on screen. Fail: a block that does not land, a drag past the line, a missing or
+  misplaced line, a handle on a hidden column, chrome left behind, or a Lua error. Result:
+- **PANEL-68. Settings bodies kept across switches (LibKa0s#160, IR-R-MultiMeters).** Open General, click
+  through its tabs, then Windows and each rail entry, switch the Active window, switch the skin (General →
+  Skin) and the profile (Profiles) and back → every page and tab shows its current values each time,
+  with no empty body, no stale value from the previous window or profile, and no flicker longer than the
+  first visit. Fail: a body that shows another window's or profile's values, a blank page, or a Lua
+  error. Result:
 
 ## PROFILE
 
@@ -1212,6 +1228,12 @@ right. Open the panel with `/mm config`.
   four still show. Then `/mm diagnostics` → its `timing` section lists `Window build: 4x` with a largest
   figure. Fail: a window missing after the login, one that appears late enough to notice, a window
   missing after a combat reload, or a Lua error. Result:
+- **WIN-69. The folded marker sits after a bounded title (LibKa0s#140, IR-R-MultiMeters).** Fold a meter
+  window (minimize) at its narrowest width with a long segment name in the title → the title ends in an
+  ellipsis rather than running under the controls, and the amber mode word sits right after the title's
+  text, never on top of it or of the controls. Widen the window → the full title shows again and the
+  word follows it. Fail: an overlap, a clipped word, a title under the controls, or a Lua error.
+  Result:
 
 ## VIS
 
@@ -1597,6 +1619,11 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   dead damage dealer's Deaths → the death reads seconds ago. Set the style back to the clock → today's
   time of day. Fail: a death reading thousands of minutes ago, a clock time in the future, or a Lua
   error. Result: pass (owner-marked 2026-12-10)
+- **TIP-45. Inline tooltip icons cropped 0.08 (skinning-§11, IR-R-MultiMeters).** Hover a damage cell
+  (spell lines), a Deaths cell (the skull on each death line) and a cell with Targets (the target icon
+  line) → every inline icon shows no rough Blizzard border at its edges, a touch tighter than before
+  (8..92 of 100 a side), and each still lines up with its line's text. Fail: a visible icon border, an
+  icon off its line, or a Lua error. Result:
 
 ## EXPORT
 
@@ -1782,6 +1809,17 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   `[TIMING] Export (first): <ms> ms (frame ..., controls ...)` without `(over the 50 ms budget)`. Fail:
   a window flicker on the open, a Metric that did not follow the sort, an over-budget mark, or a Lua
   error. Result:
+- **EXPORT-62. The CSV is the library's serializer (LibKa0s#159, IR-R-MultiMeters).** Out of combat, open
+  Export from a window with a fight in it and press **Export to CSV** → the copy window shows the same CSV
+  as before: header `session,duration,name,class,spec,role` followed by the stat columns; one row per player,
+  each line ending in a line break; a session name with a comma arrives quoted. Paste into a spreadsheet
+  → columns line up. Print to Chat, its Metric, Channel and Lines choices and the Whisper-to row work as
+  before. Fail: a changed header, a shifted column, a missing row, a chat export gone, or a Lua error.
+  Result:
+- **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open the
+  Export modal under Ka0s Default and under one other skin → "Export" sits centered in the title band,
+  clear of the close mark, in one line. Fail: a title under the close mark, wrapped, or off center.
+  Result:
 
 ## INSIGHTS
 
@@ -1879,6 +1917,10 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   row of their own (and back when unticked). In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
   killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
   the killing blow was named before, an over-budget pick, or a Lua error. Result:
+- **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open
+  Insights, then narrow it to its minimum width → the title stays centered while it fits; once it does
+  not, it slides left and ends in an ellipsis, never under the close mark. Widen it → it is centered
+  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result:
 
 ## COMBAT
 
@@ -2258,6 +2300,12 @@ stayed empty; "no errors" from a dummy is not evidence here.
   and the chat pointer line names the count; `/mm disable` while it is still filling → the console
   says `<n> report line(s) not written: stopped`. Fail: lines out of order, a report that stops short
   with no line saying so, a stall on the verb, or a Lua error. Result:
+- **DIAG-54. `/mm diagnostics` fills a step a frame (LibKa0s#154, IR-R-MultiMeters).** `/mm diagnostics`
+  → chat shows one line "Diagnostics: N lines written, M to come" (M above 0), the debug console opens and
+  the report fills over a few frames from its begin marker to its end marker with no hitch, every line
+  in order under its own tag. Run it again while it is still filling → the second report follows the
+  first, never interleaved. Press Copy mid-fill → the copy window holds the whole report. Fail: a hitch,
+  out-of-order or interleaved lines, a truncated copy, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -2716,7 +2764,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
 - **SKIN-39. The row stripe and marker (D4).** On Ka0s Default with Alternating background and Highlight yourself off → no stripe and no marker, as the last build. Pick Obsidian with no reload → every other row wears the skin's stripe and your row its accent edge. Frame → Rows → untick **Use the skin's row marker** and **Use the skin's row stripe** → both go. Tick Alternating background and Highlight yourself → both are back. Fail: a stripe under Ka0s Default, or a look that stays after its boxes are off. Result: Passed (owner, 2026-11-02)
 - **SKIN-43. A stored pick of the deleted Friz lands on Ka0s Ubuntu (R3-FRIZ, schema v25).** Before updating, set a window's Text font (or the Skin tab's Font) to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and fully restart the client (a new font file) → the rows draw in Ubuntu and the Font row reads *Ka0s Ubuntu*; switch to the other profile → the same. A font set to Blizzard's own *Friz Quadrata TT* keeps it. Fail: the rows on the game's default face, or a row still naming Ka0s Friz Quadrata TT. Result: not run
 - **SKIN-44. The dark gold title band, and no line under the console title (R4-RV2; LibKa0s R4-L2, R4-SEP; darker since R5-RV, LibKa0s R5-L1).** On Ka0s Default with Header → Title bar → **Use the skin's background** ticked, `/mm test` → the meter window's title strip is the dark olive-gold gradient, opaque, lighter at the top, darker than round 4, and never near-black (a gradient since R5-MM1, WIN-57). Open the Export modal and `/mm debug` → each title band is the dark gold gradient, lighter at the top, and the debug console and its copy window draw no line under the title. Pick Obsidian and back → the strip follows each skin. With LibKa0s absent (DEGRADED) the strip draws the stored swatch, the pre-skin look (DEGRADED-11). Fail: a near-black strip under Ka0s Default, a line under the console's title, or a Lua error. Result:
-- **SKIN-45. No native icon edge inside the unit icon's outline (R4-ZOOM).** With Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test`, then a real pull with a training dummy → every row's unit icon (a spec icon, and the class icon of a row whose spec is not known yet) fills its 1 px outline with no Blizzard rounded or beveled art edge showing inside it; open a breakdown (click a row) → each spell icon the same. The class icon is the client's round class art, now cropped 0.07 of its cell per side: report if its round shape still reads as a native edge. Fail: an art edge or a transparent corner between the art and the outline on a spec or spell icon, or a Lua error. Result:
+- **SKIN-45. No native icon edge inside the unit icon's outline (R4-ZOOM).** With Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test`, then a real pull with a training dummy → every row's unit icon (a spec icon, and the class icon of a row whose spec is not known yet) fills its 1 px outline with no Blizzard rounded or beveled art edge showing inside it; open a breakdown (click a row) → each spell icon the same. The class icon is the client's round class art, now cropped 0.08 of its cell per side through the library (0.07 until IR-R-MultiMeters retired it for R10; SKIN-60 checks the same crop): report if its round shape still reads as a native edge. Fail: an art edge or a transparent corner between the art and the outline on a spec or spell icon, or a Lua error. Result:
 - **SKIN-46. The unit icon keeps its black HUD edge (R4-HUD; LibKa0s R4-L4).** On Ka0s Default with Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test` → every row's unit icon wears a black 1 px edge, as before round 4, not the gray #4D4D57 outline the windows' icons (DpsRace's Results, the Skin Tester's samples) draw. Pick Glass, Ember, WoW Midnight and WoW Forever in turn → the edge is each skin's HUD icon border, never its window outline; back to Ka0s Default → black again. Fail: a gray or lighter edge on a row icon under Ka0s Default, an edge that stays gray after a skin flip, or a Lua error. Result:
 - **SKIN-47. A press outside the open skin list closes it (R5-RV; LibKa0s R5-L4).** `/mm skin` (or Settings → Ka0s Multi Meters → Skin → the picker) and open the skin list, then press the picker window's empty body → the list closes. Open it again and press the game world → it closes. Open it again and press the **Font** dropdown → the list closes and the Font pull-out opens. Open it again and press the eye or the gear → the list closes and that button's own action still runs. A press on a row of the open list still picks that skin. Escape still closes the whole window. No Lua error. Result:
 - **SKIN-48. The library's own windows wear the band, their header centered on it (R5-RV; LibKa0s R5-L2, R5-L3).** On Ka0s Default, open `/mm debug` (and its copy window), `/mm perf` and its panel, `/mm sim` and the skin picker → each window's title band runs flush inside its edge, darker than round 4, with no strip of body color between the edge and the band, and its title, close button and every other header button sit on the band's vertical center. Pick WoW Midnight (the 2 px edge) and repeat → the same, the band 1 px lower to clear the edge. Fail: a header child sitting high or low on the band, a band missing, or a Lua error. Result:
@@ -2736,6 +2784,12 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   On a profile that never closed the first-run picker, `/reload` at a target dummy and stay in combat
   past two seconds → the picker shows just after combat ends, once. Fail: a hitch on the pickers' first
   open, a face drawn in the default font, the picker showing in combat or twice, or a Lua error. Result:
+- **SKIN-60. Unit icons cropped 0.08 through the library (skinning-§11, IR-R-MultiMeters).** With Bars →
+  Icons → Show icons on, `/mm test` → every row's spec icon, a class icon on a row with no spec (an NPC
+  or pet), and a breakdown row's spell icon (click a row) show no rough Blizzard edge inside the
+  outline, a touch tighter than before (0.08 a side), the class icon cut from its own cell of the class
+  sheet and never showing a neighbor. Fail: a visible native edge, a neighboring class showing, or a
+  Lua error. Result:
 
 ## Non-English client
 
@@ -2892,3 +2946,7 @@ with an empty `Result:`.
 Owed (PL-R-MultiMeters, the perf and window-open run, Ka0sAddonsCommonTasks
 `docs/2026-12-19-PERF_LOADS_WINDOWS/`): INSIGHTS-14, INSIGHTS-15, WIN-68, EXPORT-61, DIAG-52, DIAG-53 and
 SKIN-59, each with an empty `Result:`.
+
+Owed (IR-R-MultiMeters, the LibKa0s v1.138.0 run, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`):
+PANEL-67, PANEL-68, WIN-69, TIP-45, EXPORT-62, EXPORT-63, INSIGHTS-16, DIAG-54 and SKIN-60, each with an
+empty `Result:`.

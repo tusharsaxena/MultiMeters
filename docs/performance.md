@@ -361,13 +361,34 @@ write fires no meter event) are part of every key.
 - **A login step is one window.** A window build (about 130 frames, 4-6 ms offline) is one unit, so the
   stepped build cannot split it further; offline its largest step is 1.9-2.6 ms against the 5 ms step
   budget. The first window still builds in the login frame (`OnEnable`): it is on screen at login.
-- **`/mm diagnostics` writes in one frame** (about 225 lines, 7.5-8.2 ms offline, within the 16 ms frame
-  budget times the factor). The console is built with `stepReports = true`, so every `D:Report` past
-  100 lines (the topic probes, `/mm window list` at any size) fills a step a frame, but the library's
-  `RunDiagnostics` does not step its own report. That is LibKa0s's to change (X-9 covers `D:Report`
-  only), not this addon's.
 - **`insightsRebuild` is still about 1.45 MB.** The re-read itself (`Aggregator.Build` over the eight
   stats) is the remaining cost; it runs only after a meter edge, once a burst (MM-REV).
+
+### What the LibKa0s v1.138.0 run changed (IR-R-MultiMeters)
+
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
+
+- **`/mm diagnostics` fills a step a frame** (LibKa0s#154, DebugLogDiagnostics 19). The console was
+  already built with `stepReports = true`, so every `D:Report` past 100 lines stepped, but the
+  library's `RunDiagnostics` wrote its whole report (about 225 lines, 7.5-8.2 ms offline) in the verb's
+  frame, which this page recorded as a limitation. It now writes the begin marker in the verb's frame
+  and the rest at most 50 lines and 5 ms a step; chat reads "Diagnostics: N lines written, M to come"
+  while lines are still to come. Nothing in this addon changed: the opt-in was already there.
+  `tests/perf_budgets.lua` drains the stepped report after `reportDiagnostics`, outside any
+  measurement.
+- **Icon art through the library's crop** (skinning-§11). `CropIcon` guards a value with
+  `issecretvalue` before it crops, so `drillEnter` and `testModeStart` count about one client call more
+  an icon (api ceilings 28 -> 38 and 341 -> 349, reasons on the rows). Under a frame's noise in time.
+- **The CSV through `LibKa0s-Export-1.0`'s `Serialize`** (LibKa0s#159). The job object, the column
+  closures and the per-cell `CanAccess` add about 42 KB and 100 client calls to `exportCsv` and
+  `exportCopyFirstOpen` over the same 40 rows (still one frame of about 5 ms). No stepped build: 40
+  rows is far under the library's 1000-row step.
+- **The Columns editor on the pooled reorder list** (LibKa0s#161). The first visit builds the list's
+  rows (frames 23 -> 31 on `windowsEntry_columns`); every later visit and every repaint builds none and
+  binds one row a column, held exact by the new `columnsRepaint` check (`built` 0, `binds` 7). The
+  page releases one AceGUI SimpleGroup where it released ten and a Heading, so the next entry measured,
+  `windowsEntry_visibility`, makes the SimpleGroups it used to take warm from AceGUI's pool (bytes
+  507166 -> 736542, an ordering artifact, unchanged with no list drawn at all).
 
 ### Large data and the login, world-entry and regen frames (performance-§14)
 

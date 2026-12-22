@@ -821,10 +821,11 @@ test("Tooltip: every death line in a Deaths cell carries the skull icon", functi
         "the skull icon is missing from the death lines")
 end)
 
-test("Tooltip: a death line's skull is cropped past the art's own bevel (R5-ICON)", function()
-    -- The round 5 icon rule (LibKa0s docs/api/README.md, "Icon art: the rule"): inline markup cannot
-    -- take an edge, so Blizzard art in a tooltip line is cropped 5..59 of 64 a side (0.078).
-    -- red under: `|T%d:%d:%d:0:0|t`, the full 0..1 art with its rough native corners.
+test("Tooltip: a death line's skull is cropped 0.08 past the art's own bevel (R10)", function()
+    -- The icon rule (LibKa0s docs/api/README.md, "Icon art: the rule", the owner's R10 of
+    -- 2026-12-21): inline markup cannot take an edge, so Blizzard art in a tooltip line is cropped
+    -- exactly 8..92 of 100 a side, through the library's W.IconText.
+    -- red under: `|T%d:%d:%d:0:0|t`, the full 0..1 art, or the old hand-written 5..59 of 64.
     local inst, cfg, anchor = bench()
     inst.mocks.setDeathRecap({
         HasRecapEvents = function() return true end,
@@ -832,25 +833,25 @@ test("Tooltip: a death line's skull is cropped past the art's own bevel (R5-ICON
     })
     inst.NS.Tooltip:CellTooltip(deadGridRow(), "Deaths", anchor, cfg)
     local texts = table.concat(lineTexts(inst), "\n")
-    assertTrue(texts:find("|T237275:14:14:0:0:64:64:5:59:5:59|t", 1, true) ~= nil,
+    assertTrue(texts:find("|T237275:14:14:0:0:100:100:8:92:8:92|t", 1, true) ~= nil,
         "the skull is drawn uncropped")
 end)
 
-test("Tooltip: every inline icon the tooltips write is cropped 5..59 of 64 (R5-ICON)", function()
-    -- Every `|T` escape in the two tooltip files heads a line with Blizzard art (a spell icon, the
-    -- skull, the target icon, the question mark fallback), so each carries the crop.
-    -- red under: any one of the four formats left at `:0:0|t`.
+test("Tooltip: no inline icon the tooltips write carries a hand-written crop (R10)", function()
+    -- Every icon escape in the two tooltip files heads a line with Blizzard art (a spell icon, the
+    -- skull, the target icon, the question mark fallback), and each is built by NS.IconText, the
+    -- library's W.IconText, so the crop is the library's 0.08 and never a number of this addon's
+    -- (skinning-§11, anti-pattern #140).
+    -- red under: any `|T` format written into either file by hand.
     for _, path in ipairs({ "/modules/Tooltip_Builders.lua", "/modules/Tooltip_Lines.lua" }) do
         local fh = assert(io.open(T.root .. path, "r"))
         local src = fh:read("*a")
         fh:close()
-        local n = 0
         for fmt in src:gmatch('"(|T[^"]-|t)') do
-            n = n + 1
-            assertTrue(fmt:find(":0:0:64:64:5:59:5:59|t", 1, true) ~= nil,
-                path .. " writes uncropped markup: " .. fmt)
+            assertTrue(false, path .. " writes its own icon markup: " .. fmt)
         end
-        assertTrue(n > 0, path .. " writes no markup: the scan is moot")
+        local _, calls = src:gsub("IconText%(", "")
+        assertTrue(calls > 0, path .. " builds no icon markup: the scan is moot")
     end
 end)
 
@@ -1125,7 +1126,7 @@ test("Tooltip: an event with no id and no name reads as #? under the question ma
     -- No id means no texture lookup either, so the line heads with the addon's
     -- own fallback rather than with an empty `|T|t`.
     assertTrue(table.concat(lineTexts(inst), "\n"):find(
-        "|T" .. [[Interface\ICONS\INV_Misc_QuestionMark]] .. ":14:14:0:0:64:64:5:59:5:59|t", 1, true) ~= nil,
+        "|T" .. [[Interface\ICONS\INV_Misc_QuestionMark]] .. ":14:14:0:0:100:100:8:92:8:92|t", 1, true) ~= nil,
         "an unnamed event lost its fallback icon")
 end)
 
