@@ -1,0 +1,4 @@
+FU-MM-REV review of FU-MM-EXPORT (0a6cd49). Lenses: doc/smoke accuracy vs code, comment truthfulness.
+F1 docs/smoke-tests.md:1834 EXPORT-61 stale timing marks (frame/controls): CONFIRMED - Export.Open marks seed and window (modules/Export.lua); fixed to (seed ..., window ...).
+F2 .luacheckrc:26 'NINE now' addonName readers: CONFIRMED - 17 non-vendored files open local addonName, NS = ... and all read it (library handoffs); comment rewritten with the recount and pointing at luacheck 211 as the check.
+Gate: lua tests/run.lua 2846 pass/0 fail/1 skip (serial and --jobs auto), luacheck 0/0, tests/perf.lua exit 0, largest file 1487 lines.
