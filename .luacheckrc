@@ -36,8 +36,9 @@ exclude_files = { "libs/", "tests/_kit/", "docs/audits/", "docs/reviews/", "_dev
 -- modules/Export.lua and settings/Schema.lua, and in both cases the vararg went with the half
 -- that was carved out. modules/Export.lua, settings/Schema.lua and the second Schema sibling,
 -- settings/Schema_Paths.lua, all three now open `local _, NS = ...`; modules/Export_Modal.lua
--- and settings/Schema_Compose.lua are the readers. A list left as it stood would have named two
--- files that no longer read the name and missed the two that do. A thirty-third file,
+-- (deleted since, in 0a6cd49) and settings/Schema_Compose.lua were the readers. A list left as
+-- it stood would have named two files that no longer read the name and missed the two that
+-- do. A thirty-third file,
 -- settings/ColumnBlocks.lua, was hiding the same defect behind an inline
 -- `-- luacheck: ignore 211/addonName` rather than behind the blanket; it is fixed the same way.
 -- core/CoreSetup.lua carried a `-- luacheck: ignore addonName` over a header that DOES read the

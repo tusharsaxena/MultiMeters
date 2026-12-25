@@ -80,7 +80,7 @@ To see why a fight went the way it did, open a window's segment control and pick
 
 The export control in the header, or `/mm export`, turns a window's segment into a CSV of every statistic for a spreadsheet, or a short ranked list for **Print to Chat**, which sends to your own chat frame only until you pick a channel. It's unavailable in combat, because the game hides the numbers until the fight ends.
 
-Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it, and `/mm help` (or `/multimeters help`) prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, which `/mm` (or `/mm config`, or `/multimeters`) opens, and `/mm help` (or `/multimeters help`) prints the full command list.
 
 ## How it works
 
