@@ -58,7 +58,7 @@ Setting a window up comes down to four things, mostly on the Windows page, where
 - Choose your header controls. The title bar has room for seven (export, reset, segment, lock, minimize, settings and close), and Header → Controls picks which ones this window draws. The segment control, the three horizontal lines, is the one people miss: it picks which fight the window shows, and the pick sticks through a reload.
 - Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
 
-### More windows and profiles
+### Extra windows and profiles
 
 For a second window, click **New window** beside the window picker at the top of the Windows page, or run `/mm window new`, then use Copy settings from instead of building it twice. From chat, `/mm window list` lists your windows, `/mm window copy` copies one window's settings onto another and `/mm window delete` removes one. Profiles live on the settings' Profiles page, and `/mm profile` lists them or switches to one by name.
 
@@ -80,7 +80,7 @@ To see why a fight went the way it did, open a window's segment control and pick
 
 The export control in the header, or `/mm export`, turns a window's segment into a CSV of every statistic for a spreadsheet, or a short ranked list for **Print to Chat**, which sends to your own chat frame only until you pick a channel. It's unavailable in combat, because the game hides the numbers until the fight ends.
 
-Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it; `/mm help` prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it, and `/mm help` (or `/multimeters help`) prints the full command list.
 
 ## How it works
 
