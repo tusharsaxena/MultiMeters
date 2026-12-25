@@ -1764,7 +1764,7 @@ player opts into per-character ones. The handlers, the fan-out and what a profil
 
 ## Adding to the schema
 
-The full recipe, with the gotchas, is in [common-tasks.md](common-tasks.md#add-a-setting). The short
+The full recipe, with the gotchas, is in [common-tasks.md](common-tasks.md#add-a-new-setting). The short
 version: one row in `settings/Schema.lua`, one matching default in `defaults/Profile.lua` at the same
 path (relative to `WINDOW_TEMPLATE` for a `window.` row), the label and desc in `locales/enUS.lua`,
 and nothing else — `/mm get|set|list|reset`, the page widget, the per-page Defaults button and

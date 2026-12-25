@@ -64,7 +64,9 @@ Rows slide to their new place when the order changes, and fade in and out as pla
 
 To see why a fight went the way it did, open a window's segment control and pick **Insights** at the bottom, or type `/mm insights`. A window opens on that segment with the group's DPS and HPS, the fight's length, interrupts, dispels, deaths and avoidable damage, each player's share of the damage, healing and interrupts, who kicked and dispelled next to where they placed on damage, the avoidable spells that hurt most, and what killed each player. Its own picker switches between fights without moving the meter. The game hides combat numbers from addons until the fight ends, so in combat it just says *Available after combat* and fills in when you drop out. Nothing is saved.
 
-Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it. `/mm help` prints the full command list.
+The export control in the header, or `/mm export`, turns a window's segment into a CSV of every statistic for a spreadsheet, or a short ranked list for **Print to Chat**, which sends to your own chat frame only until you pick a channel. It's unavailable in combat, because the game hides the numbers until the fight ends.
+
+Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it. Profiles live on its Profiles page, and `/mm profile` lists them or switches to one by name. `/mm help` prints the full command list.
 
 ## How it works
 
