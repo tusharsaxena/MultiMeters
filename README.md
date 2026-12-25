@@ -43,7 +43,13 @@ Retail only. On WoW Forever the built-in meter hides each player's specializatio
 
 ## Usage
 
-A new install gives you one window, already unlocked. Drag it by the title bar and pull the bottom-right corner to size it. An empty meter is hard to place, so `/mm test`, or **Test mode** on General → Master controls, fills every window with a sample group under a yellow strip (a minimized window says TEST MODE in its title instead). The sample puts your own row last, so you can see it pinned in a short window, and gives a Hunter a pet for Merge pets to fold in. While it's on, Print to Chat prints only to you. Test mode switches itself off the moment you pull, and `/mm lock` freezes everything once the layout is right.
+### Getting started
+
+A new install gives you one window, already unlocked. Drag it by the title bar and pull the bottom-right corner to size it. An empty meter is hard to place, so `/mm test`, or **Test mode** on General → Master controls, fills every window with a sample group under a yellow strip (a minimized window says TEST MODE in its title instead). The sample puts your own row last, so you can see it pinned in a short window, and gives a Hunter a pet for Merge pets to fold in. While it's on, Print to Chat prints only to you. Test mode switches itself off the moment you pull, and `/mm lock` freezes everything once the layout is right (run it again to unlock). `/mm reset-positions` moves every window back to the center of the screen.
+
+The minimap button opens the settings on a left-click; a right-click gives you Enabled, Locked, Test mode, Sim mode and Show window, plus Open settings and Open skin selector. `/mm toggle` shows or hides every window, or one by name. You can also bind a key to *Toggle meter windows* under Options → Keybindings → Ka0s Multi Meters (or General → Keybindings here); none is set for you. `/mm disable` turns the addon off without unloading it, and `/mm enable` turns it back on.
+
+### Meter windows
 
 Setting a window up comes down to four things, mostly on the Windows page, where the Active window dropdown at the top picks the window you're working on.
 
@@ -52,21 +58,29 @@ Setting a window up comes down to four things, mostly on the Windows page, where
 - Choose your header controls. The title bar has room for seven (export, reset, segment, lock, minimize, settings and close), and Header → Controls picks which ones this window draws. The segment control, the three horizontal lines, is the one people miss: it picks which fight the window shows, and the pick sticks through a reload.
 - Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
 
-For a second window, click **New window** beside the window picker at the top of the Windows page, or run `/mm window new`, then use Copy settings from instead of building it twice. `/mm toggle` shows or hides every window, or one by name. The minimap button opens the settings on a left-click; a right-click gives you Enabled, Locked, Test mode, Sim mode and Show window, plus Open settings and Open skin selector. You can also bind a key to *Toggle meter windows* under Options → Keybindings → Ka0s Multi Meters (or General → Keybindings here); none is set for you.
+### More windows and profiles
+
+For a second window, click **New window** beside the window picker at the top of the Windows page, or run `/mm window new`, then use Copy settings from instead of building it twice. From chat, `/mm window list` lists your windows, `/mm window copy` copies one window's settings onto another and `/mm window delete` removes one. Profiles live on the settings' Profiles page, and `/mm profile` lists them or switches to one by name.
+
+### Sim mode
 
 To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of six scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
 
-Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off.
+### Skins and motion
 
 Multi Meters wears one of nine skins, and a picker asks you to choose one the first time you log in on a profile. `/mm skin` opens that picker again: hover or select a skin to preview it on the windows, press **Apply** to keep it, or close it to put everything back. The eye in its header turns test mode on or off so the preview has rows to paint. General → Skin holds the same choice plus the font, bar texture, **Font outline**, **Ignore fonts** (keep every font your own), a button to copy your skin to your other Ka0s addons, and EllesmereUI's look if you have it. Each window font, bar texture and border follows the skin while its **Use the skin's** box is ticked; untick it to bring your own pick back.
 
+Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off.
+
 Rows slide to their new place when the order changes, and fade in and out as players join and leave the list. Windows → Bars → Bar has a switch for each, next to the one for the bar fill slide, and **Flash changed values** (off to start with) briefly lights a cell whose number changed. That one works out of combat only, because in combat the game hides the numbers from addons.
+
+### Insights and export
 
 To see why a fight went the way it did, open a window's segment control and pick **Insights** at the bottom, or type `/mm insights`. A window opens on that segment with the group's DPS and HPS, the fight's length, interrupts, dispels, deaths and avoidable damage, each player's share of the damage, healing and interrupts, who kicked and dispelled next to where they placed on damage, the avoidable spells that hurt most, and what killed each player. Its own picker switches between fights without moving the meter. The game hides combat numbers from addons until the fight ends, so in combat it just says *Available after combat* and fills in when you drop out. Nothing is saved.
 
 The export control in the header, or `/mm export`, turns a window's segment into a CSV of every statistic for a spreadsheet, or a short ranked list for **Print to Chat**, which sends to your own chat frame only until you pick a channel. It's unavailable in combat, because the game hides the numbers until the fight ends.
 
-Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it. Profiles live on its Profiles page, and `/mm profile` lists them or switches to one by name. `/mm help` prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, and `/mm` (or `/multimeters`) on its own opens it; `/mm help` prints the full command list.
 
 ## How it works
 
