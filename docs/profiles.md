@@ -127,7 +127,7 @@ profile stores) from `/mm resetall`, the General popup and the header Defaults s
 stub's own reset loop uses the same named predicate, so a profiles row is safe on both paths. Only the
 `sessionOnly` rows are walked. The detail is in settings-panel.md, under
 [Reset all settings vs Reset Profile](settings-panel.md#reset-all-settings-vs-reset-profile) and
-[The two pages with no Defaults button](settings-panel.md#the-two-pages-with-no-defaults-button-and-why-each).
+[The page with no Defaults button](settings-panel.md#the-page-with-no-defaults-button).
 
 ## What is per-profile and what is account-wide
 
@@ -165,6 +165,6 @@ brought to the current shape whatever its own history. The ladder and the stamp 
 ## Related
 
 - [schema.md](schema.md) — the persisted shape and the migration ladder
-- [settings-panel.md](settings-panel.md) — the other eight pages and the reset-all act in full
+- [settings-panel.md](settings-panel.md) — the other two pages (General and Windows) and the reset-all act in full
 - [message-bus.md](message-bus.md) — `PROFILE_CHANGED` among the fifteen
 - [disabled-state.md](disabled-state.md) — why the three AceDB callbacks survive the stand-down
