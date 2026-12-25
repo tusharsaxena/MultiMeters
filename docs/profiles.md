@@ -19,7 +19,7 @@ settings" report in the collection. Players who want per-character opt in throug
 ## The Profiles page — the one place AceConfigDialog is permitted
 
 `settings/Profiles.lua` registers AceDBOptions-3.0's own create / switch / copy / reset / delete
-tree as the ninth settings page. It carries **zero** schema rows.
+tree as the third settings page. It carries **zero** schema rows.
 
 Every other page is drawn by `LibKa0s-Options-1.0` from `NS.Schema`, and AceConfig is not in the
 picture at all. This page is the documented exception for one reason: **the options table is not
@@ -28,14 +28,14 @@ refresh — and re-expressing that as schema rows would mean maintaining a copy 
 model that goes stale the first time AceDB adds a scope.
 
 The exception is scoped to **content**. The canvas, the header, the breadcrumb and the registration
-are still `Helpers.CreatePanel`, so this page looks like the other eight rather than like a bolted-on
+are still `Helpers.CreatePanel`, so this page looks like the other two rather than like a bolted-on
 Ace window. An AceGUI `SimpleGroup` is parented to `ctx.body` and `AceConfigDialog:Open` targets it,
 which lands the widgets inside this canvas instead of opening a second floating window over the
 settings panel.
 
 **It draws through `SetRenderer`, like every other page.** That is where its combat lock comes
 from: the Blizzard AddOns sidebar reaches a canvas without going through `NS.OpenOptionsPanel`, and a
-page carrying its own copy of the lock has one that drifts from the other eight the moment the
+page carrying its own copy of the lock has one that drifts from the other two the moment the
 library's moves. This page hand-rolled that copy until the `CX03` sweep, and paid for it by being the
 one page the library did not draw.
 
