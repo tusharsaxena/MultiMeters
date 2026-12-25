@@ -757,13 +757,13 @@ right. Open the panel with `/mm config`.
   on the rail, then the Column header tab and back → the list redraws each time with no stray handle,
   block or line left on another entry. Mid-drag, click Frame on the rail → the drag ends, nothing moves,
   no ghost stays on screen. Fail: a block that does not land, a drag past the line, a missing or
-  misplaced line, a handle on a hidden column, chrome left behind, or a Lua error. Result:
+  misplaced line, a handle on a hidden column, chrome left behind, or a Lua error. Result: owner reported pass (2026-12-25)
 - **PANEL-68. Settings bodies kept across switches (LibKa0s#160, IR-R-MultiMeters).** Open General, click
   through its tabs, then Windows and each rail entry, switch the Active window, switch the skin (General →
   Skin) and the profile (Profiles) and back → every page and tab shows its current values each time,
   with no empty body, no stale value from the previous window or profile, and no flicker longer than the
   first visit. Fail: a body that shows another window's or profile's values, a blank page, or a Lua
-  error. Result:
+  error. Result: owner reported pass (2026-12-25)
 
 ## PROFILE
 
@@ -868,7 +868,7 @@ right. Open the panel with `/mm config`.
   first the collection's five shared sample characters, *Samplehunter* (Hunter), *Sampleblade*
   (Paladin), *Mockflame* (Mage, marked as you), *Samplemender* (Priest) and *Mockshield* (Warrior), then
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* and *Mockfrost*, each in its class color with no
-  realm (AD-87-MM, LibKa0s#87); no name reads `Ka0s…`. `/mm test` again → *test mode off*. Result:
+  realm (AD-87-MM, LibKa0s#87); no name reads `Ka0s…`. `/mm test` again → *test mode off*. Result: owner reported pass (2026-12-25)
 - **STATE-10. Combat ends Test mode.** Test mode on, pull a dummy → one line *Test mode off — combat
   started*; the placeholders give way to the real (possibly empty) grid and the box unticks; the window
   stays up, or hides if its Visibility → Combat → hide in combat is ticked. Leaving combat does not turn
@@ -1030,7 +1030,7 @@ right. Open the panel with `/mm config`.
   WIN-48.) (Amended by AD-88-MM, 2026-11-17: the strip sits directly under the title bar, full width
   inside the window's edge, with no gap above it; WIN-59. Amended again by the AD-88-MM review,
   2026-11-17: the session-line *Test* goes while the strip shows, preview-mode's *Where the strip
-  sits*, MUST v2.110.0; it passed 2026-10-23 with the word still there.) Result:
+  sits*, MUST v2.110.0; it passed 2026-10-23 with the word still there.) Result: owner reported pass (2026-12-25)
 - **WIN-41. The strip with the header hidden.** Hide the header (Settings → Header), then `/mm test` →
   the strip is at the very top of the window, so the window is still marked as test data. (Amended by AD-88-MM, 2026-11-17: flush inside the window's top edge; WIN-59. Superseded by WIN-63, TB-MM 2026-12-14: the header can no longer be hidden.) Result: pass (owner-marked 2026-10-23)
 - **WIN-42. A narrow window.** Make a window narrow → the strip text truncates with *...* inside the
@@ -1090,7 +1090,7 @@ right. Open the panel with `/mm config`.
   Result: pass (owner-marked 2026-10-24)
 - **WIN-55. The strips still sit under the title (FX-MM-PERF).** `PlaceTestStrip` lost a loop. With two windows, `/mm test` → the test strip
   sits under each title, inset by the padding on both sides. (Amended by AD-88-MM, 2026-11-17: full width inside the window's edge, directly under the title bar; WIN-59.) Change Header height while it shows → it moves with the title. `/mm test` off, `/mm sim` → the sim strip takes the same slot on
-  every window, and the test strip is hidden. Result:
+  every window, and the test strip is hidden. Result: owner reported pass (2026-12-25)
 - **WIN-56. No line under the title bar (R4-SEP).** Log in on a profile that had Header → Title bar →
   Show divider on, with a Class or Custom divider color and a thickness of 4, then update → every meter
   window draws no line between its title bar and the column labels, under every skin (pick Ka0s
@@ -1100,7 +1100,7 @@ right. Open the panel with `/mm config`.
   `/dump MultiMetersDB.global.schemaVersion` prints `26`. Open the Export modal, `/mm debug` and its
   copy window, and the first-run skin picker → none draws a line under its title. The Columns
   editor's rule and the segment menu's divider above Current and Overall stay. Fail: a line under any
-  window title, a moved title row, or a Lua error. Result:
+  window title, a moved title row, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-57. The title bar looks like Loot History's, its row on the bar's middle (R5-MM1, R5-WIN).**
   On Ka0s Default, `/mm test`, and open Loot History's window beside the meter → the meter's title bar
   runs flush inside the window's edge on the top, left and right, with no dark strip between the edge
@@ -1113,7 +1113,7 @@ right. Open the panel with `/mm config`.
   color to Custom with a 3px edge → the bar sits inside that edge. Collapse the window (the minimize
   control) → it is exactly the bar and its edge, with no strip of the body under it; expand → the rows
   come back. Fail: a strip of body color around the bar, a header child high or low on the bar, a gap
-  under a collapsed bar, or a Lua error. Result:
+  under a collapsed bar, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-58. The export bubble is the size of the other header glyphs (R6-MM2, the owner's image 67).**
   `/mm test` → in the meter's header the export control (the chat bubble) is the same visual size as
   reset, the segment menu, the gear, the padlock, minimize and close: its bubble is as wide as the gear
@@ -1121,7 +1121,7 @@ right. Open the panel with `/mm config`.
   Default, Obsidian, WoW Midnight and the rest) → the same in every one. Header → Controls → set Control size to
   its smallest and largest → the bubble keeps its neighbors' size, its edges are not clipped, and it
   stays on the bar's middle. Hover it → it takes the hover color like the rest. Fail: a smaller or
-  larger bubble, a clipped edge, or a Lua error. Result:
+  larger bubble, a clipped edge, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-59. The strips dock directly under the title bar (AD-88-MM; preview-mode's *Where the strip
   sits*, LibKa0s Widgets `dock = "title"`).** With two windows, `/mm test` → on each window the amber
   TEST MODE strip sits directly under the title bar with no gap, spanning the window's full width
@@ -1135,7 +1135,7 @@ right. Open the panel with `/mm config`.
   `/mm test` off, `/mm sim` → the cyan SIM strip takes the same place on every window, and its
   right-click menu still ends, steps and restarts the run; the test strip's right-click still ends test
   mode. Fail: a gap or overlap between the bar and the strip, a strip inset from the edge, a covered
-  column header, or a Lua error. Result:
+  column header, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-60. The header reads extras · settings · close (AD-86-MM; standalone-windows, *Title-bar
   controls*, LibKa0s `W.HeaderButtons`).** On a meter window with every control shown, read the strip
   left to right → export, reset, segment, lock, minimize, **settings**, close: the gear now sits
@@ -1152,7 +1152,7 @@ right. Open the panel with `/mm config`.
   blue without hovering the strip (amended by the AD-86-MM review: a skin switch used to put six of
   them back to the skin's gray until the next hover). Fail: the gear anywhere but beside the close,
   uneven gaps, a control with no tooltip, a title under a control, a control that drops the Custom
-  color on a skin switch, or a Lua error. Result:
+  color on a skin switch, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-61. The segment picker in test mode (TS-13, test-sim 2026-12-09).** After a few real fights,
   `/mm test`, then open a window's segment picker → it offers Current and Overall only, none of the real
   fights. `/mm test` off → the real fights are listed again, and a segment pinned before test mode is
@@ -1227,13 +1227,13 @@ right. Open the panel with `/mm config`.
   visible gap between the first and the others; a `/reload` mid-pull (at a target dummy, in combat) → all
   four still show. Then `/mm diagnostics` → its `timing` section lists `Window build: 4x` with a largest
   figure. Fail: a window missing after the login, one that appears late enough to notice, a window
-  missing after a combat reload, or a Lua error. Result:
+  missing after a combat reload, or a Lua error. Result: owner reported pass (2026-12-25)
 - **WIN-69. The folded marker sits after a bounded title (LibKa0s#140, IR-R-MultiMeters).** Fold a meter
   window (minimize) at its narrowest width with a long segment name in the title → the title ends in an
   ellipsis rather than running under the controls, and the amber mode word sits right after the title's
   text, never on top of it or of the controls. Widen the window → the full title shows again and the
   word follows it. Fail: an overlap, a clipped word, a title under the controls, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## VIS
 
@@ -1527,7 +1527,7 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   covering no row of the window. Move the pointer along the row and down the rows → the tooltip moves
   only to follow the row's top, never the pointer. Drag the window against the screen's right edge →
   the same hovers open outside its left edge. Fail: a tooltip over the window's rows, one at the
-  pointer, one at a corner of the cell, or a Lua error. Result:
+  pointer, one at a corner of the cell, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TIP-24. Tooltip appearance.** Hover cells → every Targets line carries an icon in the spell icon
   column; the player's name is class-colored wherever a tooltip names one; the text color mode reaches
   the spell name as well as the numbers; the bar fill and the backdrop each take their own color, mode
@@ -1554,7 +1554,7 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   edge, never over the rows; drag the window against the screen's right edge so it opens on the left →
   -60 moves it 60 px further left, +60 leaves it 2 px off the left edge. Fail: any offset putting the
   tooltip over the window.)
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **TIP-30. Maximum spells 0.** Tooltip → Contents → **Maximum spells** 0, hover someone with a long
   list → every spell, up to 64, with *and N more* past that; 0 does not act like 10. Result: pass (owner-marked 2026-10-10)
 - **TIP-31. Other tooltips are untouched.** After TIP-23 to TIP-30, hover a bag item, a party member's
@@ -1576,29 +1576,29 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   line, the target icon and the question-mark fallback are cropped just inside the art's own bevel: no
   gray or bevelled corner shows on any of them, and the icons still line up in one column with the
   names beside them. They take no border (inline icons are cropped only). Fail: a native corner on any
-  tooltip icon, an icon column out of line, or a Lua error. Result:
+  tooltip icon, an icon column out of line, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TIP-38. Beside, prefer left (AD-92-MM).** Tooltip → General → **Tooltip side** → **Beside, prefer
   left**, the window mid-screen → a cell tooltip opens outside the window's LEFT edge, top level with
   the row. Drag the window against the screen's left edge → it flips to the right edge. Switch back
-  to Beside the window → right again. Fail: the choice changes nothing, or a Lua error. Result:
+  to Beside the window → right again. Fail: the choice changes nothing, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TIP-39. An old profile's anchor moves to Beside (AD-92-MM, v26 to v27).** On a profile saved
   before this build with Tooltip anchor set to anything (Top, Bottom right, ...), log in → Tooltip →
   General → **Tooltip side** reads **Beside the window**, the X and Y offsets are what they were, and
   the tooltip opens beside the window as in TIP-23. An X offset kept from the old boxes may point back
   toward the window; it then does nothing on that side (TIP-29) and the tooltip stays 2 px off the
   edge. Fail: an empty dropdown, a reset offset, a tooltip over the rows, or a tooltip still at a
-  corner of the cell. Result:
+  corner of the cell. Result: owner reported pass (2026-12-25)
 - **TIP-40. Window near the screen's edges, and a scaled window (AD-92-MM).** Set Frame → Scale to
   0.8, then 1.3, and Tooltip → General → Tooltip scale to 1.4; park the window against the top edge,
   then the bottom → every cell tooltip still opens beside the window, 2 px from its edge, slid up or
   down only as far as it must to stay on screen, never over the window. Fail: a gap that grows with
-  the scale, a tooltip off screen, one over the rows, or a Lua error. Result:
+  the scale, a tooltip off screen, one over the rows, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TIP-41. Beside the window mid-pull (AD-92-MM).** In a real restricted pull (the Combat addon
   restriction active), hover a Damage cell and a name cell → each tooltip opens beside the window as in
   TIP-23. A tooltip that shows a secret amount may answer a secret size to this addon; the library's
   placer then writes nothing and the addon places it beside the window without its size, on the side
   with more room (amended by AD-92-MM review fixes). Fail: a tooltip over the rows (above the hovered
-  row), at the pointer, at a corner of the cell, or a Lua error. Result:
+  row), at the pointer, at a corner of the cell, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TIP-42. A test-mode death never opens Blizzard's recap (TS-2, test-sim 2026-12-09).** `/mm test`,
   click a placeholder member's Deaths cell → the drill-down opens on that member's deaths (or, where the
   client cannot read recaps, its own breakdown), and chat prints *Blizzard’s death recap cannot open a
@@ -1623,7 +1623,7 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   (spell lines), a Deaths cell (the skull on each death line) and a cell with Targets (the target icon
   line) → every inline icon shows no rough Blizzard border at its edges, a touch tighter than before
   (8..92 of 100 a side), and each still lines up with its line's text. Fail: a visible icon border, an
-  icon off its line, or a Lua error. Result:
+  icon off its line, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## EXPORT
 
@@ -1640,11 +1640,11 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   `Label: value`, with no Data set or Format row, then two buttons side by side, **Export to CSV** at the
   left and **Print to Chat** at the right, the same width. Fail: a Format row, Channel above Lines, or a
   Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-4. Action icons (FU-MM-EXPORT, LibKa0s#163).** A spreadsheet icon left of Export to CSV's label and a speech
   bubble left of Print to Chat's; the words stay, centered, in each half-width button. Each selector
   ends in this addon's chevron, not Blizzard's gold arrow.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-5. One modal, reused.** Open it from window 1, close it, open it from window 2 → it
   re-centers on window 2 and exports window 2's segment. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-6. Closing.** Esc closes it, and so does the close button. Result: pass (owner-marked 2026-10-10)
@@ -1670,25 +1670,25 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   gold with an edit field in the same flat box, appears directly under **Channel** and only for
   **Whisper**; the modal grows by one row with the buttons moving down, nothing overlapping; back to
   **Self only** → the row goes and the modal shrinks.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-16. The name box shows its text (FU-MM-EXPORT, LibKa0s#163).** Type a full name → fully visible, on the caption's
   baseline.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-17. The name is stored without Enter (FU-MM-EXPORT, LibKa0s#163).** Type a name and press Enter → stored, focus
   leaves the box. Type a name and click away → stored anyway. Type a name and click **Print to Chat**
   straight away → it is whispered.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-18. Esc in the box (FU-MM-EXPORT, LibKa0s#163).** Esc → focus clears and the modal stays; a second Esc closes it.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-19. The name is kept (FU-MM-EXPORT, LibKa0s#163).** Switch to another channel and back to Whisper → your name is
   still there.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-20. A blank whisper is refused (FU-MM-EXPORT, LibKa0s#163).** Whisper with the box empty (or spaces), Print to
   Chat → one line *Enter a name to whisper to.*; nothing sent, no error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-21. Cross-realm whispers (FU-MM-EXPORT, LibKa0s#163).** Channel **Whisper**, type a player from another realm in
   the box as `Name-Realm` (the form `/w` takes), **Print to Chat** → the lines reach that player.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-22. The CSV window.** With several players in the segment, **Export to CSV** → a wider
   window opens above the modal (the modal stays visible under it), centered on the meter window,
   titled **Export — Ctrl+C, then Esc**, ending in the same close icon, its text in the bundled
@@ -1735,36 +1735,36 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   without the `[MM]` banner, and a group send ends with *Exported N rows to chat.* in your own chat. A
   Party export that only prints to you, after *This client has no way to send chat messages, so the
   export was printed to you instead.*, is the failure.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-39. The channel list (FU-MM-EXPORT, LibKa0s#163).** Channel offers Say, Party, Raid, Instance, Guild, Whisper,
   Whisper my target and Self only, in that order; there is no Automatic. A profile that stored the
   retired `AUTO` (`/mm set` refuses it; hand-edit the SavedVariables) opens on Self only.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-40. Say outdoors (FU-MM-EXPORT, LibKa0s#163).** In a city, Lines 20, Say → every line leaves inside the click,
   after a one-line warning that the server may drop some; only the header arriving is the failure.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-41. Say inside an instance (FU-MM-EXPORT, LibKa0s#163).** Lines 20, Say inside a dungeon or raid → staggered,
   about seven seconds, all twenty arrive.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-42. The pause every fifth line (FU-MM-EXPORT, LibKa0s#163).** Lines 20 to Party → five quick lines, a beat, five
   more.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-43. Whisper (FU-MM-EXPORT, LibKa0s#163).** With a name in the box → it reaches that character and nobody else.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-44. Whisper my target (FU-MM-EXPORT, LibKa0s#163).** The box is hidden. Target a group member → they get it; a
   cross-realm member → it still arrives. Nothing targeted → *You have no target to whisper to.*; a boss
   or NPC → *Your target is not a player.*; neither sends or prints the dump to you.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-45. The target is read at the click (FU-MM-EXPORT, LibKa0s#163).** Open the modal on one target, switch targets,
   send → it goes to the second.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-46. A whisper to nobody stops (FU-MM-EXPORT, LibKa0s#163).** Whisper a nonsense name, Lines 20 → after the game's
   "No player named ..." the addon says once *There is nobody called '...' to whisper to. The rest of
   the export was not sent.* and the other nineteen lines are dropped.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-47. No line is cut (FU-MM-EXPORT, LibKa0s#163).** A long NPC ally name on a line with a share → the line arrives
   whole (the library cuts only a line over 255 bytes, which no ranked line reaches).
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-48. An empty segment.** Out of combat, click the header's reset control and accept (the
   window reads *No combat data yet*, WIN-17; a fresh login is no substitute, since the old
   fights survive it, INSTALL-5), open the export modal, Channel **Self only**, **Print to Chat**, then
@@ -1775,7 +1775,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   (they are addon-wide, the same `export.*` settings as before: nothing was migrated); Metric reads the
   opening window's sort column. With `/mm debug on`, re-open on the same window → no
   `[Set] export.metric` line.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-50. No Export group in the panel.** General shows no Export group; the modal is the only
   place these are set. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-51. The CLI reaches the export rows.** `/mm get export.channel` answers; with the modal
@@ -1795,7 +1795,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   edge with no strip of body color between them, and the *Export* caption and the close button sit on
   the bar's vertical middle. Pick WoW Midnight (its 2px edge) and WoW Default in turn → the same in
   each, the bar inside each skin's edge. Fail: a caption or close high or low on the bar, a gap above
-  the bar, or a Lua error. Result:
+  the bar, or a Lua error. Result: owner reported pass (2026-12-25)
 - **EXPORT-57. The Export modal's title bar reads settings · close (AD-86-MM; LibKa0s
   `W.HeaderButtons`).** Open the Export modal → its title bar ends in two marks, a gear directly left
   of the close, 6 px apart and the close 6 px in from the corner, both on the bar's middle. Hover the
@@ -1803,7 +1803,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   *Close*, the X red. Click the gear → the modal closes first and this addon's settings panel opens,
   not hidden under the modal. Reopen the modal, close it with the X → it closes. Pick Obsidian → the
   same. Fail: no gear, the panel opening under the modal, a mark with no tooltip, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
   Superseded on 2026-11-24 by EXPORT-58: the modal is a companion and carries no gear.
 - **EXPORT-58. The Export modal and its copy window carry the close alone; the meter window keeps
   the gear (FB-MM-01; standalone-windows, *Settings is on every window but a companion*, standard
@@ -1814,7 +1814,7 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   header still carries its gear beside the close, and the gear opens this addon's settings. Pick
   Obsidian → the same. Fail: a gear on the modal or the copy window, a meter window without its gear,
   or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-59. An export in test mode reaches nobody (TS-1, test-sim 2026-12-09;
   events-frames-taint-§11).** In a party, `/mm test`, open the Export modal, Channel **Party**, Print to
   Chat → each line prints in your own chat as `[test] PARTY: …`, and nobody in the group sees anything
@@ -1833,30 +1833,30 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Healing, and neither meter window flickers or redraws as the modal opens; the console shows
   `[TIMING] Export (first): <ms> ms (seed ..., window ...)` without `(over the 50 ms budget)`. Fail:
   a window flicker on the open, a Metric that did not follow the sort, an over-budget mark, or a Lua
-  error. Result:
+  error. Result: owner reported pass (2026-12-25)
 - **EXPORT-62. The CSV is the library's serializer (LibKa0s#159, IR-R-MultiMeters).** Out of combat, open
   Export from a window with a fight in it and press **Export to CSV** → the copy window shows the same CSV
   as before: header `session,duration,name,class,spec,role` followed by the stat columns; one row per player,
   each line ending in a line break; a session name with a comma arrives quoted. Paste into a spreadsheet
   → columns line up. Print to Chat, its Metric, Channel and Lines choices and the Whisper-to row work as
   before. Fail: a changed header, a shifted column, a missing row, a chat export gone, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters;
   FU-MM-EXPORT).** The title band is the library window's now. Open the Export modal under Ka0s Default
   and under one other skin → "Export" sits centered in the title band, clear of the close mark, in one
   line. Fail: a title under the close mark, wrapped, or off center.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-64. A pull with the modal open grays it at once (FU-MM-EXPORT, LibKa0s#163).** Open the Export modal out of
   combat, then pull (or wait for the restriction) → the red status line *Export is not available while
   the game restricts combat data.* appears above the buttons, both buttons gray and the modal grows by
   the line; a click on either says the same sentence once in chat and sends nothing. After combat → the
   line goes and both buttons light again. Fail: a lit button mid-pull, a send mid-pull, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **EXPORT-65. Test mode keeps the real pacing (FU-MM-EXPORT, LibKa0s#163).** `/mm test`, Channel **Party**, Lines 20, Print
   to Chat → the `[test] PARTY: …` lines arrive in your own chat at the real send's pace (five quick
   lines, a beat, five more), then *Exported 20 rows to chat.* after the first. Nobody else sees
   anything (EXPORT-59).
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## INSIGHTS
 
@@ -1942,7 +1942,7 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   shows `[TIMING] Insights (first): <ms> ms (frame ..., model and draw ...)` and then
   `[TIMING] Insights sections (first): <ms> ms`, neither saying `(over the ... ms budget)`. Close and
   reopen it → it draws whole at once, no loading line. Fail: an empty window or a loading line that
-  stays, sections that never fill, an over-budget mark, or a Lua error. Result:
+  stays, sections that never fill, an over-budget mark, or a Lua error. Result: owner reported pass (2026-12-25)
 - **INSIGHTS-15. A reopen, a pick and a new pull (PL-R-MultiMeters, the model cache).** With Insights open
   on Current after a pull, pick **Overall**, then **Current** again → each pick redraws at once and the
   console's `[TIMING] Insights pick` lines show no `(over the 16 ms budget)`. Close and reopen → the same
@@ -1953,11 +1953,11 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   their owner** in General > Behavior and reopen it → the pet's figures are in its owner's row, not a
   row of their own (and back when unticked). In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
   killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
-  the killing blow was named before, an over-budget pick, or a Lua error. Result:
+  the killing blow was named before, an over-budget pick, or a Lua error. Result: owner reported pass (2026-12-25)
 - **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open
   Insights, then narrow it to its minimum width → the title stays centered while it fits; once it does
   not, it slides left and ends in an ellipsis, never under the close mark. Widen it → it is centered
-  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result:
+  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## COMBAT
 
@@ -2273,26 +2273,26 @@ stayed empty; "no errors" from a dummy is not evidence here.
 
 - **DIAG-43. The diagnostics header names Charts.** `/mm diagnostics` → the library identity lines
   name `Charts` between `Toast` and `Media`, with a version, though this addon draws no chart. The
-  rest of the report reads as before. No Lua error (LibKa0s v1.84.0, DebugLogDiagnostics minor 6). Result:
+  rest of the report reads as before. No Lua error (LibKa0s v1.84.0, DebugLogDiagnostics minor 6). Result: owner reported pass (2026-12-25)
 - **DIAG-44. `/mm window list` is a report (AD-79-MM; debug-logging-§15, LibKa0s#79).** `/reload`, so
   logging is off and the console is closed, then `/mm window list` → the console opens on its own and
   ends with a `/mm window list` header and one line per window (SLASH-11's columns); chat shows exactly
   one line, `window list: N lines written to the debug console. Use Copy to share it.`, N counting the
   header; logging is still off (`/mm debug` → the title bar reads Debug Off). A bare `/mm window` does the
   same. **Copy** → the lines paste with no color codes. Fail: the window lines in chat, more than one
-  chat line, the console left closed, logging turned on, or a Lua error. Result:
+  chat line, the console left closed, logging turned on, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-45. The three probes are reports (AD-79-MM).** `/reload` (logging off, console closed), then in
   turn `/mm debug recap`, `/mm debug identity` and `/mm debug feign` → each opens the console and writes
   a `/mm debug recap` (`identity`, `feign`) header then its probe, the same content DIAG-22, DIAG-24 and
   DIAG-25 read, and chat shows exactly one `debug recap: N lines written to the debug console. Use Copy
   to share it.` line (`debug identity: …`, `debug feign: …`) per run; logging stays off. Fail: probe lines
-  in chat, a run that writes nothing to the console, a second chat line, or a Lua error. Result:
+  in chat, a run that writes nothing to the console, a second chat line, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-46. A refusal inside a report verb stays in chat (AD-79-MM).** With the console closed,
   `/mm window explode` → the usage line in chat (`Usage: /mm window list, …`) and nothing else, the
   console stays closed; `/mm debug feign of` → DIAG-23's one refusal line, the console stays closed.
   `/mm debug feign on`, `/mm debug tooltip`, `/mm window new Raid`, `/mm version` and `/mm list` → each
   still answers in chat only. Fail: a usage or refusal written to the console, a pointer line, or a Lua
-  error. Result:
+  error. Result: owner reported pass (2026-12-25)
 - **DIAG-47. `/mm probe` is the probes' top-level verb (slash-commands-§2; audit MM-A-37).** `/mm help` →
   the index lists `probe` right after `version`, its row naming `recap`, `identity` and `feign`.
   `/mm probe recap` and `/mm probe identity` → each writes the same report DIAG-45's `/mm debug` form
@@ -2301,7 +2301,7 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `/mm probe wibble` → one chat line naming the probe words each, the console does not move. `/mm disable`,
   then `/mm probe recap` → the report, no refusal line; `/mm enable`. Fail: `probe` missing from the
   help, a report differing from its `/mm debug` alias, an unknown word toggling the console, a refusal
-  while disabled, or a Lua error. Result:
+  while disabled, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-48. A perf capture names its client (RV-MM, LibKa0s v1.132.0 Perf minor 19, LibKa0s#136).**
   `/mm perf start`, wait a few seconds, `/mm perf finish` → the report's context block opens with a
   `client:` line reading *Retail (120107)* (the build's interface number), before the `who:` line, which
@@ -2330,19 +2330,19 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `timing` section naming `Insights`, `Insights sections`, `Export` and `Window build`, each with a
   count and its first, last and largest ms. With `/mm debug` on, nothing this addon does writes a
   `long frame:` line during normal use. Fail: no timing section, a missing label, a `long frame:` line
-  whose last work is this addon's, or a Lua error. Result:
+  whose last work is this addon's, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-53. A long probe report fills over a few frames (PL-R-MultiMeters, stepReports).** `/mm debug
   feign on`, run a dungeon with a hunter in the group (or any pull with 100+ casts), then `/mm debug
   feign` → the console shows the report's first lines at once and the rest within a second, in order,
   and the chat pointer line names the count; `/mm disable` while it is still filling → the console
   says `<n> report line(s) not written: stopped`. Fail: lines out of order, a report that stops short
-  with no line saying so, a stall on the verb, or a Lua error. Result:
+  with no line saying so, a stall on the verb, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-54. `/mm diagnostics` fills a step a frame (LibKa0s#154, IR-R-MultiMeters).** `/mm diagnostics`
   → chat shows one line "Diagnostics: N lines written, M to come" (M above 0), the debug console opens and
   the report fills over a few frames from its begin marker to its end marker with no hitch, every line
   in order under its own tag. Run it again while it is still filling → the second report follows the
   first, never interleaved. Press Copy mid-fill → the copy window holds the whole report. Fail: a hitch,
-  out-of-order or interleaved lines, a truncated copy, or a Lua error. Result:
+  out-of-order or interleaved lines, a truncated copy, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## DEGRADED
 
@@ -2360,7 +2360,7 @@ Rename `libs/LibKa0s` to `libs/LibKa0s_off` (or delete it from a copy of the ins
   `/mm reset-positions` → each works. Result: pass (owner-marked 2026-10-10)
 - **DEGRADED-12. A report streams to chat without the library (AD-79-MM; debug-logging-§15).** With
   LibKa0s absent, `/mm window list` and `/mm debug recap` → each prints its whole report in chat, with
-  no header line and no `lines written to the debug console` pointer. Fail: nothing printed, a pointer at a console that is not there, or a Lua error. Result:
+  no header line and no `lines written to the debug console` pointer. Fail: nothing printed, a pointer at a console that is not there, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DEGRADED-5. Enable and disable work.** `/mm disable` → `enabled = false` and the windows go;
   `/mm enable` → `enabled = true` and they return; neither says anything is unavailable. Result: pass (owner-marked 2026-10-10)
 - **DEGRADED-6. `/mm resetall` works.** → the same popup; accepting resets the profile. Result: pass (owner-marked 2026-10-10)
@@ -2457,7 +2457,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   step panel. In combat, tick it → the step panel opens as `/mm sim` opens it there, and its Start refuses
   with *A simulation cannot start in combat.* With a sim running, Reset all settings → the sim stops and
   the step panel closes. `/reload` → the box is unticked. Fail: the box out of step with the step panel
-  and the sim, a sim started on Reset all settings, or a Lua error. Result:
+  and the sim, a sim started on Reset all settings, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SIM-16. Sim mode follows the sim window (R7-SIM; LibKa0s R7-L1).** Open Settings → General → Master
   controls. `/mm sim` → the step panel opens idle and the box is ticked. Untick it → the panel closes and
   the box is unticked. Tick it → the panel opens and the box stays ticked. Close the panel with its close
@@ -2477,7 +2477,7 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   start with the panel shown. General → Master controls → **Sim mode** and the launcher's *Sim mode* entry
   open the panel as SIM-15 and SIM-16 say. A refused start (`/mm test` on, then `/mm sim start dungeon`)
   opens nothing. Fail: any start that leaves the panel closed, a panel opened by a refused start, or a Lua
-  error. Result:
+  error. Result: owner reported pass (2026-12-25)
 - **SIM-18. The simulator's group is the library's sample crowd (FB2-MM-01; LibKa0s#104).** `/mm sim start
   dungeon` → the four mates beside you have `Sample…` or `Mock…` names (one word, such as *Samplefrost* or
   *Mockcopper*), a tank, a healer and two damage dealers, each in its class color, and at least one is a
@@ -2801,32 +2801,32 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
 - **SKIN-39. The row stripe and marker (D4).** On Ka0s Default with Alternating background and Highlight yourself off → no stripe and no marker, as the last build. Pick Obsidian with no reload → every other row wears the skin's stripe and your row its accent edge. Frame → Rows → untick **Use the skin's row marker** and **Use the skin's row stripe** → both go. Tick Alternating background and Highlight yourself → both are back. Fail: a stripe under Ka0s Default, or a look that stays after its boxes are off. Result: Passed (owner, 2026-11-02)
 - **SKIN-43. A stored pick of the deleted Friz lands on Ka0s Ubuntu (R3-FRIZ, schema v25).** Before updating, set a window's Text font (or the Skin tab's Font) to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and fully restart the client (a new font file) → the rows draw in Ubuntu and the Font row reads *Ka0s Ubuntu*; switch to the other profile → the same. A font set to Blizzard's own *Friz Quadrata TT* keeps it. Fail: the rows on the game's default face, or a row still naming Ka0s Friz Quadrata TT. Result: not run
 - **SKIN-44. The dark gold title band, and no line under the console title (R4-RV2; LibKa0s R4-L2, R4-SEP; darker since R5-RV, LibKa0s R5-L1).** On Ka0s Default with Header → Title bar → **Use the skin's background** ticked, `/mm test` → the meter window's title strip is the dark olive-gold gradient, opaque, lighter at the top, darker than round 4, and never near-black (a gradient since R5-MM1, WIN-57). Open the Export modal and `/mm debug` → each title band is the dark gold gradient, lighter at the top, and the debug console and its copy window draw no line under the title. Pick Obsidian and back → the strip follows each skin. With LibKa0s absent (DEGRADED) the strip draws the stored swatch, the pre-skin look (DEGRADED-11). Fail: a near-black strip under Ka0s Default, a line under the console's title, or a Lua error. Result:
-- **SKIN-45. No native icon edge inside the unit icon's outline (R4-ZOOM).** With Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test`, then a real pull with a training dummy → every row's unit icon (a spec icon, and the class icon of a row whose spec is not known yet) fills its 1 px outline with no Blizzard rounded or beveled art edge showing inside it; open a breakdown (click a row) → each spell icon the same. The class icon is the client's round class art, now cropped 0.08 of its cell per side through the library (0.07 until IR-R-MultiMeters retired it for R10; SKIN-60 checks the same crop): report if its round shape still reads as a native edge. Fail: an art edge or a transparent corner between the art and the outline on a spec or spell icon, or a Lua error. Result:
-- **SKIN-46. The unit icon keeps its black HUD edge (R4-HUD; LibKa0s R4-L4).** On Ka0s Default with Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test` → every row's unit icon wears a black 1 px edge, as before round 4, not the gray #4D4D57 outline the windows' icons (DpsRace's Results, the Skin Tester's samples) draw. Pick Glass, Ember, WoW Midnight and WoW Forever in turn → the edge is each skin's HUD icon border, never its window outline; back to Ka0s Default → black again. Fail: a gray or lighter edge on a row icon under Ka0s Default, an edge that stays gray after a skin flip, or a Lua error. Result:
-- **SKIN-47. A press outside the open skin list closes it (R5-RV; LibKa0s R5-L4).** `/mm skin` (or Settings → Ka0s Multi Meters → Skin → the picker) and open the skin list, then press the picker window's empty body → the list closes. Open it again and press the game world → it closes. Open it again and press the **Font** dropdown → the list closes and the Font pull-out opens. Open it again and press the eye or the gear → the list closes and that button's own action still runs. A press on a row of the open list still picks that skin. Escape still closes the whole window. No Lua error. Result:
-- **SKIN-48. The library's own windows wear the band, their header centered on it (R5-RV; LibKa0s R5-L2, R5-L3).** On Ka0s Default, open `/mm debug` (and its copy window), `/mm perf` and its panel, `/mm sim` and the skin picker → each window's title band runs flush inside its edge, darker than round 4, with no strip of body color between the edge and the band, and its title, close button and every other header button sit on the band's vertical center. Pick WoW Midnight (the 2 px edge) and repeat → the same, the band 1 px lower to clear the edge. Fail: a header child sitting high or low on the band, a band missing, or a Lua error. Result:
-- **SKIN-49. The picker of LibKa0s v1.85.0's round 6 re-cut loads (R6-RV; LibKa0s R6-L1, OptionsSkinPicker minor 11).** With every Ka0s addon updated, `/reload`, then `/mm skin` → the picker opens over the meter windows with its eye and gear in the header, the skin list, Apply, Apply to all and the close control work as before, and the skin list still closes on an outside press (SKIN-47). The eye's own behavior is SKIN-50. Fail: a Lua error, a missing eye, or a close that leaves the window up. Result:
-- **SKIN-50. The picker's preview is test mode, toggled by the eye, put back at every close (R6-PV; LibKa0s R6-L1).** Out of combat, with no meter window on screen (close them with `/mm toggle`, and on a second run set General → Visibility to *Only in combat* instead) and test mode off, `/mm skin` → test mode turns on: every meter window shows the TEST MODE strip and sample rows, the picker sits above them, and the eye is lit. Press the eye → test mode turns off, the windows go away again and the eye dims; press it again → back on, lit. Its tooltip reads per state (test mode on / off). Close the picker by each route in turn, reopening with `/mm skin` between them (the close mark, Escape, Apply, Apply to all, the gear) → test mode turns off and no meter window stays on screen (the gear's settings panel opens as before). On the *Only in combat* run, after a close, change zone or tick any setting on the General page → the windows stay hidden (the close left no forced show). Now with the windows on screen (`/mm toggle`) and test mode off, `/mm skin` → test mode stays off and the eye is dimmed; press the eye → on; close → off, and the windows stay on screen. With test mode already on (`/mm test`), `/mm skin` → it stays on; press the eye → off; close → back on. With the windows on screen, start a pull at a training dummy and press the eye → *Cannot start test mode during combat* and test mode stays off; close → nothing changes. The General page's Test mode box and the launcher's Test mode entry follow every switch. Fail: test mode left on after a close the picker or eye turned it on, a window left on screen that was closed when the picker opened, a window closed that was on screen, a test mode the player had on left off, or a Lua error. Result:
-- **SKIN-51. A new profile wears the client's default skin (AD-DS-MM; skinning-§2, LibKa0s Skin `DefaultSkin()`).** On Retail, Settings → Profiles → create a new profile, or Settings → General → **Reset all settings** → the windows and the settings pages draw Ka0s Default, `/mm get skin.skin` prints `ka0s` and the Skin tab marks Ka0s Default. A profile that stored another skin keeps it after `/reload`. Fail: a new profile on another skin, a stored skin rewritten, or a Lua error. Result:
-- **SKIN-52. The rows' hover and stripe show on Ka0s Default (AD-82-MM; LibKa0s#82 and #84, the row floors).** On Ka0s Default, Frame → Rows → tick **Alternating background** and **Highlight on mouseover**, `/mm test` → every other row wears a white stripe plainly visible against the window (white .08, was .05), and the row under the pointer a white wash (.15, was .10) that stands out from a striped and a plain row alike. Pick Obsidian with no reload → both take the skin's own list stripe and hover, as before. Fail: a stripe that runs into the window, a hover that reads as one more stripe, a gold wash on Ka0s Default, or a Lua error. Result:
+- **SKIN-45. No native icon edge inside the unit icon's outline (R4-ZOOM).** With Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test`, then a real pull with a training dummy → every row's unit icon (a spec icon, and the class icon of a row whose spec is not known yet) fills its 1 px outline with no Blizzard rounded or beveled art edge showing inside it; open a breakdown (click a row) → each spell icon the same. The class icon is the client's round class art, now cropped 0.08 of its cell per side through the library (0.07 until IR-R-MultiMeters retired it for R10; SKIN-60 checks the same crop): report if its round shape still reads as a native edge. Fail: an art edge or a transparent corner between the art and the outline on a spec or spell icon, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-46. The unit icon keeps its black HUD edge (R4-HUD; LibKa0s R4-L4).** On Ka0s Default with Bars → Icons → Show icons and **Use the skin's icon border** ticked, `/mm test` → every row's unit icon wears a black 1 px edge, as before round 4, not the gray #4D4D57 outline the windows' icons (DpsRace's Results, the Skin Tester's samples) draw. Pick Glass, Ember, WoW Midnight and WoW Forever in turn → the edge is each skin's HUD icon border, never its window outline; back to Ka0s Default → black again. Fail: a gray or lighter edge on a row icon under Ka0s Default, an edge that stays gray after a skin flip, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-47. A press outside the open skin list closes it (R5-RV; LibKa0s R5-L4).** `/mm skin` (or Settings → Ka0s Multi Meters → Skin → the picker) and open the skin list, then press the picker window's empty body → the list closes. Open it again and press the game world → it closes. Open it again and press the **Font** dropdown → the list closes and the Font pull-out opens. Open it again and press the eye or the gear → the list closes and that button's own action still runs. A press on a row of the open list still picks that skin. Escape still closes the whole window. No Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-48. The library's own windows wear the band, their header centered on it (R5-RV; LibKa0s R5-L2, R5-L3).** On Ka0s Default, open `/mm debug` (and its copy window), `/mm perf` and its panel, `/mm sim` and the skin picker → each window's title band runs flush inside its edge, darker than round 4, with no strip of body color between the edge and the band, and its title, close button and every other header button sit on the band's vertical center. Pick WoW Midnight (the 2 px edge) and repeat → the same, the band 1 px lower to clear the edge. Fail: a header child sitting high or low on the band, a band missing, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-49. The picker of LibKa0s v1.85.0's round 6 re-cut loads (R6-RV; LibKa0s R6-L1, OptionsSkinPicker minor 11).** With every Ka0s addon updated, `/reload`, then `/mm skin` → the picker opens over the meter windows with its eye and gear in the header, the skin list, Apply, Apply to all and the close control work as before, and the skin list still closes on an outside press (SKIN-47). The eye's own behavior is SKIN-50. Fail: a Lua error, a missing eye, or a close that leaves the window up. Result: owner reported pass (2026-12-25)
+- **SKIN-50. The picker's preview is test mode, toggled by the eye, put back at every close (R6-PV; LibKa0s R6-L1).** Out of combat, with no meter window on screen (close them with `/mm toggle`, and on a second run set General → Visibility to *Only in combat* instead) and test mode off, `/mm skin` → test mode turns on: every meter window shows the TEST MODE strip and sample rows, the picker sits above them, and the eye is lit. Press the eye → test mode turns off, the windows go away again and the eye dims; press it again → back on, lit. Its tooltip reads per state (test mode on / off). Close the picker by each route in turn, reopening with `/mm skin` between them (the close mark, Escape, Apply, Apply to all, the gear) → test mode turns off and no meter window stays on screen (the gear's settings panel opens as before). On the *Only in combat* run, after a close, change zone or tick any setting on the General page → the windows stay hidden (the close left no forced show). Now with the windows on screen (`/mm toggle`) and test mode off, `/mm skin` → test mode stays off and the eye is dimmed; press the eye → on; close → off, and the windows stay on screen. With test mode already on (`/mm test`), `/mm skin` → it stays on; press the eye → off; close → back on. With the windows on screen, start a pull at a training dummy and press the eye → *Cannot start test mode during combat* and test mode stays off; close → nothing changes. The General page's Test mode box and the launcher's Test mode entry follow every switch. Fail: test mode left on after a close the picker or eye turned it on, a window left on screen that was closed when the picker opened, a window closed that was on screen, a test mode the player had on left off, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-51. A new profile wears the client's default skin (AD-DS-MM; skinning-§2, LibKa0s Skin `DefaultSkin()`).** On Retail, Settings → Profiles → create a new profile, or Settings → General → **Reset all settings** → the windows and the settings pages draw Ka0s Default, `/mm get skin.skin` prints `ka0s` and the Skin tab marks Ka0s Default. A profile that stored another skin keeps it after `/reload`. Fail: a new profile on another skin, a stored skin rewritten, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-52. The rows' hover and stripe show on Ka0s Default (AD-82-MM; LibKa0s#82 and #84, the row floors).** On Ka0s Default, Frame → Rows → tick **Alternating background** and **Highlight on mouseover**, `/mm test` → every other row wears a white stripe plainly visible against the window (white .08, was .05), and the row under the pointer a white wash (.15, was .10) that stands out from a striped and a plain row alike. Pick Obsidian with no reload → both take the skin's own list stripe and hover, as before. Fail: a stripe that runs into the window, a hover that reads as one more stripe, a gold wash on Ka0s Default, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-53. The segment picker is the skinned menu mid-pull (U-21, the owner's ruling of 2026-11-20, narrowed; LibKa0s v1.108.0 WidgetsDropdown minor 3).** After two or three pulls, start a pull at a training dummy and click a window's segment control mid-pull → the skinned Ka0s menu opens (not the client's plain one), titled `Segment`, the stored fights listed with their durations, a divider, then Current and Overall, the window's own entry ticked, the menu at least the session line's width. A long fight name is cut on its row, not widened past it. Pick a stored fight mid-pull → it pins as out of combat. Out of combat the menu is unchanged (SKIN-35). Fail: the client's menu mid-pull, a Lua error (a secret label measured), an empty or zero-width menu, or a pick that does nothing. Result: pass (owner, 2026-11-24)
-- **SKIN-54. Bar color Custom and its background follow the skin (R-2, SD-SK-MM.2 and .4).** On a fresh profile, Bars → Bar → Fill: Bar color mode **Custom color** → every bar takes the skin's bar fill (Ka0s Default's gold accent; pick Obsidian, then Glass, with no reload → each skin's own fill); **Use the skin's color** sits beside the swatch, ticked. Untick it → the swatch's blue comes back, and a color picked there draws. Under Background, set the mode to **Custom color** → the tint behind each bar takes the skin's bar background color at the Bar background opacity (15%; drag the slider → the opacity moves, a skin switch does not move it); untick its **Use the skin's color** → the swatch's black. Fail: a Custom fill or background that keeps the swatch with the companion ticked, a skin's opacity over the slider's, a grayed swatch, or a Lua error. Result:
-- **SKIN-55. A row with no class is filled from the skin (SD-SK-MM.3).** With Bar color mode **Class color** (the default), pull a dummy or join a follower dungeon so a pet, an NPC or an enemy appears in the grid → its bar under Ka0s Default is the same slate gray as before; pick Obsidian with no reload → it takes Obsidian's bar fill, while every player row keeps its class color. Fail: a classless bar that never changes with the skin, a class color moved by a skin, or a Lua error. Result:
-- **SKIN-56. The tooltip's spell bars and lines for a row with no class follow the skin (SD-SK-MM.5, .6).** Hover a classless row (an NPC, an enemy, a pet) on Ka0s Default → its spell bars draw Ka0s Default's bar fill (no longer the flat gray), its name line is white as before; pick Obsidian → the bars take Obsidian's fill and the name line Obsidian's tooltip value color. A player's row still draws its class color. Tooltip → Bar → Fill: untick **Use the skin's color** → the swatch's gray comes back for the classless row and under Custom. On the name tooltip of a row (Show all statistics on name hover), a statistic with no color of its own reads in the tooltip's value color, or the hint gray when it is not a column. Fail: a classless bar or name line that ignores the skin, a class color overridden, or a Lua error. Result:
-- **SKIN-57. An old profile keeps a picked Custom color (the v27 step; R-2).** Before updating, on a profile with Bar color mode Custom and a color you picked (not the shipped blue), note it; update and `/reload` → the bars still draw your color and that Fill's **Use the skin's color** is unticked; a second profile whose swatches were never touched shows the companions ticked and the skin's colors under Custom. Tick and untick on either, `/reload` → the choice is kept (the step runs once). Fail: a picked color replaced by the skin's, a companion that turns itself back on after a reload, or a Lua error. Result:
-- **SKIN-58. A menu's selected row reads apart in every skin (FB2-MM-01; LibKa0s WidgetsDropdown minor 4, decision D3).** Under Ka0s Default, click a meter window's segment control → the entry the window shows (Current, Overall or a pinned fight) is ticked and its text is gold, plainly apart from the white rows around it. Open the Export modal and its Metric and Channel dropdowns → the stored entry reads the same gold. Pick Azeroth, then Obsidian, then Glass, then WoW Forever, each with no reload → the selected row in each of the three is Ka0s Default's gold in every skin, never the skin's accent, still plainly apart from a plain row. On WoW Forever the same holds under the default WoW Forever skin: the selected row is gold, not its tan accent. Hovering a row never makes the selected one read like the rest. Fail: a selected row whose text matches the plain rows', a skin's accent (WoW Forever's tan included) on a selected row, or a Lua error. (Amended by FB2-MM-02, 2026-11-24, the owner's ruling on round 2, LibKa0s v1.113.0 re-cut: a selected row is gold in every skin, where round 2 kept a skin's accent and only Azeroth went gold.) Result:
+- **SKIN-54. Bar color Custom and its background follow the skin (R-2, SD-SK-MM.2 and .4).** On a fresh profile, Bars → Bar → Fill: Bar color mode **Custom color** → every bar takes the skin's bar fill (Ka0s Default's gold accent; pick Obsidian, then Glass, with no reload → each skin's own fill); **Use the skin's color** sits beside the swatch, ticked. Untick it → the swatch's blue comes back, and a color picked there draws. Under Background, set the mode to **Custom color** → the tint behind each bar takes the skin's bar background color at the Bar background opacity (15%; drag the slider → the opacity moves, a skin switch does not move it); untick its **Use the skin's color** → the swatch's black. Fail: a Custom fill or background that keeps the swatch with the companion ticked, a skin's opacity over the slider's, a grayed swatch, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-55. A row with no class is filled from the skin (SD-SK-MM.3).** With Bar color mode **Class color** (the default), pull a dummy or join a follower dungeon so a pet, an NPC or an enemy appears in the grid → its bar under Ka0s Default is the same slate gray as before; pick Obsidian with no reload → it takes Obsidian's bar fill, while every player row keeps its class color. Fail: a classless bar that never changes with the skin, a class color moved by a skin, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-56. The tooltip's spell bars and lines for a row with no class follow the skin (SD-SK-MM.5, .6).** Hover a classless row (an NPC, an enemy, a pet) on Ka0s Default → its spell bars draw Ka0s Default's bar fill (no longer the flat gray), its name line is white as before; pick Obsidian → the bars take Obsidian's fill and the name line Obsidian's tooltip value color. A player's row still draws its class color. Tooltip → Bar → Fill: untick **Use the skin's color** → the swatch's gray comes back for the classless row and under Custom. On the name tooltip of a row (Show all statistics on name hover), a statistic with no color of its own reads in the tooltip's value color, or the hint gray when it is not a column. Fail: a classless bar or name line that ignores the skin, a class color overridden, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-57. An old profile keeps a picked Custom color (the v27 step; R-2).** Before updating, on a profile with Bar color mode Custom and a color you picked (not the shipped blue), note it; update and `/reload` → the bars still draw your color and that Fill's **Use the skin's color** is unticked; a second profile whose swatches were never touched shows the companions ticked and the skin's colors under Custom. Tick and untick on either, `/reload` → the choice is kept (the step runs once). Fail: a picked color replaced by the skin's, a companion that turns itself back on after a reload, or a Lua error. Result: owner reported pass (2026-12-25)
+- **SKIN-58. A menu's selected row reads apart in every skin (FB2-MM-01; LibKa0s WidgetsDropdown minor 4, decision D3).** Under Ka0s Default, click a meter window's segment control → the entry the window shows (Current, Overall or a pinned fight) is ticked and its text is gold, plainly apart from the white rows around it. Open the Export modal and its Metric and Channel dropdowns → the stored entry reads the same gold. Pick Azeroth, then Obsidian, then Glass, then WoW Forever, each with no reload → the selected row in each of the three is Ka0s Default's gold in every skin, never the skin's accent, still plainly apart from a plain row. On WoW Forever the same holds under the default WoW Forever skin: the selected row is gold, not its tan accent. Hovering a row never makes the selected one read like the rest. Fail: a selected row whose text matches the plain rows', a skin's accent (WoW Forever's tan included) on a selected row, or a Lua error. (Amended by FB2-MM-02, 2026-11-24, the owner's ruling on round 2, LibKa0s v1.113.0 re-cut: a selected row is gold in every skin, where round 2 kept a skin's accent and only Azeroth went gold.) Result: owner reported pass (2026-12-25)
 - **SKIN-59. The pickers' faces load in the idle slot; the first-run picker waits a frame after combat
   (PL-R-MultiMeters, performance-§13).** `/reload` and wait ten seconds out of combat, then open Settings
   → General's font picker and the Skin tab's picker → each opens without a hitch and every face draws.
   On a profile that never closed the first-run picker, `/reload` at a target dummy and stay in combat
   past two seconds → the picker shows just after combat ends, once. Fail: a hitch on the pickers' first
-  open, a face drawn in the default font, the picker showing in combat or twice, or a Lua error. Result:
+  open, a face drawn in the default font, the picker showing in combat or twice, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-60. Unit icons cropped 0.08 through the library (skinning-§11, IR-R-MultiMeters).** With Bars →
   Icons → Show icons on, `/mm test` → every row's spec icon, a class icon on a row with no spec (an NPC
   or pet), and a breakdown row's spell icon (click a row) show no rough Blizzard edge inside the
   outline, a touch tighter than before (0.08 a side), the class icon cut from its own cell of the class
   sheet and never showing a neighbor. Fail: a visible native edge, a neighboring class showing, or a
-  Lua error. Result:
+  Lua error. Result: owner reported pass (2026-12-25)
 
 ## Non-English client
 
