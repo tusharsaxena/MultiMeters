@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2846%2F2846_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2847%2F2847_passing-green)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2390/666/multimeters-showcase-gif.gif)
 

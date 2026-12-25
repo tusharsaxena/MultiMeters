@@ -2200,7 +2200,7 @@ Total.
 - Export.Open: seeding the metric re-applies no meter window
 - Export [TIMING]: the open writes one line with logging on
 
-### test_insights.lua (37)
+### test_insights.lua (38)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2239,6 +2239,7 @@ Total.
 - Insights: a simulated pull says 'Available after combat' and reads nothing, then fills at its end
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 - Insights [TIMING]: the open, the first sections and a pick each write one line with logging on
+- Insights cache: test mode, a session and live each answer their own model with the window open
 
 ### test_fade.lua (13)
 
@@ -3339,7 +3340,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 67 |
 | test_export_modal.lua | 46 |
-| test_insights.lua | 37 |
+| test_insights.lua | 38 |
 | test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
@@ -3392,4 +3393,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2846** |
+| **Total** | **2847** |

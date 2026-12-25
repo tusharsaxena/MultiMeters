@@ -172,7 +172,10 @@ fader live (TS-28): under General visibility *Never*, test mode fades the window
 test mode fades it out, while a turn-off by hand keeps it up; and the `contexts` scenario's arena step
 fades a window set to hide in arenas out, and its next step fades it back in. `tests/test_window_header.lua`
 pins where a minimized window's mode word sits (TS-29): after the name under LEFT and CENTER alignment and
-before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM.
+before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM. The
+2026-12-26 re-look (`docs/test-sim/2026-12-26/`) pins the Insights model cache across the modes
+(TS-31): with the window open, test mode, a session and live each answer their own model, and the
+player's rows come back when either mode ends.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and
