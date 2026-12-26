@@ -27,7 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-65 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
-| INSIGHTS-1 to INSIGHTS-16 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
+| INSIGHTS-1 to INSIGHTS-17 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1958,6 +1958,11 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   Insights, then narrow it to its minimum width → the title stays centered while it fits; once it does
   not, it slides left and ends in an ellipsis, never under the close mark. Widen it → it is centered
   again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result: owner reported pass (2026-12-25)
+- **INSIGHTS-17. The cards look like the Farm Session boxes (LibKa0s v1.143.0).** Client: both. Open
+  Insights with recorded fights (or test mode), Loot History's Farm Session panel beside it → every card,
+  Overall's too, has its small gray label on top and its larger white figure under it, centered, on the
+  same card; a figure with a color of its own keeps it; the cards are the size they were. Switch skins →
+  they follow. Fail: a gold figure, a figure over its label, the two overlapping, or a Lua error. Result:
 
 ## COMBAT
 
@@ -2992,3 +2997,5 @@ Owed (FU-MM-EXPORT, the export modal moved onto LibKa0s-Export-1.0's window, Lib
 follow-ups run, Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`): EXPORT-3, EXPORT-4, EXPORT-15 to
 EXPORT-21, EXPORT-38 to EXPORT-47, EXPORT-49 and EXPORT-63 re-opened and reworded, and EXPORT-64 and
 EXPORT-65 new, each with an empty `Result:`.
+
+Owed (the LibKa0s v1.143.0 re-vendor, 2026-12-27): INSIGHTS-17, with an empty `Result:`.
