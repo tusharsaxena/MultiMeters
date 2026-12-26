@@ -7,7 +7,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2847%2F2847_passing-green)
 
-![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2390/666/multimeters-showcase-gif.gif)
+![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2505/406/multimeters-showcase-webp.webp)
 
 Most damage meter addons show you one statistic at a time. Multi Meters puts all of them in one grid: who kicked, who dispelled, who stood in the fire, who died. Every player gets a row and every statistic gets a column.
 
@@ -19,27 +19,27 @@ Retail only. On WoW Forever the built-in meter hides each player's specializatio
 
 **_One grid, every stat_**
 
-![One grid, every stat](https://media.forgecdn.net/attachments/2390/667/multimeters-showcase-01-jpg.jpg)
+![One grid, every stat](https://media.forgecdn.net/attachments/2505/407/multimeters-showcase-01-jpg.jpg)
 
 **_Read the whole group at once_**
 
-![Read the whole group at once](https://media.forgecdn.net/attachments/2390/668/multimeters-showcase-02-jpg.jpg)
+![Read the whole group at once](https://media.forgecdn.net/attachments/2505/408/multimeters-showcase-02-jpg.jpg)
 
 **_The spells behind a number_**
 
-![The spells behind a number](https://media.forgecdn.net/attachments/2390/669/multimeters-showcase-03-jpg.jpg)
+![The spells behind a number](https://media.forgecdn.net/attachments/2505/409/multimeters-showcase-03-jpg.jpg)
 
 **_What killed them, and when_**
 
-![What killed them, and when](https://media.forgecdn.net/attachments/2390/670/multimeters-showcase-04-jpg.jpg)
+![What killed them, and when](https://media.forgecdn.net/attachments/2505/410/multimeters-showcase-04-jpg.jpg)
 
 **_Pick your columns_**
 
-![Pick your columns](https://media.forgecdn.net/attachments/2390/671/multimeters-showcase-05-jpg.jpg)
+![Pick your columns](https://media.forgecdn.net/attachments/2505/411/multimeters-showcase-05-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2390/672/multimeters-showcase-06-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/412/multimeters-showcase-06-jpg.jpg)
 
 ## Usage
 
