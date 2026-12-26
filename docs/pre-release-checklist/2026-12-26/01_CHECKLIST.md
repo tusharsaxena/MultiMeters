@@ -1,0 +1,92 @@
+# MultiMeters: pre-release checklist, 2026-12-26
+
+Standard v2.142.0 (sibling checkout ../WowAddonStandards, clean, HEAD 10ff37b = origin master). Run as
+`/dev-copilot:bump-version` Step 0b (dev-copilot 2.37.0) with `interface=120107`. HEAD 6182e7a on master; last release
+2.1.0-release (2026-12-17), 60 commits since.
+
+| Id | Check | State | Evidence |
+|---|---|---|---|
+| releasing-§2.B1 | Clean, current default branch | pass | branch master = default; porcelain empty (record left out); 0 ahead, 0 behind origin/master after `git fetch` |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:63 v1.142.0 = newest remote tag v1.142.0; byte identity proved in B4 |
+| releasing-§2.B3 | Standard reference current | pass | three places present (TOC X-Standard, README badge, CLAUDE.md); docs/midnight-quirks.md stamp v2.142.0 = current |
+| releasing-§2.B4 | Four-suite battery | owed — Step 2 | bump-version's Step 2 battery decides both halves; commit gate not run here |
+| releasing-§2.B5 | Interface numbers current | pass | MultiMeters.toc `120107` (Clients Retail); Live Retail 120107 confirmed by the owner (`interface=120107`, ruling in Ka0sAddonsCommonTasks docs/2026-12-26-RELEASE/00_PLAN.md); badge Midnight-12.1.7 matches (`badges_match` true) |
+| releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md present, stamp v2.142.0; docs/forever-quirks.md absent and not expected |
+| releasing-§2.B7 | Loads clean on each client | n/a | Clients is Retail |
+| releasing-§2.B8 | No smoke debt since last release | pass | 41 checks new since 2.1.0-release, all cleared; `smoke.blocking` empty |
+| releasing-§2.B9 | No open critical/high bug | pass | `timeout 30 gh issue list --repo tusharsaxena/MultiMeters --state open --label bug --label severity:critical` → none; severity:high → none |
+| releasing-§2.B10 | Changed schema has upgrade test | n/a | `schema.changed` null; `git diff 2.1.0-release..HEAD -- core/Database_Migrations.lua` is comment-only (the migrations[3] doc block); `CURRENT_DB_VERSION` and the steps unchanged |
+| releasing-§2.B11 | Changed hot paths have fresh capture | n/a | owner waived for this release (Ka0sAddonsCommonTasks docs/2026-12-26-RELEASE/00_PLAN.md, *B11 waived for this release* names MultiMeters); the hot paths changed since the tag are listed below; newest capture docs/perf-analysis/20261210-130818 predates the tag |
+| releasing-§2.B12 | Version named everywhere | owed — Step 4 | TOC 2.1.0 = tag version; bump not run |
+| releasing-§2.B13 | No doc drift outside README | pass | report-only sync-docs pass found nothing; the morning's finding (.luacheckrc:38, deleted Export_Modal reader) fixed in aa5dbfb |
+| releasing-§2.B14 | CurseForge page matches repo | owed — after the bump (/dev-copilot:wow-update-curseforge-project apply) | published (MultiMeters.toc X-Curse-Project-ID 1690082); docs/curseforge.json present at HEAD |
+| releasing-§2.B15 | Test and sim re-look | owed — Step 1b | asked and recorded by bump-version Step 1b |
+| releasing-§2.B16 | README passes wow-readme check | pass | no finding; README.md 145 lines; Usage 6 sub-sections, total 1171 (outline below) |
+| releasing-§2.W1 | Older smoke debt | warn | 13 older checks not cleared (list below) |
+| releasing-§2.W2 | Open lesser bugs and enhancements | warn | bugs medium 0, low 0; 8 open enhancements (list below) |
+| releasing-§2.W3 | Screenshots older than the look | warn | newest media/screenshots commit 2026-12-13; visual commits since the tag below |
+| releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` false (TOC, core/, modules/, settings/, libs/ changed) |
+
+No id in the fetched releasing-§2 is missing from or new to the command's list; no description in the
+command is stale against v2.142.0.
+
+## B11: hot-path files and handlers (base 2.1.0-release), waived
+
+- modules/Tooltip_Builders.lua: `eventColumns`, `addDeathList`, `addTargetBreakdown` tooltip lines built through `NS.IconText` (tooltip fill).
+- modules/Tooltip_Lines.lua: `addSpellLine` icon text (tooltip fill).
+- modules/Row_NameCell.lua: `drawUnitIcon` crops through `NS.CropIcon` (row draw on every meter refresh).
+- Judged not hot or debug-only: core/DebugLogSetup.lua and libs/LibKa0s/DebugLogTiming.lua (the long-frame watch OnUpdate, set only while the watch is wanted and logging is on); Insights_View/Insights (window open and redraw, not combat); Export, ColumnBlocks, settings.
+- The owner waived the capture for this release (no fresh in-game capture), so the row reads n/a with the ruling cited.
+
+## B13: report-only pass
+
+- Documentation map both ways (clean), slash verbs in docs/ against `NS.COMMANDS` (docs/slash-dispatch.md covers all), count claims against docs/test-cases.md (Total 2847; README badge 2847/2847; no other doc quotes a count), comment citations (unresolved ones are cross-repo or historical).
+- Commits since the morning run (aa5dbfb, 609dd31, df8202d) read: .luacheckrc comment now records the deletion, docs/testing.md describes TS-31, docs/test-cases.md regenerated.
+
+## B16: README check (documentation-§1, v2.142.0)
+
+| Rule | Result |
+|---|---|
+| Section order, no logo | pass |
+| H1 (item 1) | pass, README.md:1 `# Multi Meters (Retail)` |
+| Badge row and keep-in-sync (item 2, #59) | pass, Midnight-12.1.7 = TOC 120107; Tests 2847/2847 = test-cases.md Total |
+| Description and clients sentence (item 3) | pass |
+| Screenshots (item 4) | pass |
+| Usage (item 5, #148) | pass |
+| How it works (item 6) | pass |
+| FAQ, Troubleshooting (items 7, 8) | pass |
+| Reporting a bug (item 9) | pass |
+| Issues (item 10) | pass |
+| Version History (item 11) | pass, top row 2.1.0 = TOC |
+| Credits (item 12, #58) | pass |
+| No numbered lists, no placeholders | pass |
+| README-side slash parity | pass, README.md:83 names `/mm config` (owner ruling 2026-12-26 on probe, settings CLI, perf, version) |
+| Links resolve | pass |
+| de-AI (check mode) | pass |
+
+Usage outline: (lead) 0; Getting started 221; Meter windows 283; Extra windows and profiles 74; Sim mode 140;
+Skins and motion 248; Insights and export 175; (configuration line, README.md:83) 30; total 1171.
+
+## W1: older smoke debt (13)
+
+- Install and slash: INSTALL-18, SLASH-11 (no Result line).
+- Settings panel: PANEL-41, PANEL-58, PANEL-59, PANEL-60, PANEL-61 (no Result line).
+- Grid and sim: GRID-35, SIM-13 (not run).
+- Skins: SKIN-4 (not run), SKIN-34 (failed 2026-11-02, re-opened), SKIN-43 (not run), SKIN-44 (no Result line).
+
+## W2: open enhancements (8)
+
+#57 Death recap two-pane window event capture; #18 Date a death against the run; #12 Keep snapped windows
+attached; #11 Snap windows to each other and the screen; #10 Automatic screenshot of the end-of-dungeon summary;
+#9 End-of-dungeon summary popup; #8 Multiple class/role/spec icon sets; #2 Enemy damage taken in its own window.
+
+## W3: visual commits since the tag
+
+0a6cd49e export window moved onto LibKa0s-Export-1.0's window; 1eb1bee5 Columns block editor on the pooled
+reorder list; bf24efdc icon art cropped 0.08 through the library; the LibKa0s re-vendors v1.137.0 to v1.142.0
+(skinned window titles, settings widgets). Fix: `/dev-copilot:wow-screenshot-showcase`.
+
+## Smoke checks new since 2.1.0-release
+
+41 checks, every one cleared; see facts.json `smoke.since_tag`.
+
