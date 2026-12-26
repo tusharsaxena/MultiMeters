@@ -169,6 +169,33 @@ local function createRow(row)
     row.mmRule = rule
 end
 
+--- Paint a bound row's label: its text, face and color for the item's state.
+---
+--- Grayed rather than hidden: a label you cannot read is a block you cannot
+--- aim at, and aiming at it is how you turn the column back on.
+--- The skin's accent and disabled text (Ka0s Default: the gold and the 0.5 gray this drew),
+--- read on every bind, so a skin switch's re-render repaints it; the stock pair while the
+--- owner ignores its settings panel (NS.SkinPanelColor, D-03), as the library's list beside it.
+--- S.Text first, for the face (cause L4); it gives the string back while the panel is ignored.
+local function paintLabel(row, item)
+    local token = item.enabled and "text.accent" or "text.disabled"
+    row.mmLabel:SetText(item.label or "")
+    if NS.Skin and NS.Skin.Text then
+        NS.Skin.Text(row.mmLabel, token, PANEL_TEXT)
+    end
+    row.mmLabel:SetTextColor(NS.SkinPanelColor(token))
+end
+
+--- Show the rule under the last enabled block, and only when there is a divide to
+--- mark: a list with nothing disabled (boundary == count) or nothing enabled
+--- (boundary == 0) has none. In the skin's divider, read on every bind (the panel's
+--- stock gray while the owner ignores its settings panel).
+local function paintRule(row, index, state)
+    local ruled = index == state.boundary and state.boundary < #state.items
+    if ruled then row.mmRule:SetColorTexture(NS.SkinPanelColor("divider")) end
+    row.mmRule:SetShown(ruled)
+end
+
 --- Point one row at the item now sitting at `index`, and answer its spec.
 ---
 --- The ghost's furniture comes off the same item the row was bound from --
@@ -185,25 +212,8 @@ local function bindRow(row, index, item, state)
     row.mmGlyph:SetNormalTexture(item.enabled and ENABLED_TEX or DISABLED_TEX)
     markGlyph(row.mmGlyph.GetNormalTexture and row.mmGlyph:GetNormalTexture(), row.mmEnabled)
 
-    row.mmLabel:SetText(item.label or "")
-    -- Grayed rather than hidden: a label you cannot read is a block you cannot
-    -- aim at, and aiming at it is how you turn the column back on.
-    -- The skin's accent and disabled text (Ka0s Default: the gold and the 0.5 gray this drew),
-    -- read on every bind, so a skin switch's re-render repaints it; the stock pair while the
-    -- owner ignores its settings panel (NS.SkinPanelColor, D-03), as the library's list beside it.
-    -- S.Text first, for the face (cause L4); it gives the string back while the panel is ignored.
-    if NS.Skin and NS.Skin.Text then
-        NS.Skin.Text(row.mmLabel, item.enabled and "text.accent" or "text.disabled", PANEL_TEXT)
-    end
-    row.mmLabel:SetTextColor(NS.SkinPanelColor(item.enabled and "text.accent" or "text.disabled"))
-
-    -- Under the last enabled block, and only when there is a divide to mark: a list
-    -- with nothing disabled (boundary == count) or nothing enabled (boundary == 0)
-    -- has none. In the skin's divider, read on every bind (the panel's stock gray
-    -- while the owner ignores its settings panel).
-    local ruled = index == state.boundary and state.boundary < #state.items
-    if ruled then row.mmRule:SetColorTexture(NS.SkinPanelColor("divider")) end
-    row.mmRule:SetShown(ruled)
+    paintLabel(row, item)
+    paintRule(row, index, state)
     -- A row the library faded for a drag comes back at full alpha on its next bind.
     row:SetAlpha(1)
 
