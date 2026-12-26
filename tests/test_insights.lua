@@ -756,3 +756,54 @@ test("Insights [TIMING]: the open, the first sections and a pick each write one 
     for _, section in ipairs(NS.Diagnostics.Sections()) do names[section[1]] = true end
     assertTrue(names.timing, "the diagnostics report lists no timing section")
 end)
+
+-- ---------------------------------------------------------------------------
+-- The cache across the modes (test-sim 2026-12-26)
+-- ---------------------------------------------------------------------------
+
+test("Insights cache: test mode, a session and live each answer their own model with the window open", function()
+    -- test-sim 2026-12-26, TS-31: TEST_MODE_CHANGED and SIM_CHANGED book a refresh without
+    -- Insights.Invalidate (modules/Insights_View.lua), so only the mode in the cache key keeps one
+    -- mode's model from being served in another while the window stays open.
+    -- red under: a targetKey without modeTag() (the cached live model answers test mode, and the
+    -- placeholder model outlives it). Gamma is a live party member; the
+    -- placeholder and the simulated groups name the local player, never Gamma.
+    local function gamma(model) return playerNamed(model, "Gamma") or playerNamed(model, GAMMA) end
+    local _, NS, mocks = scene()
+    local V = NS.InsightsView
+    V.Open(currentWindow(NS))
+    assertTrue(gamma(V.state.model) ~= nil, "the live group is drawn")
+    NS.State.SetTestMode(true)
+    mocks.__fireTimers()
+    assertTrue(V.state.model ~= nil and V.state.model.preview, "test mode was answered by the cached live model")
+    assertNil(gamma(V.state.model), "a live player under test mode")
+    NS.State.SetTestMode(false)
+    mocks.__fireTimers()
+    assertFalse(V.state.model.preview and true or false, "the placeholder model outlived test mode")
+    assertTrue(gamma(V.state.model) ~= nil, "the live players are not back")
+
+    -- A session: the same window, live before it and after it. A session's start and stop also drop the
+    -- cache through the meter's own reset, so this half pins what the player sees rather than the key
+    -- alone (seen green with the "s" tag removed, red with the whole mode tag removed).
+    local SNS, clock, undo, smocks = simCase()
+    -- Solo (a session refuses a group), so the live rows are named by their GUIDs.
+    smocks.setSession(CURRENT, DMG, session{ src(ALPHA, 600), src(GAMMA, 300), src(BETA, 100) })
+    smocks.setSessionDuration(CURRENT, 100)
+    local SV = SNS.InsightsView
+    SV.Open(currentWindow(SNS))
+    assertTrue(gamma(SV.state.model) ~= nil, "the live group is drawn before the session")
+    SNS.SimHost.SCENARIOS.defs.case.timeline = function()
+        return { { kind = "fight", fight = SNS.SimHost.FIGHTS.dungeonTrash, label = "Pull" } }
+    end
+    assertTrue(SNS.Sim:Start{ scenario = "case", seed = 3 }, "the session did not start")
+    smocks.__fireTimers()
+    assertNil(SV.state.model and gamma(SV.state.model), "the session was answered by the live model")
+    playAll(SNS, clock)
+    clock.advance(1)
+    assertTrue(SV.state.model ~= nil and #SV.state.model.players > 0, "the session's pull did not fill the window")
+    assertNil(gamma(SV.state.model), "a live player in the session's model")
+    SNS.Sim:Stop()
+    smocks.__fireTimers()
+    assertTrue(gamma(SV.state.model) ~= nil, "the live players are not back after the stop")
+    undo()
+end)
