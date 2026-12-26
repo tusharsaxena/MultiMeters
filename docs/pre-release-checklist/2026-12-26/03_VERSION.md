@@ -21,7 +21,7 @@
 - 70e46eb7, f9aa5fc8, 451dffdd, 6009d88e, 449f6583, 67d1971a, 9fb15023: perf and loads.
 - bf24efdc icon art cropped 0.08 through the library; 29a78a26 window titles without "Ka0s".
 - aa5dbfbb README names `/mm config`, .luacheckrc comment; df8202d1 TS3-31 test/sim re-look (tests and docs).
-- e2f4027b `bindRow` split for the complexity gate (behaviour unchanged); 7732df31 the release commit itself.
+- e2f4027b `bindRow` split for the complexity gate (behavior unchanged); 7732df31 the release commit itself.
 - Re-vendors: LibKa0s v1.137.0 to v1.142.0.
 - Commits touching only `.pkgmeta`-ignored paths set no level.
 
