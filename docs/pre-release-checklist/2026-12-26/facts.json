@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/MultiMeters",
   "addon": "MultiMeters",
-  "head": "6182e7ad0d9e7505e67be959980e4a6eabcd0749",
+  "head": "7732df31f18b2d729d962975bba67c6201b43afe",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail",
@@ -11,9 +11,7 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
     "ahead": 0,
     "behind": 0,
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 47,
+  "commits_since_tag": 49,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 576,
@@ -676,10 +674,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -700,6 +698,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "7732df31f1",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e2f4027bad",
+        "subject": "REL: complexity: split bindRow (CCN 19) for the 2.1.1 gate",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "df8202d1d0",
         "subject": "TS3-31: test/sim re-look 2026-12-26 (Insights cache across the modes; TS-30 deferred to LibKa0s#171)",
@@ -1620,6 +1630,16 @@
   "screenshots": {
     "last_commit_date": "2026-12-13",
     "visual_candidates": [
+      {
+        "sha": "7732df31f1",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
+      {
+        "sha": "e2f4027bad",
+        "date": "2026-12-26",
+        "subject": "REL: complexity: split bindRow (CCN 19) for the 2.1.1 gate"
+      },
       {
         "sha": "df8202d1d0",
         "date": "2026-12-26",
