@@ -236,6 +236,23 @@ test("Insights view: opens on the window's segment and draws the cards", functio
     assertEqual(NS.InsightsView.TargetValue(), "Current")
 end)
 
+test("Insights view: an open window draws its bars again after a reskin, a hidden one waits for its open", function()
+    -- LibKa0s Charts 6 fits a chart's name and number columns to the text it measured, so a new font
+    -- needs a new draw. red under: a chart context made without onReskin.
+    local _, NS, mocks = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    mocks.__fireTimers()   -- the first open draws its sections one frame later
+    local model, bars, real = NS.InsightsView.state.model, 0, f.ctx.renderBarSection
+    f.ctx.renderBarSection = function(...) bars = bars + 1; return real(...) end
+    f.ctx:Reskin()
+    assertEqual(bars, 2, "the two bar sections were not drawn again")
+    assertTrue(NS.InsightsView.state.model == model, "a reskin computed the model again")
+    NS.InsightsView.Hide()
+    bars = 0
+    f.ctx:Reskin()
+    assertEqual(bars, 0, "a hidden window drew")
+end)
+
 test("Insights view: in combat it says 'Available after combat', then fills when the restriction lifts", function()
     local _, NS, mocks = scene{ restricted = true }
     local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])

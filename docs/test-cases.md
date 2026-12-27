@@ -2200,7 +2200,7 @@ Total.
 - Export.Open: seeding the metric re-applies no meter window
 - Export [TIMING]: the open writes one line with logging on
 
-### test_insights.lua (38)
+### test_insights.lua (39)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2214,6 +2214,7 @@ Total.
 - Insights: every death, oldest first, names its killing blow
 - Insights: nothing is written to the saved variables
 - Insights view: opens on the window's segment and draws the cards
+- Insights view: an open window draws its bars again after a reskin, a hidden one waits for its open
 - Insights view: in combat it says 'Available after combat', then fills when the restriction lifts
 - Insights view: the end-of-pull burst of meter messages rebuilds the model once
 - Insights view: the picker moves Insights to Overall and never the meter window
@@ -3340,7 +3341,7 @@ Total.
 | test_drilldown.lua | 60 |
 | test_export.lua | 67 |
 | test_export_modal.lua | 46 |
-| test_insights.lua | 38 |
+| test_insights.lua | 39 |
 | test_fade.lua | 13 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
@@ -3393,4 +3394,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2847** |
+| **Total** | **2848** |
