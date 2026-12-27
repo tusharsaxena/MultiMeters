@@ -290,7 +290,8 @@ local function makeBody(f)
     f.notice = notice
 
     if not Charts then return end
-    local ctx = Charts:New(content, { owner = NS.name, pool = NS.Pool })
+    local ctx = Charts:New(content, { owner = NS.name, pool = NS.Pool,
+        onReskin = function() View.Redraw() end })   -- the columns are fitted to the old font
     f.ctx = ctx
     f.cards, f.overallCards = {}, {}
     for _, key in ipairs(Insights.CARD_KEYS) do f.cards[key] = ctx:card(content, L[CARD_CAPTION[key]]) end
@@ -615,6 +616,12 @@ function View.Refresh(force)
     local f = frame
     if f then draw(f, force) end
     return state.model, state.reason
+end
+
+--- Draw an open window's model again, computing nothing: a new font or skin (makeBody's onReskin). A hidden
+--- one draws at its next open.
+function View.Redraw()
+    if frame and NS.FadeShown(frame) then draw(frame, true) end
 end
 
 --- Book one refresh of an open window REFRESH_DELAY ahead; every ask until it runs joins it. A
