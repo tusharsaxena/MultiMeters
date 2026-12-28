@@ -774,7 +774,7 @@ right. Open the panel with `/mm config`.
 - **PANEL-70. A composed row says its default (RV-MM, LibKa0s#168, v1.148.0).** Hover General → Master
   controls → **Master scale** and **Master opacity**, and Window → **Fade-in duration (s)** → each tooltip
   gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2 seconds."), before any
-  "Needs ..." line. Fail: a tooltip with no default, or with it twice. Result:
+  "Needs ..." line. Then Windows → Columns → Column header → its font size → "Default: 11.". Fail: a tooltip with no default, or with it twice. Result:
 
 ## PROFILE
 

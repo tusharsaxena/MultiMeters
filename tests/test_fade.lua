@@ -123,6 +123,41 @@ test("Window tab: a new Tool window scale reaches the open debug console at once
     assertTrue(near(got[2], 1), "the default")
 end)
 
+-- LibKa0s#168: the library adds "Default: <value>." to a composed row's tooltip at the hover, right
+-- after the words the row's stamp (`defaultAfter`) holds.
+test("Window tab: a composed row's tooltip says its default once, a re-dressed one too", function()
+    -- red under: dress() in settings/Schema_Compose.lua writing a `desc` and leaving the library's own
+    -- words in the stamp, so the sentence finds no place.
+    local inst = T.load()
+    local H, tip = inst.NS.Helpers, inst.mocks.GameTooltip
+    local ctx = H.CreatePanel("MMDefaultLinePanel", "Default line", {})
+    local byPath = {}
+    for _, row in ipairs(inst.NS.Schema) do byPath[row.path] = row end
+    local group = inst.mocks.LibStub("AceGUI-3.0")
+    local function hover(path)
+        local w, said = H.RenderField(ctx, byPath[path], group:Create("SimpleGroup"), 0.5), nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        w:__fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.toolScale"] = "Default: 1.",
+        ["window.bars.alpha"] = "Default: 100%.",
+        ["window.bars.border"] = "Default: ",
+        ["window.bars.borderThickness"] = "Default: ",
+        ["window.columnHeader.size"] = "Default: 11.",
+        ["window.columnHeader.outline"] = "Default: ",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. said)
+        assertTrue(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
+end)
+
 test("Fade: the library reads this profile's three keys, live, through NS.RegisterFade", function()
     -- red under: no W.RegisterFade call in OnInitialize (the fader keeps the library defaults, so a
     -- write here would not reach it), or one registered under another owner than the folder name.

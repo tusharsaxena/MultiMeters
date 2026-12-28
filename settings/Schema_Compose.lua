@@ -387,7 +387,9 @@ end
 --- Keyed by PATH, which is the one name a composed row and this file agree on.
 --- `desc` is set rather than `tooltip` because the flow engine reads
 --- `row.tooltip or row.desc` and this addon's rows have always spelled it `desc`;
---- the composer's English sentence is cleared with it.
+--- the composer's English sentence is cleared with it. The library puts a composed row's
+--- "Default: <value>." right after the words in `defaultAfter` (LibKa0s#168), so that stamp
+--- moves to the new sentence too.
 ---
 --- @param rows table    the composed block
 --- @param byPath table  path -> a table of fields to write onto that row
@@ -397,7 +399,10 @@ local function dress(rows, byPath)
         local fields = byPath[row.path]
         if fields then
             for k, v in pairs(fields) do row[k] = v end
-            if fields.desc ~= nil then row.tooltip = nil end
+            if fields.desc ~= nil then
+                row.tooltip = nil
+                if row.defaultAfter ~= nil then row.defaultAfter = fields.desc end
+            end
         end
     end
     return rows

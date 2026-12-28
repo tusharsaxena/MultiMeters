@@ -2246,11 +2246,12 @@ Total.
 - Insights [TIMING]: the open, the first sections and a pick each write one line with logging on
 - Insights cache: test mode, a session and live each answer their own model with the window open
 
-### test_fade.lua (15)
+### test_fade.lua (16)
 
 - Fade: General > Window holds the library's three fade rows, on, 0.2 s and 0.2 s
 - Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1, no unit
 - Window tab: a new Tool window scale reaches the open debug console at once
+- Window tab: a composed row's tooltip says its default once, a re-dressed one too
 - Fade: the library reads this profile's three keys, live, through NS.RegisterFade
 - Fade: a meter window fades in on show, to its opacity setting
 - Fade: a meter window fades out on hide; logically hidden at once, its rows released at the real hide
@@ -3349,7 +3350,7 @@ Total.
 | test_export.lua | 67 |
 | test_export_modal.lua | 50 |
 | test_insights.lua | 39 |
-| test_fade.lua | 15 |
+| test_fade.lua | 16 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 54 |
@@ -3401,4 +3402,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2855** |
+| **Total** | **2856** |
