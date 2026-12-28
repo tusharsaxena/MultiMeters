@@ -63,9 +63,10 @@ local CEIL = {
     -- exportFirstOpen and exportReopen move at FU-MM-EXPORT (LibKa0s#163): the modal is
     -- LibKa0s-Export-1.0's window, which builds its title band, status line and whisper row up front
     -- and re-fills its rows' options from `memory` on every open (frames 20 -> 25, bytes 265100 ->
-    -- 347889 first, 1800 -> 13716 again, measured 2026-12-22), plus about 2%. One click's frame.
+    -- 347889 first, 1800 -> 13716 again, measured 2026-12-22), plus about 2%. One click's frame. exportReopen again at MM-171: every open
+    -- asks what the rows are (LibKa0s#171; bytes 14516 measured 2026-12-28).
     exportFirstOpen         = { bytes = 354900, api = 124, columns = 0, applies = 0, frames = 25, widgets = 0 },
-    exportReopen            = { bytes = 14000, api = 9, columns = 0, frames = 0, widgets = 0 },
+    exportReopen            = { bytes = 14900, api = 9, columns = 0, frames = 0, widgets = 0 },
     -- exportCsv and exportCopyFirstOpen move at IR-R-MultiMeters (LibKa0s#159): the CSV is written by
     -- LibKa0s-Export-1.0's Serialize, its job, column closures and per-cell CanAccess guard over the
     -- same 40 rows (bytes 854183 -> 896127, api 2469 -> 2572; 923512 -> 965456 and 2507 -> 2610
@@ -122,8 +123,11 @@ local CEIL = {
     loginWindowSteps        = { bytes = 1038900, api = 800, columns = 0, frames = 84, widgets = 0 },
     -- api 341 -> 349 at IR-R-MultiMeters: the same issecretvalue per CropIcon as drillEnter, the
     -- class fallback's cell guarded on its four coords as well (334 -> 342 measured 2026-12-22).
-    testModeStart           = { bytes = 105100, api = 349, columns = 8, frames = 0, widgets = 0 },
-    simStart                = { bytes = 682300, api = 305, columns = 8, frames = 38, widgets = 0 },
+    -- Both move at MM-171 (LibKa0s#171): the export modal the cases above left open says its rows are
+    -- samples or simulated, a strip built once and the modal laid out again (bytes 118012, api 352 and
+    -- one frame; 685165 and 315, measured 2026-12-28), plus about 2%.
+    testModeStart           = { bytes = 120400, api = 360, columns = 8, frames = 1, widgets = 0 },
+    simStart                = { bytes = 698900, api = 322, columns = 8, frames = 38, widgets = 0 },
 }
 
 local CURRENT = NS.Constants.SESSION_TYPE.Current

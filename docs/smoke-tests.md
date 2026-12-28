@@ -26,7 +26,7 @@ secret-value rules the checks refer to.
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
-| EXPORT-1 to EXPORT-65 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
+| EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-18 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
@@ -1868,6 +1868,15 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   lines, a beat, five more), then *Exported 20 rows to chat.* after the first. Nobody else sees
   anything (EXPORT-59).
   Result: owner reported pass (2026-12-25)
+- **EXPORT-66. The Export modal says its rows are samples (MM-171, LibKa0s#171).** `/mm test`, then open Export →
+  an amber strip under the title says the rows are samples, and no row is covered, also with Channel set to
+  Whisper. Turn test mode off with the modal open → the strip goes and the modal shrinks back. In a
+  simulation (`/mm sim`) the strip is cyan. Fail: a row under the strip, a strip left behind, or a Lua error.
+  Result:
+- **EXPORT-67. So does the copy window (MM-171, LibKa0s#171).** Export to CSV while test mode is on → the copy
+  window carries the same strip. Turn test mode off while it is open → its strip stays, because its text is
+  still samples. The copied text holds no such line. Fail: a marker line in the CSV or in a chat line, or a Lua
+  error. Result:
 
 ## INSIGHTS
 
@@ -3020,3 +3029,6 @@ Owed (the LibKa0s v1.145.0 re-vendor, 2026-12-27): INSIGHTS-18, with an empty `R
 
 Owed (RV-MM, the LibKa0s v1.148.0 re-vendor, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): PANEL-69 and
 PANEL-70, each with an empty `Result:`.
+
+Owed (MM-171, sample exports marked, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): EXPORT-66 and EXPORT-67,
+each with an empty `Result:`.

@@ -758,6 +758,89 @@ test("Export: under test mode a channel send prints and never calls the sender",
     assertEqual(sends, 1, "with test mode off the send goes out again")
 end)
 
+-- ---------------------------------------------------------------------------
+-- An export of samples says so (MM-171, LibKa0s#171)
+-- ---------------------------------------------------------------------------
+
+--- The words of the export modal's shown strip of `kind`, or nil.
+local function stripWords(frame, kind)
+    local strip = frame.__markers and frame.__markers[kind]
+    return strip and strip:IsShown() and strip.text:GetText() or nil
+end
+
+--- The modal over the fixture's rows, `before(inst)` run first.
+local function marked(before, choices)
+    local inst = T.load{ enable = true }
+    if before then before(inst) end
+    inst.NS.Export.Build = function() return printFixture() end
+    inst.NS.Print = function() end
+    for k, v in pairs(choices or {}) do inst.NS.db.profile.export[k] = v end
+    return inst, inst.NS.Export.Open({ data = { sessionType = Const.SESSION_TYPE.Current } })
+end
+
+test("Export marker: neither mode draws no strip, at today's height", function()
+    local _, modal = marked(nil, { channel = "SELF" })
+    assertNil(stripWords(modal, "test"))
+    assertNil(stripWords(modal, "sim"))
+    assertEqual(modal:GetHeight(), 214)
+end)
+
+test("Export marker: under test mode an amber strip says the rows are samples, and test mode's end takes it", function()
+    -- red under: a descriptor with no `marker`, or no TEST_MODE_CHANGED on the modal's bus target.
+    local inst, modal = marked(function(i) i.NS.State.SetTestMode(true) end, { channel = "SELF" })
+    assertEqual(stripWords(modal, "test"), "Test mode: these rows are samples.")
+    assertNil(stripWords(modal, "sim"))
+    assertEqual(modal:GetHeight(), 232, "taller by the strip, so no row is covered")
+    inst.NS.State.SetTestMode(false)
+    assertNil(stripWords(modal, "test"), "the strip goes at once")
+    assertEqual(modal:GetHeight(), 214, "and the modal shrinks back")
+    inst.NS.State.SetTestMode(true)
+    assertEqual(modal:GetHeight(), 232, "and comes with test mode")
+    -- a modal closed over a change reads the mode at its next open
+    modal:Hide()
+    inst.NS.State.SetTestMode(false)
+    modal = inst.NS.Export.Open({ data = { sessionType = Const.SESSION_TYPE.Current } })
+    assertNil(stripWords(modal, "test"))
+    assertEqual(modal:GetHeight(), 214)
+end)
+
+test("Export marker: a real simulation's start and stop give and take the sim strip on an open modal", function()
+    -- red under: no SIM_CHANGED on the modal's bus target, or a marker read before IsActive moves.
+    local inst, modal = marked(nil, { channel = "SELF" })
+    local NS = inst.NS
+    assertNil(stripWords(modal, "sim"))
+    local undo = dofile((T.root or ".") .. "/tests/sim_support.lua").inject(inst,
+        { { kind = "noop", label = "One", run = function() end } })
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 })
+    assertEqual(stripWords(modal, "sim"), "Simulation: these rows are not real.")
+    assertNil(stripWords(modal, "test"))
+    NS.Sim:Stop("verb")
+    assertFalse(NS.Sim:IsActive())
+    assertNil(stripWords(modal, "sim"), "the strip goes as the simulation stops")
+    assertEqual(modal:GetHeight(), 214)
+    undo()
+end)
+
+test("Export marker: neither the CSV nor the chat lines hold a marker line", function()
+    local texts = {}
+    for i, on in ipairs({ false, true }) do
+        local ctx = opened(printFixture(), { channel = "RAID", lines = 5 })
+        if on then ctx.inst.NS.State.SetTestMode(true) end
+        ctx.modal.button:__fire("OnClick")
+        texts[i] = ctx.inst.NS.Export.Handle():GetCopyWindow():GetText()
+        click(ctx)
+        ctx.inst.mocks.__fireTimers()
+        for _, line in ipairs(ctx.said) do
+            assertTrue(tostring(line):find("samples", 1, true) == nil, tostring(line))
+        end
+        if on then
+            assertTrue(tostring(ctx.said[1]):find("[test] RAID: Multi Meters", 1, true) == 1, tostring(ctx.said[1]))
+            assertEqual(#ctx.said, 4, "the header, two ranked lines and the confirmation, as before")
+        end
+    end
+    assertEqual(texts[2], texts[1], "the same bytes with the strip as without it")
+end)
+
 test("A whisper to nobody drops the rest of the dump and says so once", function()
     -- core/MultiMeters.lua's CHAT_MSG_SYSTEM fan-out feeds Export.NoteSystemMessage.
     -- red under: an Export.NoteSystemMessage that no longer reaches the window's send.

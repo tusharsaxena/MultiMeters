@@ -2151,7 +2151,7 @@ Total.
 - Export.Build goes through the aggregator and nowhere near the meter API
 - Export.Build answers nil when there is no aggregator to ask
 
-### test_export_modal.lua (46)
+### test_export_modal.lua (50)
 
 - Export.Open refuses to open at all while restricted
 - Export.ResolveMetric answers the pinned stat
@@ -2187,6 +2187,10 @@ Total.
 - Print to Chat does not warn where the stagger is available or the dump is short
 - A stored channel the catalog lost (the retired AUTO) opens on Self only
 - Export: under test mode a channel send prints and never calls the sender
+- Export marker: neither mode draws no strip, at today's height
+- Export marker: under test mode an amber strip says the rows are samples, and test mode's end takes it
+- Export marker: a real simulation's start and stop give and take the sim strip on an open modal
+- Export marker: neither the CSV nor the chat lines hold a marker line
 - A whisper to nobody drops the rest of the dump and says so once
 - A system message with no window built is a cheap no
 - Export.CancelSend drops a queued tail, and the trace says why
@@ -3343,7 +3347,7 @@ Total.
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
 | test_export.lua | 67 |
-| test_export_modal.lua | 46 |
+| test_export_modal.lua | 50 |
 | test_insights.lua | 39 |
 | test_fade.lua | 15 |
 | test_menu_selected.lua | 3 |
@@ -3397,4 +3401,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2851** |
+| **Total** | **2855** |
