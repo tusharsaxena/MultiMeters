@@ -228,7 +228,7 @@ function of its arguments stays in `tests/test_export.lua`, which is why that su
 all.
 
 `tests/test_fade.lua` pins the window fade (LibKa0s#98, LibKa0s v1.134.0): the General page's Window tab
-(the library's three rows over `general.*`, and `NS.RegisterFade` handing them to the fader), and each
+(the library's three fade rows and Tool window scale over `general.*`, and `NS.RegisterFade` handing them to the fader), and each
 routed family, the meter window, the Insights window and the Export modal, fading in, fading out to a
 real Hide, and turning a fade-out around when shown again. The kit runs every fade instantly
 (`LIBKA0S_FADE_MODE`, kit revision 76), so every other suite asserts end states unchanged; this one

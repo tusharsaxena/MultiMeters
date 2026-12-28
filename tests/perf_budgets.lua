@@ -107,7 +107,9 @@ local CEIL = {
     generalPageFirstOpen    = { bytes = 540400, api = 119, frames = 10, widgets = 26 },
     generalTab2             = { bytes = 208800, api = 76, frames = 2, widgets = 14 },
     generalTab3             = { bytes = 258000, api = 87, frames = 2, widgets = 18 },
-    generalTab4             = { bytes = 152400, api = 70, frames = 2, widgets = 8 },
+    -- RV-MM (LibKa0s v1.148.0): the Window tab's fourth row, Tool window scale (150604 -> 162500 bytes and
+    -- 68 -> 71 calls measured 2026-12-28), plus about 2%.
+    generalTab4             = { bytes = 165800, api = 73, frames = 2, widgets = 9 },
     generalTab5             = { bytes = 629700, api = 196, frames = 2, widgets = 49 },
     generalTab6             = { bytes = 93500, api = 63, frames = 2, widgets = 2 },
     profilesPageFirstOpen   = { bytes = 1000, api = 3, frames = 0, widgets = 0 },

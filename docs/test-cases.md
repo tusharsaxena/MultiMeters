@@ -2242,9 +2242,11 @@ Total.
 - Insights [TIMING]: the open, the first sections and a pick each write one line with logging on
 - Insights cache: test mode, a session and live each answer their own model with the window open
 
-### test_fade.lua (13)
+### test_fade.lua (15)
 
-- Fade: General > Window holds the library's three rows, on, 0.2 s and 0.2 s
+- Fade: General > Window holds the library's three fade rows, on, 0.2 s and 0.2 s
+- Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1, no unit
+- Window tab: a new Tool window scale reaches the open debug console at once
 - Fade: the library reads this profile's three keys, live, through NS.RegisterFade
 - Fade: a meter window fades in on show, to its opacity setting
 - Fade: a meter window fades out on hide; logically hidden at once, its rows released at the real hide
@@ -3190,12 +3192,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -3342,7 +3345,7 @@ Total.
 | test_export.lua | 67 |
 | test_export_modal.lua | 46 |
 | test_insights.lua | 39 |
-| test_fade.lua | 13 |
+| test_fade.lua | 15 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
 | test_windowmanager.lua | 54 |
@@ -3387,11 +3390,11 @@ Total.
 | test_surface_parity.lua | 5 |
 | test_eol.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 29 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2848** |
+| **Total** | **2851** |
