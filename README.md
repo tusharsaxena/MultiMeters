@@ -3,9 +3,9 @@
 ![Interface](https://img.shields.io/badge/Midnight-12.1.7-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1690082)
 <br>
-![License](https://img.shields.io/badge/License-MIT-orange)
-![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2848%2F2848_passing-green)
+[![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
+[![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
+[![Tests](https://img.shields.io/badge/Tests-2848%2F2848_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2505/406/multimeters-showcase-webp.webp)
 
