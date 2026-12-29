@@ -79,7 +79,7 @@ end)
 
 -- RV-MM (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
 test("Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1, no unit", function()
-    -- red under: FadeRows without `toolScale = true`, a profile default without the key, or the loop
+    -- red under: FadeRows without `toolScale`, a profile default without the key, or the loop
     -- in settings/Schema_General.lua stamping the fades' "%.2fs" on a factor.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
@@ -121,6 +121,23 @@ test("Window tab: a new Tool window scale reaches the open debug console at once
     assertTrue(NS.SetByPath("general.toolScale", 1))
     assertEqual(#got, 2, "and back")
     assertTrue(near(got[2], 1), "the default")
+end)
+
+-- R2-MM (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/Schema_General.lua
+-- names. This addon opens six of the library's seven, and its Master controls hold a Master scale row.
+test("Window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function()
+    -- red under: `toolScale = true` or a TOOL_SCALE_TIP of this addon's own, a window this addon cannot
+    -- open named, one it opens left out, or masterScale left out.
+    local byPath = {}
+    for _, row in ipairs(T.load().NS.Schema) do byPath[row.path] = row end
+    local tip = byPath["general.toolScale"].desc
+    for word, here in pairs({ ["debug console"] = true, copy = true, export = true, simulator = true,
+        performance = true, ["skin picker"] = true, icon = false }) do
+        assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+    end
+    assertEqual(byPath["master.scale"].label, "Master scale", "the row the last sentence speaks of")
+    assertEqual(tip, "Scales this addon's debug console, copy, export, simulator, performance and skin picker " ..
+        "windows. Separate from Master scale.")
 end)
 
 -- LibKa0s#168: the library adds "Default: <value>." to a composed row's tooltip at the hover, right

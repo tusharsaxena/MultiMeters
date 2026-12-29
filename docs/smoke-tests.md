@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-70 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default |
+| PANEL-1 to PANEL-71 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -775,6 +775,11 @@ right. Open the panel with `/mm config`.
   controls → **Master scale** and **Master opacity**, and Window → **Fade-in duration (s)** → each tooltip
   gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2 seconds."), before any
   "Needs ..." line. Then Windows → Columns → Column header → its font size → "Default: 11.". Fail: a tooltip with no default, or with it twice. Result: pass (owner-marked 2026-12-29)
+- **PANEL-71. Tool window scale names this addon's windows (R2-MM, LibKa0s#179, v1.149.0).** Hover General →
+  Window → **Tool window scale** → "Scales this addon's debug console, copy, export, simulator, performance
+  and skin picker windows. Separate from Master scale.", then "Default: 1.". Open each: `/mm debug`, the
+  console's **Copy**, `/mm export`, `/mm sim`, `/mm perf` and `/mm skin`. Fail: an icon window named, one of the
+  six missing, or a Lua error. Result:
 
 ## PROFILE
 
@@ -3032,3 +3037,6 @@ PANEL-70, each with an empty `Result:`.
 
 Owed (MM-171, sample exports marked, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): EXPORT-66 and EXPORT-67,
 each with an empty `Result:`.
+
+Owed (R2-MM, the LibKa0s v1.149.0 re-vendor, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-71,
+with an empty `Result:`.

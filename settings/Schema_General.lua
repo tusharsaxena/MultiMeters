@@ -396,7 +396,9 @@ end
 --
 -- ITS OPT-IN FOURTH ROW (LibKa0s#167, v1.148.0): Tool window scale, one size for the library's own
 -- windows, read through the same table. Its change reaches the open ones by the library's handler. It
--- is a factor, so it takes no unit, and the fade switch does not gray it.
+-- is a factor, so it takes no unit, and the fade switch does not gray it. Its tooltip is the library's,
+-- composed from what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and no others,
+-- so an icon browser added here one day joins the list, and the Master scale row it stands apart from.
 --
 -- AFTER Statistic colors and BEFORE settings/Schema_Skin.lua's rows, so the strip reads Master
 -- controls, Behavior, Statistic colors, Window, then Skin and Keybindings: the Window tab follows
@@ -404,10 +406,14 @@ end
 -- library table at load, because NS.Helpers (settings/OptionsSetup.lua) is built after this file;
 -- a load without the library has no fader and draws no tab, so it declares no row.
 do
+    local TOOL_SCALE = {
+        windows = { "debugConsole", "copy", "export", "simulator", "performance", "skinPicker" },
+        masterScale = true,
+    }
     local Options = LibStub and LibStub("LibKa0s-Options-1.0", true)
     local rows = Options and type(Options.FadeRows) == "function"
         and Options.FadeRows({
-            base = "general", owner = NS.FADE_OWNER, toolScale = true,
+            base = "general", owner = NS.FADE_OWNER, toolScale = TOOL_SCALE,
             strings = {
                 TAB          = L["Window"],
                 FADE         = L["Fade windows and displays"],
@@ -416,8 +422,7 @@ do
                 FADE_IN_TIP  = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
                 FADE_OUT     = L["Fade-out duration (s)"],
                 FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
-                TOOL_SCALE     = L["Tool window scale"],
-                TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."],
+                TOOL_SCALE   = L["Tool window scale"],
             },
         }) or {}
     for _, row in ipairs(rows) do
