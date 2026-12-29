@@ -394,6 +394,10 @@ end
 -- (`general.*`, defaults/Profile.lua). The two sliders are disabled while the fade is off, read
 -- through the fader's config for NS.FADE_OWNER, which core/Namespace.lua registers.
 --
+-- ITS OPT-IN FOURTH ROW (LibKa0s#167, v1.148.0): Tool window scale, one size for the library's own
+-- windows, read through the same table. Its change reaches the open ones by the library's handler. It
+-- is a factor, so it takes no unit, and the fade switch does not gray it.
+--
 -- AFTER Statistic colors and BEFORE settings/Schema_Skin.lua's rows, so the strip reads Master
 -- controls, Behavior, Statistic colors, Window, then Skin and Keybindings: the Window tab follows
 -- the page's schema-drawn tabs and precedes Skin (options-ui, standard v2.133.0). Resolved from the
@@ -403,7 +407,7 @@ do
     local Options = LibStub and LibStub("LibKa0s-Options-1.0", true)
     local rows = Options and type(Options.FadeRows) == "function"
         and Options.FadeRows({
-            base = "general", owner = NS.FADE_OWNER,
+            base = "general", owner = NS.FADE_OWNER, toolScale = true,
             strings = {
                 TAB          = L["Window"],
                 FADE         = L["Fade windows and displays"],
@@ -412,6 +416,8 @@ do
                 FADE_IN_TIP  = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
                 FADE_OUT     = L["Fade-out duration (s)"],
                 FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
+                TOOL_SCALE     = L["Tool window scale"],
+                TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."],
             },
         }) or {}
     for _, row in ipairs(rows) do
@@ -420,7 +426,7 @@ do
         -- reads the stamp to tell them from the hand-written rows.
         row.composed = true
         if row.type == "number" then
-            row.fmt      = "%.2fs"
+            row.fmt      = row.key == "toolScale" and "%.2f" or "%.2fs"
             row.validate = isNumberIn(row.min, row.max)
         end
         NS.Schema[#NS.Schema + 1] = row

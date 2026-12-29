@@ -718,6 +718,14 @@ local function inTestMode()
     return NS.State and NS.State.testMode
 end
 
+--- What the rows on show are (ExportWindow's `marker`, LibKa0s#171): "sim" while a simulation runs,
+--- "test" in test mode, nil for a real fight; the order Insights places its strips in. No words of its
+--- own, so the strip under the title says the library's. The exported text never says it.
+local function rowsAre()
+    if NS.Sim and NS.Sim:IsActive() then return "sim" end
+    return inTestMode() and "test" or nil
+end
+
 --- Under test mode nothing is sent (events-frames-taint-§11). Every column the
 --- export read is invented, so a channel export prints each line locally in the
 --- simulator's own shape (core/SimSetup.lua's `[sim] <chatType>[ -> target]:`)
@@ -834,6 +842,7 @@ local function descriptor()
         chevron    = NS.Icon and NS.Icon("chevron-down") or nil,
         statusRole = "mm.warn",
         available  = function() return Export.Available() end,
+        marker     = rowsAre,
         memory     = {
             get = function(key) if MEMORY_KEYS[key] then return readExport(key, nil) end end,
             set = function(key, value) if MEMORY_KEYS[key] then writeExport(key, value) end end,
@@ -884,6 +893,13 @@ function Export.Handle()
         local bus = NS.NewBusTarget and NS.NewBusTarget()
         if bus and Const.MSG then
             bus:RegisterMessage(Const.MSG.RESTRICTION_CHANGED, function() handle:Refresh() end)
+            -- What the rows are, asked again by an open modal; a closed one asks at its next open.
+            local function mode()
+                local frame = handle:GetFrame()
+                if frame and frame:IsShown() then handle:Refresh() end
+            end
+            bus:RegisterMessage(Const.MSG.TEST_MODE_CHANGED, mode)
+            bus:RegisterMessage(Const.MSG.SIM_CHANGED, mode)
         end
     end
     return handle

@@ -862,7 +862,8 @@ NS.defaults = {
         -- LibKa0s-Options-1.0's FadeDefaults). The library reads these three through
         -- NS.RegisterFade (core/Namespace.lua). New keys with defaults, so AceDB merges them into
         -- every stored profile and no migration is owed for them.
-        general      = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+        -- toolScale (LibKa0s#167, v1.148.0) sizes the library's own windows, through the same table.
+        general      = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 },
 
         -- ONE COLOR PER STATISTIC, addon-wide, and the palette every surface that
         -- wears one reads through NS.StatColor. Per-window would be the wrong

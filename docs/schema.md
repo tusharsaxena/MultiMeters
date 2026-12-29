@@ -412,8 +412,10 @@ New with a default, so AceDB's merge supplies it and no `schemaVersion` step is 
 | `general.fade` | bool | `true` | checkbox on `general` > Window, *Fade windows and displays* |
 | `general.fadeIn` | number | `0.2` | slider on `general` > Window, *Fade-in duration (s)*, 0 .. 1, step 0.05; disabled while the fade is off |
 | `general.fadeOut` | number | `0.2` | slider on `general` > Window, *Fade-out duration (s)*, 0 .. 1, step 0.05; disabled while the fade is off |
+| `general.toolScale` | number | `1` | slider on `general` > Window, *Tool window scale*, 0.5 .. 2, step 0.05; never disabled |
 
-LibKa0s#98 (LibKa0s v1.134.0). The three rows are the library's (`LibKa0s-Options-1.0`'s `FadeRows`,
+LibKa0s#98 (LibKa0s v1.134.0); `toolScale` is LibKa0s#167 (v1.148.0), which sizes the library's own windows, not
+the meter or Insights windows. The four rows are the library's (`LibKa0s-Options-1.0`'s `FadeRows`,
 declared in `settings/Schema_General.lua` and stamped `composed`, so a load without the library declares
 none), over this addon's paths; the words are passed back through `L`. `NS.RegisterFade`
 (`core/Namespace.lua`) points `LibKa0s-Widgets-1.0`'s fader at `db.profile.general`, read at every show and

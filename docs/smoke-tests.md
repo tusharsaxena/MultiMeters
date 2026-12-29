@@ -19,14 +19,14 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-68 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade) |
+| PANEL-1 to PANEL-70 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
-| EXPORT-1 to EXPORT-65 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade |
+| EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-18 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
@@ -764,6 +764,17 @@ right. Open the panel with `/mm config`.
   with no empty body, no stale value from the previous window or profile, and no flicker longer than the
   first visit. Fail: a body that shows another window's or profile's values, a blank page, or a Lua
   error. Result: owner reported pass (2026-12-25)
+- **PANEL-69. Tool window scale (RV-MM, LibKa0s#167, v1.148.0).** With the debug console open (`/mm debug`),
+  General → Window → set **Tool window scale** to 1.50 → the console grows around its own center. Open the
+  copy window (the console's **Copy**), the Export modal (a window's export icon), the simulation panel
+  (`/mm sim`), the perf panel (`/mm perf`) and the skin picker (`/mm skin`) → each is larger and opens where it
+  did before. The meter windows and the Insights window do not change size. Fold the console and set the row
+  to 1.00 → its title bar stays put and every open one returns to its size. Untick the fade → this slider
+  stays live. Fail: a meter window that scales, a tool window that jumps, or a Lua error. Result:
+- **PANEL-70. A composed row says its default (RV-MM, LibKa0s#168, v1.148.0).** Hover General → Master
+  controls → **Master scale** and **Master opacity**, and Window → **Fade-in duration (s)** → each tooltip
+  gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2 seconds."), before any
+  "Needs ..." line. Then Windows → Columns → Column header → its font size → "Default: 11.". Fail: a tooltip with no default, or with it twice. Result:
 
 ## PROFILE
 
@@ -1857,6 +1868,15 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   lines, a beat, five more), then *Exported 20 rows to chat.* after the first. Nobody else sees
   anything (EXPORT-59).
   Result: owner reported pass (2026-12-25)
+- **EXPORT-66. The Export modal says its rows are samples (MM-171, LibKa0s#171).** `/mm test`, then open Export →
+  an amber strip under the title says the rows are samples, and no row is covered, also with Channel set to
+  Whisper. Turn test mode off with the modal open → the strip goes and the modal shrinks back. In a
+  simulation (`/mm sim`) the strip is cyan. Fail: a row under the strip, a strip left behind, or a Lua error.
+  Result:
+- **EXPORT-67. So does the copy window (MM-171, LibKa0s#171).** Export to CSV while test mode is on → the copy
+  window carries the same strip. Turn test mode off while it is open → its strip stays, because its text is
+  still samples. The copied text holds no such line. Fail: a marker line in the CSV or in a chat line, or a Lua
+  error. Result:
 
 ## INSIGHTS
 
@@ -3006,3 +3026,9 @@ EXPORT-65 new, each with an empty `Result:`.
 Owed (the LibKa0s v1.143.0 re-vendor, 2026-12-27): INSIGHTS-17, with an empty `Result:`.
 
 Owed (the LibKa0s v1.145.0 re-vendor, 2026-12-27): INSIGHTS-18, with an empty `Result:`.
+
+Owed (RV-MM, the LibKa0s v1.148.0 re-vendor, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): PANEL-69 and
+PANEL-70, each with an empty `Result:`.
+
+Owed (MM-171, sample exports marked, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): EXPORT-66 and EXPORT-67,
+each with an empty `Result:`.

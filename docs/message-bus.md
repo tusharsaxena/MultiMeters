@@ -39,9 +39,9 @@ a subscriber's nil-index again. The table below names messages by key.
 | `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
 | `CONFIG_CHANGED` | `settings/Schema_Paths.lua` (`NS.SetByPath`, and once per batch from `NS.SetByPaths`) | `Format`, every `Window` | `{ section, windowId, group }` |
 | `WINDOWS_CHANGED` | `modules/WindowManager.lua` (`announce`) | `DrillDown`; the settings panel repaints on the same registry actions through `NS.RefreshOptionsPanel`, by direct call rather than by subscription | `{ windowId, action }` |
-| `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19) | `{ enabled }` |
+| `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19), an open export modal (its strip, MM-171) | `{ enabled }` |
 | `DRILLDOWN_CHANGED` | `modules/DrillDown.lua` (`announce`) | the addressed `Window` | `{ windowId, active }` |
-| `SIM_CHANGED` | `modules/Sim.lua` (the start's `Host.Prepare`, and the stop's seventh step) | every `Window` (`ApplyTestStrip`, the sim strip; never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19) | `{ active }` |
+| `SIM_CHANGED` | `modules/Sim.lua` (the start's `Host.Prepare`, and the stop's seventh step) | every `Window` (`ApplyTestStrip`, the sim strip; never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19), an open export modal (its strip, MM-171) | `{ active }` |
 
 ## Two dispatch paths for `METER_RESET`
 
