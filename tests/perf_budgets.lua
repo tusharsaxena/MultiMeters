@@ -55,11 +55,17 @@ local CEIL = {
     tooltipName             = { bytes = 54300, api = 47, columns = 0, frames = 0, widgets = 0 },
     tooltipDeaths           = { bytes = 24600, api = 124, columns = 0, recaps = 4, frames = 0, widgets = 0 },
     insightsFirstOpen       = { bytes = 1770000, api = 4269, columns = 9, recaps = 10, frames = 39, widgets = 0 },
-    insightsFirstSections   = { bytes = 2528100, api = 2057, columns = 0, recaps = 0, frames = 137, widgets = 0 },
+    -- The four below, api +412 each at LibKa0s v1.145.0 (MultiMeters#64): a bar section fits its label
+    -- and value columns to their texts, and on Retail a text and its width may be secret, so each is
+    -- asked issecretvalue before it is compared. All 412 are that call: without it every count is the
+    -- old one. Headless strings measure 0, so each is asked for its width twice, which the client does
+    -- not do; that is also nearly all of insightsReopen's bytes (254194 -> 276274). Measured 2026-12-29:
+    -- 2431, 4935, 5047 and 1122, plus about 2%.
+    insightsFirstSections   = { bytes = 2528100, api = 2480, columns = 0, recaps = 0, frames = 137, widgets = 0 },
     insightsRefresh         = { bytes = 400, api = 4, columns = 0, recaps = 0, frames = 0, widgets = 0 },
-    insightsRebuild         = { bytes = 1479100, api = 4614, columns = 9, recaps = 0, frames = 0, widgets = 0 },
-    insightsPick            = { bytes = 1493900, api = 4725, columns = 9, recaps = 10, frames = 0, widgets = 0 },
-    insightsReopen          = { bytes = 257700, api = 720, columns = 0, recaps = 0, frames = 0, widgets = 0 },
+    insightsRebuild         = { bytes = 1479100, api = 5034, columns = 9, recaps = 0, frames = 0, widgets = 0 },
+    insightsPick            = { bytes = 1493900, api = 5148, columns = 9, recaps = 10, frames = 0, widgets = 0 },
+    insightsReopen          = { bytes = 281800, api = 1145, columns = 0, recaps = 0, frames = 0, widgets = 0 },
     -- exportFirstOpen and exportReopen move at FU-MM-EXPORT (LibKa0s#163): the modal is
     -- LibKa0s-Export-1.0's window, which builds its title band, status line and whisper row up front
     -- and re-fills its rows' options from `memory` on every open (frames 20 -> 25, bytes 265100 ->
