@@ -770,11 +770,11 @@ right. Open the panel with `/mm config`.
   (`/mm sim`), the perf panel (`/mm perf`) and the skin picker (`/mm skin`) → each is larger and opens where it
   did before. The meter windows and the Insights window do not change size. Fold the console and set the row
   to 1.00 → its title bar stays put and every open one returns to its size. Untick the fade → this slider
-  stays live. Fail: a meter window that scales, a tool window that jumps, or a Lua error. Result:
+  stays live. Fail: a meter window that scales, a tool window that jumps, or a Lua error. Result: pass (owner-marked 2026-12-29)
 - **PANEL-70. A composed row says its default (RV-MM, LibKa0s#168, v1.148.0).** Hover General → Master
   controls → **Master scale** and **Master opacity**, and Window → **Fade-in duration (s)** → each tooltip
   gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2 seconds."), before any
-  "Needs ..." line. Then Windows → Columns → Column header → its font size → "Default: 11.". Fail: a tooltip with no default, or with it twice. Result:
+  "Needs ..." line. Then Windows → Columns → Column header → its font size → "Default: 11.". Fail: a tooltip with no default, or with it twice. Result: pass (owner-marked 2026-12-29)
 
 ## PROFILE
 
@@ -1872,11 +1872,11 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   an amber strip under the title says the rows are samples, and no row is covered, also with Channel set to
   Whisper. Turn test mode off with the modal open → the strip goes and the modal shrinks back. In a
   simulation (`/mm sim`) the strip is cyan. Fail: a row under the strip, a strip left behind, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 - **EXPORT-67. So does the copy window (MM-171, LibKa0s#171).** Export to CSV while test mode is on → the copy
   window carries the same strip. Turn test mode off while it is open → its strip stays, because its text is
   still samples. The copied text holds no such line. Fail: a marker line in the CSV or in a chat line, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-29)
 
 ## INSIGHTS
 
