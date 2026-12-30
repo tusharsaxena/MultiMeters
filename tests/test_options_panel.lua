@@ -178,6 +178,17 @@ end)
 -- Every page file now spells it `pageKey` and this case is green. It stays because
 -- the failure mode is a silent one -- a misspelt optional key is indistinguishable
 -- from an absent one -- and this is the only thing in the repo that would notice.
+test("Options: the panel's set answers what the write seam did, true or false", function()
+    -- A text row's save box reads it (LibKa0s v1.151.0, options-ui-§36): false keeps the text, not saved.
+    -- red under: the wrapper dropping NS.SetByPath's answer.
+    local inst = T.load{}
+    local set = inst.NS.OptionsDescriptor.set
+    assertEqual(set("export.whisperTo", "Mockflame"), true)
+    assertEqual(inst.NS.GetSetting("export.whisperTo"), "Mockflame")
+    assertEqual(set("window.name", ""), false, "the row's validate refuses an empty name")
+    assertEqual(set("no.such.setting", 1), false)
+end)
+
 test("Options: a page's ctx carries its page key", function()
     for _, key in ipairs(PAGES) do
         local ctx = panelFor(T, key)

@@ -259,7 +259,7 @@ Total.
 - Locale: the locale file registers no second table over NS.L
 - Locale: enUS is the only locale shipped, and it is unconditional
 
-### test_database.lua (28)
+### test_database.lua (29)
 
 - Database: InitDB publishes the live instance under both names
 - Database: the profile is the SHARED Default, not a per-character one
@@ -269,6 +269,7 @@ Total.
 - Database: the merge fills every key the stored window is missing
 - Database: the merge deep-copies, so no window shares a sub-table with the template
 - Database: the three profile callbacks are registered in the method-name form
+- Database: a switch, a copy and a reset each drop the settings boxes' unsaved text, before the rebuild
 - Database: each profile event is logged ONCE, in words chosen by the event
 - Database: the reset line carries NO row count -- never the rows the profile stores
 - Database: the reset line is logged AFTER the rebuild, not before it
@@ -2718,13 +2719,14 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_options_panel.lua (37)
+### test_options_panel.lua (38)
 
 - Options: General is the FIRST page, above Windows
 - Options: the tree is General, Windows, Profiles, with no nesting mark
 - Options: no row's text sends the player to a retired window page
 - Options: the parent category is registered at CreateOptionsPanel time
 - Options: every page's subcategory is registered eagerly, before any panel is shown
+- Options: the panel's set answers what the write seam did, true or false
 - Options: a page's ctx carries its page key
 - Options: the body is NOT built until the panel's first OnShow
 - Options: a second OnShow does NOT re-render an already-rendered page
@@ -3289,7 +3291,7 @@ Total.
 | test_compat.lua | 45 |
 | test_state.lua | 17 |
 | test_locale.lua | 12 |
-| test_database.lua | 28 |
+| test_database.lua | 29 |
 | test_database_migrations.lua | 52 |
 | test_migrations.lua | 17 |
 | test_diagnostics.lua | 37 |
@@ -3373,7 +3375,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 32 |
 | test_library_lines.lua | 11 |
-| test_options_panel.lua | 37 |
+| test_options_panel.lua | 38 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
@@ -3408,4 +3410,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2862** |
+| **Total** | **2864** |

@@ -70,7 +70,9 @@ db.RegisterCallback(Database, "OnProfileReset",   "OnProfileReset")
 | copy | `[Set] copied profile '<source>' → '<name>'` |
 | reset | `[Set] reset profile '<name>' to defaults`, logged after the rebuild and ending ` (stopped by an error)` if it raised |
 
-All three share one `rebuild`. It runs `NS:RunMigrations()`, because the newly active profile may be a
+All three share one `rebuild`. First it drops the text typed into a settings box and not saved
+(`NS.Helpers.DropSaveDrafts`, `options-ui-§36`): it was typed under the profile that is gone, and two
+profiles can carry the same window ids. Then it runs `NS:RunMigrations()`, because the newly active profile may be a
 copy authored at an older version or a reset back to an empty registry. It clears
 `NS.State.activeWindowId` and wipes every session cache. It re-takes or releases the `disabled` hold
 for the new profile's `enabled` (`slash-commands-§7`: a profile switch can flip it with no verb and no
@@ -81,7 +83,7 @@ reason, because the pins it snapshotted belong to the profile that is gone. `fir
 emitter: every path that makes the active profile a different thing routes through it, so the bus
 catalog names one site and stays true.
 
-**The skin follows the profile** (the 2026-10-29 skinning rollout). The rebuild first takes a shown
+**The skin follows the profile** (the 2026-10-29 skinning rollout). Before the migrations the rebuild takes a shown
 first-run skin picker down without marking it seen (`NS.HideSkinPicker`, so its pending preview is
 put back before the new profile's skin lands), then applies the new profile's skin, Scope and
 overrides through `NS.ApplySkinChoice`, which repaints every frame recorded for this owner and fires
