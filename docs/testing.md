@@ -175,7 +175,10 @@ pins where a minimized window's mode word sits (TS-29): after the name under LEF
 before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM. The
 2026-12-26 re-look (`docs/test-sim/2026-12-26/`) pins the Insights model cache across the modes
 (TS-31): with the window open, test mode, a session and live each answer their own model, and the
-player's rows come back when either mode ends.
+player's rows come back when either mode ends. The 2026-12-30 re-look (`docs/test-sim/2026-12-30/`)
+adds two scenarios: `tests/test_sim_world.lua` pins the delve companion's and the guardian's sources and
+that neither moves the group's seeded numbers (TS-32), and `tests/test_sim_e2e.lua` plays `delve`, both
+rows on the grid with no owner, and `night`, a row in the billions over 4:12:00 (TS-33).
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

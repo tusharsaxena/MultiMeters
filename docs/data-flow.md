@@ -777,7 +777,9 @@ does can edit the world. `modules/SimDrivers.lua` edits the world and fires the 
 role's shape times a jitter of plus or minus 20%), a tick adds rate times seconds to each stat, and `amountPerSecond` is total over
 duration. A rate is constant through a fight except under a fight's `surges` (the `ranks` scenario,
 test-sim 2026-12-14, TS-24): `World.Surge` multiplies one mate's damage over a tick range, so rows
-re-rank with nobody dead, and the pull clears it. They are ordinary Lua numbers, so `Secrets.CanCompare` answers true and a session takes the
+re-rank with nobody dead, and the pull clears it. A fight with `helpers` (the `delve` scenario,
+test-sim 2026-12-30, TS-32) adds the delve companion and an unowned guardian, whose rates are fixed
+rather than drawn, so everyone else's numbers stay the seed's. They are ordinary Lua numbers, so `Secrets.CanCompare` answers true and a session takes the
 GUID join and the value sort, exactly as the client's data does out of combat. **The simulator never
 produces a secret and never simulates the `Combat` restriction.** `Secrets.IsRestricted()` stays live,
 and a session cannot coexist with real combat: it is refused at the start and stopped at

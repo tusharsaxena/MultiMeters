@@ -1,5 +1,5 @@
 local _, NS = ...
--- modules/SimScenario.lua — the simulator's six scenarios, their steps and how each step plays
+-- modules/SimScenario.lua — the simulator's eight scenarios, their steps and how each step plays
 -- (MultiMeters#60; Ka0sAddonsCommonTasks docs/2026-10-23-SIM_PREVIEW_MODE_STRIPS/inputs/design-mm-sim.md §2.7).
 --
 -- WHAT IT FILLS. modules/Sim.lua builds NS.Sim with NS.SimHost.SCENARIOS and hands the library
@@ -29,7 +29,8 @@ local World = assert(Host.World, "modules/SimScenario.lua loads after modules/Si
 
 -- ── the fights ────────────────────────────────────────────────────────────────────────────────
 --
--- modules/SimDrivers.lua's fight shape: { name, enemy, ticks, secondsPerTick, ends, deaths, surges }.
+-- modules/SimDrivers.lua's fight shape: { name, enemy, ticks, secondsPerTick, ends, deaths, surges,
+-- helpers }.
 -- A death names a role (the first living mate of that role, never the player), or `all`; a surge
 -- names a role and a tick range and multiplies that mate's damage over it.
 --
@@ -45,8 +46,8 @@ local World = assert(Host.World, "modules/SimScenario.lua loads after modules/Si
 Host.FIGHT_SECONDS = 10
 local TICKS = math.floor(Host.FIGHT_SECONDS / D.TICK + 0.5) + 1
 
--- Each boss is its own instance's first encounter (wago.tools JournalEncounter at 12.0.5.67823;
--- docs/test-sim/2026-12-09/04_PLAN.md, TS-3), fought in that instance by every scenario below. The
+-- Each boss is its own instance's first encounter (wago.tools JournalEncounter at 12.1.7.71586;
+-- docs/test-sim/2026-12-30/01_INVENTORY.md), fought in that instance by every scenario below. The
 -- creature ids are INVENTED: they key the enemy's EnemyDamageTaken row and nothing resolves them,
 -- and the client's partial Creature table holds neither boss to check a real one against.
 local CUSTOS = { creatureID = 299001, name = "Arcanotron Custos" }
@@ -73,6 +74,14 @@ local FIGHTS = {
         { from = 5, to = 8, role = "TANK", factor = 6 },
         { from = 9, to = TICKS, role = "TANK", factor = 0.1 },
     } },
+    -- THE ROWS NO MEMBER OWNS (test-sim 2026-12-30, TS-32): the delve companion and a guardian fight
+    -- beside the player, each as a row of its own.
+    delveTrash = { name = "Trash", ticks = TICKS, secondsPerTick = 9, ends = true, helpers = true },
+    -- THE WIDEST TEXT (test-sim 2026-12-30, TS-33): a raid night's worth of damage in one segment, the
+    -- size a long evening's Overall reaches. 21 x 720 s is 4:12:00, over which the slowest damage dealer
+    -- (0.8 x 90000 a second) still passes a billion.
+    raidNight = { name = AVERZIAN.name .. " (raid night)", enemy = AVERZIAN, ticks = TICKS, secondsPerTick = 720,
+        ends = true },
 }
 Host.FIGHTS = FIGHTS
 
@@ -133,6 +142,9 @@ local function fight(f)
     }
     if f.surges then
         table.insert(tip, 2, { L["Re-ranks"], L["the tank surges past the damage dealers, then falls back"] })
+    end
+    if f.helpers then
+        table.insert(tip, 2, { L["Beside you"], L["a delve companion, and a guardian no one in the group owns"] })
     end
     return { kind = "fight", fight = f, label = L["Pull %s (%d s)"]:format(f.name, wall), tip = tip }
 end
@@ -244,10 +256,16 @@ local DEFS = {
         return { form(5), zone("magisters"), fight(FIGHTS.zoneTrash), leave(), zone("harandar"),
             zone("windrunner"), fight(FIGHTS.zoneTrash) }
     end },
+    delve = { label = L["Delve with a companion (solo)"], timeline = function()
+        return { zone("enclave"), fight(FIGHTS.delveTrash), insights(L["Open Insights on the pull"]) }
+    end },
+    night = { label = L["Raid night: billions over hours (20)"], timeline = function()
+        return { form(20, true), zone("voidspire"), fight(FIGHTS.raidNight), insights() }
+    end },
 }
 
 local SC = Host.SCENARIOS
-for _, name in ipairs({ "dungeon", "raid", "wipe", "zone", "ranks", "contexts" }) do
+for _, name in ipairs({ "dungeon", "raid", "wipe", "zone", "ranks", "contexts", "delve", "night" }) do
     SC.names[#SC.names + 1] = name
     SC.defs[name] = DEFS[name]
 end

@@ -67,11 +67,12 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Test mode** (the General page's Master controls box, or `/mm test`; combat ends it) and an
   unlock/drag cycle, so a window can be laid out anywhere between pulls.
 - **A simulator** (`/mm sim`, the Master controls **Sim mode** box or the launcher's Sim mode entry, LibKa0s-Sim-1.0, [issue #60](https://github.com/tusharsaxena/MultiMeters/issues/60)):
-  a scripted fight through the real meter engine, solo and outside an instance, in six scenarios
+  a scripted fight through the real meter engine, solo and outside an instance, in eight scenarios
   (`dungeon`, `raid`, `wipe`, `zone`, `ranks`, which plays the row animations on purpose: a tank
-  surging past the damage dealers and falling back, a mate joining and a mate leaving, and `contexts`,
-  which walks the seven visibility contexts with
-  no fight) with a step panel and a sim strip on every window. While a session runs the panel has no
+  surging past the damage dealers and falling back, a mate joining and a mate leaving, `contexts`,
+  which walks the seven visibility contexts with no fight, `delve`, whose companion and guardian each
+  get a row no group member owns, and `night`, whose totals reach the billions over a four-hour segment;
+  test-sim 2026-12-30, TS-32 and TS-33) with a step panel and a sim strip on every window. While a session runs the panel has no
   close mark and Escape leaves it up (test-sim 2026-12-16, TS-27), because a closed window takes its
   strip with it; `/mm sim panel` still hides it. The group, the numbers and the
   current-season zones and bosses are invented or named; nothing is saved or sent. Its design is

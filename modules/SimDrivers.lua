@@ -16,9 +16,11 @@ local _, NS = ...
 -- A FIGHT is a plain table the scenarios declare (modules/SimScenario.lua):
 --   { name, enemy = { creatureID, name }|nil, ticks, secondsPerTick, ends = boolean,
 --     deaths = { { tick, guid = <guid> | role = <role> | all = true }, ... }|nil,
---     surges = { { from, to, role, factor }, ... }|nil }
+--     surges = { { from, to, role, factor }, ... }|nil, helpers = boolean|nil }
 -- A surge multiplies the damage of the first mate of `role` (never the player) by `factor` on ticks
 -- from..to, through World.Surge (test-sim 2026-12-14, TS-24); every surge clears at the pull.
+-- `helpers` puts the delve companion and an unowned guardian beside the group for that fight
+-- (World.SetHelpers, test-sim 2026-12-30, TS-32); every other pull clears them.
 -- The tick counter lives on the world (w.tick), never on the fight: a scenario's fight table is
 -- shared by every run of that scenario.
 --
@@ -150,6 +152,7 @@ function D.Pull(fight)
     if not w then return end
     World.OpenSegment(w, fight.name, fight.enemy)
     World.Surge(w, nil)
+    World.SetHelpers(w, fight.helpers)
     w.tick = 0
     w.combat = true
     fire("PLAYER_REGEN_DISABLED")

@@ -1312,6 +1312,8 @@ L["Wipe and reset (5)"] = "Wipe and reset (5)"
 L["Zone change between segments (5)"] = "Zone change between segments (5)"
 L["Rank changes, joins and leaves (5)"] = "Rank changes, joins and leaves (5)"
 L["Every visibility context (solo)"] = "Every visibility context (solo)"
+L["Delve with a companion (solo)"] = "Delve with a companion (solo)"
+L["Raid night: billions over hours (20)"] = "Raid night: billions over hours (20)"
 L["Form a %d-player group"] = "Form a %d-player group"
 L["Form a %d-player raid"] = "Form a %d-player raid"
 L["Enter %s"] = "Enter %s"
@@ -1324,6 +1326,10 @@ L["A mate joins the group"] = "A mate joins the group"
 L["Re-ranks"] = "Re-ranks"
 L["the tank surges past the damage dealers, then falls back"] =
     "the tank surges past the damage dealers, then falls back"
+L["Beside you"] = "Beside you"
+L["Open Insights on the pull"] = "Open Insights on the pull"
+L["a delve companion, and a guardian no one in the group owns"] =
+    "a delve companion, and a guardian no one in the group owns"
 L["Fires"] = "Fires"
 L["Ends with"] = "Ends with"
 L["World"] = "World"
@@ -1341,7 +1347,7 @@ L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
 
 -- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
--- verb, the segment menu's entry and the dungeon, raid and wipe scenarios' Insights steps.
+-- verb, the segment menu's entry and the dungeon, raid, wipe, delve and night scenarios' Insights steps.
 L["Available after combat"] = "Available after combat"
 L["Group damage per second: the damage done over the segment's length"] =
     "Group damage per second: the damage done over the segment's length"

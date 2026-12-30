@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-26 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
+| SIM-1 to SIM-28 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -2586,6 +2586,18 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   and the run plays on; `/mm sim panel` again → it shows. `/mm sim stop` → the close mark is back, and
   Escape closes the idle panel. Fail: a close mark or an Escape close mid-run, a close mark missing
   once idle, a run stopped by hiding the panel, or a Lua error. Result: pass (owner-marked 2026-12-17)
+- **SIM-27. The delve scenario's companion and guardian (TS-32, test-sim 2026-12-30).** `/mm sim start
+  delve` → three steps: *Enter The Shadow Enclave*, *Pull Trash (10 s)*, *Open Insights on the pull*. The
+  grid shows your own row, *Valeera Sanguinar* in the rogue color with a rogue icon, and *Sample Guardian*
+  with a Damage figure and nothing under Healing or Interrupts. (A Hunter or Warlock also sees their own
+  pet.) Turn **Merge pets** on → the companion and the guardian keep their rows. Hover their Damage cells →
+  named spells with icons. Hover the *Pull* row in the step panel → its tip has a *Beside you* line. Fail:
+  either row missing, a `#<id>` caption, or a Lua error. Result:
+- **SIM-28. The raid night's billions and hours (TS-33, test-sim 2026-12-30).** `/mm sim start night` and
+  let the pull finish → the top Damage totals read in billions and fit their column at its default width;
+  the segment picker lists *Imperator Averzian (raid night)* with *4:12:00*; the last step's Insights cards
+  show the billions and the length without cutting them off. Fail: a total cut off or drawn over
+  its neighbor at the default number format, a wrong length, or a Lua error. Result:
 
 ## SKIN
 
@@ -3040,3 +3052,6 @@ each with an empty `Result:`.
 
 Owed (R2-MM, the LibKa0s v1.149.0 re-vendor, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-71,
 with an empty `Result:`.
+
+Owed (TS-32 and TS-33, the 2026-12-30 test and sim re-look, `docs/test-sim/2026-12-30/`): SIM-27 and SIM-28,
+each with an empty `Result:`.

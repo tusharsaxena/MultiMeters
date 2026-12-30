@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2857%2F2857_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2862%2F2862_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2505/406/multimeters-showcase-webp.webp)
 
@@ -64,7 +64,7 @@ For a second window, click **New window** beside the window picker at the top of
 
 ### Sim mode
 
-To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of six scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
+To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of eight scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, a tour of every place a window can be told to show or hide in, a delve with a companion, and a raid night with totals in the billions. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
 
 ### Skins and motion
 

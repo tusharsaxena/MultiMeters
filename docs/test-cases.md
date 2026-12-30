@@ -681,7 +681,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (20)
+### test_sim_world.lua (21)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -702,6 +702,7 @@ Total.
 - SimWorld: every wrapped key that is not guarded has a provider
 - SimWorld: during a session every meter read answers from the world, never the client
 - SimWorld: solo, the player's role is left to the spec read, as the client's is
+- SimWorld: helpers fight as sources of their own and leave the seeded numbers alone
 - SimWorld: a surge multiplies one member's damage and clearing it puts the rate back
 
 ### test_sim_drivers.lua (10)
@@ -746,9 +747,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (18)
+### test_sim_e2e.lua (22)
 
-- Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the eight scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -761,6 +762,10 @@ Total.
 - Sim e2e: ranks by run
 - Sim e2e: contexts by step
 - Sim e2e: contexts by run
+- Sim e2e: delve by step
+- Sim e2e: delve by run
+- Sim e2e: night by step
+- Sim e2e: night by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
 - Sim e2e: every zone and fight names current content, and a boss is fought in its own instance
 - Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)
@@ -3299,10 +3304,10 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 20 |
+| test_sim_world.lua | 21 |
 | test_sim_drivers.lua | 10 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 18 |
+| test_sim_e2e.lua | 22 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 6 |
@@ -3403,4 +3408,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2857** |
+| **Total** | **2862** |
