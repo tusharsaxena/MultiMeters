@@ -110,7 +110,7 @@ CLI both point at them: same validation, debug line, `CONFIG_CHANGED` and panel 
 **The window-relative path model** is the one thing here that is not standard-issue. A window row's
 path is relative (`window.frame.width`) and the seam resolves it against `NS.State.activeWindowId`,
 which the settings panel's window picker moves, or against a window id the caller passes. The other
-thirty-five rows keep absolute paths against `db.profile`, so moving one integer retargets **175**
+thirty-six rows keep absolute paths against `db.profile`, so moving one integer retargets **175**
 rows ([schema.md](schema.md#the-window-relative-path-model) lists both sets).
 
 Profiles carries **zero** rows: AceDBOptions' own tree, the one place `AceConfigDialog` is permitted,

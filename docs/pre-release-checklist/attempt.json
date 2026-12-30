@@ -736,6 +736,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEAD:core/Diagnostics.lua:Diagnostics.SetEmit",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Remove Diagnostics.SetEmit, which nothing in the addon or its tests calls?",
+      "evidence": "core/Diagnostics.lua:209",
+      "before": "The function and its comment say the probe files point the report output through it; none has since the report verbs moved to the console on 2026-11-18.",
+      "after": "The function, its comment and its mention in docs/module-map.md are gone. Nothing a player sees changes.",
+      "recommendation": "Yes. It is unused and its comment is no longer true.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEAD:modules/SimDrivers.lua:D.Disband",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Remove the simulator's Disband driver, which only the tests call?",
+      "evidence": "modules/SimDrivers.lua:55",
+      "before": "D.Disband leaves the invented group at once. No scenario plays it; tests/test_sim_drivers.lua calls it three times.",
+      "after": "Yes: the driver goes, and those tests are adjusted. No: it stays, and the answer is on record.",
+      "recommendation": "No, keep it. It is five lines, it completes the group drivers and the tests use it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

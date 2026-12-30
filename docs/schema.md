@@ -1366,10 +1366,10 @@ The runtime's `resolveRoot` resolves that prefix against the window id a caller 
 none, against the session's **active window** — `NS.State.activeWindowId`, which the settings
 panel's window picker moves. Global rows keep absolute paths and resolve against `db.profile` — all
 but one: `global.minimap.shown` names its store because `launcher-§3` puts LibDBIcon's table in the
-global one, and its own get/set pair reaches it. There are thirty-five of them:
+global one, and its own get/set pair reaches it. There are thirty-six of them:
 `enabled`, `global.minimap.shown`, the four `master.*` controls (`options-ui-§15`'s addon-wide visibility, scale and alpha, and Lock frame,
 the session-only view over every window's own `frame.locked`), `data.mergePets`, `data.throttle`,
-`sim.stepDelay`, the three `general.*` fade rows, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
+`sim.stepDelay`, the three `general.*` fade rows and `general.toolScale`, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
 the three composed `sessionOnly` rows `state.testMode`, `state.sim` and `state.debugConsole`. Those three and
 `master.locked` are the four session rows, whose own `get`/`set` are the whole of their storage. The
 other 175 rows are window rows.

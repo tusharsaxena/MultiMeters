@@ -134,10 +134,11 @@ columns is 140 cells per pass, and per-row is the only grain at which *"the wind
 cheaper-than-real average, because the early returns it skipped are exactly the cheap ones.
 
 Two notes on reading a report, both important enough that
-[`perf-analysis/README.md`](perf-analysis/README.md) repeats them: the nesting above is **declared,
-not observed** (every call site passes two arguments to `Perf.Note`, never a `parentKey`), and
-`Note()` records an undeclared key anyway — so a new bucket can be added ad hoc the moment a capture
-points at one, and it simply will not appear in the report until it is declared here.
+[`perf-analysis/README.md`](perf-analysis/README.md) repeats them: a capture from a current build
+reports the nesting above as **observed**, because every nested call site passes its `parentKey` (the
+first capture, `20260909-014604`, predates that and printed it as declared only), and `Note()`
+records an undeclared key anyway — so a new bucket can be added ad hoc the moment a capture points at
+one, and it simply will not appear in the report until it is declared here.
 
 ## The gated bracket idiom
 

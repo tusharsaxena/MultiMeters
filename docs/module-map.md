@@ -17,7 +17,7 @@ behavior into a peeled file is reading the block that used to sit under a banner
 That is also why so many of the new TOC lines are load-bearing and say so at the line. A peel hangs
 its functions on the **same** prototype or module table its parent builds, so the parent publishes
 what used to be a file-local — `NS.WindowProto`, `NS.RowInternals`, `NS.TooltipInternals`,
-`Aggregator._identity`, `Aggregator._order`, `Export.__cfgOf`, `NS.SchemaCompose` — and the child resolves it at **file
+`Aggregator._identity`, `Aggregator._order`, `NS.SchemaCompose` — and the child resolves it at **file
 scope**. A child that loaded first would not raise: it would freeze a table of nils in for the life
 of the session. Check a peel's position against `MultiMeters.toc` before moving it.
 
