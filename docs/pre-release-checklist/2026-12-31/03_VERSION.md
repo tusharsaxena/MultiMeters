@@ -31,7 +31,7 @@
 | 03871c2 Showcase: render the deck | none | touches only paths .pkgmeta ignores |
 | 0f358cf Re-vendor LibKa0s v1.143.0: the Insights cards take the figure box look | patch | reads as a fix, re-vendor or wording change |
 
-## Release notes
+## Drafted highlights for the next version
 
 Drafted by this chain's version step, which checked them for AI phrasing with the humanize skill; not the owner's words. They cover what is committed at
 137a724. Accepted code, settings or debug work needs a new draft.
