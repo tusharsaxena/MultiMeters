@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-71 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names |
+| PANEL-1 to PANEL-72 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -780,6 +780,17 @@ right. Open the panel with `/mm config`.
   and skin picker windows. Separate from Master scale.", then "Default: 1.". Open each: `/mm debug`, the
   console's **Copy**, `/mm export`, `/mm sim`, `/mm perf` and `/mm skin`. Fail: an icon window named, one of the
   six missing, or a Lua error. Result:
+- **PANEL-72. Window name is a save box (SB-MM, LibKa0s v1.151.0).** With two windows, Windows → General: the
+  box reads the active window's name, with a plain edge, a check mark and **Saved**. Type another name → orange
+  edge, lit **Save**, the band unchanged. Click elsewhere, click Frame on the rail and back, close and open the
+  settings window → still there, still orange. **Escape** → the stored name is back. Type again and press
+  **Enter** → the band and the window follow, and the box has a green edge and **Saved** for two seconds, then
+  the plain edge, although the page is drawn again. Rename it back with the **Save** button. Empty the box and
+  save → "A window name cannot be empty." in chat, and the box stays empty and orange; **Escape**. Type a name
+  and do not save, then pick the other window in the band → its own name, not orange; pick the first → the text is
+  back, orange. Now switch the profile and back (Profiles) → the box reads the stored name in both, never the
+  typed text, and no window was renamed. Type again and `/reload` → it is gone. Fail: a name stored or lost by
+  clicking away, text shown on another window or profile, an edge and a word that disagree, or a Lua error. Result:
 
 ## PROFILE
 
@@ -3055,3 +3066,7 @@ with an empty `Result:`.
 
 Owed (TS-32 and TS-33, the 2026-12-30 test and sim re-look, `docs/test-sim/2026-12-30/`): SIM-27 and SIM-28,
 each with an empty `Result:`.
+
+Owed (SB-MM-01 and SB-MM-02, the save box run, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
+`docs/revendor/2026-12-31-v1.151.0/`): PANEL-72, with an empty `Result:`. It covers the page redraw and the
+profile switch too, because no text row of this addon is drawn by the library's row maker.

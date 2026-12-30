@@ -480,6 +480,8 @@ local SUITES = {
     "test_columnblocks",
     "test_columns",
     "test_windows_rail",
+    -- Its General entry's name box, the library's save box (options-ui-§36, LibKa0s v1.151.0).
+    "test_save_boxes",
     "test_confirm_combat",
     -- and the whole addon with LibKa0s absent
     "test_degraded",

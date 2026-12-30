@@ -3132,6 +3132,20 @@ Total.
 - Windows rail: selecting an entry is refused in combat and moves nothing
 - Windows rail: OpenOptionsPage in combat opens nothing and selects nothing
 
+### test_save_boxes.lua (11)
+
+- Window name: typing, leaving and a page redraw store nothing and keep the text
+- Window name: another rail entry and back keeps the unsaved text
+- Window name: Enter stores the trimmed name, and so does the Save button
+- Window name: Escape puts the stored name back and lets go of the keys
+- Window name: unsaved text stays with its window, and saving after a switch renames that window
+- Window name: a rename from elsewhere shows at once, or waits under unsaved text
+- Window name: an empty name is refused, said in chat, and stays in the box unsaved
+- Window name: a name another window has is stored numbered, and the box shows the stored one
+- Window name: a save under the combat lock is refused, and the text stays unsaved
+- Window name: a profile switch drops the unsaved text, there and back
+- Save boxes: every EditBox the settings files make is handed to the library's save box
+
 ### test_confirm_combat.lua (4)
 
 - Confirm in combat: Delete window's accept is refused, and the window stays
@@ -3398,6 +3412,7 @@ Total.
 | test_columnblocks.lua | 43 |
 | test_columns.lua | 15 |
 | test_windows_rail.lua | 16 |
+| test_save_boxes.lua | 11 |
 | test_confirm_combat.lua | 4 |
 | test_degraded.lua | 38 |
 | test_surface_parity.lua | 5 |
@@ -3410,4 +3425,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2864** |
+| **Total** | **2875** |
