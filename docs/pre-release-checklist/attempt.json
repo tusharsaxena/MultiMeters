@@ -768,6 +768,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:sorting by a column header",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README say that clicking a column header sorts the window by it?",
+      "evidence": "README.md:56 (code: modules/Window_Header.lua:983)",
+      "before": "Usage never mentions sorting, although the FAQ talks about \"the column you sort by\" and the sort column is the one that fills in for everyone mid-fight.",
+      "after": "The Pick your columns bullet under Meter windows gains: \"Click a column's header to sort by it, and click again to flip the order.\" That sub-section goes from 283 to 298 words; the cap is 300.",
+      "recommendation": "Yes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:right-click leaves a breakdown",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README say that a right-click takes you back out of a breakdown?",
+      "evidence": "README.md:59 (code: modules/DrillDown.lua:477, modules/Window_Frame.lua:192)",
+      "before": "\"Click either one to drill in.\" The way back is not mentioned.",
+      "after": "\"Click either one to drill in, and right-click to come back.\" Built together with the sorting sentence, a few words elsewhere in Meter windows are trimmed to stay under the 300-word cap.",
+      "recommendation": "Yes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

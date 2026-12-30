@@ -82,7 +82,7 @@ The export control in the header, or `/mm export`, turns a window's segment into
 
 Everything else is on the addon's page under Settings → AddOns, which `/mm` (or `/mm config`, or `/multimeters`) opens, and `/mm help` (or `/multimeters help`) prints the full command list.
 
-## How it works
+## How the grid works
 
 Blizzard's meter already tracks all of these and exposes them through an in-game API. Multi Meters asks it for the figures and lays them out as a grid, so what you read here is what the built-in meter would have told you. Nothing chews through the combat log a second time. The simulator behind `/mm sim` runs that same engine: it stands in for the game's answers with an invented group and invented numbers, and everything after that is the code a real pull runs.
 
@@ -96,7 +96,7 @@ That design is also where the one odd behavior comes from. In Midnight, addons g
 | Does it replace my damage meter? | It can. Add the Damage and Healing columns and the usual numbers sit right next to the ones you'd otherwise switch windows to see. Plenty of people run both anyway. |
 | Why is a cell empty mid-fight, and why is the header gray? | For the length of a fight, Midnight hides the tag that says which player a number belongs to. The rows follow the live ranking of the column you sort by, which is filled for everyone. The other columns can only be matched by class and spec, and that match can be wrong, so only your own row gets them; everyone else's fill in when the fight ends. The header keeps a running count, in the form `restricted — 17 of 18 blank till combat ends`. |
 | Can nothing be done about that? | Not from an addon. Three ways around it were tried and measured, and none work. The game refuses to look a row up by the sealed tag it just handed over, no other field it sends mid-fight separates two players of one spec, and the columns disagree about which of a duplicate pair they're reporting on. A blank cell is the honest result. |
-| Can I look back at an earlier fight? | Yes. The three horizontal lines in the header list every fight the game still holds, by name and length, with Current and Overall at the bottom. Your pick sticks across reloads. If the game drops that fight, the window quietly falls back to Current. |
+| Can I look back at an earlier fight? | Yes. The three horizontal lines in the header list every fight the game still holds, by name and length, with Current and Overall below them. Your pick sticks across reloads. If the game drops that fight, the window quietly falls back to Current. |
 | Can I have one window for damage and another for utility? | Yes. Make a second one on the Windows page and give it different columns. Almost every setting is per window. |
 | Does it work in raids and PvP? | Yes. Visibility is per window, so you can have one that only appears in dungeons and another that only appears in arenas. |
 
