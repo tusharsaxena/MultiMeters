@@ -2760,7 +2760,7 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_trace_coverage.lua (27)
+### test_trace_coverage.lua (28)
 
 - Trace: a schema migration at login is in the log once logging is turned on, as one line
 - Trace: a login with nothing to migrate writes no [Migrate] line
@@ -2788,6 +2788,7 @@ Total.
 - Trace: the pass summary names the column its reason came from
 - Trace: a death left out as a feign is counted on the pass summary, and only then
 - Trace: Insights' two segments are each summarized once, however often it re-reads them
+- Trace: a source each Insights segment drops is said once a segment, not on every update
 - Trace: the diagnostics report names the segment a window reads in words
 
 ### test_options_panel.lua (39)
@@ -3466,7 +3467,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
-| test_trace_coverage.lua | 27 |
+| test_trace_coverage.lua | 28 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3503,4 +3504,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2945** |
+| **Total** | **2946** |

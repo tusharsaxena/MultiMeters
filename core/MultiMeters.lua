@@ -668,6 +668,7 @@ end
 --- @param window table  a window config from the profile
 --- @return boolean show, string reason  the reason names the step that decided,
 ---   which is what `/mm diagnostics` prints and what a test asserts on.
+--- @return string|nil rule  with "shown", the context rule that let the window through
 function NS.ShouldShow(window)
     -- STEP 0 — THE LATCH, and it now answers for BOTH reasons this addon can be
     -- inert: the player's master switch and a perf capture's suspended arm
@@ -719,10 +720,13 @@ function NS.ShouldShow(window)
     -- (a partial install) fails OPEN so a broken module cannot make the addon
     -- look uninstalled.
     local Visibility = NS.GetModule and NS:GetModule("Visibility", true)
+    local rule
     if Visibility and Visibility.Allows then
         local ok, reason = Visibility:Allows(window)
         if not ok then return false, reason or "context" end
+        rule = reason
     end
 
-    return true, "shown"
+    -- The third answer names the context that let it through, for the [Window] shown line.
+    return true, "shown", rule
 end

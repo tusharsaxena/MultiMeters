@@ -504,6 +504,15 @@ local function localClaim(src)
     return Roster.LocalGUID()
 end
 
+--- The change gate's key for a pass: the window's own id, or, for a build with no window behind it
+--- (Insights and the export use a word for an id), that word and the segment. Insights re-reads two
+--- segments on every update, and under one key each summary looked like a change of the other. A real
+--- window keeps one key, so going from Overall to a segment and back is written as the change it is.
+local function passKey(pass, segment)
+    if type(pass.windowId) == "number" then return pass.windowId end
+    return tostring(pass.windowId) .. ":" .. segment
+end
+
 --- Say WHY a source was refused, on the first drop of the pass only.
 ---
 --- `rows=0 dropped=N` is the shape every "my window is empty" report takes, and
@@ -526,7 +535,8 @@ end
 --- and counted otherwise. Every argument is already a string, so the run is
 --- holdable. The pass summary's `dropped=` still moves on its own line.
 local function logDrop(pass, src, guid)
-    NS.DebugSteady(pass.windowId, "Aggregator",
+    local segment = NS.Database.SegmentWord(pass.sessionType, pass.sessionID)
+    NS.DebugSteady(passKey(pass, segment), "Aggregator",
         "dropped guid=%s secret=%s access=%s member=%s owner=%s local=%s/%s class=%s/%s display=%s lookup=%s",
         NS.SafeToString(guid), tostring(Secrets.IsSecret(guid)),
         tostring(Secrets.CanAccess(guid)),
@@ -1131,15 +1141,6 @@ local function deriveRowFacts(kept, pass)
             end
         end
     end
-end
-
---- The change gate's key for a pass: the window's own id, or, for a build with no window behind it
---- (Insights and the export use a word for an id), that word and the segment. Insights re-reads two
---- segments on every update, and under one key each summary looked like a change of the other. A real
---- window keeps one key, so going from Overall to a segment and back is written as the change it is.
-local function passKey(pass, segment)
-    if type(pass.windowId) == "number" then return pass.windowId end
-    return tostring(pass.windowId) .. ":" .. segment
 end
 
 --- ONE line per pass, and nothing is built for it before the logging check (debug-logging-§4). The

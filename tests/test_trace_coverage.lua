@@ -151,7 +151,8 @@ end)
 -- ---------------------------------------------------------------------------
 
 test("Trace: a window shown by a toggle or by a rule says so, and only when it was hidden", function()
-    -- red under: Show and RefreshVisibility putting the frame up with no line.
+    -- red under: Show and RefreshVisibility putting the frame up with no line, or `shown (shown)`,
+    -- the ladder's own word for "no rule hid it", in place of the rule that answered.
     local _, NS, _, window = scene()
     local id = window.id
     window:RefreshVisibility()
@@ -165,8 +166,8 @@ test("Trace: a window shown by a toggle or by a rule says so, and only when it w
 
     window:ClearForcedShow()
     window:Hide("world")
-    local _, reason = window:RefreshVisibility()
-    assertLines(NS, ("[Window] %d shown (%s)"):format(id, reason), 1, "the rule that brought it back")
+    window:RefreshVisibility()
+    assertLines(NS, ("[Window] %d shown (world)"):format(id), 1, "the rule that brought it back")
     assertLines(NS, "shown (", 2)
 end)
 
@@ -524,6 +525,22 @@ test("Trace: Insights' two segments are each summarized once, however often it r
     end
     assertLines(NS, "[Aggregator] window=insights segment=Current", 1)
     assertLines(NS, "[Aggregator] window=insights segment=Overall", 1)
+end)
+
+test("Trace: a source each Insights segment drops is said once a segment, not on every update", function()
+    -- red under: logDrop keyed on the word "insights", so the two segments' drops take turns.
+    local _, NS, mocks, window = scene()
+    for st, stranger in pairs({ [CURRENT] = "Creature-0-1", [OVERALL] = "Creature-0-2" }) do
+        mocks.setSession(st, "*", session{ src(ALPHA, 60), src(stranger, 30, { sourceDisplayType = 2, classFilename = "" }) })
+    end
+    window.config.data.sessionType = CURRENT
+    window:Hide("closed")
+    NS.InsightsView.Open(window)
+    for _ = 1, 50 do
+        NS:OnGameEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 7)
+        NS.InsightsView.Refresh()
+    end
+    assertLines(NS, "[Aggregator] dropped guid=", 2, "one a segment")
 end)
 
 test("Trace: the diagnostics report names the segment a window reads in words", function()

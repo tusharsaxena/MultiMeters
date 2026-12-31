@@ -427,22 +427,25 @@ end
 
 --- The partner of Hide's line: a window that comes on screen says so, and why (debug-logging-§8, View
 --- open). Called BEFORE the show, so a window already up writes nothing.
-local function traceShown(self, reason)
-    if NS.State and NS.State.debug and not self:IsShown() then
-        NS.Debug("Window", "%d shown (%s)", self.id, reason or "requested")
-    end
+---
+--- The ladder answers "shown" when no step hid the window, which says nothing here, so `rule`, the
+--- context that let it through, is named instead, as the [Visibility] line names it.
+local function traceShown(self, reason, rule)
+    if not (NS.State and NS.State.debug) or self:IsShown() then return end
+    if reason == "shown" then reason = rule or reason end
+    NS.Debug("Window", "%d shown (%s)", self.id, reason or "requested")
 end
 
 function WindowProto:RefreshVisibility()
-    local show, reason = true, "shown"
-    if NS.ShouldShow then show, reason = NS.ShouldShow(self.config) end
+    local show, reason, rule = true, "shown", nil
+    if NS.ShouldShow then show, reason, rule = NS.ShouldShow(self.config) end
     show, reason = self:ApplyForcedShow(show, reason)
 
     if show then
         -- LOGICAL, so a window fading out that the ladder now wants is shown again by reversing
         -- the fade, never left to finish its Hide (LibKa0s#98).
         if not self:IsShown() then
-            traceShown(self, reason)
+            traceShown(self, reason, rule)
             self.releaseOnHide = nil
             if self.anchor then self.anchor:Show() end
             NS.FadeShow(self.frame)
