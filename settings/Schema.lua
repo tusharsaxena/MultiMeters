@@ -852,21 +852,21 @@ NS.Schema = {
         path = "window.text.leftSlot", type = "string", default = "smart",
         values = SLOT_VALUES, sorting = SLOT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
-        label = L["Left text"], desc = L["What to show on the left of each cell. The two smart values both follow the column: one shows the per-second figure where there is one and the absolute figure everywhere else, the other shows both side by side and falls back to the absolute alone. None means none: the cell is left empty."],
+        label = L["Left text"], desc = L["What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."],
     },
     {
         path = "window.text.rightSlot", type = "string", default = "none",
         values = SLOT_VALUES, sorting = SLOT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
         label = L["Right text"],
-        desc = L["What to show on the right of each cell, beside the left figure. Per-second figures exist only for Damage and Healing; a column without one renders nothing rather than substituting its total."],
+        desc = L["What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."],
     },
     {
         path = "window.text.numberFormat", type = "string", default = "abbreviated",
         values = NUMFMT_VALUES, sorting = NUMFMT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
         label = L["Number format"],
-        desc = L["How large numbers are written. The three abbreviated forms differ only in how many decimal places they keep; Full writes every digit. There is no thousands-separated form -- separating digits means reading them, and a meter value cannot be read while a pull is running. The tooltip's numbers use it too."],
+        desc = L["How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."],
     },
     {
         -- 15 rather than WoW's 12-character player-name limit: a group meter also
@@ -878,8 +878,8 @@ NS.Schema = {
         path = "window.text.maxNameLength", type = "number", default = 15,
         min = 0, max = 40, step = 1, fmt = "%d",
         page = "bars", group = L["Text"], subgroup = L["Content"],
-        label = L["Maximum name length (characters)"],
-        desc = L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."],
+        label = L["Maximum name length (0 = no limit)"],
+        desc = L["The most characters of a player's name to show. The realm is never shown."],
     },
     -- ── Text > Font (was Style) ───────────────────────────────────
     -- options-ui-§16's font block, composed -- see BARS_TEXT_ROWS above. Text

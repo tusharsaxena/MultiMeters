@@ -335,3 +335,27 @@ test("Words: Windows > Bars > Bar (D-12)", function()
             "Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on. Default: on." },
     })
 end)
+
+test("Words: Windows > Bars > Text (D-13)", function()
+    -- red under: an old sentence, or the companion naming a row called Draw shadow, which there is not
+    assertWords(T.load(), {
+        { "window.text.leftSlot", "Left text",
+            "What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty. Default: Smart value (Per Second or Absolute)." },
+        { "window.text.rightSlot", "Right text",
+            "What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here. Default: None." },
+        { "window.text.numberFormat", "Number format",
+            "How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators. Default: Abbreviated (12.4M)." },
+        { "window.text.maxNameLength", "Maximum name length (0 = no limit)",
+            "The most characters of a player's name to show. The realm is never shown. Default: 15." },
+        { "window.text.size", "Font size",
+            "Height of the text, in points. Default: 11." },
+        { "window.text.colorMode", "Font color mode",
+            "What colors the numbers and names. Class is the class of the row being drawn; Per-statistic is the color of the column each cell sits in. Default: Custom color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.text.colorFromSkin", "Use the skin's color",
+            "Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on. Default: on." },
+        { "window.text.shadowFromSkin", "Use the skin's shadow",
+            "Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
+        { "window.text.alpha", "Text opacity",
+            "Opacity of the numbers and names. Default: 100%." },
+    })
+end)

@@ -1114,6 +1114,9 @@ local BARS_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 1, b = 1, a = 1 },
         fontFlags = "@skin", fontShadow = true,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     classColor = { source = "unit" },
     -- The two companions first, so the three "Use the skin's ..." rows sit together after the
@@ -1123,7 +1126,7 @@ local BARS_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
     followRow("window.text.colorFromSkin", L["Use the skin's color"],
         L["Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."]),
     followRow("window.text.shadowFromSkin", L["Use the skin's shadow"],
-        L["Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+        L["Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     {
         path = "window.text.alpha", type = "number", default = 1.0,
         min = 0, max = 1, step = 0.01, isPercent = true,
@@ -1137,7 +1140,7 @@ dress(BARS_TEXT_ROWS, {
         values = lsmValues("font"),
         desc = L["Font used for every number in the grid. A monospace font such as JetBrains Mono keeps columns from shifting as the numbers change; the default matches the window header."],
     },
-    ["window.text.size"] = { fmt = "%d px", desc = L["Text size in pixels."] },
+    ["window.text.size"] = { fmt = "%d pt" },
     ["window.text.color"] = { desc = L["Color of the numbers and names."] },
     ["window.text.outline"] = {
         values = OUTLINE_VALUES, sorting = OUTLINE_SORT,

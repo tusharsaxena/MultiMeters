@@ -97,7 +97,7 @@ test("Layout: the relabels of the pass", function()
         ["window.header.height"]            = "Title bar height (px)",    -- L25, S-1
         ["window.header.bgColor"]           = "Background color",         -- L25, then D-9 of 2026-12-31
         ["window.bars.border"]              = "Show border",              -- L26
-        ["window.text.maxNameLength"]       = "Maximum name length (characters)", -- L27, S-1
+        ["window.text.maxNameLength"]       = "Maximum name length (0 = no limit)", -- L27, then D-13 of 2026-12-31
         ["window.tooltip.offsetX"]          = "X offset (px)",            -- L-new2, S-1
         ["window.tooltip.offsetY"]          = "Y offset (px)",            -- L-new2, S-1
         ["window.tooltip.barSpacing"]       = "Line spacing (px)",        -- L12, S-1
@@ -264,7 +264,7 @@ test("Rework: Bars' strip, and Text > Font keeps the three skin companions toget
             "window.text.fontFromSkin", "window.text.colorFromSkin", "window.text.shadowFromSkin",
             "window.text.alpha" }) }, ","))
     -- C-9: the number format says it reaches the tooltip too.
-    assertTrue(rowOf(NS, "window.text.numberFormat").desc:find("The tooltip's numbers use it too.", 1, true) ~= nil,
+    assertTrue(rowOf(NS, "window.text.numberFormat").desc:find("in the cells and in the tooltip.", 1, true) ~= nil,
         "Number format does not say the tooltip reads it")
     assertEqual(rowOf(NS, "window.icons.size").label, L["Icon size (px)"], "S-1")
     assertEqual(rowOf(NS, "window.bars.borderThickness").label, "Border thickness (px)", "S-2")

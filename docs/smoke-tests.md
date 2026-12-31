@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-81 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
+| PANEL-1 to PANEL-82 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -627,7 +627,7 @@ right. Open the panel with `/mm config`.
   **Use the skin's texture** after them, fill direction, Animate bar fills), *Background* (the three
   bar background rows) and *Border* (**Show border** leads, then style, thickness, color and its mode,
   and **Use the skin's border**). Text → *Content* (Left text | Right
-  text, Number format | **Maximum name length**; no Death timestamps here) and *Style* (the font rows
+  text, Number format | **Maximum name length (0 = no limit)**; no Death timestamps here) and *Style* (the font rows
   with Font color / Font color mode / Font flags / Font shadow and **Use the skin's font**, then Text
   opacity). Hover Bar color mode, Bar background color mode and Font color mode → each ends
   "Per-statistic colors are set on the General page > Statistic colors.". (Amended by MM-05, 2026-10-29, the skinning rollout: the three
@@ -699,8 +699,8 @@ right. Open the panel with `/mm config`.
   → the strip reads Title bar, **Text**, Controls; Title bar shows **Title bar height (px)**; Controls →
   *Shown*, *Color*, then *Size and opacity* (**Control size (px)** alone, Reveal controls on hover alone,
   Control opacity | Control hover opacity); no *Size* or *Opacity* heading of its own. Bars → Text →
-  *Content* (hover **Number format** → it ends "The tooltip's numbers use it too."; **Maximum name length
-  (characters)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
+  *Content* (hover **Number format** → it names the cells and the tooltip; **Maximum name length
+  (0 = no limit)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
   Use the skin's font | Use the skin's color, Use the skin's shadow | Text opacity); Bars → Icons shows
   **Icon size (px)**; Bars → Bar → Border and Frame → Background and border → Border show **Border
   thickness (px)**. Tooltip → General shows **X offset (px)** | **Y offset (px)**; Contents → *Breakdown*
@@ -825,6 +825,10 @@ right. Open the panel with `/mm config`.
   Show border.* Tick it → they come alive at once. Change to a skin that draws its own bar border and untick Show
   border → the border still draws and Use the skin's border stays live. No tooltip on the tab tells what a setting
   used to do. Fail: a live row with no border on screen, or all three gray while one shows. Result:
+- **PANEL-82. Bars > Text, the words (SETTINGS D-13).** Windows → Bars → Text → the last Content row reads **Maximum
+  name length (0 = no limit)**; set 0 → whole names, 5 → five characters. **Number format** no longer explains why
+  there are no separators, and **Use the skin's shadow** names **Font shadow**. Fail: a cut label, *Draw shadow*
+  named, or an old sentence. Result:
 
 ## PROFILE
 
@@ -2900,7 +2904,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   Ka0s Default last → in every skin the title, the column labels, the cells and a cell tooltip's
   lines read about as wide as under Ka0s Default: a skin whose face runs narrow draws a little
   larger (Obsidian's text is a size or so bigger) and no label, name or number is clipped or runs
-  into its neighbor; with Bars → Text → Maximum name length (characters) set, a name at the cap still fits its
+  into its neighbor; with Bars → Text → Maximum name length (0 = no limit) set, a name at the cap still fits its
   column. Untick Bars → Text → *Use the skin's font* → the cells draw the stored size again; tick
   **Ignore fonts** → every size is the stored one. `/mm get window.text.size` prints the same number
   throughout (the stored size is never rewritten). (Amended by MM-F01, 2026-10-31, the font pickers and skin faces run, LibKa0s v1.83.0: every new face is measured against Prototype too, so run this again; a font override with a Ka0s face also scales to Prototype's width, and a non-Ka0s media face stays unscaled. Report a clipped header control, name or number under any skin.) Result: Owner reported pass, 2026-10-31

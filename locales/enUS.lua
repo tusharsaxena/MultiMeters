@@ -500,26 +500,27 @@ L["Briefly light up a cell when its number changes. Out of combat only: in comba
 
 L["Content"] = "Content"
 L["Left text"] = "Left text"
-L["What to show on the left of each cell. Set it to Total for the `1.41M  83.2K` pair; leave it empty for the per-second figure alone."] =
-    "What to show on the left of each cell. Set it to Total for the `1.41M  83.2K` pair; leave it empty for the per-second figure alone."
+L["What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."] =
+    "What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."
 L["Right text"] = "Right text"
-L["What to show on the right of each cell. Per-second figures are only shown for Damage and Healing."] =
-    "What to show on the right of each cell. Per-second figures are only shown for Damage and Healing."
+L["What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."] =
+    "What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."
 L["Number format"] = "Number format"
+L["How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."] =
+    "How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."
 L["Abbreviate large numbers (12.4M) or show them in full (12,400,000)."] =
     "Abbreviate large numbers (12.4M) or show them in full (12,400,000)."
 L["Abbreviated (12.4M)"] = "Abbreviated (12.4M)"
 L["Abbreviated, no decimals (12M)"] = "Abbreviated, no decimals (12M)"
 L["Abbreviated, two decimals (12.40M)"] = "Abbreviated, two decimals (12.40M)"
 L["Full (12400000)"] = "Full (12400000)"
-L["Maximum name length (characters)"] = "Maximum name length (characters)"
-L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."] =
-    "Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."
+L["Maximum name length (0 = no limit)"] = "Maximum name length (0 = no limit)"
+L["The most characters of a player's name to show. The realm is never shown."] =
+    "The most characters of a player's name to show. The realm is never shown."
 L["Font"] = "Font"
 L["Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."] =
     "Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."
 L["Font size"] = "Font size"
-L["Text size in pixels."] = "Text size in pixels."
 L["Height of the text, in points."] = "Height of the text, in points."
 L["Font flags"] = "Font flags"
 L["Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."] =
@@ -869,8 +870,8 @@ L["Draw the filled part in the skin's bar fill color while the mode is Custom, a
     "Draw the filled part in the skin's bar fill color while the mode is Custom, and for a row with no class. The bar color is kept but not read while this is on."
 L["Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the unfilled part in the skin's bar background while the mode is Custom. The background color and opacity are kept but not read while this is on."] =
     "Draw the unfilled part in the skin's bar background while the mode is Custom. The background color and opacity are kept but not read while this is on."
 L["Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."] =
