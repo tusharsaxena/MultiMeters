@@ -1,41 +1,68 @@
-Status: awaiting rulings
+Status: building
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
 
 ## Rulings
 
-None yet. Each decision is saved as a question of the `settings` step in `docs/pre-release-checklist/attempt.json`, under
-the id below.
+The owner answered *yes, as recommended* to all 22 questions on 2026-12-31. The answers were read from
+`docs/pre-release-checklist/attempt.json` by the question ids below.
 
 | Decision | Question id | Recommended | Ruling | Date |
 |---|---|---|---|---|
-| D-1 | `SETTINGS:gap:modules/Tooltip.lua:tooltip-contents` | build |  |  |
-| D-2 | `SETTINGS:gap:core/Constants.lua:column-spacing` | build |  |  |
-| D-3 | `SETTINGS:gap:modules/Insights_View.lua:scale` | build |  |  |
-| D-4 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | fixed |  |  |
-| D-5 | `SETTINGS:words:windows/General` | fix |  |  |
-| D-6 | `SETTINGS:words:frame/Size and position` | fix |  |  |
-| D-7 | `SETTINGS:words:frame/Background and border` | fix |  |  |
-| D-8 | `SETTINGS:words:frame/Rows` | fix |  |  |
-| D-9 | `SETTINGS:words:header/Title bar` | fix |  |  |
-| D-10 | `SETTINGS:words:header/Text` | fix |  |  |
-| D-11 | `SETTINGS:words:header/Controls` | fix |  |  |
-| D-12 | `SETTINGS:words:bars/Bar` | fix |  |  |
-| D-13 | `SETTINGS:words:bars/Text` | fix |  |  |
-| D-14 | `SETTINGS:words:bars/Icons` | fix |  |  |
-| D-15 | `SETTINGS:words:tooltip/General` | fix |  |  |
-| D-16 | `SETTINGS:words:tooltip/Contents` | fix |  |  |
-| D-17 | `SETTINGS:words:tooltip/Bar` | fix |  |  |
-| D-18 | `SETTINGS:words:tooltip/Text` | fix |  |  |
-| D-19 | `SETTINGS:words:visibility/Rules` | fix |  |  |
-| D-20 | `SETTINGS:words:columns/Column header` | fix |  |  |
-| D-21 | `SETTINGS:words:general/Master controls` | fix |  |  |
-| D-22 | `SETTINGS:words:general/Behavior` | fix |  |  |
+| D-1 | `SETTINGS:gap:modules/Tooltip.lua:tooltip-contents` | build | build | 2026-12-31 |
+| D-2 | `SETTINGS:gap:core/Constants.lua:column-spacing` | build | build | 2026-12-31 |
+| D-3 | `SETTINGS:gap:modules/Insights_View.lua:scale` | build | build | 2026-12-31 |
+| D-4 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | fixed | fixed | 2026-12-31 |
+| D-5 | `SETTINGS:words:windows/General` | fix | fix | 2026-12-31 |
+| D-6 | `SETTINGS:words:frame/Size and position` | fix | fix | 2026-12-31 |
+| D-7 | `SETTINGS:words:frame/Background and border` | fix | fix | 2026-12-31 |
+| D-8 | `SETTINGS:words:frame/Rows` | fix | fix | 2026-12-31 |
+| D-9 | `SETTINGS:words:header/Title bar` | fix | fix | 2026-12-31 |
+| D-10 | `SETTINGS:words:header/Text` | fix | fix | 2026-12-31 |
+| D-11 | `SETTINGS:words:header/Controls` | fix | fix | 2026-12-31 |
+| D-12 | `SETTINGS:words:bars/Bar` | fix | fix | 2026-12-31 |
+| D-13 | `SETTINGS:words:bars/Text` | fix | fix | 2026-12-31 |
+| D-14 | `SETTINGS:words:bars/Icons` | fix | fix | 2026-12-31 |
+| D-15 | `SETTINGS:words:tooltip/General` | fix | fix | 2026-12-31 |
+| D-16 | `SETTINGS:words:tooltip/Contents` | fix | fix | 2026-12-31 |
+| D-17 | `SETTINGS:words:tooltip/Bar` | fix | fix | 2026-12-31 |
+| D-18 | `SETTINGS:words:tooltip/Text` | fix | fix | 2026-12-31 |
+| D-19 | `SETTINGS:words:visibility/Rules` | fix | fix | 2026-12-31 |
+| D-20 | `SETTINGS:words:columns/Column header` | fix | fix | 2026-12-31 |
+| D-21 | `SETTINGS:words:general/Master controls` | fix | fix | 2026-12-31 |
+| D-22 | `SETTINGS:words:general/Behavior` | fix | fix | 2026-12-31 |
 
 ## Final layout
 
-Written from the rulings, before any code. Until then `03_PROPOSAL.md` holds the target panel.
+Every decision was ruled as recommended, so the layout is the target panel of `03_PROPOSAL.md`. No page, rail entry or
+tab is added, removed, renamed or reordered. Rows per section after the change, in draw order:
+
+| Page and tab | Sections and rows | Rows |
+|---|---|---|
+| Windows > General | none 1 | 1 |
+| Windows > Frame > Size and position | Size 5, Position 2, Layer 1 | 8 |
+| Windows > Frame > Quick style | All surfaces 6 | 6 |
+| Windows > Frame > Background and border | Background 2, Border 4 | 6 |
+| Windows > Frame > Rows | Grid 6 (Column spacing after Row spacing), Highlighting 5 | 11 |
+| Windows > Header > Title bar | none 3 (was Layout 1, Background 2) | 3 |
+| Windows > Header > Text | none 10 | 10 |
+| Windows > Header > Controls | Shown 8, Color 4, Size and opacity 4 | 16 |
+| Windows > Bars > Bar | Fill 11, Background 4, Border 7 | 22 |
+| Windows > Bars > Text | Content 4, Font 10 | 14 |
+| Windows > Bars > Icons | none 4 | 4 |
+| Windows > Tooltip > General | none 6 (Show tooltips first) | 6 |
+| Windows > Tooltip > Contents | Breakdown 5, Deaths 4 (Maximum deaths first) | 9 |
+| Windows > Tooltip > Bar | Fill 7, Background 4, Border 6 | 17 |
+| Windows > Tooltip > Text | none 9 | 9 |
+| Windows > Visibility > Rules | Show in 7, Hide when 8, Combat 2 | 17 |
+| Windows > Columns > Column header | Font 9, Background 3 | 12 |
+| General > Master controls | none 9 | 9 |
+| General > Behavior | Meter data 2, Simulator 1 | 3 |
+| General > Statistic colors | none 8 | 8 |
+| General > Window | none 5 (Insights window scale last) | 5 |
+
+No section passes 12 rows and no tab passes 6 sections (options-ui-§34).
 
 ## Claude's calls
 
@@ -44,10 +71,40 @@ Written from the rulings, before any code. Until then `03_PROPOSAL.md` holds the
 - Issue #8 (icon sets) is not asked: it is open and already triaged.
 - The *Quick style* and *Statistic colors* tabs get no wording question. A default sentence would mislead on a
   broadcast row, and a color may leave it out.
+- The default sentence is not typed into each string. A hand-written row is stamped the way the library stamps a
+  composed one, so the library works the sentence out from the row's own default and the two cannot disagree.
+- The five rows under *Show tooltips* also end with *Needs Show tooltips.* The proposal gave them the graying (D-1) and
+  their words (D-15) without that tail, and options-ui-§32 asks for both together.
+- A *Needs ...* tail on part of a composed block comes from the composer's own `needs` field. The library adds that tail
+  to every row of a block, so the block is composed twice and the dependent rows are taken from the second.
+- *Minimap button* (D-21) is composed by the library. Its host can add a note after the library's sentence and nothing
+  before it, so the account-wide words follow that sentence. Moving them to the front is the library's change to make.
 
 ## Ledger
 
-Filled once the rulings are in.
+One row per decision. A commit is found by its subject, which starts `SETTINGS D-n`.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
+| D-1 | SC-16, SC-17 | build |  |  |  | open |  |
+| D-2 | SC-8 | build |  |  |  | open |  |
+| D-3 | SC-23 | build |  |  |  | open |  |
+| D-4 | the 27 P3 rows of `02_FINDINGS.md` | fixed |  |  |  | open |  |
+| D-5 | SR-1 | fix |  |  |  | open |  |
+| D-6 | SR-2 | fix |  |  |  | open |  |
+| D-7 | SR-3 | fix |  |  |  | open |  |
+| D-8 | SR-4 | fix |  |  |  | open |  |
+| D-9 | SR-5, SL-1 | fix |  |  |  | open |  |
+| D-10 | SR-6 | fix |  |  |  | open |  |
+| D-11 | SR-7 | fix |  |  |  | open |  |
+| D-12 | SR-8 | fix |  |  |  | open |  |
+| D-13 | SR-9 | fix |  |  |  | open |  |
+| D-14 | SR-10 | fix |  |  |  | open |  |
+| D-15 | SR-11 | fix |  |  |  | open |  |
+| D-16 | SR-12 | fix |  |  |  | open |  |
+| D-17 | SR-13 | fix |  |  |  | open |  |
+| D-18 | SR-14 | fix |  |  |  | open |  |
+| D-19 | SR-15 | fix |  |  |  | open |  |
+| D-20 | SR-16 | fix |  |  |  | open |  |
+| D-21 | SR-17 | fix |  |  |  | open |  |
+| D-22 | SR-18 | fix |  |  |  | open |  |
