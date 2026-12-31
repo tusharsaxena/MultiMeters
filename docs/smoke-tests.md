@@ -29,7 +29,7 @@ secret-value rules the checks refer to.
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-20 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade, its own scale |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-56 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log |
+| DIAG-1 to DIAG-57 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log, a quiet log over a dungeon |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-28 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
@@ -2219,7 +2219,7 @@ stayed empty; "no errors" from a dummy is not evidence here.
 ## DIAG
 
 - **DIAG-1. The debug log.** `/mm debug on`, `/mm debug` to open the console, complete a pull → an
-  `[Aggregator]` line whenever a pass differs from the one before, such as `window=1 cols=6 rows=5
+  `[Aggregator]` line whenever a pass differs from the one before, such as `window=1 segment=Overall cols=6 rows=5
   dropped=0 unfolded=0 sort=value/value reason=ok` (`sort=value/value` between packs, `value/provider`
   mid-pull, where the game's order stands in); a run of identical passes is folded into one line
   ending `(xN)` about every ten seconds, and `[Render] window N drew …` lines behave the same way. A
@@ -2496,6 +2496,13 @@ stayed empty; "no errors" from a dummy is not evidence here.
   sentence. Open a breakdown, then reset Blizzard's damage meter → one `[Event] DAMAGE_METER_RESET …` line and
   `[DrillDown] exit all (1 view)`. `/mm sim`, then stop it → the library's `[Sim] stopped (…)` line once and
   `[Sim] sends: …, segments: …` beside it. Fail: a refusal said twice, a missing line, or a Lua error.
+  Result:
+- **DIAG-57. A quiet log over a dungeon, and the shorter report (debug coverage 2026-12-30, DC-10, DC-11, DC-15, DC-17).**
+  `/mm debug on`, Insights open on Current, run a dungeon (with a hunter who feigns, if you have one) → every
+  `[Aggregator]` line names its segment, a feigned death shows as `feigned=1`, and between two pulls with
+  nothing happening the console adds no lines. `/mm diagnostics` → the `sessions` lines read `type=Overall` or
+  `type=Current`, and the death recap is one line naming `/mm probe recap`; that command still writes the
+  whole probe. Fail: two `window=insights` lines taking turns, a `type=` with a number, or a Lua error.
   Result:
 
 ## DEGRADED
@@ -3185,5 +3192,5 @@ INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and 
 Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
 INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.
 
-Owed (the 2026-12-30 debug coverage check, `docs/debug-coverage/2026-12-30/`): DIAG-55 and
-DIAG-56, each with an empty `Result:`.
+Owed (the 2026-12-30 debug coverage check, `docs/debug-coverage/2026-12-30/`): DIAG-55 to
+DIAG-57, each with an empty `Result:`.

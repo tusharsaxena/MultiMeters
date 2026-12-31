@@ -248,7 +248,7 @@ test("Diagnostics runtime: the sessions the client holds are listed, and a stale
     assertTrue(section:find("#7 Trash 41s", 1, true) ~= nil, "a session entry:\n" .. section)
     assertTrue(section:find("pinned=4 held=false", 1, true) ~= nil,
         "a stale pin is flagged:\n" .. section)
-    assertTrue(section:find("falls back to type", 1, true) ~= nil,
+    assertTrue(section:find("falls back to Overall", 1, true) ~= nil,
         "and names what the window reads instead:\n" .. section)
 end)
 

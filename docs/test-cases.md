@@ -416,7 +416,7 @@ Total.
 - Diagnostics: a reader that refuses an id is reported, not swallowed
 - Diagnostics: the probe survives a client that answers nothing at all
 - Diagnostics: a secret id is described rather than called
-- Diagnostics: the recap probe also rides along in the full report
+- Diagnostics: the full report names the recap probe's command and leaves its lines out
 - Diagnostics: the probe prints the whole namespace surface, unfiltered
 - Diagnostics: an absent namespace reads absent, not empty
 - Diagnostics: it says WHICH search found each reader
@@ -2760,7 +2760,7 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_trace_coverage.lua (22)
+### test_trace_coverage.lua (27)
 
 - Trace: a schema migration at login is in the log once logging is turned on, as one line
 - Trace: a login with nothing to migrate writes no [Migrate] line
@@ -2784,6 +2784,11 @@ Total.
 - Trace: the busy meter events still leave no [Event] line
 - Trace: a skin picker held by combat leaves one hold line and one release line
 - Trace: an error in a Windows page dropdown is logged once per distinct error
+- Trace: the pass summary names the segment it read, and a changed segment is a new line
+- Trace: the pass summary names the column its reason came from
+- Trace: a death left out as a feign is counted on the pass summary, and only then
+- Trace: Insights' two segments are each summarized once, however often it re-reads them
+- Trace: the diagnostics report names the segment a window reads in words
 
 ### test_options_panel.lua (39)
 
@@ -3461,7 +3466,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
-| test_trace_coverage.lua | 22 |
+| test_trace_coverage.lua | 27 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3498,4 +3503,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2940** |
+| **Total** | **2945** |

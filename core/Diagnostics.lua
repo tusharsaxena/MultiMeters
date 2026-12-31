@@ -968,10 +968,9 @@ local RUNTIME = {
 --- the runtime sections above. The rejected events close the report, where
 --- debug-logging-§14's content contract puts them (STD-10 (e)).
 ---
---- The recap section is reached through the shared table because it lives in
---- core/Diagnostics_DeathRecap.lua, which loads after this file; it is resolved
---- when the section RUNS, so a sibling that failed to load costs its one
---- `section death recap failed` line and nothing else.
+--- The death-recap probe is NOT one of them: it took 35 lines, most of them a list
+--- of client functions, to answer a question about one feature. The report keeps
+--- one line naming its command (the debug coverage ruling of 2026-12-31).
 local SECTIONS = {
     { "atlases",          reportAtlases },
     { "number formatting", reportFormatter },
@@ -983,7 +982,7 @@ local SECTIONS = {
     { "tooltip width",    reportTooltipWidth },
     { "targets",          reportTargets },
     { "provider order",   reportProviderOrder },
-    { "death recap",      function() return Diagnostics.reportDeathRecap() end },
+    { "death recap",      function() out("death recap: run /mm probe recap") end },
     { "events",           reportEvents },
 }
 

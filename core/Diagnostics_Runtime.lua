@@ -291,16 +291,15 @@ end
 local function pinLine(w, cfg, P)
     local data = cfg.data or {}
     local pinned = NS.Database.PinnedSegment(data)
+    local word = NS.Database.SegmentWord(data.sessionType)
     if pinned == nil then
-        w:add(TAG, "  window #%s type=%s pinned=none -> reads type %s", cfg.id, data.sessionType,
-            data.sessionType)
+        w:add(TAG, "  window #%s type=%s pinned=none -> reads %s", cfg.id, word, word)
         return
     end
     local held = P.HasSession(pinned)
     local reads = held and ("segment " .. tostring(pinned))
-        or ("falls back to type " .. tostring(data.sessionType))
-    w:add(TAG, "  window #%s type=%s pinned=%s held=%s -> %s", cfg.id, data.sessionType, pinned,
-        held, reads)
+        or ("falls back to " .. word)
+    w:add(TAG, "  window #%s type=%s pinned=%s held=%s -> %s", cfg.id, word, pinned, held, reads)
 end
 
 function Runtime.sessions(w)

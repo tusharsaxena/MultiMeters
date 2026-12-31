@@ -466,3 +466,71 @@ test("Trace: an error in a Windows page dropdown is logged once per distinct err
     dd:__fire("OnValueChanged", "a")
     assertLines(NS, "[Cfg] Copy from failed: boom two", 1)
 end)
+
+-- ---------------------------------------------------------------------------
+-- DC-10, DC-11, DC-15: what the pass summary says, and how often
+-- ---------------------------------------------------------------------------
+
+--- Write the rest of a stepped report now (stepReports).
+local function drain(NS)
+    local D = NS.DebugLog
+    if D.__flushReport then D.__flushReport() end
+end
+
+test("Trace: the pass summary names the segment it read, and a changed segment is a new line", function()
+    -- red under: no `segment=` on the line, or a key that hides going back to an earlier segment.
+    local _, NS, _, window = scene()
+    window.config.data.sessionType = OVERALL
+    draw(window)
+    assertLines(NS, ("[Aggregator] window=%d segment=Overall cols="):format(window.id), 1)
+    window.config.data.sessionType = CURRENT
+    draw(window)
+    assertLines(NS, "segment=Current cols=", 1)
+    window.config.data.sessionType = OVERALL
+    draw(window)
+    assertLines(NS, "segment=Overall cols=", 2, "back to Overall is a change")
+end)
+
+test("Trace: the pass summary names the column its reason came from", function()
+    -- red under: `reason=no session` with no column beside it.
+    local _, NS, mocks, window = scene()
+    window.config.data.sessionType = CURRENT
+    mocks.setSession(CURRENT, "*", nil)
+    draw(window)
+    local _, line = count(NS, "[Aggregator] window=")
+    assertTrue(line ~= nil and line:find("reason=[%w ]+ %(%u%a+%)$") ~= nil, tostring(line))
+end)
+
+test("Trace: a death left out as a feign is counted on the pass summary, and only then", function()
+    -- red under: judgeDeath dropping a source with no tally.
+    local _, NS, mocks, window = scene()
+    window.config.data.sessionType = CURRENT
+    draw(window)
+    assertLines(NS, "feigned=", 0, "no feign, no field")
+    mocks.setSession(CURRENT, 9, session{ src(BETA, 0, { deathRecapID = 12, deathTimeSeconds = 80 }) })
+    NS:OnGameEvent("UNIT_SPELLCAST_SUCCEEDED", "party1", "x", 5384)
+    draw(window)
+    assertLines(NS, "feigned=1", 1)
+end)
+
+test("Trace: Insights' two segments are each summarized once, however often it re-reads them", function()
+    -- red under: one change gate for both, so each summary reads as a change of the other.
+    local _, NS, _, window = scene()
+    window.config.data.sessionType = CURRENT
+    NS.InsightsView.Open(window)
+    for _ = 1, 100 do
+        NS:OnGameEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 7)
+        NS.InsightsView.Refresh()
+    end
+    assertLines(NS, "[Aggregator] window=insights segment=Current", 1)
+    assertLines(NS, "[Aggregator] window=insights segment=Overall", 1)
+end)
+
+test("Trace: the diagnostics report names the segment a window reads in words", function()
+    -- red under: `type=0` in the sessions section.
+    local _, NS, _, window = scene()
+    window.config.data.sessionType = OVERALL
+    NS.DebugLog:RunDiagnostics()
+    drain(NS)
+    assertLines(NS, ("window #%d type=Overall pinned=none -> reads Overall"):format(window.id), 1)
+end)

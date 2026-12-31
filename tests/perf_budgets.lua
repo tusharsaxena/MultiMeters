@@ -521,6 +521,11 @@ refreshAll()
 mocks.setSolo()
 mocks.setInstance("none")
 if NS.Roster and NS.Roster.Refresh then NS.Roster.Refresh() end
+-- The console is emptied first, so this case does not depend on how many lines the cases above wrote.
+-- The debug coverage pass of 2026-12-31 took about 35 lines off the diagnostics report, and the dozen
+-- lines a start writes then carried the console's line lists past 512 entries inside the measured
+-- block: two lists doubling, 16384 bytes that are no cost of a simulation. The ceiling did not move.
+if NS.DebugLog and NS.DebugLog.Clear then NS.DebugLog:Clear() end
 B:transition("simStart", function()
     local ok, why = NS.Sim:Start{ scenario = "dungeon", seed = 1 }
     assert(ok, "the simulation refused to start: " .. tostring(why))

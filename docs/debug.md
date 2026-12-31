@@ -153,7 +153,7 @@ the route for a host that keeps its own.
 | `Event` | `core/MultiMeters.lua` | each world entry, zone, group and combat edge, each restriction change and each meter reset (below) | — |
 | `Bus` | `core/Namespace.lua` | message registrations the bus refused on stand-up | — |
 | `Provider` | `modules/Provider.lua` | `meter available` / `meter unavailable: <reason>` when the answer changes; a reset of every session; suspend and resume | availability |
-| `Aggregator` | `modules/Aggregator.lua` | one pass summary per window (`window=… rows=… dropped=… sort=… reason=…`) | yes |
+| `Aggregator` | `modules/Aggregator.lua` | one pass summary per window (`window=… segment=Overall rows=… dropped=… sort=… reason=no session (Absorbs)`): the segment it read, the column its reason came from, and `feigned=N` when a death was left out as a Feign Death. Insights and the export read with no window of their own, so each of their segments is change-gated apart | yes |
 | `Aggregator` | `modules/Aggregator.lua` | `dropped guid=…` — why the first refused source of a pass was refused | yes |
 | `Aggregator` | `modules/Aggregator_Identity.lua` | the identity-correlation rectangle, on a mid-pull pass | yes |
 | `Render` | `modules/Window_Render.lua` | `window N drew D/E rows` per window per pass | yes |
@@ -182,14 +182,9 @@ the route for a host that keeps its own.
 | `Skin` | `core/SkinSetup.lua` (the owner's `log`, which LibKa0s-Skin-1.0 calls) | the one line the EllesmereUI provider writes when it refuses this addon's facade, or an owner token the library refuses; `picker held: in combat` and `held picker released` for the first-run skin picker | — |
 | `Perf` | the perf harness | a capture's steps | — |
 
-**Deliberately not logged.** The player-state block (mount, vehicle, form, gliding, pet battle,
-death) has no `[Event]` line by the owner's ruling; its effect shows in the `[Visibility]` line. The
-spellcast, system-message and `DAMAGE_METER_*` events fire constantly and are not traced; their
-effect is the pass lines above. The `pcall`s in `core/Compat.lua`, `core/CoreSetup.lua`,
-`core/Secrets.lua` and `modules/Format.lua` are probes whose failure is an answer (a secret refused, a
-formatter missing), not an error, and a line per failure would be a line per cell. The disabled
-refusal a slash verb prints is the library's `[Cmd]` line above, not this addon's;
-`/mm diagnostics`'s `state` section records the disabled hold.
+The disabled refusal a slash verb prints is the library's `[Cmd]` line above, not this addon's;
+`/mm diagnostics`'s `state` section records the disabled hold. What has no line at all, by ruling, is
+under [Not traced on purpose](#not-traced-on-purpose).
 
 ### The `[Event]` line
 
@@ -236,6 +231,17 @@ rebuild, as `[Set] reset profile '<name>' to defaults (stopped by an error)` whe
 raised. A reset-all whose `ResetProfile` itself raised never reaches that handler, so its bracket
 logs `[Set] reset all: N rows (stopped by an error)` instead.
 
+## Not traced on purpose
+
+Flows the owner ruled need no line (`debug-logging-§8`). A flow listed here is not a gap. The list
+excuses no refusal, no held work and no caught error.
+
+| Flow | Why | Ruled |
+|---|---|---|
+| The player's own state: mount, vehicle, form, gliding, pet battle, death (`core/MultiMeters.lua`, `NS:OnPlayerStateChanged`) | It has no `[Event]` line. What it changes, whether a window shows, is in the `[Visibility]` and `[Window]` lines. | 2026-09-29 |
+| Spell casts, system messages and the meter's own update events (`core/MultiMeters.lua`) | They fire constantly. Their effect is the pass lines, a noted feign and a canceled whisper, each traced. A meter **reset** is traced. | 2026-12-31 |
+| The `pcall` probes in `core/Compat.lua`, `core/CoreSetup.lua`, `core/Secrets.lua` and `modules/Format.lua`, and the one that places a tooltip in `modules/Tooltip.lua` | A failure there is an answer (a secret refused, a formatter missing), not an error, and a line per failure would be a line per cell or per hover. | 2026-12-31 |
+
 ## The diagnostics report
 
 `/mm diagnostics` and `/mm debug diagnostics` run one report (`debug-logging-§14`). It is what the
@@ -275,11 +281,11 @@ descriptor field `diagnostics`, in this order:
 | `settings` | same | the profile's rows that differ from their defaults, plus `enabled`, `master.visibility` and `data.mergePets` always |
 | `window settings` | same | each window diffed against its default; colors and position as one value each, from config |
 | `windows` | same | the resolved context, then per window: built, shown, minimized, locked, rows drawn, `ShouldShow`'s answer and the rule behind it, size and position from config |
-| `sessions` | same | the sessions the client holds, each window's pin, and the fallback a stale pin takes |
+| `sessions` | same | the sessions the client holds, what each window reads in words (`type=Overall`), its pin, and the fallback a stale pin takes |
 | `aggregator` | same | the last render pass per window |
 | `roster and caches` | same | the cached group, the remembered map, every `State.cache` table's size |
 | `sim` | same | whether LibKa0s-Sim-1.0 loaded (`library: present` / `absent`); `active: no`, or `active: yes scenario=<name>` with the step (`pos/total`, playing, paused, settling) and the counters (events, ticks pending, segments held, sends); `last stop:` with its reason, events, sends and segments, or `none`; the seam's wrapped key count and `unwrapped:` (expected 0, the escaped keys named when not) |
-| `atlases` … `death recap` | `core/Diagnostics.lua`, `core/Diagnostics_DeathRecap.lua` | the client probes: atlases, number formatting, visibility, header, name column, cells, tooltip font and width, targets, provider order, death recap |
+| `atlases` … `death recap` | `core/Diagnostics.lua` | the client probes: atlases, number formatting, visibility, header, name column, cells, tooltip font and width, targets, provider order; then one line, `death recap: run /mm probe recap`, because that probe is long and answers one feature's question |
 | `events` | `core/Diagnostics.lua` | the event registrations the client refused, last |
 
 **It reads and never changes.** Nothing it reaches takes or releases a hold, registers an event,
