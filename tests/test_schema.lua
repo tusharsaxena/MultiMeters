@@ -281,10 +281,11 @@ local PARTITION = {
     -- Appearance is the eight skip-render skin rows (settings/Schema_Skin.lua): the group whose
     -- place the library's Skin tab takes, keyed "Appearance" because that is the key
     -- O.AppearanceTab answers.
-    -- Window is the fade's three rows and Tool window scale (LibKa0s#98, #167, the library's FadeRows), after the schema-drawn
+    -- Window is the fade's three rows and Tool window scale (LibKa0s#98, #167, the library's FadeRows),
+    -- then this addon's Insights window scale, after the schema-drawn
     -- tabs and before Skin (options-ui, standard v2.133.0).
     general    = { { "Master controls", 9 }, { "Behavior", 3 }, { "Statistic colors", 8 },
-                   { "Window", 4 }, { "Appearance", 8 } },
+                   { "Window", 5 }, { "Appearance", 8 } },
     -- The Windows rail's strips after item 020 (the settings-layout pass): Size and position
     -- leads Frame, the broadcasts are Quick style, one Bar tab per styled surface on Bars and
     -- Tooltip, one Controls tab on Header, one Rules tab on Visibility and one Column header

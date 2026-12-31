@@ -169,6 +169,8 @@ L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] =
     "How long a window or display takes to fade out, in seconds. 0 hides it at once."
 L["Tool window scale"] = "Tool window scale"
+L["Insights window scale"] = "Insights window scale"
+L["Scale of the Insights window. Separate from Master scale."] = "Scale of the Insights window. Separate from Master scale."
 L["Window name"] = "Window name"
 -- A rename to a blank (or all-whitespace) name, answered by WindowManager:Rename.
 L["A window name cannot be empty."] = "A window name cannot be empty."

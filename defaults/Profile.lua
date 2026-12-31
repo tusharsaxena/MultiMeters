@@ -866,6 +866,10 @@ NS.defaults = {
         -- toolScale (LibKa0s#167, v1.148.0) sizes the library's own windows, through the same table.
         general      = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 },
 
+        -- The Insights window's own scale, 0.5 to 2 (General > Window). New with a default, so AceDB
+        -- merges it into every stored profile and no migration is owed for it.
+        insights     = { scale = 1 },
+
         -- ONE COLOR PER STATISTIC, addon-wide, and the palette every surface that
         -- wears one reads through NS.StatColor. Per-window would be the wrong
         -- shape twice over: the palette's whole job is telling one column from

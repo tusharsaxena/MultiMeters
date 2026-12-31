@@ -67,6 +67,8 @@ local SEP = " \194\183 "
 -- How long a bus message waits before the one refresh it books: long enough to gather a pull's
 -- per-stat burst, short enough to read as immediate (MM-REV).
 local REFRESH_DELAY = 0.2
+-- The scale's range, the same as its row's (settings/Schema_General.lua).
+local SCALE_MIN, SCALE_MAX = 0.5, 2
 
 -- The picker's two synthetic values; a stored segment's value is its session id.
 local CURRENT, OVERALL = "Current", "Overall"
@@ -379,12 +381,31 @@ local function ensureFrame()
         local function mode() View.PlaceStrips(); View.RefreshSoon() end
         bus:RegisterMessage(MSG.TEST_MODE_CHANGED, mode)
         bus:RegisterMessage(MSG.SIM_CHANGED, mode)
+        bus:RegisterMessage(MSG.PROFILE_CHANGED, View.ApplyScale)
     end
     f.bus = bus
 
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, FRAME_NAME) end
     frame = f
     return f
+end
+
+--- Put the stored `insights.scale` on the window (General > Window), if it is built. Its own scale:
+--- Master scale is the meter windows' and Tool window scale the library windows'. A frame's offsets are
+--- in its own scale, so a dragged window's are converted and it stays where it was put.
+function View.ApplyScale()
+    if not (frame and frame.SetScale) then return end
+    local want = NS.GetSetting and tonumber(NS.GetSetting("insights.scale")) or 1
+    want = math.max(SCALE_MIN, math.min(SCALE_MAX, want))
+    local old = frame.GetScale and frame:GetScale() or 1
+    -- GetScale answers a 32-bit float, so two equal scales read a hair apart.
+    if math.abs(old - want) < 0.001 then return end
+    local point, rel, relPoint, x, y = frame:GetPoint(1)
+    frame:SetScale(want)
+    if point then
+        frame:ClearAllPoints()
+        frame:SetPoint(point, rel or UIParent, relPoint, (x or 0) * old / want, (y or 0) * old / want)
+    end
 end
 
 --- The frame, building it on first ask (nil with no client).
@@ -680,6 +701,7 @@ function View.Open(win)
     local t = NS.OpenTimer and NS.OpenTimer("Insights", "open")
     local f = ensureFrame()
     if t then t:Mark("frame") end
+    View.ApplyScale()
     View.PlaceStrips()
     View.Refresh(true)
     if t then t:Mark("model and draw"); t:Done() end

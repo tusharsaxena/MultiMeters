@@ -88,7 +88,7 @@ One row per decision. A commit is found by its subject, which starts `SETTINGS D
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-16, SC-17 | build |  |  |  | open |  |
 | D-2 | SC-8 | build | `settings/Schema.lua`, `modules/Window.lua`, `core/Constants.lua`, `defaults/Profile.lua` | `test_window_layout`: Column spacing, 2 cases | PANEL-73 | done | `SETTINGS D-2:` |
-| D-3 | SC-23 | build |  |  |  | open |  |
+| D-3 | SC-23 | build | `settings/Schema_General.lua`, `modules/Insights_View.lua`, `defaults/Profile.lua` | `test_insights`: 3 scale cases | INSIGHTS-20 | done | `SETTINGS D-3:` |
 | D-4 | the 27 P3 rows of `02_FINDINGS.md` | fixed |  |  |  | open |  |
 | D-5 | SR-1 | fix |  |  |  | open |  |
 | D-6 | SR-2 | fix |  |  |  | open |  |

@@ -424,6 +424,16 @@ window and the Export modal fade in on show and out on hide; the library's own w
 console, the copy windows, the perf and sim panels) follow the same three keys. New with defaults, so
 AceDB's merge supplies them and no `schemaVersion` step is owed.
 
+### `insights` — the Insights window's scale
+
+| Path | Type | Default | Control |
+|---|---|---|---|
+| `insights.scale` | number | `1` | slider on `general` > Window, *Insights window scale*, 0.5 .. 2, step 0.05 |
+
+`InsightsView.ApplyScale` (`modules/Insights_View.lua`) reads it when the window opens, when the row is
+written and when the profile changes. The window follows neither `master.scale` nor `general.toolScale`.
+New with a default, so AceDB's merge supplies it and no `schemaVersion` step is owed.
+
 ### `export` — the remembered export choices
 
 | Path | Type | Default | Control |
@@ -1374,7 +1384,7 @@ but one: `global.minimap.shown` names its store because `launcher-§3` puts LibD
 global one, and its own get/set pair reaches it. There are thirty-six of them:
 `enabled`, `global.minimap.shown`, the four `master.*` controls (`options-ui-§15`'s addon-wide visibility, scale and alpha, and Lock frame,
 the session-only view over every window's own `frame.locked`), `data.mergePets`, `data.throttle`,
-`sim.stepDelay`, the three `general.*` fade rows and `general.toolScale`, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
+`sim.stepDelay`, the three `general.*` fade rows and `general.toolScale`, `insights.scale`, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
 the three composed `sessionOnly` rows `state.testMode`, `state.sim` and `state.debugConsole`. Those three and
 `master.locked` are the four session rows, whose own `get`/`set` are the whole of their storage. The
 other 175 rows are window rows.

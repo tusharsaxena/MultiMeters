@@ -277,14 +277,15 @@ test("Defaults: the profile itself is nearly empty — almost everything is per-
     -- two skins, which the library's one owner per addon cannot draw.
     -- `sim` is the sixth (R3-SIM-MM): the simulator's pace, `/mm sim` being addon-wide, as
     -- the other sims' `sim.stepDelay` is. `general` is the seventh (LibKa0s#98): the fade's three
-    -- keys, General > Window, one fade for every window and display this addon builds.
+    -- keys, General > Window, one fade for every window and display this addon builds. `insights` is
+    -- the eighth (docs/settings/2026-12-30/, D-3): the scale of the one Insights window.
     -- red under: promoting one of the three per-window rows here instead of adding
     -- the addon-wide setting beside it.
     local keys = {}
     for key in pairs(NS.defaults.profile) do keys[#keys + 1] = key end
     table.sort(keys)
     assertEqual(table.concat(keys, ","),
-        "data,enabled,export,general,master,nextWindowId,sim,skin,statColors,windows")
+        "data,enabled,export,general,insights,master,nextWindowId,sim,skin,statColors,windows")
 
     -- The per-window three are still on the window, untouched by the move.
     assertEqual(NS.WINDOW_TEMPLATE.frame.locked, false)

@@ -82,6 +82,7 @@ local PIN = {
     "general.fadeOut|number|0.2|0|1|0.05|-|false|false|false",
     -- Tool window scale (RV-MM, LibKa0s#167, v1.148.0): FadeRows' fourth row, added the same way.
     "general.toolScale|number|1|0.5|2|0.05|-|false|false|false",
+    "insights.scale|number|1|0.5|2|0.05|-|false|false|false",
     "data.throttle|number|0.25|0.05|2|0.05|-|false|false|false",
     "enabled|bool|true|nil|nil|nil|-|false|false|false",
     "export.channel|string|SELF|nil|nil|nil|GUILD,INSTANCE_CHAT,PARTY,RAID,SAY,SELF,TARGET,WHISPER|false|true|false",

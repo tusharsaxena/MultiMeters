@@ -87,7 +87,8 @@ test("Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1, no u
     for _, row in ipairs(NS.Schema) do
         if row.page == "general" and row.group == L["Window"] then rows[#rows + 1] = row end
     end
-    assertEqual(#rows, 4)
+    assertEqual(#rows, 5, "the library's four, then Insights window scale")
+    assertEqual(rows[5].path, "insights.scale")
     local row = rows[4]
     assertEqual(row.path, "general.toolScale")
     assertEqual(row.type, "number")

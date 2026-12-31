@@ -438,6 +438,18 @@ do
     end
 end
 
+-- THE INSIGHTS WINDOW'S OWN SCALE, last on the Window tab: that window follows neither Master scale
+-- (the meter windows) nor Tool window scale (the library's), so it has a row of its own.
+NS.Schema[#NS.Schema + 1] = {
+    path = "insights.scale", type = "number", default = 1,
+    min = 0.5, max = 2, step = 0.05, fmt = "%.2f",
+    page = "general", group = L["Window"],
+    label = L["Insights window scale"],
+    desc = L["Scale of the Insights window. Separate from Master scale."],
+    validate = isNumberIn(0.5, 2),
+    onChange = function() if NS.InsightsView then NS.InsightsView.ApplyScale() end end,
+}
+
 -- ---------------------------------------------------------------------------
 -- The two passes over the finished array
 -- ---------------------------------------------------------------------------
