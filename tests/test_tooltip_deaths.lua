@@ -483,6 +483,37 @@ test("Tooltip: a Deaths cell shows one line per death, newest first", function()
     assertEqual(slots[1], inst.mocks.date("%H:%M:%S", 29), "newest first")
 end)
 
+test("Tooltip: a Deaths cell lists 12 deaths, or Maximum deaths, where 0 is all of them", function()
+    -- `window.tooltip.maxDeaths` (docs/settings/2026-12-30/, D-1): the cap was the constant 12.
+    -- red under: the constant still read, 0 taken as "none", or a stored string reaching the compare.
+    local inst, cfg, anchor = bench()
+    inst.mocks.setDeathRecap({
+        HasRecapEvents = function() return true end,
+        GetRecapEvents = function(id) return { { spellId = 1, spellName = "X", timestamp = id } } end,
+        GetRecapMaxHealth = function() return 100 end,
+    })
+    local row = deadGridRow()
+    row.deaths = {}
+    for i = 1, 15 do row.deaths[i] = 50 - i end
+    local function lines()
+        inst.mocks.GameTooltip:ClearLines()
+        inst.NS.Tooltip:CellTooltip(row, "Deaths", anchor, cfg)
+        return #spellLines(inst)
+    end
+
+    assertEqual(cfg.tooltip.maxDeaths, 12, "the shipped cap")
+    assertEqual(lines(), 12)
+    for _, case in ipairs({ { 3, 3 }, { 40, 15 }, { 0, 15 }, { -2, 12 }, { "4", 12 } }) do
+        cfg.tooltip.maxDeaths = case[1]
+        assertEqual(lines(), case[2], "Maximum deaths " .. tostring(case[1]))
+    end
+
+    inst.NS.Slash:OnSlash("set window.tooltip.maxDeaths 99")
+    assertEqual(inst.NS.GetSetting("window.tooltip.maxDeaths"), 40, "held at the most")
+    inst.NS.Slash:OnSlash("set window.tooltip.maxDeaths -5")
+    assertEqual(inst.NS.GetSetting("window.tooltip.maxDeaths"), 0, "held at the least")
+end)
+
 --- "Take this field OFF the event", which `nil` cannot say: a nil in a table
 --- literal is a key that was never written, so `pairs` never sees it and the
 --- override silently does nothing. Half of these cases are about a field the

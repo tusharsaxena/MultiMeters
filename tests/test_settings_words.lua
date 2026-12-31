@@ -80,3 +80,36 @@ test("Words: a Quick style broadcast and the window's name say no default", func
         end
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- The rows a setting governs (options-ui-§21: grayed, and said so)
+-- ---------------------------------------------------------------------------
+
+--- Whether `row` is gray now, read the way the panel reads `disabledIf`: a path or a predicate.
+local function gray(NS, row)
+    if type(row.disabledIf) == "string" then return NS.GetSetting(row.disabledIf) == true end
+    return type(row.disabledIf) == "function" and row.disabledIf(row) == true
+end
+
+--- Each path is live while `parent` holds `on` and gray while it holds `off`, and ends on `tail`.
+local function assertGoverned(inst, paths, parent, on, off, tail)
+    local NS = inst.NS
+    for _, path in ipairs(paths) do
+        local row = NS.FindSchemaRow(path)
+        assertTrue(NS.SetByPath(parent, on) ~= false, parent)
+        assertEqual(gray(NS, row), false, path .. " is gray while " .. parent .. " is " .. tostring(on))
+        assertTrue(NS.SetByPath(parent, off) ~= false, parent)
+        assertEqual(gray(NS, row), true, path .. " is live while " .. parent .. " is " .. tostring(off))
+        if tail then
+            local tip = tipOf(inst, row)
+            assertEqual(tip:sub(-#tail), tail, path .. "'s last sentence")
+        end
+    end
+end
+
+test("Governed: Tooltip > General's rows need Show tooltips", function()
+    -- D-1. red under: a row without its `disabledIf`, or without the sentence.
+    assertGoverned(T.load(), { "window.tooltip.anchor", "window.tooltip.scale", "window.tooltip.offsetX",
+        "window.tooltip.offsetY", "window.tooltip.hideInCombat" }, "window.tooltip.show", true, false,
+        " Needs Show tooltips.")
+end)

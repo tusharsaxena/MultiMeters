@@ -491,6 +491,9 @@ local WINDOW_TEMPLATE = {
     -- tooltip — the cell spell breakdown
     -- -----------------------------------------------------------------------
     tooltip = {
+        -- Off, no tooltip opens over this window's cells, names, breakdown rows or deaths. The title
+        -- bar's buttons keep theirs.
+        show               = true,
         -- BESIDE | BESIDE_LEFT: beside the window, never over its rows
         -- (AD-92-MM, standalone-windows *Tooltip placement*). BESIDE tries the
         -- right first, BESIDE_LEFT the left; the v26 -> v27 step moved every
@@ -512,6 +515,8 @@ local WINDOW_TEMPLATE = {
         -- collector never pulls more than that, and the "and N more" line stays
         -- honest about anything past it.
         maxSpells          = 10,
+        -- Lines a Deaths cell's tooltip lists; 0 is every death of the segment.
+        maxDeaths          = 12,
         -- Hovering the NAME cell summarizes every enabled stat for that player,
         -- which is the cross-column read the whole addon exists for.
         showAllStatsOnName = true,

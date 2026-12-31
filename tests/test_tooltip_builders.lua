@@ -296,6 +296,33 @@ test("hideInCombat refuses the hover outright", function()
     assertTrue(#inst.mocks.GameTooltip.__lines > 0)
 end)
 
+test("Show tooltips off never opens one, over a cell, a name, a breakdown spell or a death", function()
+    -- `window.tooltip.show` (docs/settings/2026-12-30/, D-1). GameTooltip is the client's and shared, so
+    -- off means it is never owned, not that an empty one is shown.
+    -- red under: the check left out of openTooltip, or placed after the claim.
+    local inst, cfg, anchor = bench()
+    local Tip = inst.NS.Tooltip
+    assertEqual(cfg.tooltip.show, true, "a new window shows its tooltips")
+    local owned = 0
+    local own = inst.mocks.GameTooltip.SetOwner
+    inst.mocks.GameTooltip.SetOwner = function(self, ...) owned = owned + 1 return own(self, ...) end
+    local function hover()
+        Tip:CellTooltip(makeRow(), "DamageDone", anchor, cfg)
+        Tip:NameTooltip(makeRow(), anchor, cfg)
+        Tip:SpellTooltip({ spellID = 101, name = "Mock Spell 101" }, anchor, cfg)
+        Tip:SpellTooltip({ isDeath = true, name = "Death 1" }, anchor, cfg)
+    end
+
+    cfg.tooltip.show = false
+    hover()
+    assertEqual(owned, 0, "the client's tooltip was claimed")
+    assertEqual(#inst.mocks.GameTooltip.__lines, 0)
+
+    cfg.tooltip.show = true
+    hover()
+    assertEqual(owned, 4, "each of the four opens again")
+end)
+
 test("An unresolvable spell is shown by ID rather than dropped", function()
     local inst, cfg, anchor = bench{
         detail = { combatSpells = { { spellID = 909, totalAmount = 10 } },

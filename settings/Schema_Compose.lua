@@ -476,6 +476,15 @@ local function followsSkin(kind, spec)
     return spec
 end
 
+--- A `disabledIf` for a row that does nothing while the switch at `path` is off: gray while it is. Read
+--- at each repaint, so the row follows its parent whichever route wrote it. The row's own words say
+--- "Needs <label>." as well (options-ui-§21): `tail` on a hand-written row, `needs` on a composed one.
+--- @param path string  the parent bool's path
+--- @return function
+local function unless(path)
+    return function() return not NS.GetSetting(path) end
+end
+
 --- Mark a composed block for expansion where it sits. See expandBlocks below.
 ---
 --- A Lua table literal cannot splice an array into itself, and these blocks sit in
@@ -1409,4 +1418,5 @@ NS.SchemaCompose = {
     isNumberIn           = isNumberIn,
     lsmValues            = lsmValues,
     refreshVisibility    = refreshVisibility,
+    unless               = unless,
 }

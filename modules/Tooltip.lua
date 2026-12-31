@@ -282,12 +282,14 @@ local function tooltipConfig(window)
     end
 
     return {
+        show               = field("show", true),
         anchor             = field("anchor", "CURSOR"),
         scale              = field("scale", 1.0),
         offsetX            = field("offsetX", 0),
         offsetY            = field("offsetY", 0),
         showSpells         = field("showSpells", true),
         maxSpells          = field("maxSpells", 10),
+        maxDeaths          = field("maxDeaths", 12),
         showAllStatsOnName = field("showAllStatsOnName", true),
         hideInCombat       = field("hideInCombat", false),
         textColor          = field("textColor", nil),
@@ -440,6 +442,15 @@ local function spellLineCap(config)
     local cap = config.maxSpells
     if cap == 0 then return COLLECT_LIMIT end
     if type(cap) ~= "number" or cap < 1 then return 10 end
+    return cap
+end
+
+--- How many deaths a Deaths cell's tooltip lists: 0 is every one of them, and a value the slider
+--- cannot make is the shipped 12, for the reason spellLineCap gives. The whole list is one click away.
+local function deathLineCap(config)
+    local cap = config and config.maxDeaths
+    if cap == 0 then return math.huge end
+    if type(cap) ~= "number" or cap < 1 then return 12 end
     return cap
 end
 
@@ -706,6 +717,7 @@ end
 --- @return boolean  whether the tooltip was opened
 local function openTooltip(anchorFrame, config)
     if not _G.GameTooltip or not anchorFrame then return false end
+    if config.show == false then return false end
 
     if config.hideInCombat and NS.Compat.UnitAffectingCombat("player") then
         return false
@@ -1250,6 +1262,7 @@ Internals.FALLBACK_ICON = FALLBACK_ICON
 Internals.TARGET_ICON = TARGET_ICON
 Internals.TOOLTIP_ICON_SIZE = TOOLTIP_ICON_SIZE
 Internals.COLLECT_LIMIT = COLLECT_LIMIT
+Internals.deathLineCap = deathLineCap
 Internals.provider = provider
 Internals.formatNumber = formatNumber
 Internals.formatShare = formatShare

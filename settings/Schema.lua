@@ -124,6 +124,7 @@ local broadcastOutline     = SC.broadcastOutline
 local controlLabel         = SC.controlLabel
 local isNumberIn           = SC.isNumberIn
 local lsmValues            = SC.lsmValues
+local unless              = SC.unless
 
 -- The four orders modules/Aggregator.lua knows. `name` is what the Player
 -- header chooses; `provider` and `roster` are reachable from `/mm set` alone.
@@ -927,11 +928,19 @@ NS.Schema = {
     -- placement*): the player picks only which side is tried first. See
     -- settings/Schema_Vocab.lua's ANCHOR_VALUES.
     {
+        -- The row the rest of this tab needs: off, nothing below it can be seen.
+        path = "window.tooltip.show", type = "bool", default = true,
+        page = "tooltip", group = L["General"],
+        label = L["Show tooltips"],
+        desc = L["Show a tooltip when you hover a cell or a name in this window."],
+    },
+    {
         path = "window.tooltip.anchor", type = "string", default = "BESIDE",
         values = ANCHOR_VALUES, sorting = ANCHOR_SORT,
         page = "tooltip", group = L["General"],
         label = L["Tooltip side"],
         desc = L["The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
     },
     {
         -- The tooltip's own, not the window's: a player who wants a bigger grid
@@ -943,6 +952,7 @@ NS.Schema = {
         page = "tooltip", group = L["General"],
         label = L["Tooltip scale"],
         desc = L["How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(0.5, 2.0),
     },
     {
@@ -951,6 +961,7 @@ NS.Schema = {
         page = "tooltip", group = L["General"],
         label = L["X offset (px)"],
         desc = L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(-400, 400),
     },
     {
@@ -959,6 +970,7 @@ NS.Schema = {
         page = "tooltip", group = L["General"],
         label = L["Y offset (px)"],
         desc = L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(-400, 400),
     },
     -- Off by default. Nothing about a tooltip is unsafe in combat -- its numbers go
@@ -969,6 +981,7 @@ NS.Schema = {
         page = "tooltip", group = L["General"],
         label = L["Hide tooltips in combat"],
         desc = L["Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
     },
     -- ── Contents ──────────────────────────────────────────────
     -- SECOND, after General (item 020, MUL-L13): what the tooltip shows comes
@@ -1019,6 +1032,16 @@ NS.Schema = {
         label = L["Show all statistics on name hover"],
         desc = L["Hovering a player's name shows every enabled statistic for that player at once."],
     },
+    -- HOW LONG THE DEATHS LIST IS. A raid night can hold more than anyone reads in a hover, and the
+    -- drill-down is one click away with the whole list in it, so it ships at the 12 it always drew.
+    {
+        path = "window.tooltip.maxDeaths", type = "number", default = 12,
+        min = 0, max = 40, step = 1,
+        page = "tooltip", group = L["Contents"], subgroup = L["Deaths"],
+        startsLine = true,
+        label = L["Maximum deaths (0 = all)"], desc = L["The most deaths the Deaths tooltip lists."],
+        validate = isNumberIn(0, 40),
+    },
     -- DEATH TIMESTAMPS, moved here from Bars > Text content (item 020, MUL-L09): no
     -- cell reads it -- the Deaths tooltip (modules/Tooltip_Builders.lua) and the
     -- window's death list (modules/DrillDown.lua) do -- so it sits with the two
@@ -1032,7 +1055,6 @@ NS.Schema = {
         path = "window.text.deathTimeFormat", type = "string", default = "clock",
         values = DEATHTIME_VALUES, sorting = DEATHTIME_SORT,
         page = "tooltip", group = L["Contents"], subgroup = L["Deaths"],
-        startsLine = true,
         label = L["Death timestamps"],
         desc = L["How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."],
     },

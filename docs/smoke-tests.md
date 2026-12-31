@@ -25,7 +25,7 @@ secret-value rules the checks refer to.
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
-| TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
+| TIP-1 to TIP-47 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago, tooltips switched off, the length of the Deaths list |
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-20 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade, its own scale |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
@@ -1665,6 +1665,13 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   line) → every inline icon shows no rough Blizzard border at its edges, a touch tighter than before
   (8..92 of 100 a side), and each still lines up with its line's text. Fail: a visible icon border, an
   icon off its line, or a Lua error. Result: owner reported pass (2026-12-25)
+- **TIP-46. Show tooltips (SETTINGS D-1).** Windows → Tooltip → General → untick **Show tooltips** → the five rows
+  below it gray out. Hover a cell, a name, and in a breakdown a spell and a death → nothing opens; the title bar
+  buttons still say what they do. Tick it → the rows are live and every tooltip is back. Fail: an empty tooltip, a row
+  still live, or a Lua error. Result:
+- **TIP-47. Maximum deaths (SETTINGS D-1).** `/mm test`, then hover a Deaths cell with several deaths → up to 12
+  lines, as before. Tooltip → Contents → **Maximum deaths (0 = all)** 3 → three lines, the newest. 0 → every death.
+  Fail: another number of lines, or a Lua error. Result:
 
 ## EXPORT
 

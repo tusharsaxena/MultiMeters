@@ -566,6 +566,10 @@ L["Opacity of the unfilled part of each tooltip bar."] =
     "Opacity of the unfilled part of each tooltip bar."
 
 L["Tooltip side"] = "Tooltip side"
+L["Show tooltips"] = "Show tooltips"
+L["Show a tooltip when you hover a cell or a name in this window."] =
+    "Show a tooltip when you hover a cell or a name in this window."
+L["Needs Show tooltips."] = "Needs Show tooltips."
 L["The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."] =
     "The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."
 -- The two choices (AD-92-MM): the rule's own order, right then left, and its mirror.
@@ -1275,6 +1279,8 @@ L["Heal"] = "Heal"
 L["Time of day"] = "Time of day"
 L["How long ago"] = "How long ago"
 L["Death timestamps"] = "Death timestamps"
+L["Maximum deaths (0 = all)"] = "Maximum deaths (0 = all)"
+L["The most deaths the Deaths tooltip lists."] = "The most deaths the Deaths tooltip lists."
 L["How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."] = "How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."
 
 -- The simulator's host (modules/Sim.lua, MultiMeters#60): the start's refusals, the gate's line,

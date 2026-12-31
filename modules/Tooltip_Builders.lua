@@ -51,6 +51,7 @@ local FALLBACK_ICON = I.FALLBACK_ICON
 local TARGET_ICON = I.TARGET_ICON
 local TOOLTIP_ICON_SIZE = I.TOOLTIP_ICON_SIZE
 local COLLECT_LIMIT = I.COLLECT_LIMIT
+local deathLineCap = I.deathLineCap
 local provider = I.provider
 local formatNumber = I.formatNumber
 local formatShare = I.formatShare
@@ -83,7 +84,6 @@ local applyDeathMinimumWidth = I.applyDeathMinimumWidth
 local lineStyle = I.lineStyle
 local drawLine = I.drawLine
 local addSpellLine = I.addSpellLine
-local MAX_DEATH_LINES = I.MAX_DEATH_LINES
 local NO_CLOCK_TEXT = I.NO_CLOCK_TEXT
 local deathClockOf = I.deathClockOf
 local killingBlowOf = I.killingBlowOf
@@ -512,7 +512,7 @@ end
 --- @param row table       an aggregated row (needs .deaths)
 --- @param style table
 --- @param timeStyle string|nil  the window's timestamp style
---- @param config table|nil      the tooltip config, for the two content switches
+--- @param config table|nil      the tooltip config, for the cap and the two content switches
 --- @return number  lines drawn
 local function addDeathList(row, style, timeStyle, config)
     local deaths = row.deaths
@@ -525,6 +525,7 @@ local function addDeathList(row, style, timeStyle, config)
     GameTooltip:AddLine(L["Deaths"], NS.SkinColor("gtip.title"))
 
     local total = #deaths
+    local cap = deathLineCap(config)
     local drawn = 0
     for i = 1, total do
         local id = deaths[i]
@@ -558,7 +559,7 @@ local function addDeathList(row, style, timeStyle, config)
         -- row's backing, exactly as it is on a death row in the drill-down.
         drawLine(GameTooltip:NumLines(), clock or NO_CLOCK_TEXT, "", 1, 1, style, nil, "clock")
         drawn = drawn + 1
-        if drawn >= MAX_DEATH_LINES then break end
+        if drawn >= cap then break end
     end
     return drawn
 end

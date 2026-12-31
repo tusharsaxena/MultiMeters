@@ -1921,7 +1921,7 @@ Total.
 - The name's room is a FIXED span, not the length of the names on screen
 - The share slot fits a full 100.0%, at any configured font size
 
-### test_tooltip_builders.lua (23)
+### test_tooltip_builders.lua (24)
 
 - CellTooltip opens on the hovered cell and heads with the player and the stat
 - CellTooltip honors the anchor setting and falls back to the default
@@ -1933,6 +1933,7 @@ Total.
 - CellTooltip says 'no data' rather than showing an empty frame
 - showSpells = false keeps the header and drops the breakdown
 - hideInCombat refuses the hover outright
+- Show tooltips off never opens one, over a cell, a name, a breakdown spell or a death
 - An unresolvable spell is shown by ID rather than dropped
 - The avoidable column tags nothing per spell — no Deadly, no Overkill
 - Those flags are never truth-tested anywhere — a secret boolean would raise
@@ -1947,7 +1948,7 @@ Total.
 - A tooltip resolves its window from row.windowId when it was not handed one
 - Tooltip:Hide is unconditional
 
-### test_tooltip_deaths.lua (60)
+### test_tooltip_deaths.lua (61)
 
 - Tooltip: hovering a death row lists its events, OLDEST first
 - Tooltip: a death row never reaches the client's spell tooltip
@@ -1965,6 +1966,7 @@ Total.
 - Tooltip: a death with no recap keeps the header too
 - Tooltip: a Deaths cell lists the DEATHS, not a spell breakdown
 - Tooltip: a Deaths cell shows one line per death, newest first
+- Tooltip: a Deaths cell lists 12 deaths, or Maximum deaths, where 0 is all of them
 - Tooltip: the death line ships naming the KILLER and not the spell
 - Tooltip: a death line names who and what landed the killing blow
 - Tooltip: either half of a death line can be switched off on its own
@@ -2532,7 +2534,7 @@ Total.
 ### test_settings_layout.lua (12)
 
 - Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
-- Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
+- Layout: Death timestamps lives on Tooltip > Contents > Deaths, beside Maximum deaths
 - Layout: the composed font blocks wear options-ui-§16's canonical labels
 - Layout: the relabels of the pass
 - Layout: every color mode that offers Per-statistic says where that palette is edited
@@ -2544,11 +2546,12 @@ Total.
 - Rework: Columns' Column header tab heads its font block Font
 - Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
-### test_settings_words.lua (3)
+### test_settings_words.lua (4)
 
 - Words: every drawn setting says its own default once, straight after what it does
 - Words: only a fixed sentence follows a default
 - Words: a Quick style broadcast and the window's name say no default
+- Governed: Tooltip > General's rows need Show tooltips
 
 ### test_slash.lua (52)
 
@@ -3385,8 +3388,8 @@ Total.
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
-| test_tooltip_builders.lua | 23 |
-| test_tooltip_deaths.lua | 60 |
+| test_tooltip_builders.lua | 24 |
+| test_tooltip_deaths.lua | 61 |
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
 | test_export.lua | 67 |
@@ -3402,7 +3405,7 @@ Total.
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 12 |
-| test_settings_words.lua | 3 |
+| test_settings_words.lua | 4 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3446,4 +3449,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2892** |
+| **Total** | **2895** |

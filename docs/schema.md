@@ -1110,7 +1110,7 @@ every number to its right is opaque.
 
 ### `tooltip`
 
-`anchor = "BESIDE"` · `offsetX = 0` · `offsetY = 0` · `showSpells = true` · `maxSpells = 10` ·
+`show = true` · `anchor = "BESIDE"` · `offsetX = 0` · `offsetY = 0` · `showSpells = true` · `maxSpells = 10` · `maxDeaths = 12` ·
 `showAllStatsOnName = true` · `hideInCombat = false`.
 
 Its own appearance, kept separate from `bars` and `text` on purpose — a 14px spell line and a 90px
@@ -1177,6 +1177,10 @@ negative `offsetY` not applied), `pcall`'d. It never follows the cursor.
 
 `maxSpells = 0` means "every spell the breakdown collected", which is the collector's own ceiling of
 64 rather than literally unbounded — the "and N more" line stays honest about anything past it.
+
+`show = false` opens no tooltip over the window's cells, names, breakdown rows and deaths:
+`modules/Tooltip.lua`'s `openTooltip` refuses before it claims `GameTooltip`. The title bar's buttons keep
+theirs. `maxDeaths` caps the list a Deaths cell shows, 0 for every death.
 
 `showTargets` is off by default for two separate reasons: it costs one provider call per enemy on a
 hover to build (cached per session afterwards), and it is a **summation**, so it is absent for the whole of a pull rather

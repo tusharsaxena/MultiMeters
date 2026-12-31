@@ -302,7 +302,7 @@ local PARTITION = {
     -- Header's text tab is "Text" since the 2026-12-09 settings rework (C-3, options-ui-§16).
     header     = { { "Title bar", 3 }, { "Text", 10 }, { "Controls", 16 } },
     bars       = { { "Bar", 22 }, { "Text", 14 }, { "Icons", 4 } },
-    tooltip    = { { "General", 5 }, { "Contents", 8 }, { "Bar", 17 }, { "Text", 9 } },
+    tooltip    = { { "General", 6 }, { "Contents", 9 }, { "Bar", 17 }, { "Text", 9 } },
     visibility = { { "Rules", 17 } },
     columns    = { { "Column header", 12 } },
 }
@@ -706,10 +706,14 @@ test("Schema: NO color row is ever disabled, and every one says why in words", f
         -- by its own "Use the skin's ..." companion (skinning-§6), or on the thickness beside a
         -- bar-family border, which that border's companion governs: never a swatch.
         -- The fade's two sliders (LibKa0s#98) are the library's, disabled while the fade is off.
+        -- And a row another setting governs, which says "Needs <that row>." (options-ui-§21); which
+        -- rows those are, and that each does gray, is tests/test_settings_words.lua's.
         if row.disabledIf ~= nil and not FADE_SLIDERS[row.path] then
             local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
             -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
+            local words = row.tooltip or row.desc or ""
             assertTrue(row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"
+                or (type(row.disabledIf) == "function" and words:find(" Needs ", 1, true) ~= nil)
                 or (thickness and (row.type == "number" or type(row.disabledIf) == "function"))),
                 row.path .. " carries disabledIf")
         end
