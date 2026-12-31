@@ -813,8 +813,8 @@
       "recommendation": "Yes. It is small, and the fix was tried in a copy: the export and simulator windows closed with the suite green; the copy window needs its own hide.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -829,8 +829,8 @@
       "recommendation": "Yes, record it. Insights saves nothing today, not even its position, and Escape or the close mark puts it away in one step.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -845,9 +845,9 @@
       "recommendation": "Yes, report it on LibKa0s. It is only the order of two sentences, so this release does not wait for it.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/LauncherSetup.lua:refused",
@@ -861,8 +861,8 @@
       "recommendation": "Build. One line per refused click, none in a normal session.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -877,8 +877,8 @@
       "recommendation": "Build together with the menu and key refusals.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -893,8 +893,8 @@
       "recommendation": "Yes, after a look at why the figure differs from the 249219 noted beside the ceiling. The release tests cannot pass until it is settled.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
