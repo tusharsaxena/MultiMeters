@@ -358,8 +358,8 @@ L["What colors the fill inside the window. Skin is the skin's own window fill. C
     "What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."
 L["What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."] =
     "What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."
-L["What colors the outline around each bar. Class is the class of the row being drawn."] =
-    "What colors the outline around each bar. Class is the class of the row being drawn."
+L["What colors the border around each bar. Class color is the class of the player in the row."] =
+    "What colors the border around each bar. Class color is the class of the player in the row."
 L["What colors the border around each spell bar. Class is the player you are hovering."] =
     "What colors the border around each spell bar. Class is the player you are hovering."
 L["What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."] =
@@ -467,10 +467,10 @@ L["Opacity of the filled part of each bar."] = "Opacity of the filled part of ea
 L["Border"] = "Border"
 L["Show border"] = "Show border"
 L["Draw an outline around each bar."] = "Draw an outline around each bar."
-L["How thick the outline around each bar is, in pixels."] =
-    "How thick the outline around each bar is, in pixels."
-L["Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."] =
-    "Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."
+L["Thickness of the border around each bar, in pixels."] = "Thickness of the border around each bar, in pixels."
+L["Border texture drawn around each bar. None is a flat outline in the border color."] =
+    "Border texture drawn around each bar. None is a flat outline in the border color."
+L["Color of the border around each bar."] = "Color of the border around each bar."
 L["Shade every other row slightly so the grid is easier to read across. Sits behind each cell's bar background (Windows > Bars > Bar), so a strong tint there will hide it."] =
     "Shade every other row slightly so the grid is easier to read across. Sits behind each cell's bar background (Windows > Bars > Bar), so a strong tint there will hide it."
 L["Draw a thin outline around each bar."] = "Draw a thin outline around each bar."
@@ -480,8 +480,8 @@ L["Which edge of the cell each bar grows from."] =
 -- The animated fill (issue #23): the client interpolates the bar, so it is legal
 -- on a secret and needs no OnUpdate of ours.
 L["Animate bar fills"] = "Animate bar fills"
-L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
-    "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
+L["Slide each bar to its new length between refreshes instead of jumping. It works in combat."] =
+    "Slide each bar to its new length between refreshes instead of jumping. It works in combat."
 -- The row animations (issue #62, modules/Row_Anim.lua), one switch each. Test mode is static, so each
 -- description names the scenario that plays it (test-sim 2026-12-14, TS-25).
 L["Slide rows to new ranks"] = "Slide rows to new ranks"
@@ -762,8 +762,8 @@ L["Row background opacity"] = "Row background opacity"
 L["How strong the class tint is. Low values read as a tint rather than as a second bar."] =
     "How strong the class tint is. Low values read as a tint rather than as a second bar."
 L["Bar background color mode"] = "Bar background color mode"
-L["What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."] =
-    "What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."
+L["What colors the tint behind each bar. Class color works in combat too."] =
+    "What colors the tint behind each bar. Class color works in combat too."
 L["Sort ascending"] = "Sort ascending"
 L["Merge pets into their owner"] = "Merge pets into their owner"
 L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."] =

@@ -131,6 +131,26 @@ test("Governed: Control opacity needs Reveal controls on hover", function()
         " Needs Reveal controls on hover.")
 end)
 
+test("Governed: a cell border's style, thickness and skin companion need Show border", function()
+    -- D-12. Shown means the stored switch, or a skin whose own bar border draws whatever it says.
+    -- red under: a row live with no border drawn; the library's own rule lost (the skin's style and
+    -- thickness are not the player's while Use the skin's border draws them); or the three rows gray
+    -- under a skin that draws its border with Show border off.
+    local inst = T.load()
+    local NS = inst.NS
+    local STYLE, SIZE, SKIN = "window.bars.borderStyle", "window.bars.borderThickness", "window.bars.borderStyleFromSkin"
+    assertGoverned(inst, { STYLE, SIZE, SKIN }, "window.bars.border", true, false, " Needs Show border.")
+
+    inst.mocks.LibStub("LibKa0s-Skin-1.0", true):SetChoice("MultiMeters", "ka0s", "azeroth")
+    NS.SetByPath("window.bars.border", false)
+    assertEqual(gray(NS, NS.FindSchemaRow(SKIN)), false, "the skin draws a border, so its companion is live")
+    assertEqual(gray(NS, NS.FindSchemaRow(STYLE)), true, "the skin's style, not the player's")
+    NS.SetByPath(SKIN, false)
+    assertEqual(gray(NS, NS.FindSchemaRow(STYLE)), true, "neither the skin nor the switch draws a border now")
+    NS.SetByPath("window.bars.border", true)
+    assertEqual(gray(NS, NS.FindSchemaRow(STYLE)), false, "the player's style is drawn")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
 -- ---------------------------------------------------------------------------
@@ -279,5 +299,39 @@ test("Words: Windows > Header > Controls (D-11)", function()
             "Opacity of the controls the pointer is not over. Default: 25%. Needs Reveal controls on hover." },
         { "window.frame.controlHoverAlpha", "Control hover opacity",
             "Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this. Default: 100%." },
+    })
+end)
+
+test("Words: Windows > Bars > Bar (D-12)", function()
+    -- red under: a tooltip that tells the setting's history, or a border row without its Needs line
+    assertWords(T.load(), {
+        { "window.bars.colorMode", "Bar color mode",
+            "Color bars by the player's class, by which statistic the column shows, or with one color everywhere. Default: Class color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.bars.fillDirection", "Fill direction",
+            "Which edge of the cell each bar grows from. Default: Left." },
+        { "window.bars.animate", "Animate bar fills",
+            "Slide each bar to its new length between refreshes instead of jumping. It works in combat. Default: on." },
+        { "window.bars.animateRank", "Slide rows to new ranks",
+            "When the order changes, each row glides from its old place to its new one instead of jumping. In combat a row is followed by class and spec, so two players of the same class and spec do not slide. Watch it with /mm sim start ranks. Default: on." },
+        { "window.bars.animateFade", "Fade rows in and out",
+            "A player who joins the list fades in, and one who leaves it fades out. Watch it with /mm sim start ranks. Default: on." },
+        { "window.bars.animatePulse", "Flash changed values",
+            "Briefly light up a cell when its number changes. Out of combat only: in combat the game hides the numbers from addons, so nothing can tell that one changed. Watch it with /mm sim start ranks. Default: off." },
+        { "window.bars.bgColorMode", "Bar background color mode",
+            "What colors the tint behind each bar. Class color works in combat too. Default: Class color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.bars.bgAlpha", "Bar background opacity",
+            "Opacity of the unfilled part of each bar. Default: 15%." },
+        { "window.bars.borderStyle", "Border style",
+            "Border texture drawn around each bar. None is a flat outline in the border color. Default: the skin's border. Needs Show border." },
+        { "window.bars.borderThickness", "Border thickness (px)",
+            "Thickness of the border around each bar, in pixels. Default: 1 px. Needs Show border." },
+        { "window.bars.borderColor", "Border color",
+            "Color of the border around each bar. Default: the skin's color. Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies." },
+        { "window.bars.borderColorMode", "Border color mode",
+            "What colors the border around each bar. Class color is the class of the player in the row. Default: Custom color." },
+        { "window.bars.borderStyleFromSkin", "Use the skin's border",
+            "Draw this border in the skin's border style and thickness. Both are kept but not read while this is on. Default: on. Needs Show border." },
+        { "window.bars.borderColorFromSkin", "Use the skin's color",
+            "Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on. Default: on." },
     })
 end)

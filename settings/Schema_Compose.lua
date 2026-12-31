@@ -507,6 +507,28 @@ local function unless(path)
     return function() return not NS.GetSetting(path) end
 end
 
+--- Gray `paths` as well while no border shows. Shown is the Show border row's answer: its stored value,
+--- or yes while the skin draws a border of its own, when the library holds that row on (its
+--- `skinValue`, OptionsCompose minor 18). What the library already grays them for still does.
+--- @param rows table      a composed border block with its Show border row
+--- @param showPath string  that row's path
+--- @param paths table     the rows that draw nothing without a border
+local function needShownBorder(rows, showPath, paths)
+    local byPath = {}
+    for _, row in ipairs(rows) do byPath[row.path] = row end
+    local show = byPath[showPath]
+    if not show then return end
+    local function hidden()
+        return not (NS.GetSetting(showPath) or (show.skinValue and show.skinValue(show)))
+    end
+    for _, path in ipairs(paths) do
+        local row, already = byPath[path], byPath[path].disabledIf
+        row.disabledIf = function(self)
+            return hidden() or (type(already) == "function" and already(self)) or false
+        end
+    end
+end
+
 --- Mark a composed block for expansion where it sits. See expandBlocks below.
 ---
 --- A Lua table literal cannot splice an array into itself, and these blocks sit in
@@ -945,7 +967,7 @@ local BARS_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
         -- legal on a secret and adds no update of its own. Off is the snap.
         path = "window.bars.animate", type = "bool", default = true,
         label = L["Animate bar fills"],
-        desc = L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."],
+        desc = L["Slide each bar to its new length between refreshes instead of jumping. It works in combat."],
     }, {
         -- The row animations (issue #62, modules/Row_Anim.lua), each its own
         -- switch beside the fill slide. The rank slide and the fades are on by
@@ -1026,10 +1048,10 @@ withMode(BARS_BG_ROWS, "window.bars.bgColor", {
     page = "bars", group = L["Bar"], subgroup = L["Background"],
     label = L["Bar background color mode"],
     classColorSource = "unit",
-    desc = L["What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."],
+    desc = L["What colors the tint behind each bar. Class color works in combat too."],
 })
 
-local BARS_BORDER_ROWS = compose("BorderGroup", followsSkin("border", {
+local BARS_BORDER_ROWS = composeNeeding("BorderGroup", followsSkin("border", {
     prefix = "window.bars.",
     page = "bars", group = L["Bar"], subgroup = L["Border"],
     -- The group's own "Show border" toggle, which options-ui-§16 allows to lead the
@@ -1045,10 +1067,14 @@ local BARS_BORDER_ROWS = compose("BorderGroup", followsSkin("border", {
         borderShow = false, borderStyle = "None", borderSize = 1,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around each bar. None is a flat outline in the border color."],
+        borderSize = L["Thickness of the border around each bar, in pixels."],
+    },
     classColor = { source = "unit" },
     extra = { followRow("window.bars.borderColorFromSkin", L["Use the skin's color"],
         L["Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."]) },
-}))
+}), L["Show border"], { "window.bars.borderStyle", "window.bars.borderThickness", "window.bars.borderStyleFromSkin" })
 dress(BARS_BORDER_ROWS, {
     ["window.bars.border"] = { desc = L["Draw an outline around each bar."] },
     ["window.bars.borderStyle"] = {
@@ -1057,24 +1083,24 @@ dress(BARS_BORDER_ROWS, {
         -- treats it as one -- it is what keeps the cheap four-texture outline as the
         -- default and puts a backdrop on a cell only for a player who has actually
         -- asked for edge art.
-        desc = L["Edge art drawn around each bar. None is a flat outline in the color below, which is what this setting has always drawn."],
     },
     ["window.bars.borderThickness"] = {
         min = 1, max = 8, step = 1, fmt = "%d px",
-        desc = L["How thick the outline around each bar is, in pixels."],
         validate = isNumberIn(1, 8),
     },
     ["window.bars.borderColor"] = {
-        desc = L["Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."],
+        desc = L["Color of the border around each bar."],
     },
 })
+needShownBorder(BARS_BORDER_ROWS, "window.bars.border", {
+    "window.bars.borderStyle", "window.bars.borderThickness", "window.bars.borderStyleFromSkin" })
 withMode(BARS_BORDER_ROWS, "window.bars.borderColor", {
     path = "window.bars.borderColorMode", type = "string", default = "custom",
     values = CONTROLCOLOR_VALUES, sorting = CONTROLCOLOR_SORT,
     page = "bars", group = L["Bar"], subgroup = L["Border"],
     label = L["Border color mode"],
     classColorSource = "unit",
-    desc = L["What colors the outline around each bar. Class is the class of the row being drawn."],
+    desc = L["What colors the border around each bar. Class color is the class of the player in the row."],
 })
 
 -- ── Bars > Text > Font (options-ui-§16's font block) ────────────────────────
