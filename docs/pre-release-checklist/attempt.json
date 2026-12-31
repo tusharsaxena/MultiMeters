@@ -832,6 +832,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:general/Master controls:followup",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "other",
+      "question": "Should LibKa0s be asked to open the Minimap button's tooltip with 'Account-wide: shared by every profile.', the order you approved in SETTINGS:words:general/Master controls and which this addon cannot give a row the library writes?",
+      "evidence": "libs/LibKa0s/OptionsComposeMaster.lua:149",
+      "before": "Show this addon's button on the minimap. Account-wide: shared by every profile. Default: on.",
+      "after": "Account-wide: shared by every profile. Show this addon's button on the minimap. Default: on. A yes reports it on LibKa0s; every addon gets it at its next re-vendor, and no file here changes now.",
+      "recommendation": "Yes, report it on LibKa0s. It is only the order of two sentences, so this release does not wait for it.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
