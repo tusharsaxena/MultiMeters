@@ -2760,7 +2760,7 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_trace_coverage.lua (11)
+### test_trace_coverage.lua (22)
 
 - Trace: a schema migration at login is in the log once logging is turned on, as one line
 - Trace: a login with nothing to migrate writes no [Migrate] line
@@ -2773,6 +2773,17 @@ Total.
 - Trace: an empty breakdown names why it is empty: no source, sealed, or no spells
 - Trace: a breakdown with spells gives no reason, and entering names its kind and segment
 - Trace: with logging off none of these paths reaches the sink, a gate or the segment word
+- Trace: a refused export formats nothing with logging off, and reads the same with it on
+- Trace: a simulation formats nothing with logging off
+- Trace: a stopped simulation gives its reason and events once, and this addon's own counts beside it
+- Trace: a command the addon refuses names the command and the reason, once
+- Trace: a command that succeeds writes no refusal
+- Trace: test mode refused by a running simulation names its guard
+- Trace: a refused batch write names the path that stopped it, as a single write does
+- Trace: a meter reset is named, and so are the breakdowns it closes
+- Trace: the busy meter events still leave no [Event] line
+- Trace: a skin picker held by combat leaves one hold line and one release line
+- Trace: an error in a Windows page dropdown is logged once per distinct error
 
 ### test_options_panel.lua (39)
 
@@ -3450,7 +3461,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
-| test_trace_coverage.lua | 11 |
+| test_trace_coverage.lua | 22 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3487,4 +3498,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2929** |
+| **Total** | **2940** |

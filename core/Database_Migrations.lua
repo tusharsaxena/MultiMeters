@@ -1139,9 +1139,9 @@ function NS:RunMigrations()
     -- 0 (or nothing) is UNSTAMPED: a fresh install or a legacy account. v1 is
     -- the shipped shape and every step is idempotent against a fresh default
     -- profile, so both start the walk at v1.
-    local v = tonumber(g.schemaVersion) or 0
-    if v < 1 then v = 1 end
-    local from = v
+    local stored = tonumber(g.schemaVersion) or 0
+    local v = stored < 1 and 1 or stored
+    local first = v
 
     while v < CURRENT_DB_VERSION do
         local step = migrations[v]
@@ -1164,8 +1164,9 @@ function NS:RunMigrations()
     -- ONE line for the walk, through the console's AT-ENABLE queue (debug-logging-§8): this runs at
     -- login, when logging is always off, so NS.Debug dropped it every time and settings lost to an
     -- update could not be told from settings never saved. A login with no step to run writes nothing.
-    if v > from and NS.DebugAtEnable then
-        NS.DebugAtEnable("Migrate", "v%d -> v%d (%d steps)", from, v, v - from)
+    -- The STORED stamp leads it, so a new install reads `v0`, not an old account's `v1`.
+    if v > first and NS.DebugAtEnable then
+        NS.DebugAtEnable("Migrate", "v%d -> v%d (%d steps)", stored, v, v - first)
     end
 
     -- The stamp is per account and following the skin leaves no shape to read, so a profile made

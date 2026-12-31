@@ -348,7 +348,8 @@ local FEIGN_DEATH_SPELL = 5384
 -- argument, so booleans go in raw, and the fields come last because only a
 -- trailing `...` passes all of its values. Left out: the player-state block
 -- (mount, vehicle, form, gliding, pet battle, death; owner ruling), and the
--- spellcast, system-message and DAMAGE_METER_* traffic, which fires constantly.
+-- spellcast, system-message and DAMAGE_METER_* updates, which fire constantly.
+-- A meter RESET is not one of those: it empties every window, so it is named.
 local function traceEvent(event, fmt, ...)
     if not (NS.State and NS.State.debug) then return end
     NS.Debug("Event", "%s lockdown=%s restricted=%s" .. (fmt or ""), event,
@@ -600,9 +601,13 @@ function NS:OnMeterSession(_, statType, sessionID)
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end
 end
 
-function NS:OnMeterReset()
+function NS:OnMeterReset(event)
+    traceEvent(event or "DAMAGE_METER_RESET")
     local Perf = NS.Perf
     local t0 = Perf and Perf.on and debugprofilestop()
+    -- Ahead of the wipe, which is what closes an open breakdown.
+    local DrillDown = NS.DrillDown
+    if DrillDown and DrillDown.TraceExitAll then DrillDown.TraceExitAll() end
     if NS.State then NS.State.WipeCache() end
     self:SendMessage(MSG.METER_RESET)
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end

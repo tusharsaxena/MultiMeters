@@ -240,7 +240,7 @@ function Host.Prepare(session, _, opts, ready)
     NS.RealEventFilter = Host.OnRealEvent
     NS:SendMessage(MSG.SIM_CHANGED, { active = true })
     NS.Sim:Fire("DAMAGE_METER_RESET")
-    debug("world built for %s (seed %s)", tostring(opts and opts.scenario), tostring(opts and opts.seed))
+    debug("world built for %s (seed %s)", opts and opts.scenario, opts and opts.seed)
     ready()
 end
 
@@ -293,8 +293,8 @@ local STOP_STEPS = {
         local w = session.mm or Host.world
         Host.lastStop = { reason = tostring(reason), events = session.events or 0, sends = session.mmSends or 0,
             segments = w and #w.segments or 0 }
-        debug("simulation stopped (%s): %d events, %d sends", tostring(reason), Host.lastStop.events,
-            Host.lastStop.sends)
+        -- Only what the library's own `stopped (<reason>): N events` line cannot know (debug-logging-§4).
+        debug("sends: %d, segments: %d", Host.lastStop.sends, Host.lastStop.segments)
         Host.world = nil
     end,
 }

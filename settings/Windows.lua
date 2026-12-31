@@ -91,8 +91,13 @@ H.ActionDropdown = function(parent, relativeWidth, spec)
         -- pcall'd for the same reason the library pcalls a button's onClick: a
         -- selection handler here reaches into live addon state, and a raise
         -- inside AceGUI's own dispatch would take the click handling of every
-        -- widget on the frame with it.
-        if spec.onSelect then pcall(spec.onSelect, key) end
+        -- widget on the frame with it. What it caught is said in the log, once per
+        -- distinct error (debug-logging-§8, Errors caught).
+        if not spec.onSelect then return end
+        local ok, err = pcall(spec.onSelect, key)
+        if ok or not (NS.State and NS.State.debug) then return end
+        local text = NS.SafeToString(err)
+        NS.DebugOnce("ActionDropdown\31" .. text, "Cfg", "%s failed: %s", spec.label, text)
     end)
     if H.AttachTooltip then H.AttachTooltip(dd, spec.label, spec.tooltip) end
     parent:AddChild(dd)

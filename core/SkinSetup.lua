@@ -642,6 +642,12 @@ function NS.HideSkinPicker()
     if not ok then error(err, 0) end
 end
 
+--- The hold and its release (debug-logging-§8, Deferred work): a hold line with no release after it
+--- is a picker still waiting, or one a stand-down or a seen profile dropped.
+local function tracePicker(line)
+    if NS.State and NS.State.debug and NS.Debug then NS.Debug("Skin", line) end
+end
+
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil, "queued"
 --- while another Ka0s addon's picker is up (it shows when that one closes), or nil.
 function NS.MaybeShowSkinPicker()
@@ -652,9 +658,11 @@ function NS.MaybeShowSkinPicker()
         return nil
     end
     if InCombatLockdown and InCombatLockdown() then
+        if not pickerHeld then tracePicker("picker held: in combat") end
         pickerHeld = true
         return nil
     end
+    if pickerHeld then tracePicker("held picker released") end
     pickerHeld = false
     return O.SkinPicker(NS.SkinPickerSpec())
 end
@@ -728,6 +736,7 @@ end
 function NS.ResumeSkinPicker()
     if not pickerHeld then return nil end
     pickerHeld = false
+    if pickerDue() then tracePicker("held picker released") end
     return NS.MaybeShowSkinPicker()
 end
 

@@ -373,6 +373,8 @@ local function rebuild(key)
 
     -- Per-session state that was derived from the OLD profile is now wrong.
     if NS.State then
+        -- Ahead of the wipe, which is what closes an open breakdown.
+        if NS.DrillDown and NS.DrillDown.TraceExitAll then NS.DrillDown.TraceExitAll() end
         NS.State.SetActiveWindow(nil)
         NS.State.WipeCache()
     end

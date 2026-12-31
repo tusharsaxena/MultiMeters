@@ -359,9 +359,22 @@ function DrillDown:Exit(window)
     return true
 end
 
+--- Say how many breakdowns are about to close together, when any is open.
+---
+--- A SEAM OF ITS OWN because the views usually go before ExitAll runs: they live in
+--- State.Cache("DrillDown"), and the meter reset and the profile change both wipe every cache first.
+--- Those two call this ahead of the wipe. It counts only while logging is on.
+function DrillDown.TraceExitAll()
+    if not (State.debug and Debug) then return end
+    local open = 0
+    for _ in pairs(views) do open = open + 1 end
+    if open > 0 then Debug("DrillDown", "exit all (%d view%s)", open, open == 1 and "" or "s") end
+end
+
 --- Leave every drill-down. Used on a profile swap and on a meter reset, where
 --- the captured GUIDs describe data that no longer exists.
 function DrillDown:ExitAll()
+    DrillDown.TraceExitAll()
     local any = false
     for id in pairs(views) do
         views[id] = nil

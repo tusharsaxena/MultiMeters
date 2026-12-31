@@ -504,6 +504,20 @@ local function wm()
     return nil
 end
 
+--- A refusal this file decides: the sentence to the player, and one [Cmd] line for the log, in the
+--- shape LibKa0s-Slash-1.0 gives the refusals it decides itself (debug-logging-§8). The act, in
+--- words, is joined only while logging is on.
+---
+--- @param line string      the sentence the player is shown
+--- @param verb string      the command
+--- @param arg string|nil   what followed it, "" for nothing
+local function refuse(line, verb, arg)
+    out(line)
+    if not (NS.State and NS.State.debug and NS.Debug) then return end
+    local gap = (arg == nil or arg == "") and "" or " "
+    NS.Debug("Cmd", "refused %s%s%s: %s", verb, gap, arg or "", line)
+end
+
 --- `on` / `off` / anything, through the library's own boolean vocabulary rather
 --- than a private one. A `nil` answer means "not a boolean word", which is
 --- exactly the signal that distinguishes `/mm lock` (toggle) from `/mm lock off`
@@ -586,7 +600,7 @@ function doToggle(rest)
     if not (M and M.Toggle) then return end
     local name = tostring(rest or ""):match("^%s*(.-)%s*$")
     local ok, err = M:Toggle(name ~= "" and name or nil)
-    if not ok and err then out(err) end
+    if not ok and err then refuse(err, "toggle", name) end
 end
 
 function doResetPositions()
@@ -677,10 +691,10 @@ function doWindow(rest)
 
     -- A bare `/mm window` means "show me what I have", which is the listing.
     local handler = WINDOW_VERBS[verb == "" and "list" or verb]
-    if not handler then return out(WINDOW_USAGE) end
+    if not handler then return refuse(WINDOW_USAGE, "window", verb) end
 
     local ok, err = handler(M, tail)
-    if not ok and err then out(err) end
+    if not ok and err then refuse(err, "window", verb) end
 end
 
 --- The window `/mm export` means when the player named none.
@@ -730,7 +744,7 @@ function doExport(rest)
 
     local ok, reason = E.Available()
     if not ok then
-        out(reason or L["export is not available right now."])
+        refuse(reason or L["export is not available right now."], "export")
         return
     end
 
@@ -742,13 +756,13 @@ function doExport(rest)
     if name ~= "" then
         cfg = M.Resolve(name)
         if not cfg then
-            out(L["No window named '%s'."]:format(name))
+            refuse(L["No window named '%s'."]:format(name), "export", name)
             return
         end
     else
         cfg = defaultWindow(M)
         if not cfg then
-            out(L["there is no window to export."])
+            refuse(L["there is no window to export."], "export")
             return
         end
     end
@@ -773,7 +787,7 @@ function doInsights(rest)
     if name ~= "" then
         cfg = M.Resolve(name)
         if not cfg then
-            out(L["No window named '%s'."]:format(name))
+            refuse(L["No window named '%s'."]:format(name), "insights", name)
             return
         end
     else

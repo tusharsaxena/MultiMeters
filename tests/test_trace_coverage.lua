@@ -88,12 +88,17 @@ local function migrated(version)
 end
 
 test("Trace: a schema migration at login is in the log once logging is turned on, as one line", function()
-    -- red under: the [Migrate] line written through NS.Debug, which is gated off at login.
+    -- red under: the [Migrate] line written through NS.Debug, which is gated off at login, or a new
+    -- install read as an account updated from v1.
     local NS = migrated(27)
     local now = NS.db.global.schemaVersion
     NS.DebugLog:SetEnabled(true)
     assertLines(NS, ("[Migrate] v27 -> v%d (%d steps)"):format(now, now - 27), 1)
     assertLines(NS, "[Migrate] v27", 1, "one line for the walk, not one per step")
+
+    local fresh = migrated(nil)
+    fresh.DebugLog:SetEnabled(true)
+    assertLines(fresh, ("[Migrate] v0 -> v%d (%d steps)"):format(now, now - 1), 1, "an unstamped store reads v0")
 end)
 
 test("Trace: a login with nothing to migrate writes no [Migrate] line", function()
@@ -269,4 +274,195 @@ test("Trace: with logging off none of these paths reaches the sink, a gate or th
 
     assertEqual(#reached, 0, "reached with logging off: " .. table.concat(reached, " "))
     assertEqual(#NS.DebugLog.buffer, before)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-6: a refused export and a simulation prepare no text while logging is off
+-- ---------------------------------------------------------------------------
+
+local SimSupport = dofile((T.root or ".") .. "/tests/sim_support.lua")
+
+--- An enabled instance whose simulator has the one-step scenario "case".
+local function simScene()
+    local inst = T.load{ enable = true }
+    SimSupport.inject(inst, { { kind = "noop", label = "One", run = function() end } })
+    return inst, inst.NS
+end
+
+--- Count calls of the environment's `tostring` made from an addon file's debug line.
+local function watchTostring(inst, file)
+    local env = inst.mocks._G
+    local real, seen = env.tostring, {}
+    env.tostring = function(...)
+        local at = debug.getinfo(2, "Sl")
+        if at and at.source:find(file, 1, true) then seen[#seen + 1] = at.currentline end
+        return real(...)
+    end
+    return seen, function() env.tostring = real end
+end
+
+test("Trace: a refused export formats nothing with logging off, and reads the same with it on", function()
+    -- red under: refuse() calling NS.SafeToString on its sentence before the gate.
+    local _, NS, mocks, window = scene{ quiet = true }
+    mocks.setRestricted(true)
+    local calls, real = 0, NS.SafeToString
+    NS.SafeToString = function(v) calls = calls + 1 return real(v) end
+    NS.Export.Open(window)
+    assertEqual(calls, 0, "the sentence was formatted with logging off")
+    NS.SafeToString = real
+
+    local _, why = NS.Export.Available()
+    NS.DebugLog:SetEnabled(true)
+    NS.Export.Open(window)
+    assertLines(NS, "[Export] open refused: " .. why, 1)
+end)
+
+test("Trace: a simulation formats nothing with logging off", function()
+    -- red under: tostring() around the arguments of modules/Sim.lua's own lines.
+    local inst, NS = simScene()
+    local seen, restore = watchTostring(inst, "modules/Sim.lua")
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 })
+    local atStart = #seen
+    NS.Sim:Stop()
+    restore()
+    assertEqual(atStart, 0, "tostring in the start, at line " .. table.concat(seen, ", "))
+    -- Host.lastStop keeps the reason as text for the report: the one call the stop may make.
+    assertTrue(#seen <= 1, "tostring in the stop, at lines " .. table.concat(seen, ", "))
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-16: a simulation's stop is said once
+-- ---------------------------------------------------------------------------
+
+test("Trace: a stopped simulation gives its reason and events once, and this addon's own counts beside it", function()
+    -- red under: `simulation stopped (stop): N events, N sends` beside the library's own stop line.
+    local _, NS = simScene()
+    NS.DebugLog:SetEnabled(true)
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 })
+    assertLines(NS, "[Sim] world built for case (seed 3)", 1)
+    NS.Sim:Stop()
+    assertLines(NS, "stopped (", 1, "the library's line, and no second one")
+    assertLines(NS, "[Sim] sends: 0, segments: 0", 1)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-7: a command this addon refuses itself
+-- ---------------------------------------------------------------------------
+
+test("Trace: a command the addon refuses names the command and the reason, once", function()
+    -- red under: a refusal printed to chat with no line in the log.
+    local _, NS, mocks = scene()
+    local function typed(msg, needle)
+        NS.DebugLog:Clear()
+        NS.Slash:OnSlash(msg)
+        assertLines(NS, needle, 1, msg)
+        assertLines(NS, "refused", 1, msg .. ": one refusal, one line")
+    end
+    typed("window delete 1",  "[Cmd] refused window delete: The last window cannot be deleted.")
+    typed("window explode",   "[Cmd] refused window explode: Usage:")
+    typed("toggle nope",      "[Cmd] refused toggle nope: ")
+    typed("insights nope",    "[Cmd] refused insights nope: No window named 'nope'.")
+    typed("export nope",      "[Cmd] refused export nope: No window named 'nope'.")
+    mocks.setRestricted(true)
+    local _, why = NS.Export.Available()
+    typed("export",           "[Cmd] refused export: " .. why)
+end)
+
+test("Trace: a command that succeeds writes no refusal", function()
+    local _, NS = scene()
+    NS.Slash:OnSlash("window new Two")
+    NS.Slash:OnSlash("toggle Two")
+    NS.Slash:OnSlash("insights")
+    assertLines(NS, "refused", 0)
+end)
+
+test("Trace: test mode refused by a running simulation names its guard", function()
+    -- red under: SetTestMode's simulation branch with no [Test] line.
+    local _, NS = simScene()
+    NS.DebugLog:SetEnabled(true)
+    assertTrue(NS.Sim:Start{ scenario = "case", seed = 3 })
+    assertEqual(NS.WindowManager:SetTestMode(true), false)
+    assertLines(NS, "[Test] start refused: a simulation is running", 1)
+    NS.Sim:Stop()
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-8: a refused batch write
+-- ---------------------------------------------------------------------------
+
+test("Trace: a refused batch write names the path that stopped it, as a single write does", function()
+    -- red under: NS.SetByPaths answering false with no [Set] line.
+    local _, NS, _, window = scene()
+    local ok, err = NS.SetByPaths({ { "window.frame.locked", true }, { "window.data.nope", 1 } }, window.id)
+    assertEqual(ok, false)
+    assertLines(NS, "[Set] window.data.nope refused: " .. err, 1)
+    assertLines(NS, "[Set]", 1, "nothing was stored, so nothing else is said")
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-9: the client resets the meter
+-- ---------------------------------------------------------------------------
+
+test("Trace: a meter reset is named, and so are the breakdowns it closes", function()
+    -- red under: OnMeterReset with no [Event] line, or DrillDown:ExitAll closing views in silence.
+    local _, NS, _, window = scene()
+    NS:OnGameEvent("DAMAGE_METER_RESET")
+    assertLines(NS, "[Event] DAMAGE_METER_RESET lockdown=false restricted=false", 1)
+    assertLines(NS, "[DrillDown] exit all", 0, "no breakdown was open")
+
+    NS.DrillDown:Enter(window.config, { guid = ALPHA, name = "Alpha", classFilename = "PALADIN" }, "DamageDone")
+    NS:OnGameEvent("DAMAGE_METER_RESET")
+    assertLines(NS, "[DrillDown] exit all (1 view)", 1)
+end)
+
+test("Trace: the busy meter events still leave no [Event] line", function()
+    -- red under: a trace on every DAMAGE_METER_* event.
+    local _, NS = scene()
+    for _ = 1, 20 do
+        NS:OnGameEvent("DAMAGE_METER_CURRENT_SESSION_UPDATED")
+        NS:OnGameEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 7)
+    end
+    assertLines(NS, "[Event]", 0)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-12: the first-run skin picker held by combat
+-- ---------------------------------------------------------------------------
+
+test("Trace: a skin picker held by combat leaves one hold line and one release line", function()
+    -- red under: the hold and the resume with no line.
+    local inst = T.load()
+    local NS, mocks = inst.NS, inst.mocks
+    NS.Helpers.SkinPicker = function() return { spy = true } end
+    NS.DebugLog:SetEnabled(true)
+    mocks.__restricted = true
+    NS.MaybeShowSkinPicker()
+    NS.MaybeShowSkinPicker()
+    assertLines(NS, "[Skin] picker held: in combat", 1, "two held starts are one hold")
+    assertLines(NS, "[Skin] held picker released", 0)
+    mocks.__restricted = false
+    NS.ResumeSkinPicker()
+    NS.ResumeSkinPicker()
+    assertLines(NS, "[Skin] held picker released", 1)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-13: a dropdown choice on the Windows page raises
+-- ---------------------------------------------------------------------------
+
+test("Trace: an error in a Windows page dropdown is logged once per distinct error", function()
+    -- red under: the pcall around onSelect dropping its error.
+    local inst = T.load{ enable = true }
+    local NS = inst.NS
+    NS.DebugLog:SetEnabled(true)
+    local parent = NS.AceGUI:Create("SimpleGroup")
+    local words = "boom one"
+    local dd = NS.Helpers.ActionDropdown(parent, 0.5, {
+        label = "Copy from", list = { a = "A" }, onSelect = function() error(words, 0) end })
+    dd:__fire("OnValueChanged", "a")
+    dd:__fire("OnValueChanged", "a")
+    assertLines(NS, "[Cfg] Copy from failed: boom one", 1, "the same error twice is one line")
+    words = "boom two"
+    dd:__fire("OnValueChanged", "a")
+    assertLines(NS, "[Cfg] Copy from failed: boom two", 1)
 end)

@@ -709,7 +709,7 @@ end
 --- @param act string     csv | chat | open
 --- @param line string    the sentence
 local function refuse(act, line)
-    traceExport("%s refused: %s", act, NS.SafeToString and NS.SafeToString(line) or tostring(line))
+    traceExport("%s refused: %s", act, line)
     if NS.Print then NS.Print(line) end
 end
 
