@@ -60,15 +60,14 @@ dependent major unregistered, the host's setup file falls back to its degradatio
 suite happily measures the stub — green, and testing nothing. Five seams in this addon degrade that
 way (`core/CoreSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`, `settings/Slash.lua`,
 `settings/OptionsSetup.lua`), so `tests/run.lua` also asserts by name that
-37 library files are all present: `Core.lua`, `DebugLog.lua`, `Slash.lua`, `Options.lua`,
+35 library files are all present: `Core.lua`, `DebugLog.lua`, `Slash.lua`, `Options.lua`,
 `OptionsWidgets.lua`, `OptionsCompose.lua`, `OptionsScroll.lua`, the v1.84.0 peels (`OptionsFlow.lua`,
 `OptionsTabbed.lua`, `OptionsSkinPickerRows.lua`, `SkinDefsOthers.lua`, `SkinOwnerTokens.lua`,
 `SimPanelRender.lua`), `OptionsTabs.lua`, `OptionsMedia.lua`, `OptionsRegistry.lua`, `OptionsCombat.lua`,
 `OptionsNav.lua`, `Launcher.lua`, `Perf.lua`, `PerfPanel.lua`, the v1.66.0 peels (`SlashParse.lua`,
 `PerfSampler.lua`, `PerfCommands.lua`, `WidgetsReorder.lua`), `Lifecycle.lua`, `Schema.lua`, `Sim.lua`,
 `SimTimeline.lua`, `SimPanel.lua`, and the v1.91.0 peels (`CorePixel.lua`, `SkinPaintHud.lua`,
-`SkinAceConfirm.lua`, `WidgetsDropdown.lua`), the v1.109.0 peel `OptionsComposeMaster.lua`, and v1.151.0's
-`WidgetsSaveBox.lua` and `OptionsSaveBox.lua`. A re-vendor that drops one
+`SkinAceConfirm.lua`, `WidgetsDropdown.lua`), and the v1.109.0 peel `OptionsComposeMaster.lua`. A re-vendor that drops one
 fails there, with a name. `OptionsCompose.lua` is on that list for a reason the runner argues in
 place rather than leaving to the reader: `settings/Schema.lua` **composes** the master controls tab
 and every font, border and bar group out of it, so a re-vendor that dropped it would take fifty-odd
@@ -283,7 +282,7 @@ staying in chat, and the stub streaming to chat.
 
 ### The kit's own suites
 
-The vendored kit is revision 84 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.151.1).
+The vendored kit is revision 84 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.152.0).
 Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
 `test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
 two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision
@@ -307,9 +306,6 @@ out along the seams its own header had already drawn: the **secret simulator** t
 What stayed is the builder, the meter and group fixtures, `C_AddOns`, the AceDB string-method
 callbacks and the control surface, which still lists everything in one block including the two halves
 that no longer live there.
-
-`tests/save_box_bench.lua` is no suite: it gives `tests/test_save_boxes.lua` edit boxes that behave as
-the client's, which the kit's AceGUI fake does not have.
 
 A third sibling, `tests/mock_menu.lua`, is not loaded by the builder at all: it is the launcher
 options menu's `MenuUtil` fake (`CreateCheckbox`, grayed entries that refuse a click), modeled on

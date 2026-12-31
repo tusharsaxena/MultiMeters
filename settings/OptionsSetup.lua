@@ -163,21 +163,13 @@ local descriptor = {
     -- lets the panel's window picker retarget every window row by changing one
     -- piece of session state rather than by rewriting paths.
     get          = function(path) return NS.GetSetting and NS.GetSetting(path) or nil end,
-    -- `set` passes on the seam's true or false: a text row's save box keeps refused text in the box,
-    -- not saved, on a false (LibKa0s-Options-1.0 minor 44, options-ui-§36).
-    set          = function(path, value)
-        if not NS.SetByPath then return false end
-        return (NS.SetByPath(path, value))
-    end,
+    set          = function(path, value) if NS.SetByPath then NS.SetByPath(path, value) end end,
     -- THE ONE EXEMPTION IS HERE, not per page and not per reset. See "The one row no reset in
     -- this panel may write" above: the minimap row is a display preference the player arranged
     -- once, and neither the page's Defaults button nor Reset all settings may write it.
-    --
-    -- It answers whether the row was written: on a false a page's Defaults keeps that row's unsaved
-    -- text (LibKa0s-Options-1.0 minor 45). NS.ApplyDefault answers nil for a refusal, so not its answer.
     applyDefault = function(row)
-        if survivesEveryReset(row) or not NS.ApplyDefault then return false end
-        return NS.ApplyDefault(row) == true
+        if survivesEveryReset(row) then return end
+        if NS.ApplyDefault then NS.ApplyDefault(row) end
     end,
 
     -- `filter` is ctx.unit, passed through by the library without interpreting
@@ -494,11 +486,6 @@ if not lib then
     -- The General > Window tab's rows, the fade and Tool window scale (LibKa0s v1.134.0, OptionsAppearance minor 9,
     -- O.FadeRows; LibKa0s#98). No library, no fader and no tab to draw them on: an empty row list.
     Helpers.FadeRows       = function() return {} end
-    -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1; options-ui-§36). No library, no box to
-    -- make, no state to read and no unsaved text to drop.
-    Helpers.SaveBox        = function() return nil end
-    Helpers.SaveBoxState   = function() return nil end
-    Helpers.DropSaveDrafts = function() end
     Helpers.__pages  = function() return {} end
     Helpers.__panels   = function() return {} end
     Helpers.__panelFor = function() return nil end

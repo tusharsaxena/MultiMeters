@@ -690,6 +690,16 @@ test("Schema: every color swatch has its mode beside it, on the same line", func
     end
 end)
 
+--- Whether a row that carries a disabledIf is one of the kinds allowed to; the case below says which.
+local function mayGray(row)
+    local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
+    -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
+    local words = row.tooltip or row.desc or ""
+    return row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"
+        or (type(row.disabledIf) == "function" and words:find(" Needs ", 1, true) ~= nil)
+        or (thickness and (row.type == "number" or type(row.disabledIf) == "function")))
+end
+
 test("Schema: NO color row is ever disabled, and every one says why in words", function()
     -- options-ui-§17 / anti-patterns #74. The swatch is still read for its ALPHA
     -- under every mode -- no class color and no palette entry carries one -- so
@@ -709,13 +719,7 @@ test("Schema: NO color row is ever disabled, and every one says why in words", f
         -- And a row another setting governs, which says "Needs <that row>." (options-ui-§21); which
         -- rows those are, and that each does gray, is tests/test_settings_words.lua's.
         if row.disabledIf ~= nil and not FADE_SLIDERS[row.path] then
-            local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
-            -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
-            local words = row.tooltip or row.desc or ""
-            assertTrue(row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"
-                or (type(row.disabledIf) == "function" and words:find(" Needs ", 1, true) ~= nil)
-                or (thickness and (row.type == "number" or type(row.disabledIf) == "function"))),
-                row.path .. " carries disabledIf")
+            assertTrue(mayGray(row), row.path .. " carries disabledIf")
         end
         if row.type == "color" then
             if row.path:sub(1, 11) == "statColors." or NO_COMPANION[row.path] then

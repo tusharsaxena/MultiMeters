@@ -316,19 +316,17 @@ local function doDuplicate()
     afterRegistryChange()
 end
 
---- Rename window `id`, answering whether the name was stored: a refusal is said in chat, and the
---- name box keeps the text, still not saved. By id, never the active window: the box was drawn for
---- one window and stores for that one.
-local function doRename(id, newName)
+local function doRename(newName)
+    local w = activeWindow()
+    if not w then return print_(L["No window is selected."]) end
+    newName = (newName or ""):match("^%s*(.-)%s*$")
+    if newName == "" or newName == w.name then return end
     local M = manager("Rename")
-    if not M then return false end
-    local ok, err = M:Rename(id, newName)
-    if not ok then
-        print_(err or L["No window is selected."])
-        return false
-    end
+    if not M then return end
+    -- By id: `/mm set window.name` can give two windows one name.
+    local ok, err = M:Rename(w.id, newName)
+    if not ok then return print_(err or L["No window is selected."]) end
     afterRegistryChange()
-    return true
 end
 
 local function doDelete()
@@ -393,14 +391,7 @@ StaticPopupDialogs["MULTIMETERS_DELETE_WINDOW"] = {
 -- The body
 -- ---------------------------------------------------------------------------
 
---- The active window's name: the library's save box (options-ui-§36, LibKa0s v1.151.0). It stores on
---- Enter or its Save button, never on losing focus, and shows whether its text is stored. The library
---- sets the box's text and its OnEnterPressed; nothing here calls SetText on it.
----
---- `draftKey` names the WINDOW, because this page edits one window of several and is redrawn often:
---- unsaved text comes back for the window it was typed for and never shows on another. Window ids are
---- per profile, so core/Database.lua drops every draft on a profile change.
-local function renderNameBox(ctx, parent, relativeWidth)
+local function renderNameBox(_, parent, relativeWidth)
     local AceGUI = NS.AceGUI
     if not (AceGUI and parent) then return nil end
     local w = activeWindow()
@@ -409,20 +400,11 @@ local function renderNameBox(ctx, parent, relativeWidth)
     NS.SkinPaintAce(box)   -- for this addon's skin, as H.ActionDropdown's
     box:SetLabel(L["Window name"])
     box:SetRelativeWidth(relativeWidth or 1)
-    local id = w and w.id
-    local opts = {
-        draftKey = ("window:%s:name"):format(tostring(id)),
-        stored   = function()
-            local live = NS.Database.FindWindow(id)
-            return live and live.name or ""
-        end,
-        onSave   = function(text) return doRename(id, text) end,
-    }
-    -- The same opts on each scalar refresh: that moves the stored name the box compares with
-    -- (`/mm set window.name`) and leaves unsaved text alone.
-    local function sync() H.SaveBox(box, opts) end
-    sync()
-    ctx.refreshers[#ctx.refreshers + 1] = sync
+    box:SetText(w and w.name or "")
+    -- OnEnterPressed only, never OnTextChanged: renaming fires WINDOWS_CHANGED
+    -- and rebuilds the picker, and doing that per keystroke would pull the focus
+    -- out of the box the player is typing in.
+    box:SetCallback("OnEnterPressed", function(_, _, text) doRename(text) end)
     if H.AttachTooltip then
         H.AttachTooltip(box, L["Window name"],
             L["Name shown in this picker and, optionally, in the window's own header."])

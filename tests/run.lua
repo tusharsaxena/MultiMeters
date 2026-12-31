@@ -124,10 +124,6 @@ do
         -- nothing and has no O.MasterControls -- and settings/Schema_Compose.lua composes the
         -- General tab's Master controls out of it.
         "OptionsComposeMaster.lua",
-        -- v1.151.0's save box, both loaded only when present: without WidgetsSaveBox.lua, or its
-        -- settings-page half OptionsSaveBox.lua, a settings text box still stores on Enter but shows no
-        -- state, and settings/Windows.lua's name box has no H.SaveBox to be handed to.
-        "WidgetsSaveBox.lua", "OptionsSaveBox.lua",
     }
     local present = {}
     for _, path in ipairs(LIB_FILES) do
@@ -484,8 +480,6 @@ local SUITES = {
     "test_columnblocks",
     "test_columns",
     "test_windows_rail",
-    -- Its General entry's name box, the library's save box (options-ui-§36, LibKa0s v1.151.0).
-    "test_save_boxes",
     "test_confirm_combat",
     -- and the whole addon with LibKa0s absent
     "test_degraded",

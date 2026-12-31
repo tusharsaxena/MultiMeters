@@ -619,7 +619,7 @@ is what every entry resolves against. The picker itself is `H.WindowBanner`, dec
 library instance by `settings/Windows.lua` and drawn at the top of the Windows page for the Windows
 page's seven entries (General, Frame, Header, Bars, Tooltip, Visibility and Columns), above the rail
 and the entry's tab strip. The band is drawn once, above the rail: every entry edits the window it
-names. The General entry keeps the name box (a [save box](#the-name-box-is-a-save-box)) and the registry buttons.
+names. The General entry keeps the name box and the registry buttons.
 
 ```
 picker OnValueChanged
@@ -675,9 +675,9 @@ Details that are the page's rather than the module's:
 - **The picker is keyed by id, labeled by name.** Nothing stops two windows being called "Raid";
   ids are minted monotonically and never reused, so they are the only thing here that is actually a
   key.
-- **Rename fires on Enter or Save only**, never as the player types — renaming fires
+- **Rename fires on `OnEnterPressed` only**, never `OnTextChanged` — renaming fires
   `WINDOWS_CHANGED` and rebuilds the picker, and doing that per keystroke would pull focus out of
-  the box ([The name box is a save box](#the-name-box-is-a-save-box)).
+  the box the player is typing in.
 - **Delete confirms** through a `StaticPopup`, because it discards every setting on the Windows
   page's seven entries and cannot be undone. The last window is not deletable, refused in both the page and the module: an
   empty registry would leave every window-relative path unresolvable and the panel would render
@@ -694,27 +694,6 @@ Details that are the page's rather than the module's:
 which is right for a setting and wrong for everything on these two pages: the picker writes
 **session state**, and the column editor rewrites a whole array through its one hidden row. Neither
 has a scalar path to name.
-
-### The name box is a save box
-
-**Window name** on the General entry is the one text box this addon makes, and it is the library's
-**save box** (`options-ui-§36`, LibKa0s v1.151.0): `renderNameBox` hands its AceGUI EditBox to
-`H.SaveBox`. The name is stored only on Enter or the **Save** button inside the box's right end, never
-on leaving the box, and the box always shows whether it is: an orange edge and a lit **Save** while the
-text is not stored, a green edge for two seconds after a save, then a check mark and **Saved**. Escape
-puts the stored name back.
-
-- **Unsaved text stays with its window.** The draft key names the window's id, so another rail entry,
-  another window in the band, a redraw or the settings window closing keeps the text, and it never shows
-  on another window. `/reload` ends it, and so does a profile switch, copy or reset (`core/Database.lua`).
-- **A rename from elsewhere never wipes it.** The box's refresher hands the same opts back to the
-  library, which moves only the stored name the box compares with.
-- **An empty name is refused**: the reason is said in chat and the box stays not saved. A name another
-  window has is stored with a number after it, and the box shows the stored one.
-
-The other text settings are not text boxes on a settings page: `export.whisperTo` is part of the export
-window's form, whose Print to Chat button acts on it, and `skin.font` and `skin.texture` are dropdowns.
-`tests/test_save_boxes.lua` drives the box on the real page.
 
 ---
 
@@ -877,20 +856,14 @@ three seams**:
 
 ```lua
 get          = function(path) return NS.GetSetting(path) end,
-set          = function(path, value)
-    if not NS.SetByPath then return false end
-    return (NS.SetByPath(path, value))
-end,
+set          = function(path, value) if NS.SetByPath then NS.SetByPath(path, value) end end,
 applyDefault = function(row)
-    if survivesEveryReset(row) or not NS.ApplyDefault then return false end
-    return NS.ApplyDefault(row) == true
+    if survivesEveryReset(row) then return end
+    if NS.ApplyDefault then NS.ApplyDefault(row) end
 end,
 ```
 
-Both answers are read: on a refused write a settings text box keeps what was typed and says it is not
-saved, and on a `false` from `applyDefault` a page's **Defaults** keeps that row's unsaved text
-(LibKa0s-Options-1.0 minor 45). The snippet is the panel's; the CLI's `set` also passes the refusal's
-reason back.
+The snippet is the panel's; the CLI's `set` also passes a refusal's reason back.
 
 So a panel click and a `/mm set` are one event: same validation, same debug line at the write seam,
 same `onChange`, same refresh. The window-relative resolution lives **behind** the seam rather than

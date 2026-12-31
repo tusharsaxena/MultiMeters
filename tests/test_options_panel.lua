@@ -178,33 +178,6 @@ end)
 -- Every page file now spells it `pageKey` and this case is green. It stays because
 -- the failure mode is a silent one -- a misspelt optional key is indistinguishable
 -- from an absent one -- and this is the only thing in the repo that would notice.
-test("Options: the panel's set answers what the write seam did, true or false", function()
-    -- A text row's save box reads it (LibKa0s v1.151.0, options-ui-§36): false keeps the text, not saved.
-    -- red under: the wrapper dropping NS.SetByPath's answer.
-    local inst = T.load{}
-    local set = inst.NS.OptionsDescriptor.set
-    assertEqual(set("export.whisperTo", "Mockflame"), true)
-    assertEqual(inst.NS.GetSetting("export.whisperTo"), "Mockflame")
-    assertEqual(set("window.name", ""), false, "the row's validate refuses an empty name")
-    assertEqual(set("no.such.setting", 1), false)
-end)
-
-test("Options: the panel's applyDefault answers true for a row it wrote and false for one it left alone", function()
-    -- A page's Defaults reads it (LibKa0s v1.151.1, Options minor 45): exactly false keeps the unsaved
-    -- text of a row that was not reset, and no answer over a row with a default counts as written.
-    -- red under: the wrapper dropping NS.ApplyDefault's answer, or the minimap veto answering nothing.
-    local inst = T.load{}
-    local ns = inst.NS
-    local reset = ns.OptionsDescriptor.applyDefault
-    assertEqual(reset(ns.FindSchemaRow("window.frame.width")), true)
-    assertEqual(reset(ns.FindSchemaRow("global.minimap.shown")), false, "no reset here writes this row")
-    assertEqual(reset({ path = "window.frame.width" }), false, "a row with no default is not written")
-    local real = ns.ApplyDefault
-    ns.ApplyDefault = function() return nil, "refused" end
-    assertEqual(reset(ns.FindSchemaRow("window.frame.width")), false, "a refused default is not written")
-    ns.ApplyDefault = real
-end)
-
 test("Options: a page's ctx carries its page key", function()
     for _, key in ipairs(PAGES) do
         local ctx = panelFor(T, key)

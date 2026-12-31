@@ -351,11 +351,7 @@ local function resyncEnabledHold()
 end
 
 local function rebuild(key)
-    -- FIRST, text typed into a settings box and not saved (options-ui-§36): it was typed under the
-    -- profile that is gone, and the new one's windows can carry the same ids.
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
-
-    -- Then the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
+    -- FIRST, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
     -- profile it opened on, and taking it down puts back a pending preview, so it lands before
     -- NS.ApplySkinChoice below and the new profile's own skin is the last one written.
     if NS.HideSkinPicker then NS.HideSkinPicker() end

@@ -259,7 +259,7 @@ Total.
 - Locale: the locale file registers no second table over NS.L
 - Locale: enUS is the only locale shipped, and it is unconditional
 
-### test_database.lua (29)
+### test_database.lua (28)
 
 - Database: InitDB publishes the live instance under both names
 - Database: the profile is the SHARED Default, not a per-character one
@@ -269,7 +269,6 @@ Total.
 - Database: the merge fills every key the stored window is missing
 - Database: the merge deep-copies, so no window shares a sub-table with the template
 - Database: the three profile callbacks are registered in the method-name form
-- Database: a switch, a copy and a reset each drop the settings boxes' unsaved text, before the rebuild
 - Database: each profile event is logged ONCE, in words chosen by the event
 - Database: the reset line carries NO row count -- never the rows the profile stores
 - Database: the reset line is logged AFTER the rebuild, not before it
@@ -2792,15 +2791,13 @@ Total.
 - Trace: a source each Insights segment drops is said once a segment, not on every update
 - Trace: the diagnostics report names the segment a window reads in words
 
-### test_options_panel.lua (39)
+### test_options_panel.lua (37)
 
 - Options: General is the FIRST page, above Windows
 - Options: the tree is General, Windows, Profiles, with no nesting mark
 - Options: no row's text sends the player to a retired window page
 - Options: the parent category is registered at CreateOptionsPanel time
 - Options: every page's subcategory is registered eagerly, before any panel is shown
-- Options: the panel's set answers what the write seam did, true or false
-- Options: the panel's applyDefault answers true for a row it wrote and false for one it left alone
 - Options: a page's ctx carries its page key
 - Options: the body is NOT built until the panel's first OnShow
 - Options: a second OnShow does NOT re-render an already-rendered page
@@ -3190,7 +3187,7 @@ Total.
 - Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear
 - Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
-### test_windows_rail.lua (16)
+### test_windows_rail.lua (17)
 
 - Windows rail: the seven entries register under their page keys, on both builds
 - Windows rail: the band, then the rail General..Columns, 120 wide, opening on General
@@ -3208,20 +3205,7 @@ Total.
 - Windows rail: SelectTab on an entry key selects the entry and its tab; the addon page stays the library's
 - Windows rail: selecting an entry is refused in combat and moves nothing
 - Windows rail: OpenOptionsPage in combat opens nothing and selects nothing
-
-### test_save_boxes.lua (11)
-
-- Window name: typing, leaving and a page redraw store nothing and keep the text
-- Window name: another rail entry and back keeps the unsaved text
-- Window name: Enter stores the trimmed name, and so does the Save button
-- Window name: Escape puts the stored name back and lets go of the keys
-- Window name: unsaved text stays with its window, and saving after a switch renames that window
-- Window name: a rename from elsewhere shows at once, or waits under unsaved text
-- Window name: an empty name is refused, said in chat, and stays in the box unsaved
-- Window name: a name another window has is stored numbered, and the box shows the stored one
-- Window name: a save under the combat lock is refused, and the text stays unsaved
-- Window name: a profile switch drops the unsaved text, there and back
-- Save boxes: every EditBox the settings files make is handed to the library's save box
+- Windows rail: the name box renames the window it shows, when another has the same name
 
 ### test_confirm_combat.lua (4)
 
@@ -3383,7 +3367,7 @@ Total.
 | test_compat.lua | 45 |
 | test_state.lua | 17 |
 | test_locale.lua | 12 |
-| test_database.lua | 29 |
+| test_database.lua | 28 |
 | test_database_migrations.lua | 52 |
 | test_migrations.lua | 17 |
 | test_diagnostics.lua | 37 |
@@ -3469,7 +3453,7 @@ Total.
 | test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
 | test_trace_coverage.lua | 28 |
-| test_options_panel.lua | 39 |
+| test_options_panel.lua | 37 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
@@ -3491,8 +3475,7 @@ Total.
 | test_glyphs.lua | 1 |
 | test_columnblocks.lua | 43 |
 | test_columns.lua | 15 |
-| test_windows_rail.lua | 16 |
-| test_save_boxes.lua | 11 |
+| test_windows_rail.lua | 17 |
 | test_confirm_combat.lua | 4 |
 | test_degraded.lua | 39 |
 | test_surface_parity.lua | 5 |
@@ -3505,4 +3488,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2947** |
+| **Total** | **2934** |

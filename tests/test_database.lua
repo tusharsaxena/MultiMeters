@@ -211,31 +211,6 @@ test("Database: the three profile callbacks are registered in the method-name fo
     end
 end)
 
-test("Database: a switch, a copy and a reset each drop the settings boxes' unsaved text, before the rebuild",
-function()
-    -- options-ui-§36: text typed under the profile that is gone must not come back in a box of the
-    -- new one, whose windows can carry the same ids.
-    -- red under: no DropSaveDrafts in `rebuild`, or one after the migrate-and-announce pass.
-    local inst = T.load{}
-    local NSi, order = inst.NS, {}
-    local drop, migrate = NSi.Helpers.DropSaveDrafts, NSi.RunMigrations
-    NSi.Helpers.DropSaveDrafts = function(rows)
-        order[#order + 1] = rows == nil and "drop" or "some"
-        return drop(rows)
-    end
-    NSi.RunMigrations = function(...) order[#order + 1] = "rebuild"; return migrate(...) end
-    local function saw(what)
-        assertEqual(table.concat(order, ","), "drop,rebuild", what)
-        order = {}
-    end
-    swapProfile(inst, "Raid")
-    saw("a switch")
-    NSi.db:CopyProfile("Default")
-    saw("a copy")
-    resetProfile(inst)
-    saw("a reset")
-end)
-
 test("Database: each profile event is logged ONCE, in words chosen by the event", function()
     -- debug-logging-§10, the owner's final ruling: AceDB replacing the whole
     -- profile is wholesale replacement, logged once by the profile handler. A

@@ -780,17 +780,6 @@ right. Open the panel with `/mm config`.
   and skin picker windows. Separate from Master scale.", then "Default: 1.". Open each: `/mm debug`, the
   console's **Copy**, `/mm export`, `/mm sim`, `/mm perf` and `/mm skin`. Fail: an icon window named, one of the
   six missing, or a Lua error. Result:
-- **PANEL-72. Window name is a save box (SB-MM, LibKa0s v1.151.0).** With two windows, Windows → General: the
-  box reads the active window's name, with a plain edge, a check mark and **Saved**. Type another name → orange
-  edge, lit **Save**, the band unchanged. Click elsewhere, click Frame on the rail and back, close and open the
-  settings window → still there, still orange. **Escape** → the stored name is back. Type again and press
-  **Enter** → the band and the window follow, and the box has a green edge and **Saved** for two seconds, then
-  the plain edge, although the page is drawn again. Rename it back with the **Save** button. Empty the box and
-  save → "A window name cannot be empty." in chat, and the box stays empty and orange; **Escape**. Type a name
-  and do not save, then pick the other window in the band → its own name, not orange; pick the first → the text is
-  back, orange. Now switch the profile and back (Profiles) → the box reads the stored name in both, never the
-  typed text, and no window was renamed. Type again and `/reload` → it is gone. Fail: a name stored or lost by
-  clicking away, text shown on another window or profile, an edge and a word that disagree, or a Lua error. Result:
 - **PANEL-73. Column spacing (SETTINGS D-2).** Windows → Frame → Rows → **Column spacing (px)** 10 → in the open meter
   window the columns move apart and each header label stays over its column. Set 0 → they touch. Set 2 → the grid is
   as it was. Drag the window as narrow as it goes at 10 → every column still shows its number. Fail: a label off its
@@ -3192,10 +3181,6 @@ each with an empty `Result:`.
 
 Owed (TS-35, the 2026-12-31 test and sim re-look, `docs/test-sim/2026-12-31/`): SIM-29, with an empty `Result:`;
 TIP-47, not run yet, now uses the raid night.
-
-Owed (SB-MM-01 and SB-MM-02, the save box run, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
-`docs/revendor/2026-12-31-v1.151.0/`): PANEL-72, with an empty `Result:`. It covers the page redraw and the
-profile switch too, because no text row of this addon is drawn by the library's row maker.
 
 Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13 and
 INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and INSIGHTS-1 for the gear.
