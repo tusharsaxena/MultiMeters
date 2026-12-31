@@ -552,8 +552,8 @@ L["Which side of the player's name the icon sits on."] = "Which side of the play
 -- ---------------------------------------------------------------------------
 
 L["Tooltip scale"] = "Tooltip scale"
-L["How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."] =
-    "How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."
+L["Scale of the tooltip. Other addons' tooltips and the game's are not changed."] =
+    "Scale of the tooltip. Other addons' tooltips and the game's are not changed."
 L["What colors the filled part of each tooltip bar. Class is the player you are hovering; Per-statistic is the color of the column the grid is sorted by."] =
     "What colors the filled part of each tooltip bar. Class is the player you are hovering; Per-statistic is the color of the column the grid is sorted by."
 L["Color of the filled part, when the mode above is Custom."] =
@@ -583,11 +583,11 @@ L["Show spell breakdown"] = "Show spell breakdown"
 L["List the individual spells behind a cell's number when you hover it."] =
     "List the individual spells behind a cell's number when you hover it."
 L["X offset (px)"] = "X offset (px)"
-L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."] =
-    "Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."
+L["Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window."] =
+    "Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window."
 L["Y offset (px)"] = "Y offset (px)"
-L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."] =
-    "Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."
+L["Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."] =
+    "Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."
 L["Maximum spells (0 = all)"] = "Maximum spells (0 = all)"
 L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."] =
     "How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."
@@ -595,8 +595,7 @@ L["Show all statistics on name hover"] = "Show all statistics on name hover"
 L["Hovering a player's name shows every enabled statistic for that player at once."] =
     "Hovering a player's name shows every enabled statistic for that player at once."
 L["Hide tooltips in combat"] = "Hide tooltips in combat"
-L["Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."] =
-    "Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."
+L["Show no tooltips over the meter while you are in combat."] = "Show no tooltips over the meter while you are in combat."
 
 L["LibSharedMedia statusbar texture drawn behind each spell line."] =
     "LibSharedMedia statusbar texture drawn behind each spell line."

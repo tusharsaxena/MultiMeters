@@ -379,3 +379,19 @@ test("Words: Windows > Bars > Icons (D-14)", function()
             "Size of the icon, in pixels. Default: 14 px. Needs Show icon." },
     })
 end)
+
+test("Words: Windows > Tooltip > General (D-15)", function()
+    -- red under: an old sentence, or an offset that says nudge
+    assertWords(T.load(), {
+        { "window.tooltip.anchor", "Tooltip side",
+            "The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side. Default: Beside the window. Needs Show tooltips." },
+        { "window.tooltip.scale", "Tooltip scale",
+            "Scale of the tooltip. Other addons' tooltips and the game's are not changed. Default: 1. Needs Show tooltips." },
+        { "window.tooltip.offsetX", "X offset (px)",
+            "Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window. Default: 0 px. Needs Show tooltips." },
+        { "window.tooltip.offsetY", "Y offset (px)",
+            "Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down. Default: 0 px. Needs Show tooltips." },
+        { "window.tooltip.hideInCombat", "Hide tooltips in combat",
+            "Show no tooltips over the meter while you are in combat. Default: off. Needs Show tooltips." },
+    })
+end)
