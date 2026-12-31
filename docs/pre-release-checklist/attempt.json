@@ -800,6 +800,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "MM-A-50",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Fix MM-A-50 (05_EXECUTION_PLAN row 1, slash-commands-§7, a MUST, Medium): should turning the addon off also close the export window, its copy window and an open simulator window?",
+      "evidence": "core/LifecycleSetup.lua:143",
+      "before": "Turning the addon off hides the meter windows and Insights, but leaves these three on screen if they were open. The export window's Print to Chat still prints the rankings.",
+      "after": "All three close when the addon stands down, for a performance capture too, and none reopens by itself. One test for each, a line in docs/disabled-state.md and a smoke row.",
+      "recommendation": "Yes. It is small, and the fix was tried in a copy: the export and simulator windows closed with the suite green; the copy window needs its own hide.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
