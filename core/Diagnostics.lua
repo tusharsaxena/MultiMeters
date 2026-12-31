@@ -197,19 +197,6 @@ Diagnostics.safe   = safe
 Diagnostics.shown  = shown
 Diagnostics.probe  = probe
 
---- Point `out` at the debug console for one report, or clear it again.
----
---- `emit` stays a file-local and the siblings set it through here rather than
---- keeping a copy, so there is still exactly one sink and one place that clears
---- it. A sibling holding its own would route half a report into the console and
---- the other half into chat, which is the failure this whole file exists to stop
---- somebody from having to diagnose from a screenshot.
----
---- @param fn function|nil
-function Diagnostics.SetEmit(fn)
-    emit = fn
-end
-
 --- One topic probe (`/mm debug recap`, `identity`, `feign`) as a REPORT
 --- (debug-logging-§15, the owner's ruling of 2026-11-08, LibKa0s#79).
 ---
