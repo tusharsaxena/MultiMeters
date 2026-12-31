@@ -1,4 +1,4 @@
-Status: awaiting rulings
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-31: plan
@@ -7,7 +7,7 @@ Lenses: coverage, layout, words
 
 | Decision | Question id | Recommended | Ruling | Date |
 |---|---|---|---|---|
-| D-1 | `SETTINGS:words:general/Master controls:followup` | report | open | |
+| D-1 | `SETTINGS:words:general/Master controls:followup` | report | yes, as recommended | 2026-12-31 |
 
 ## Final layout
 
@@ -23,4 +23,4 @@ Unchanged from `docs/settings/2026-12-30/04_PLAN.md`.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SR-1 | open | none in this repo | none | none | open | |
+| D-1 | SR-1 | report | none in this repo | none | none | handed off: LibKa0s#187 | |
