@@ -433,11 +433,11 @@ function NS:OnCombatChanged(event)
     if event == "PLAYER_REGEN_DISABLED" then
         local M = NS.WindowManager
         if M and M.EndTestModeForCombat then M:EndTestModeForCombat() end
-    elseif event == "PLAYER_REGEN_ENABLED" and NS.ResumeSkinPicker then
+    elseif event == "PLAYER_REGEN_ENABLED" and NS.ResumeSkinPickerSoon then
         -- A first-run skin picker start combat held (core/SkinSetup.lua) shows once, a frame AFTER
         -- this one: the regen frame carries every addon's deferred combat work, and a build no
         -- player asked for never stacks on it (performance-§13). No timer: at once, as before.
-        if C_Timer and C_Timer.After then C_Timer.After(0, NS.ResumeSkinPicker) else NS.ResumeSkinPicker() end
+        NS.ResumeSkinPickerSoon()
     end
     self:SendMessage(MSG.COMBAT_CHANGED)
 end

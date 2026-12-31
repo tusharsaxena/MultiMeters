@@ -86,7 +86,8 @@ local addonName, NS = ...
 --                           queue WITHOUT marking it seen: the stand-down, a profile that has seen
 --                           it, and first on every profile event; drops a held combat start.
 --   NS.ResumeSkinPicker()   the PLAYER_REGEN_ENABLED edge (core/MultiMeters.lua OnCombatChanged):
---                           shows a start combat held, once.
+--                           shows a start combat held, once. That edge books it one frame on
+--                           through NS.ResumeSkinPickerSoon(), whose timer HideSkinPicker cancels.
 --   NS.SkinPickerSpec()     the spec MaybeShowSkinPicker hands O.SkinPicker.
 --   NS.RunSkinVerb()        the reserved `/mm skin` verb's act (LibKa0s v1.82.0, O.SkinVerb, D-16):
 --                           the picker a new profile shows, whatever skin.pickerSeen says. The
@@ -542,6 +543,7 @@ end
 
 local PICKER_PATH = "skin.pickerSeen"
 local pickerHeld = false   -- a start combat held for the PLAYER_REGEN_ENABLED edge
+local resumeTimer          -- that edge's one-frame booking, canceled by NS.HideSkinPicker
 local quietClose = false   -- true while NS.HideSkinPicker takes the picker down
 
 local previewHidden = nil   -- the windows that were hidden when the preview entered test mode
@@ -628,6 +630,10 @@ end
 
 function NS.HideSkinPicker()
     pickerHeld = false
+    if resumeTimer then
+        resumeTimer:Cancel()
+        resumeTimer = nil
+    end
     local O = NS.Helpers
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
@@ -723,6 +729,20 @@ function NS.ResumeSkinPicker()
     if not pickerHeld then return nil end
     pickerHeld = false
     return NS.MaybeShowSkinPicker()
+end
+
+--- NS.ResumeSkinPicker one frame on, on a handle the stand-down cancels through NS.HideSkinPicker
+--- (slash-commands-§7: a one-frame timer is armed too). At once on a client with no timer.
+function NS.ResumeSkinPickerSoon()
+    if resumeTimer then return end
+    if not (C_Timer and C_Timer.NewTimer) then
+        NS.ResumeSkinPicker()
+        return
+    end
+    resumeTimer = C_Timer.NewTimer(0, function()
+        resumeTimer = nil
+        NS.ResumeSkinPicker()
+    end)
 end
 
 -- ── the degraded arm ─────────────────────────────────────────────────────────────────────────

@@ -400,7 +400,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
   login timer is the first-run skin picker's, two seconds after a login or reload.
 - **Nothing unasked in those frames.** The login frame builds the first meter window only (the rest are
   stepped); the world-entry frame books the picker two seconds out; the regen frame fans out one
-  message, and a picker combat held shows a frame later (`C_Timer.After(0)`). The LibSharedMedia font
+  message, and a picker combat held shows a frame later (`C_Timer.NewTimer(0)`, which the stand-down cancels). The LibSharedMedia font
   preload and the skin picker's warm run in LibKa0s-Stepper's idle slot (`fontPreload = "idle"`,
   `skinPickerWarm = "idle"`, settings/OptionsSetup.lua).
 - **The static check** runs as `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }` in

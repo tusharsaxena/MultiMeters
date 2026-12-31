@@ -2670,7 +2670,7 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (34)
+### test_disabled.lua (36)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
@@ -2681,6 +2681,8 @@ Total.
 - Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed
 - Disabled 4b4: a retry that fires while stood down, never canceled, writes nothing
 - Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake
+- Disabled 4d: the held skin picker's next-frame start is canceled by the stand-down
+- Disabled 4e: Insights' next-frame section draw is canceled, and the next open books its own
 - Disabled 5: every frame that was shown is hidden
 - Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - Disabled 7: every reserved verb and the bare command answer normally
@@ -3391,7 +3393,7 @@ Total.
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 34 |
+| test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
@@ -3429,4 +3431,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2879** |
+| **Total** | **2881** |

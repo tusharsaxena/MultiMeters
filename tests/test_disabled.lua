@@ -427,6 +427,40 @@ test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left t
     assertEqual(sent, 1, "a line went out after the stand-down")
 end)
 
+test("Disabled 4d: the held skin picker's next-frame start is canceled by the stand-down", function()
+    -- The combat edge starts a picker combat held one frame later (core/SkinSetup.lua).
+    -- red under: booking that frame on a handle-less C_Timer.After.
+    local inst, NS = scene()
+    NS:OnCombatChanged("PLAYER_REGEN_ENABLED")
+    assertTrue(#inst.mocks.__timers() > 0, "the fixture needs the start booked")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "the picker's start is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "the canceled start still woke")
+end)
+
+test("Disabled 4e: Insights' next-frame section draw is canceled, and the next open books its own", function()
+    -- The first open draws its sections one frame later (modules/Insights_View.lua, DeferSections).
+    -- red under: booking that frame on a handle-less C_Timer.After; or canceling it with
+    --            `sectionsBooked` left set, so the next open waits for a draw that never comes.
+    local inst, NS = scene()
+    NS.WindowManager:SetTestMode(true)
+    inst.mocks.__fireTimers()
+    local f = NS.InsightsView.Open(NS.WindowManager.All()[1])
+    assertTrue(f ~= nil and f.sectionsBooked == true, "the fixture needs the section draw booked")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "the section draw is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "the canceled draw still woke")
+    assertTrue(f.sectionsPending, "a canceled draw must stay owed")
+
+    assertTrue(NS.SetByPath("enabled", true))
+    assertEqual(NS.InsightsView.Open(NS.WindowManager.All()[1]), f)
+    assertTrue(f.sectionsBooked, "the next open booked no section draw")
+    inst.mocks.__fireTimers()
+    assertFalse(f.sectionsPending, "the sections were never drawn")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 5. Nothing is on screen
 -- ---------------------------------------------------------------------------

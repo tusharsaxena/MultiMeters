@@ -37,7 +37,7 @@
 --
 -- THE FIRST OPEN IS SPLIT (PL-R-MultiMeters, perf audit W9). The open frame builds the window, the
 -- model and the cards and shows the library's loading state where the sections go; the section
--- chrome (headers and list panels) is built and the sections drawn one frame later (C_Timer.After 0),
+-- chrome (headers and list panels) is built and the sections drawn one frame later (a C_Timer.NewTimer 0),
 -- which hides the loading state. Every later open draws whole in its own frame. A notice (combat, no
 -- data) needs no sections, so it shows at once and builds no section chrome.
 
@@ -589,15 +589,17 @@ local function draw(f, force)
 end
 
 --- Book the first open's section draw one frame ahead (THE FIRST OPEN IS SPLIT). Answers false, and
---- the caller draws whole now, on a client with no C_Timer.After. A booking already made stands.
+--- the caller draws whole now, on a client with no C_Timer.NewTimer. A booking already made stands,
+--- until View.Hide cancels it.
 function View.DeferSections(f)
     if f.sectionsBooked then return true end
-    if not (C_Timer and C_Timer.After) then
+    if not (C_Timer and C_Timer.NewTimer) then
         f.sectionsPending = false
         return false
     end
     f.sectionsBooked = true
-    C_Timer.After(0, function()
+    f.sectionsTimer = C_Timer.NewTimer(0, function()
+        f.sectionsTimer = nil
         f.sectionsBooked = false
         if not (frame == f and NS.FadeShown(f)) or (NS.IsStoodDown and NS.IsStoodDown()) then return end
         f.sectionsPending = false
@@ -680,7 +682,12 @@ end
 
 --- Hide the window with a fade-out (the stand-down's step, and a no-op before the first open).
 function View.Hide()
-    if frame then NS.FadeHide(frame) end
+    if frame then
+        NS.FadeHide(frame)
+        -- A section draw booked for the next frame goes with it, and stays owed to the next open.
+        if frame.sectionsTimer then frame.sectionsTimer:Cancel() end
+        frame.sectionsTimer, frame.sectionsBooked = nil, false
+    end
     state.model = nil
     -- The stand-down cancels every AceTimer, a booked refresh included, so the guard reopens here.
     refreshPending = false
