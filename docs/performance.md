@@ -394,7 +394,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
 ### Large data and the login, world-entry and regen frames (performance-§14)
 
 - **Large data: none.** No LoadOnDemand dependency, no ForeverDB, no embedded data table (the largest
-  Lua file is `locales/enUS.lua`, 97 KB), and no SavedVariables walk that grows with play. So the
+  Lua file is `locales/enUS.lua`, 96 KB), and no SavedVariables walk that grows with play. So the
   diagnostics report has no load line to print, and `DEPENDENCIES.md` says `Large data: none`.
 - **No login timer walks the SavedVariables.** The migrations run once in `OnInitialize`; the only
   login timer is the first-run skin picker's, two seconds after a login or reload.
