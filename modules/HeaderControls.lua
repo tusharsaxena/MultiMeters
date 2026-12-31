@@ -909,11 +909,9 @@ end
 --- and it keeps the shipped look identical to what it was before either slider
 --- existed.
 ---
---- `controlAlpha` IS THEREFORE READ ONLY WHILE THE REVEAL IS ON, and it is
---- deliberately not disabled on the panel when it is off -- the same bargain
---- `bars.customColor` gets under a non-custom color mode. A player setting the
---- faded level before switching fading on is the normal order of operations, and
---- a grayed-out slider makes that a two-visit job.
+--- `controlAlpha` IS THEREFORE READ ONLY WHILE THE REVEAL IS ON, and its slider
+--- is gray on the panel while it is off (settings/Schema.lua, the owner,
+--- 2026-12-31).
 ---
 --- @return number rest, number hover
 local function stripAlphas(window)

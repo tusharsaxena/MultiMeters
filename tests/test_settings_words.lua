@@ -124,6 +124,13 @@ test("Governed: the window's Border style and thickness need a color mode other 
     assertGoverned(inst, paths, "window.frame.borderColorMode", "custom", "skin", tail)
 end)
 
+test("Governed: Control opacity needs Reveal controls on hover", function()
+    -- D-11. With nothing faded there is no faded opacity (modules/HeaderControls.lua's stripAlphas).
+    -- red under: the row live with the reveal off, as it was.
+    assertGoverned(T.load(), { "window.frame.controlAlpha" }, "window.frame.hoverReveal", true, false,
+        " Needs Reveal controls on hover.")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
 -- ---------------------------------------------------------------------------
@@ -238,5 +245,39 @@ test("Words: Windows > Header > Text (D-10)", function()
             "Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on. Default: Left." },
         { "window.header.alignFromSkin", "Use the skin's alignment",
             "Place the title where the skin places a title. Text alignment is kept but not read while this is on. Default: off." },
+    })
+end)
+
+test("Words: Windows > Header > Controls (D-11)", function()
+    -- red under: an old sentence, or an opacity that argues its design
+    assertWords(T.load(), {
+        { "window.frame.showSegmentText", "Show fight name",
+            "Name the fight this window is showing, in the header to the left of the controls. Default: on." },
+        { "window.frame.showExport", "Show export",
+            "Export this window's segment to CSV or to chat. Default: on." },
+        { "window.frame.showReset", "Show reset",
+            "Clear every recorded combat session. It asks first, because the game's own meter data goes too. Default: on." },
+        { "window.frame.showSegment", "Show segment picker",
+            "Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name. Default: on." },
+        { "window.frame.showSettings", "Show settings",
+            "Open this addon's settings at the window you clicked. Default: on." },
+        { "window.frame.showLock", "Show lock",
+            "Lock or unlock the window for dragging. Default: on." },
+        { "window.frame.showMinimize", "Show minimize",
+            "Collapse the window to its title bar and back. Default: on." },
+        { "window.frame.closeButton", "Show close",
+            "Draw a close button in the title bar. Default: on." },
+        { "window.frame.controlColorMode", "Control color mode",
+            "What colors the header controls at rest. Skin is the skin's icon color. Default: Skin." },
+        { "window.frame.controlHoverColorMode", "Control hover color mode",
+            "What colors a header control while the pointer is over it. Skin is the skin's hover color. Default: Skin." },
+        { "window.frame.controlSize", "Control size (px)",
+            "Size of each header control, in pixels. Default: 18 px." },
+        { "window.frame.hoverReveal", "Reveal controls on hover",
+            "Fade every control except the one under the pointer. Off keeps them all visible. Default: off." },
+        { "window.frame.controlAlpha", "Control opacity",
+            "Opacity of the controls the pointer is not over. Default: 25%. Needs Reveal controls on hover." },
+        { "window.frame.controlHoverAlpha", "Control hover opacity",
+            "Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this. Default: 100%." },
     })
 end)

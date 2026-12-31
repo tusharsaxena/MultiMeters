@@ -972,9 +972,9 @@ separate highlight drawn behind it. `controlAlpha = 0.25` · `controlHoverAlpha 
 ends of that fade and were literals in `restAlpha` until they were rows, so a window that touches
 neither is drawn exactly as before. **`controlAlpha` is read only while the reveal is on** — with
 fading off there is no faded state, and every control sits at the hover value, which is what a
-player who has just switched fading off means by "how visible are these". It is deliberately not
-disabled on the panel in that state, the same bargain `bars.customColor` gets under a non-custom
-color mode. Both are clamped to 0..1 on read: they come from a file a player can hand-edit, and an
+player who has just switched fading off means by "how visible are these". Its slider is gray on the
+panel in that state and says what it needs (the owner's ruling of 2026-12-31, `docs/settings/2026-12-30/`
+D-11). Both are clamped to 0..1 on read: they come from a file a player can hand-edit, and an
 out-of-range alpha is not an error, it is a control drawn at the nearest legal value, which reads as
 the setting not working. `minimized = false`
 collapses the window to that bar — the stored `frame.height` is untouched, so expanding restores it

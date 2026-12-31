@@ -285,7 +285,8 @@ L["Name the fight this window is showing, in the header to the left of the contr
 L["Show segment picker"] = "Show segment picker"
 L["Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."] = "Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."
 L["Show reset"] = "Show reset"
-L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."] = "Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."
+L["Clear every recorded combat session. It asks first, because the game's own meter data goes too."] =
+    "Clear every recorded combat session. It asks first, because the game's own meter data goes too."
 L["Show export"] = "Show export"
 L["Export this window's segment to CSV or to chat."] = "Export this window's segment to CSV or to chat."
 L["Reveal controls on hover"] = "Reveal controls on hover"
@@ -317,13 +318,13 @@ L["Control hover color"] = "Control hover color"
 L["Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."] =
     "Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."
 L["Control opacity"] = "Control opacity"
-L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."] =
-    "How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."
+L["Opacity of the controls the pointer is not over."] = "Opacity of the controls the pointer is not over."
+L["Needs Reveal controls on hover."] = "Needs Reveal controls on hover."
 L["Control hover opacity"] = "Control hover opacity"
-L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."] =
-    "How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."
+L["Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."] =
+    "Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."
 L["Control size (px)"] = "Control size (px)"
-L["How large each header control is drawn, in pixels."] = "How large each header control is drawn, in pixels."
+L["Size of each header control, in pixels."] = "Size of each header control, in pixels."
 L["Show resize grip"] = "Show resize grip"
 L["Draw a drag handle in the bottom-right corner for resizing."] =
     "Draw a drag handle in the bottom-right corner for resizing."

@@ -622,7 +622,7 @@ NS.Schema = {
     {
         path = "window.frame.showReset", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("reset", L["Show reset"]), desc = L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."],
+        label = controlLabel("reset", L["Show reset"]), desc = L["Clear every recorded combat session. It asks first, because the game's own meter data goes too."],
     },
     {
         path = "window.frame.showSegment", type = "bool", default = true,
@@ -782,18 +782,15 @@ NS.Schema = {
     -- slider is drawn exactly as it was.
     --
     -- `controlAlpha` IS READ ONLY WHILE THE REVEAL IS ON -- with fading off there
-    -- is no faded state to have an opacity -- and it is deliberately NOT disabled
-    -- on the panel when it is off, which is the same bargain `bars.customColor`
-    -- gets under a non-custom color mode: setting the faded level before
-    -- switching fading on is the normal order of operations, and a grayed-out
-    -- slider makes that a two-visit job. See modules/HeaderControls.lua's
+    -- is no faded state to have an opacity -- so it grays out while it is off and
+    -- says what it needs (the owner, 2026-12-31). See modules/HeaderControls.lua's
     -- stripAlphas.
     {
         path = "window.frame.controlSize", type = "number", default = 18,
         min = 10, max = 32, step = 1,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
-        label = L["Control size (px)"], desc = L["How large each header control is drawn, in pixels."],
+        label = L["Control size (px)"], desc = L["Size of each header control, in pixels."],
     },
     {
         path = "window.frame.hoverReveal", type = "bool", default = false,
@@ -807,7 +804,8 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
         label = L["Control opacity"],
-        desc = L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."],
+        desc = L["Opacity of the controls the pointer is not over."],
+        tail = L["Needs Reveal controls on hover."], disabledIf = unless("window.frame.hoverReveal"),
         validate = isNumberIn(0, 1),
     },
     {
@@ -815,7 +813,7 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         label = L["Control hover opacity"],
-        desc = L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."],
+        desc = L["Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."],
         validate = isNumberIn(0, 1),
     },
 
