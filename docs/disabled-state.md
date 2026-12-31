@@ -36,6 +36,7 @@ second was written.
 | `NS.Sim:HidePanel()` | the simulator's window when it is open with nothing running, which `Stop` leaves up (MM-A-50) |
 | `NS.HideSkinPicker()` | the first-run skin picker, taken down **without** marking it seen (its pending preview put back, a combat-held start dropped, its one-frame `C_Timer.NewTimer` canceled), so it comes back on the next login the addon stands up for |
 | `NS.CancelSkinNoticeRetry()` | the one-time skin notice's combat retry, on the handle LibKa0s `O.SkinNoticeArm` builds (v1.129.0), canceled so it never wakes; a retry that fires while stood down does nothing anyway, so it cannot write `db.global.skinNotice` from a disabled addon |
+| `NS.DebugLog:CancelReport()` | a long report still filling the console a step a frame, which stops there |
 | `NS:UnregisterAllEvents()` | all twenty-two game events — `core/MultiMeters.lua` is the only file that owns one |
 | `NS:CancelAllTimers()` + `NS.ResetStatePending()` | the player-state settle pass, and the flag that would otherwise never re-book one |
 | every AceAddon child's `UnregisterAllMessages()` | each module is its own AceEvent target, so the addon object's own call reaches none of them |
@@ -48,7 +49,9 @@ second was written.
 
 Hiding is enforced **at the source**: `NS.ShouldShow` reads the latch as step 0, above everything,
 so nothing — a combat transition, a target swap, a settings write — can re-show a window behind the
-switch's back. A frame hidden imperatively comes back. `standUp` rebuilds from **current state**,
+switch's back. A frame hidden imperatively comes back. The windows the ladder does not decide (the
+skin picker, the simulator's, the export's two and Insights) are closed by the rows above, and every
+way to open one refuses, or is off screen, until the stand-up. `standUp` rebuilds from **current state**,
 never from a snapshot: a window created or a column toggled while the addon was off comes back as it
 is now.
 

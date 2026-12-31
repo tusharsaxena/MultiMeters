@@ -689,8 +689,9 @@ Details that are the page's rather than the module's:
   request behind "copy settings from". The target's `id`, `name` and `frame.position` are never
   copied; a copy that landed exactly on top of its source reads as "the copy did nothing".
 
-`H.ActionDropdown` and `H.Relayout` are decorated onto the library instance by this page because
-`settings/Columns.lua` needs both. The library's own dropdown maker reads and writes a stored path,
+`H.ActionDropdown`, `H.Relayout` and `H.SayRefused` (a refused page action's chat line and its
+`[Cfg]` log line) are decorated onto the library instance by this page because
+`settings/Columns.lua` needs all three. The library's own dropdown maker reads and writes a stored path,
 which is right for a setting and wrong for everything on these two pages: the picker writes
 **session state**, and the column editor rewrites a whole array through its one hidden row. Neither
 has a scalar path to name.
