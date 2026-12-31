@@ -627,6 +627,33 @@ test("Trace: a Windows page action refused by the addon leaves one line with the
     assertEqual(#NS.DebugLog.buffer, lines, "written with logging off")
 end)
 
+test("Trace: Copy with no source window picked says so in chat and in the log, and copies nothing", function()
+    -- red under: doCopy returning before any word when the Source window picker is empty.
+    local NS, said, mocks, window = heard()
+    local L = NS.L
+    assertTrue(NS.WindowManager:Create("Two"))
+    NS.State.SetActiveWindow(window.id)
+    local panel = NS.Helpers.__panelFor("windows").panel
+    panel:Hide()
+    panel:Show()
+    local copy = pageButton(mocks, L["Copy"])
+    NS.DebugLog:Clear()
+    local before = #said
+    copy:__fire("OnClick")
+    assertEqual(#said, before + 1, "chat says it once")
+    assertEqual(said[#said], "Pick a source window first.")
+    assertLines(NS, "[Cfg] refused: Pick a source window first.", 1)
+    assertLines(NS, "refused", 1, "one refusal, one line")
+    assertLines(NS, "[Set]", 0, "nothing was copied")
+
+    NS.DebugLog:SetEnabled(false)
+    local lines = #NS.DebugLog.buffer
+    before = #said
+    copy:__fire("OnClick")
+    assertEqual(#NS.DebugLog.buffer, lines, "written with logging off")
+    assertEqual(#said, before + 1, "chat says it with logging off too")
+end)
+
 test("Trace: a rename the settings writer refuses is logged by the writer alone", function()
     -- red under: a [Cfg] line beside the writer's own `[Set] window.name refused`.
     local NS, said, mocks = heard()

@@ -683,7 +683,8 @@ Details that are the page's rather than the module's:
   empty registry would leave every window-relative path unresolvable and the panel would render
   pages of dead widgets.
 - **The active window is removed from its own "Copy settings from" list.** Copying a window onto
-  itself is a no-op that looks like a bug when nothing changes.
+  itself is a no-op that looks like a bug when nothing changes. The picker starts empty, and Copy
+  pressed with no source picked says *Pick a source window first.* in chat.
 - **Copy is filterable to one group** — "Everything" or one of the ten config groups. Copying one
   window's columns onto another while leaving its position and visibility rules alone is the actual
   request behind "copy settings from". The target's `id`, `name` and `frame.position` are never

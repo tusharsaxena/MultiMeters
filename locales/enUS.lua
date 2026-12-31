@@ -1125,6 +1125,7 @@ L["Windows are locked."] = "Windows are locked."
 L["Windows are unlocked \226\128\148 drag them into place."] =
     "Windows are unlocked \226\128\148 drag them into place."
 L["No window is selected."] = "No window is selected."
+L["Pick a source window first."] = "Pick a source window first."
 -- `/mm enable` / `/mm disable`'s acknowledgment when the composed `enabled` row is absent
 -- (settings/Slash.lua doEnabled). The live CliSet's echo is the library's own formatter.
 L["enabled = %s"] = "enabled = %s"

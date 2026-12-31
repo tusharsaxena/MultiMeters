@@ -363,13 +363,13 @@ end
 local function doCopy()
     local dst = activeWindow()
     if not dst then return refuse(L["No window is selected."]) end
-    if copySourceId == nil or copySourceId == dst.id then return end
 
+    -- The picker starts empty, and a window is never its own source.
     local src
     for _, w in ipairs(windows()) do
-        if w.id == copySourceId then src = w end
+        if w.id == copySourceId and w.id ~= dst.id then src = w end
     end
-    if not src then return end
+    if not src then return refuse(L["Pick a source window first."]) end
 
     local M = manager("CopyFrom")
     if not M then return end
