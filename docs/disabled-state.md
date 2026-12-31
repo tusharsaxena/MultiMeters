@@ -33,6 +33,7 @@ second was written.
 | On the way down (`standDown`) | What it reaches |
 |---|---|
 | `NS.Sim:Stop("standDown")` | **first**, a running simulation (`/mm sim`, MultiMeters#60, host contract H6), while every module its resync reaches is still up |
+| `NS.Sim:HidePanel()` | the simulator's window when it is open with nothing running, which `Stop` leaves up (MM-A-50) |
 | `NS.HideSkinPicker()` | the first-run skin picker, taken down **without** marking it seen (its pending preview put back, a combat-held start dropped, its one-frame `C_Timer.NewTimer` canceled), so it comes back on the next login the addon stands up for |
 | `NS.CancelSkinNoticeRetry()` | the one-time skin notice's combat retry, on the handle LibKa0s `O.SkinNoticeArm` builds (v1.129.0), canceled so it never wakes; a retry that fires while stood down does nothing anyway, so it cannot write `db.global.skinNotice` from a disabled addon |
 | `NS:UnregisterAllEvents()` | all twenty-two game events — `core/MultiMeters.lua` is the only file that owns one |
@@ -42,6 +43,7 @@ second was written.
 | `WindowManager:Suspend()` | every window's OnUpdate, then one visibility pass so what is on screen acts on the decision now |
 | `Provider:Suspend()` | stops the addon ASKING the meter for anything |
 | `Export.CancelSend()` | a staggered chat dump already queued — each line's `C_Timer.NewTimer` handle is canceled (and the generation bumped), so nothing of it is left to wake |
+| `Export.Hide()` | the export window and its copy window, closed, and a CSV build under way canceled (MM-A-50). It builds neither when no export was opened. Nothing reopens them at the stand-up |
 | `NS.InsightsView.Hide()` | the Insights window (issue #61), closed, its model dropped and a section draw booked for the next frame canceled; `View.Open` refuses while stood down, so nothing reopens it until the stand-up |
 
 Hiding is enforced **at the source**: `NS.ShouldShow` reads the latch as step 0, above everything,

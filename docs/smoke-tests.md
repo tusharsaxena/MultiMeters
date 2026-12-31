@@ -21,7 +21,7 @@ secret-value rules the checks refer to.
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
 | PANEL-1 to PANEL-91 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
-| STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
+| STATE-1 to STATE-14 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library, the export and simulator windows closing |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
@@ -976,6 +976,14 @@ right. Open the panel with `/mm config`.
   windows* key → the same line each time. `/mm version`, `/mm config` and `/mm perf` still answer. Type
   `/mm disable`, then `/mm toggle` → the line naming `/mm enable` instead. `/mm enable`, `/mm perf cancel`
   → every command works again. Fail: any other wording, a second line, a window opening, or a Lua error.
+  Result:
+- **STATE-14. The export and simulator windows close with the addon (MM-A-50).** Out of combat, after a
+  fight, open a window's export and press **Export to CSV**, so the copy window is up over the export
+  window. `/mm disable` → both close with the meter windows. `/mm enable` → the meter windows come back,
+  and neither export window does. `/mm sim` without starting a scenario → the simulator's window opens;
+  `/mm disable` → it closes, and `/mm enable` does not bring it back. Open the export and the idle
+  simulator's window again, then `/mm perf start` and `/mm perf measure b` → both close; `/mm perf cancel`
+  → neither comes back. Fail: any of the three left on screen or reopening by itself, or a Lua error.
   Result:
 
 ## WIN
@@ -3184,6 +3192,9 @@ TIP-47, not run yet, now uses the raid night.
 
 Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13 and
 INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and INSIGHTS-1 for the gear.
+
+Owed (MM-A-50, the second 2026-12-31 standards audit, `docs/audits/2026-12-31-2/`): STATE-14, with an
+empty `Result:`.
 
 Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
 INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.

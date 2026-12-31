@@ -93,10 +93,12 @@ end
 
 -- 6. A staggered chat dump already queued. Each queued line rides its own
 --    C_Timer.NewTimer handle, and modules/Export.lua cancels every one of them,
---    so nothing of the dump is left to wake.
+--    so nothing of the dump is left to wake. The export window and its copy
+--    window close with it (MM-A-50): neither asks the show ladder.
 local function standDownExport()
     local export = NS.Export
     if export and export.CancelSend then export.CancelSend() end
+    if export and export.Hide then export.Hide() end
 end
 
 -- 7. Re-run the visibility pass so its debug line and `/mm diagnostics` record
@@ -124,11 +126,14 @@ end
 --- subscribers are what the fan-out reaches; then the windows, which are the last
 --- thing still holding a script.
 ---
---- HIDING IS NOT DONE FROM HERE, and that is performance-§6's rule rather than a
---- shortcut. `NS.ShouldShow` reads the latch as step 0, so the show decision
+--- HIDING A METER WINDOW IS NOT DONE FROM HERE, and that is performance-§6's rule
+--- rather than a shortcut. `NS.ShouldShow` reads the latch as step 0, so the show decision
 --- answers no AT THE SOURCE -- nothing, not a combat transition, not a target
 --- swap, not a settings write, can re-show a window behind the switch's back. A
---- frame hidden imperatively comes back; a ladder that says no does not.
+--- frame hidden imperatively comes back; a ladder that says no does not. The
+--- windows the ladder does not decide (the skin picker, the simulator's, the
+--- export's two, Insights) are closed here, and every way to open one refuses or
+--- is off screen while the addon is down.
 ---
 --- NO SECURE OR ATTRIBUTE WORK IS PENDED, because this addon does none: it has no
 --- state driver, no attribute driver and no secure-attribute rewrite (grep the
@@ -139,8 +144,12 @@ end
 --- here and releases it on that one event -- it does not start gating handlers.
 local function standDown()
     -- 0. A running simulation stops first (MultiMeters#60, H6), while every
-    -- module it resyncs is still up.
-    if NS.Sim then NS.Sim:Stop("standDown") end
+    -- module it resyncs is still up. Its window closes on its own call: Stop has
+    -- nothing to stop, and so hides nothing, when the window is open and idle (MM-A-50).
+    if NS.Sim then
+        NS.Sim:Stop("standDown")
+        NS.Sim:HidePanel()
+    end
     -- The first-run skin picker is a frame this addon shows; it goes down unmarked, so it comes
     -- back on the next login the addon stands up for (core/SkinSetup.lua), and a held combat start
     -- is dropped with it.

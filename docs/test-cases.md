@@ -2707,7 +2707,7 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (36)
+### test_disabled.lua (43)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
@@ -2721,6 +2721,13 @@ Total.
 - Disabled 4d: the held skin picker's next-frame start is canceled by the stand-down
 - Disabled 4e: Insights' next-frame section draw is canceled, and the next open books its own
 - Disabled 5: every frame that was shown is hidden
+- Disabled 5b: the export window closes with the addon and stays closed
+- Disabled 5c: the export window closes for a performance capture too
+- Disabled 5b: the export's copy window closes with the addon and stays closed
+- Disabled 5c: the export's copy window closes for a performance capture too
+- Disabled 5b: an idle simulator window closes with the addon and stays closed
+- Disabled 5c: an idle simulator window closes for a performance capture too
+- Disabled 5d: standing down builds no export window that was never opened
 - Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - Disabled 7: every reserved verb and the bare command answer normally
 - Disabled 7: the host's `profile` verb answers while disabled, bare and with a name
@@ -3450,7 +3457,7 @@ Total.
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 36 |
+| test_disabled.lua | 43 |
 | test_library_lines.lua | 11 |
 | test_trace_coverage.lua | 28 |
 | test_options_panel.lua | 37 |
@@ -3488,4 +3495,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2934** |
+| **Total** | **2941** |

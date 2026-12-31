@@ -965,6 +965,18 @@ function Export.CancelSend()
     return handle ~= nil and handle:CancelSend() or false
 end
 
+--- Close the export window and its copy window. core/LifecycleSetup.lua's stand-down calls it:
+--- neither window asks the show ladder, so left alone both stay up, and Print to Chat keeps
+--- printing, over an addon that is off (slash-commands-§7, MM-A-50). Hiding the modal cancels a CSV
+--- build under way with it. Nothing is built for this: no handle means no export was ever opened,
+--- and the copy window's own Hide does nothing before its first Show.
+function Export.Hide()
+    if not handle then return end
+    handle:Hide()
+    local copy = handle:GetCopyWindow()
+    if copy then copy:Hide() end
+end
+
 --- One CHAT_MSG_SYSTEM line, offered by core/MultiMeters.lua's fan-out. While a
 --- whisper dump's tail is queued, the server's "no player named" line for its
 --- name drops the tail and says so once (the library's match). A nil test with

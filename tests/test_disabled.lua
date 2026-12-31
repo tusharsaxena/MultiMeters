@@ -478,6 +478,66 @@ test("Disabled 5: every frame that was shown is hidden", function()
     end
 end)
 
+--- The windows that answer to neither the show ladder nor the window manager (MM-A-50), each opened
+--- the way a player does and read through its own frame. `open` answers the frame's shown reader.
+local COMPANIONS = {
+    { name = "the export window", open = function(_, NS)
+        local f = NS.Export.Open(NS.WindowManager.All()[1])
+        return function() return f:IsVisible() == true end
+    end },
+    { name = "the export's copy window", open = function(_, NS)
+        NS.Export.Open(NS.WindowManager.All()[1])
+        local copy = NS.Export.Handle():GetCopyWindow()
+        copy:Show("sample")
+        return function() return copy:GetFrame():IsVisible() == true end
+    end },
+    { name = "an idle simulator window", open = function(_, NS)
+        NS.Sim:ShowPanel()
+        return function() return NS.Sim:IsPanelShown() == true end
+    end },
+}
+
+--- Open `row`'s window, take the addon down by `down`, bring it back by `up`: it closes with the
+--- addon and stays closed, because the stand-up reopens nothing the player had open.
+local function closesWithTheAddon(row, down, up)
+    local inst, NS = scene()
+    local shown = row.open(inst, NS)
+    assertTrue(shown(), "the fixture needs " .. row.name .. " open")
+    down(NS)
+    assertTrue(NS.IsStoodDown(), "the addon did not stand down")
+    assertFalse(shown(), row.name .. " is still on screen")
+    assertEqual(#inst.mocks.__timers(), 0, "closing " .. row.name .. " armed a timer")
+    up(NS)
+    inst.mocks.__fireTimers()
+    assertFalse(NS.IsStoodDown(), "the addon did not stand up")
+    assertFalse(shown(), row.name .. " reopened by itself")
+end
+
+for _, row in ipairs(COMPANIONS) do
+    test("Disabled 5b: " .. row.name .. " closes with the addon and stays closed", function()
+        -- red under: dropping `export.Hide()` from standDownExport, either half of Export.Hide,
+        --            or `NS.Sim:HidePanel()` from standDown (Sim:Stop leaves an idle window up).
+        closesWithTheAddon(row,
+            function(NS) assertTrue(NS.SetByPath("enabled", false)) end,
+            function(NS) assertTrue(NS.SetByPath("enabled", true)) end)
+    end)
+
+    test("Disabled 5c: " .. row.name .. " closes for a performance capture too", function()
+        -- red under: hanging the same calls on the stored switch instead of the latch.
+        closesWithTheAddon(row,
+            function(NS) NS.Perf.Suspend() end,
+            function(NS) NS.Perf.Resume() end)
+    end)
+end
+
+test("Disabled 5d: standing down builds no export window that was never opened", function()
+    -- red under: Export.Hide going through Export.Handle(), or through the copy window's GetFrame.
+    local inst, NS = scene()
+    local before = #inst.mocks.__frames
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__frames, before, "the stand-down made a frame")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 6. Fire everything anyway
 -- ---------------------------------------------------------------------------
