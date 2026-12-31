@@ -17,8 +17,8 @@ repeats its own tab's name.
 
 `settings/Schema.lua` and the eight skin rows `settings/Schema_Skin.lua` appends currently carry
 **215 rows across 8 page keys** (windows 1, frame 31, header 35, bars 40, tooltip 41, visibility 17,
-columns 13, general 37; `settings/Schema_Paths.lua` appends the hidden `window.columns` row); a ninth registered page,
-Profiles, hosts no schema rows at all — see [The pages](#the-pages) below for the per-page breakdown,
+columns 13, general 37; `settings/Schema_Paths.lua` appends the hidden `window.columns` row); the Profiles page
+hosts no schema rows at all — see [The pages](#the-pages) below for the per-page breakdown,
 read straight out of the schema rather than carried over from any design document.
 
 **Roughly a third of those rows are COMPOSED, not written out.** `options-ui-§15`, `§16` and `§17`
@@ -142,6 +142,8 @@ Five things about how this addon calls them are worth knowing before editing a b
   suffix, the validator, the stored value set behind a dropdown, and this addon's own sentence in the
   tooltip of a row that is not the library's. A size or border row's sentence goes in the call's own
   `tooltips` instead (anti-pattern #106).
+  A `fontFlags` row that arrived carrying the library's flag vocabulary would refuse this addon's
+  stored `"NONE"`; a `borderSize` slider that stopped at 16 would put a stored 24 out of reach.
 - **A row that needs another says so and grays out** (`options-ui-§32`, the 2026-12-30 settings review).
   A row written here carries `tail = L["Needs ..."]` beside its `disabledIf`; `unless(path)` answers
   that predicate for a plain switch. A composed row takes the tail from the composer's `needs`, which
@@ -152,8 +154,6 @@ Five things about how this addon calls them are worth knowing before editing a b
   with `defaultAfter`, and the library's `OptionsDefaultLine.lua` inserts *Default: ...* there from the
   row's own default. A new row gets it for nothing; the *Quick style* setters, the color swatches,
   the window name and the hidden rows go without.
-  A `fontFlags` row that arrived carrying the library's flag vocabulary would refuse this addon's
-  stored `"NONE"`; a `borderSize` slider that stopped at 16 would put a stored 24 out of reach.
 - **The boolean companion is swapped for a dropdown.** The composers emit a `Use class color`
   checkbox beside every swatch; this addon ships the **color-mode dropdown** instead, which
   `options-ui-§17` names as the richer form of the same control and forbids converting back — `stat`,
@@ -400,7 +400,7 @@ by the flow engine whenever a row's `subgroup` changes within a group — declar
 as the tab is. Since item 020 most of the Windows rail's tabs carry them: Frame → Size and position
 (*Size*, *Position*, *Layer*), Frame → Quick style (*All surfaces*, the one heading `options-ui-§16`'s
 broadcast exemption requires), Frame → Background and border (*Background*, *Border*), Frame → Rows
-(*Grid*, *Highlighting*), Header → Title bar (*Layout*, *Background*), Header → Controls
+(*Grid*, *Highlighting*), Header → Controls
 (*Shown*, *Color*, *Size and opacity*), Bars → Bar and Tooltip → Bar (*Fill*, *Background*, *Border*),
 Bars → Text (*Content*, *Font*), Tooltip → Contents (*Breakdown*, *Deaths*), Visibility → Rules
 (*Show in*, *Hide when*, *Combat*) and Columns → Column header (*Font*, *Background*); and on the
@@ -417,8 +417,8 @@ wraps at default UI scale is still a client check, not something this doc can as
 schema.
 
 **The active tab is session-only, per page.** `ctx.activeTab` lives on the page's own render context,
-not in the schema or the profile — switching a window while sat on Bars' *Border* tab keeps you
-on *Border* for the new window, and reloading or closing the panel forgets which tab you were on.
+not in the schema or the profile — switching a window while sat on Bars' *Text* tab keeps you
+on *Text* for the new window, and reloading or closing the panel forgets which tab you were on.
 A tab pointing at a group the current page no longer has (a stale `activeTab` surviving a schema
 change) heals to the first group rather than rendering a blank page under the strip.
 
@@ -513,7 +513,7 @@ first OnShow      →  H.EnsureDefaultsButton(panel)                -- button bu
 
 ### Why the category is eager
 
-The parent category and all nine subcategories are registered during `OnInitialize`, before
+The parent category and its three subcategories (General, Windows, Profiles) are registered during `OnInitialize`, before
 anything is drawn. That is what makes the addon appear in the Blizzard AddOns list, what makes
 `/mm config` (and a bare `/mm`, which runs it) have somewhere to go, and what makes the Settings
 window's own search find the pages.
@@ -808,7 +808,7 @@ row's accessors dressed back on.
 
 ## Profiles — the one place AceConfigDialog is permitted
 
-The ninth page hosts AceDBOptions-3.0's own tree, rendered by AceConfigDialog into this addon's canvas.
+The Profiles page hosts AceDBOptions-3.0's own tree, rendered by AceConfigDialog into this addon's canvas.
 It draws through `SetRenderer` like every other page and repaints on `PROFILE_CHANGED`. Why it is the
 exception, and how it stays fresh: [profiles.md](profiles.md#the-profiles-page--the-one-place-aceconfigdialog-is-permitted).
 
@@ -833,8 +833,9 @@ private bus target from `NS.NewBusTarget()` — CallbackHandler keys callbacks b
 would silently clobber each other and only the last one would ever refresh (anti-pattern #32).
 
 `NS.RefreshOptionsPanel` (→ `Helpers.RefreshAllPanels`) is called from three places and three only:
-the AceDB profile callbacks, the Windows page's registry actions and picker, and the Columns entry
-after a successful commit.
+the Windows page's registry actions and picker (`settings/Windows.lua`), the Columns entry after a
+successful commit (`settings/Columns.lua`), and test mode's switch or refused start
+(`modules/WindowManager.lua`).
 
 ---
 
@@ -876,9 +877,20 @@ three seams**:
 
 ```lua
 get          = function(path) return NS.GetSetting(path) end,
-set          = function(path, v) NS.SetByPath(path, v) end,
-applyDefault = function(row) NS.ApplyDefault(row) end,
+set          = function(path, value)
+    if not NS.SetByPath then return false end
+    return (NS.SetByPath(path, value))
+end,
+applyDefault = function(row)
+    if survivesEveryReset(row) or not NS.ApplyDefault then return false end
+    return NS.ApplyDefault(row) == true
+end,
 ```
+
+Both answers are read: on a refused write a settings text box keeps what was typed and says it is not
+saved, and on a `false` from `applyDefault` a page's **Defaults** keeps that row's unsaved text
+(LibKa0s-Options-1.0 minor 45). The snippet is the panel's; the CLI's `set` also passes the refusal's
+reason back.
 
 So a panel click and a `/mm set` are one event: same validation, same debug line at the write seam,
 same `onChange`, same refresh. The window-relative resolution lives **behind** the seam rather than

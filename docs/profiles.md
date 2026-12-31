@@ -102,6 +102,7 @@ call from `core/Database.lua` (`architecture-§4`):
 | `modules/Roster.lua` | Treats it as a roster change and rebuilds lazily |
 | `modules/Aggregator.lua`, `modules/DrillDown.lua` | Treat it as a meter reset; every drill-down exits |
 | `modules/Format.lua`, `modules/Targets.lua` | Invalidate their caches, on private bus targets |
+| `modules/Insights_View.lua` | Re-applies Insights window scale (`insights.scale`), on a private bus target taken when the window is first built |
 | `settings/Profiles.lua` | `H.RefreshPanel(ctx, true)`, on a private bus target (above) |
 
 The full catalog is in [message-bus.md](message-bus.md).

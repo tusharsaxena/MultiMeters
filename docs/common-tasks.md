@@ -320,7 +320,11 @@ is inside `WINDOW_TEMPLATE`, at `WINDOW_TEMPLATE.rows.compactMode`; for an absol
 `NS.defaults.profile`. **The two values must be identical** — they are restated in two files on
 purpose, and `NS.ValidateSchema` compares them.
 
-**3. `locales/enUS.lua`** — the `label` and `desc` strings.
+**3. `locales/enUS.lua`** — the `label` and `desc` strings. Type no default into `desc`: the last pass
+in `settings/Schema_General.lua` stamps `defaultAfter`, and the library adds *Default: ...* from the
+row's own default. A row that only works while another is on carries `tail = L["Needs ..."]` beside its
+`disabledIf = unless("<path>")`; on a composed block `composeNeeding()` does both
+([settings-panel.md](settings-panel.md#the-composed-blocks)).
 
 **4. Where the value is read**, wire the behavior. Not in the row: the row's job is storage plus a
 `CONFIG_CHANGED` announcement, and every window already re-applies itself on that message. Add an
@@ -365,8 +369,8 @@ hand-writing one is anti-pattern #73. In practice:
   cell, its outline, the tooltip), `"player"` when it is about the window (chrome, both header
   strips, the backdrop, the border). The path does not decide this and an audit reads the stamp.
 - **Never `disabledIf` a color row.** Its alpha is still read under every mode, so graying it would
-  say something untrue. The sentence that replaces it is appended to every non-palette swatch
-  automatically by the `SWATCH_NOTE` pass at the foot of `settings/Schema_General.lua`.
+  say something untrue. The sentence that replaces it is appended to every swatch that has a color
+  mode (all but `statColors.*` and `window.header.bgColor`) automatically by the `SWATCH_NOTE` pass at the foot of `settings/Schema_General.lua`.
 - **A palette swatch is the one exemption** — one color per statistic identifies a column, not a
   player, so `statColors.*` takes no companion and no note.
 - **A group over a background is not a bar group.** A backdrop with no fill texture takes the swatch
@@ -539,7 +543,9 @@ LibKa0s-Slash-1.0 an `isEnabled`, a `brandName` and a `liveVerbs` built from the
 *not* on that list is refused while the addon is off, on one tagged line naming `/mm enable`
 (`slash-commands-§2`). A new host verb is therefore gated by default and there is nothing to
 remember. **Never narrow the reserved set** — standard v2.57.0 reversed exactly such a narrowing, and
-the list reads it from the library for that reason. Widening it is a deliberate choice with a reason
+the list reads it from the library for that reason. The same list decides
+what answers during a performance capture: the descriptor's `isPerfHeld` refuses every other verb with
+*Not available during a performance capture.* Widening it is a deliberate choice with a reason
 written beside it, as `profile` has (a profile switch can turn the addon back on); a verb without such
 a reason is a feature, and features refuse.
 
@@ -582,6 +588,7 @@ a mistyped key raises at the call site, and that holds for a sender as well as a
 | `WINDOWS_CHANGED` | `modules/WindowManager.lua` |
 | `TEST_MODE_CHANGED` | `core/State.lua` |
 | `DRILLDOWN_CHANGED` | `modules/DrillDown.lua` |
+| `SIM_CHANGED` | `modules/Sim.lua` |
 
 `METER_RESET` is the documented near-exception: `Provider.Reset()` announces it *and*
 `DAMAGE_METER_RESET` fans onto the same message, so it can dispatch twice. Every handler on it is
@@ -733,7 +740,8 @@ cp -r "$LIBKA0S/LibKa0s" "$MM/libs/LibKa0s"
 cp -r "$LIBKA0S/testkit"  "$MM/tests/_kit"
 ```
 
-**2. Move the provenance line in `CLAUDE.md`** — the last line of the file:
+**2. Move the provenance line in `CLAUDE.md`** — near the end of the file, with the
+`LibKa0s icons:` and `LibKa0s forever:` lines under it:
 
 ```
 Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.8.3 (MIT).
@@ -751,7 +759,7 @@ which is why bumping one without the other fails the suite. **Bump the line and 
 commit.**
 
 **3. Check the load list.** `tests/run.lua` derives `LIB_FILES` from `libs/LibKa0s/LibKa0s.xml` and
-then asserts the 35 expected files are present by name (its `EXPECTED` list; a re-vendor that peels a
+then asserts the 37 expected files are present by name (its `EXPECTED` list; a re-vendor that peels a
 new file off a shell the addon reaches adds it there, in `LibKa0s.xml` order):
 
 ```
@@ -761,7 +769,7 @@ SkinOwnerTokens.lua  SimPanelRender.lua  OptionsTabs.lua  OptionsMedia.lua  Opti
 OptionsCombat.lua  OptionsNav.lua  Launcher.lua  Perf.lua  PerfPanel.lua  SlashParse.lua
 PerfSampler.lua  PerfCommands.lua  WidgetsReorder.lua  Lifecycle.lua  Schema.lua  Sim.lua
 SimTimeline.lua  SimPanel.lua  CorePixel.lua  SkinPaintHud.lua  SkinAceConfirm.lua  WidgetsDropdown.lua
-OptionsComposeMaster.lua
+OptionsComposeMaster.lua  WidgetsSaveBox.lua  OptionsSaveBox.lua
 ```
 
 That assertion is not decoration. A short load list does not raise — it leaves the dependent major

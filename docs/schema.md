@@ -528,22 +528,25 @@ schema validator.
 ```
 
 **Following the skin** (skinning-§6). Every HUD media pick in the template has a "Use the skin's
-..." companion beside it, `<key>FromSkin`, **true** in the template (DECISIONS X3): `header`,
+..." companion beside it, `<key>FromSkin`, **true** in the template (DECISIONS X3) but for four named below: `header`,
 `columnHeader`, `text` and `tooltip` `.fontFromSkin` (the skin's `hud.font`, `font.title` for `header`), `bars.textureFromSkin`
 and `tooltip.barTextureFromSkin` (`bar.texture`), and `bars.borderStyleFromSkin` and
 `tooltip.barBorderStyleFromSkin` (`bar.borderStyle`). While a companion is on, the pick beside it is
 kept but not read (`NS.SkinMediaKey`), so turning it off brings the pick back. Each border's companion
 governs its thickness too (`bar.borderSize`). Since FS-MM-FLIP the colors and shadows have companions
-of their own, each read behind a class or per-statistic mode and each **true** in the template:
+of their own, each read behind a class or per-statistic mode and each **true** in the template too:
 `text.colorFromSkin` (`hud.text`), `columnHeader.colorFromSkin` (`hud.label`),
 `tooltip.textColorFromSkin` (`hud.text`), `bars.borderColorFromSkin` and
 `tooltip.barBorderColorFromSkin` (`bar.border`), `tooltip.barBgColorFromSkin` (`mm.tipBarBg`, color and
 opacity), `header`, `columnHeader` and `text` `.shadowFromSkin` and `tooltip.fontShadowFromSkin`
 (`hud.shadow`; `mm.hudShadow` keeps the title's and the cells' under Ka0s Default). Since FS-MM-FIX,
 `columnHeader.bgColorFromSkin` (`list.header.bg`), `icons.borderFromSkin` (the skin's icon border) and
-`header.alignFromSkin` (`title.align`). Font sizes stay the player's; the window's own edge,
+`header.alignFromSkin` (`title.align`). **Four ship `false`:** `header.alignFromSkin`, so the title sits
+left, and the three swatch companions `bars.customColorFromSkin`, `bars.bgColorFromSkin` and
+`tooltip.barColorFromSkin` (the owner, 2026-11-23; a [documented
+deviation](ARCHITECTURE.md#documented-deviations)). Font sizes stay the player's; the window's own edge,
 `frame.borderStyle`, is chrome and has none. Two more, `window.barTextureFromSkin` and
-`window.fontFromSkin`, are meta rows (below). The v23 step put every stored window on all of them once.
+`window.fontFromSkin`, are meta rows (below). The v23 step put every stored window on the ones that existed then, once.
 
 Those ten group names are also `modules/WindowManager.lua`'s `COPY_GROUPS` and the settings panel's
 "Settings to copy" dropdown — one list, three jobs. **A group added to the template and not to
@@ -564,7 +567,7 @@ each fan-out is a list of **paths** rather than a group list and a suffix assume
 
 `window.colorMode` sets six others rather than being read by anything: `bars.colorMode`,
 `bars.bgColorMode`, `columnHeader.colorMode`, `columnHeader.bgColorMode`, `tooltip.barColorMode`
-and `tooltip.barBgColorMode` — `COLOR_MODE_PATHS` in `settings/Schema_Compose.lua`. Sixteen surface
+and `tooltip.barBgColorMode` — `COLOR_MODE_PATHS` in `settings/Schema_Compose.lua`. Fifteen surface
 modes exist in the window altogether; the broadcast reaches these six because they are the **fills**, and
 one control for all of them is right when a player wants them to agree, which is the usual case.
 
@@ -745,14 +748,15 @@ field that changed what the header said. Dropping it would silently rename their
 
 What the right-hand header line still says is **state rather than preference**: the drill-down title,
 which says whose breakdown you are looking at, and the restricted notice, which says why a cell can be
-empty mid-pull. It is blank the rest of the time.
+empty mid-pull. The one preference on it is the fight's name (**Show fight name**,
+`frame.showSegmentText`, on by default), last on the line.
 
 **`bgColor` paints the TITLE BAR and stops there.** It used to cover both header rows, on the reading
 that "the header" is the whole block a player points at — which meant `columnHeader.bgColor` was
 drawn underneath it and could not be seen, and a color picked for the title bar restyled the grid's
 column labels too. Two strips, two settings, two rectangles.
 
-`show`, `height` and `bgColor` are edited under Windows > Header's **Title bar** tab — the strip's
+`height`, `bgColor` and `bgColorFromSkin` are edited under Windows > Header's **Title bar** tab — the strip's
 own shape; `font`, `size`, `outline`, `shadow`, `color` and, since item 020, `align` (*Text
 alignment*, a property of the text) are the **Text** tab (*Title text* until the 2026-12-09 settings rework) — the face drawn on it. The two used to be one group ("Header text" and "Header background" before that, which put
 `align` and `height` — both properties of the text — under a heading that said background); splitting
@@ -761,7 +765,8 @@ shape from face is what makes each tab's rows a single answerable question rathe
 ### The four text surfaces and their color modes
 
 `text`, `header`, `columnHeader` and `tooltip` each carry the same five controls — face, outline,
-shadow, color, and a **`colorMode`** of `class` / `stat` / `custom`. The COLUMN strip carries a `bgColorMode` over the same three; the
+shadow, color, and a **`colorMode`** of `class` / `stat` / `custom`, except `header`, whose three are
+`skin` / `class` / `custom` (shipped `skin`, MM-A1) with no `stat`. The COLUMN strip carries a `bgColorMode` over the same three; the
 title bar's background deliberately does not, because it is one strip over the whole window and "per
 statistic" could only paint it the sort column's color — a fact on screen twice already. `schemaVersion` 7 migrates the `classColor` boolean each of them
 used to have: `true` → `"class"`, `false` → `"custom"`, which is exactly what it meant, and the dead
@@ -782,7 +787,7 @@ statistic is this text about?") answered by whichever statistic the surface actu
 | Surface | What `class` is | What `stat` is |
 |---|---|---|
 | `text` (cells) | the class of the row being drawn | the column the cell sits in |
-| `header` (title bar) | **yours** — a header is about the window, not a row | the window's **sort column** |
+| `header` (title bar) | **yours** — a header is about the window, not a row | not offered: the title bar is one strip over the whole window, so it could only mean the sort column |
 | `columnHeader` | yours, for the same reason | **each label's own column** — the one surface where it is literally per column |
 | `tooltip` | the class of the player being hovered | **the hovered column** — a cell tooltip is the breakdown of one statistic. The name tooltip and the death recap, which are about no single one, fall back to the sort column |
 
@@ -802,8 +807,9 @@ every other mode has exactly one color to draw.
 ### `columnHeader` — the "Player | Damage | Healing" strip
 
 `font = "Ka0s Prototype"` · `fontFromSkin = true` · `size = 11` · `outline = "@skin"` ·
-`color = { r=1, g=0.82, b=0, a=1 }` · `colorMode = "custom"` · `bgColor = { r=0, g=0, b=0, a=0 }` ·
-`bgColorMode = "custom"`.
+`shadow = false` · `shadowFromSkin = true` ·
+`color = { r=1, g=0.82, b=0, a=1 }` · `colorFromSkin = true` · `colorMode = "custom"` ·
+`bgColor = { r=0, g=0, b=0, a=0 }` · `bgColorFromSkin = true` · `bgColorMode = "custom"`.
 
 **Separate from both neighbors, and it was not before.** The strip used to take its font path and
 size from `text` and its outline and color from `header`, so changing the cell font silently
@@ -814,9 +820,10 @@ pixel-identical after the upgrade — what changed is that the settings exist an
 `bgColor` is new capability rather than a moved one: the strip has never had a backdrop, which is why
 it defaults fully transparent.
 
-**Edited under Windows > Columns, not the Header entry.** These eight rows carry `page = "columns"` —
-the **Column header** tab, beside the bespoke block editor, with a *Text* subsection (`font`, `size`,
-`outline`, `shadow`, `color`, `colorMode`) and a *Background* subsection (`bgColor`, `bgColorMode`).
+**Edited under Windows > Columns, not the Header entry.** These twelve rows carry `page = "columns"` —
+the **Column header** tab, beside the bespoke block editor, with a *Font* subsection (`font`, `size`,
+`outline`, `shadow`, `color`, `colorMode` and the three `FromSkin` companions) and a *Background*
+subsection (`bgColor`, `bgColorMode`, `bgColorFromSkin`).
 They were two tabs, Header text and Header background, until item 020. They
 moved off Header because Columns is the page that labels the strip they style; the storage paths are
 untouched (`window.columnHeader.*`), so a row's page is where it is edited and its path is where it
@@ -824,9 +831,9 @@ is stored, same as `frame`/`header` above.
 
 ### `rows` — one per group member
 
-Edited under **Windows > Bars**, at the top of it: how tall a row is, how many there are and which way
-they grow decide the shape of every bar drawn under them, so the two groups sit above the bar's own.
-The Rows page is gone; the paths did not move with it.
+Edited under **Windows > Frame > Rows**, in two subsections: *Grid* (how tall a row is, the gaps, how
+many there are and which way they grow) and *Highlighting* (the row decorations). The Rows page is
+gone; the paths did not move with it.
 
 `maxRows = 0` (0 means "as many as fit the frame"; a positive value caps it, hard-ceilinged at
 `Constants.MAX_ROWS = 40`) · `height = 16` · `spacing = 1` · `columnSpacing = 2` · `growthDirection = "DOWN"` ·
@@ -855,9 +862,9 @@ are painted, and `mouseoverHighlight` answers the *cursor* — it appears where 
 and leaves with them. Changing a default does not change a stored value: an existing profile that had
 either switched on keeps it, and only a profile that never touched the key follows the new default.
 
-**`alternatingBackground` lives here and is EDITED under Windows > Bars**, beside `bars.bgColorMode` —
-the two of them decide what color sits behind a row, and choosing between them meant reading two
-pages. It stays a row-level key because it is a row-level fact: `RowProto:Update` draws it, not the
+**`alternatingBackground` is edited under Windows > Frame > Rows**, in *Highlighting*, while
+`bars.bgColorMode`, the other setting that decides what color sits behind a row, is on Windows > Bars >
+Bar. It is a row-level key because it is a row-level fact: `RowProto:Update` draws it, not the
 cells.
 
 **`classBackground` and `classBackgroundAlpha` are gone, and they were doing nothing before they
@@ -869,14 +876,14 @@ settings-panel controls answering a question that was already answered one page 
 ### `bars` — the StatusBar in every cell
 
 `texture = "Ka0s Default"` (LSM `statusbar`) · `textureFromSkin = true` · `colorMode = "class"` · `customColor =
-{ r=0.35, g=0.55, b=0.85, a=1 }` · `customColorFromSkin = true` · `bgColor = { r=0, g=0, b=0, a=1 }` ·
-`bgColorFromSkin = true` · `bgColorMode = "class"` · `bgAlpha = 0.15` · `border = false` · `borderStyle = "None"` · `borderStyleFromSkin = true` · `borderThickness = 1` ·
+{ r=0.35, g=0.55, b=0.85, a=1 }` · `customColorFromSkin = false` · `bgColor = { r=0, g=0, b=0, a=1 }` ·
+`bgColorFromSkin = false` · `bgColorMode = "class"` · `bgAlpha = 0.15` · `border = false` · `borderStyle = "None"` · `borderStyleFromSkin = true` · `borderThickness = 1` ·
 `borderColor = { r=0, g=0, b=0, a=1 }` · `borderColorMode = "custom"` · `alpha = 1.0` ·
 `fillDirection = "LEFT"` · `animate = true` · `animateRank = true` · `animateFade = true` ·
 `animatePulse = false`.
 
-**The two swatches follow the skin under Custom** (the owner's R-2 of 2026-11-20; LibKa0s v1.108.0's
-composer emits each "Use the skin's color" row): while `customColorFromSkin` is on a Custom fill is
+**The two swatches can follow the skin under Custom** (LibKa0s v1.108.0's composer emits each "Use the
+skin's color" row). Both companions ship off, so the swatch draws (the owner, 2026-11-23, over R-2): while `customColorFromSkin` is on a Custom fill is
 the skin's bar fill (`S.BarFillColor`), and while `bgColorFromSkin` is on a Custom background is
 `bar.bg`'s color at `bgAlpha` (SF-MM-3: a skin never moves the opacity). Each swatch stays live and
 keeps its value. A row with no class to mean (an NPC, an enemy, an unknown role, a statistic with no
@@ -1080,14 +1087,12 @@ recap's own newest event timestamp, which is absolute epoch and always present.
 `modules/Format.lua` hands the value to; the formatter does the division natively, which is the only
 legal way to render "12.4M" from a secret. `percent` is the one slot that goes quiet in combat —
 `modules/Aggregator.lua` only produces it when both operands were accessible, and empty means
-"cannot be known right now", never "zero percent". That is why the shipped pair is `total` and
-`none`.
+"cannot be known right now", never "zero percent". That is why neither shipped slot is `percent`.
 
 A `rate` slot renders only for stats whose catalog row sets `isRate` — `DamageDone` and
 `HealingDone`. Counting stats leave it empty rather than announcing "0.42 interrupts per second";
 that is a property of the **stat**, not of the slot, which is why both slots offer `rate` and both
-drop it on the same columns. A cell whose slots both come back empty falls back to its total, so a
-column can never render a header, a bar and no number.
+drop it on the same columns. A cell whose slots both come back empty stays empty, as above.
 
 ### `icons` — the marks in the name column
 
@@ -1115,7 +1120,7 @@ every number to its right is opaque.
 
 Its own appearance, kept separate from `bars` and `text` on purpose — a 14px spell line and a 90px
 cell are different surfaces, and a texture or a size that reads across one often does not across the
-other: `barTexture = "Ka0s Default"` · `barTextureFromSkin = true` · `barSpacing = 1` · `scale = 1.0` · `barColorMode = "class"` · `barColorFromSkin = true` (the skin's bar fill under Custom and for a row with no class, R-2) · `barAlpha = 0.85` · `barBgColorMode = "custom"` ·
+other: `barTexture = "Ka0s Default"` · `barTextureFromSkin = true` · `barSpacing = 1` · `scale = 1.0` · `barColorMode = "class"` · `barColorFromSkin = false` (on, the skin's bar fill under Custom and for a row with no class) · `barAlpha = 0.85` · `barBgColorMode = "custom"` ·
 `barBgAlpha = 0.1` · `barBorderStyle = "None"` · `barBorderStyleFromSkin = true` ·
 `barBorderSize = 1` · `barBorderColor = { r = 0, g = 0, b = 0, a = 1 }` ·
 `barBorderColorMode = "custom"` ·
@@ -1385,13 +1390,13 @@ The runtime's `resolveRoot` resolves that prefix against the window id a caller 
 none, against the session's **active window** — `NS.State.activeWindowId`, which the settings
 panel's window picker moves. Global rows keep absolute paths and resolve against `db.profile` — all
 but one: `global.minimap.shown` names its store because `launcher-§3` puts LibDBIcon's table in the
-global one, and its own get/set pair reaches it. There are thirty-six of them:
+global one, and its own get/set pair reaches it. There are thirty-seven of them:
 `enabled`, `global.minimap.shown`, the four `master.*` controls (`options-ui-§15`'s addon-wide visibility, scale and alpha, and Lock frame,
 the session-only view over every window's own `frame.locked`), `data.mergePets`, `data.throttle`,
 `sim.stepDelay`, the three `general.*` fade rows and `general.toolScale`, `insights.scale`, the four `export.*` preferences, the eight `statColors.*` swatches, the eight `skin.*` rows, and
 the three composed `sessionOnly` rows `state.testMode`, `state.sim` and `state.debugConsole`. Those three and
 `master.locked` are the four session rows, whose own `get`/`set` are the whole of their storage. The
-other 175 rows are window rows.
+other 178 rows are window rows.
 
 ```lua
 -- settings/Schema_Paths.lua (abridged)
@@ -1420,8 +1425,8 @@ read.
 ### What it buys
 
 One schema, one write seam, and one sentence that is true in both surfaces: **`window.frame.width`
-means "the window I am editing"**, on the CLI exactly as in the panel. The picker retargets seventy
-or so rows by moving one integer of session state instead of by rewriting every path. The panel does
+means "the window I am editing"**, on the CLI exactly as in the panel. The picker retargets all
+178 window rows by moving one integer of session state instead of by rewriting every path. The panel does
 not filter rows per window — it *moves the window every row resolves against*, which is why
 `NS.SchemaForPage(pageKey, filter)` accepts the library's `ctx.unit` and passes it through
 untouched.
@@ -1531,8 +1536,9 @@ is declared out of. What they add around the composers is three things:
 - **`keys` and `defaults`** on every call, so the composed rows land on this addon's existing paths
   at this addon's shipped values. **The composer must not change what is stored.**
 - **`dress(rows, byPath)`** afterwards, which puts back what the composers have no override for: the
-  slider bounds, the `%d px` suffix, the validator, the stored value set behind a dropdown, and this
-  addon's own sentence in each tooltip.
+  slider bounds, the `%d px` or `%d pt` suffix, the validator, the stored value set behind a dropdown,
+  and this addon's own sentence in the tooltip of a row that is not the library's. A size or border
+  row's sentence goes in the call's own `tooltips` instead.
 - **`withMode(rows, after, modeRow)`**, which swaps the composer's boolean `Use class color`
   companion for this addon's color-**mode** dropdown — the richer form `options-ui-§17` names and
   forbids converting back — splicing it immediately after the swatch.

@@ -57,7 +57,7 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
   by default and works out of combat only.
 - **A window fade** (LibKa0s#98): the meter windows, Insights, the Export window and the debug
   console fade in on show and out on hide, set on General → Window.
-- **A three-page settings panel** (General, Windows, Profiles) driven by one 210-row schema, with
+- **A three-page settings panel** (General, Windows, Profiles) driven by one 215-row schema, with
   full `/mm` CLI parity for every schema-shaped operation.
 - **Visibility rules** per window — **show everywhere, hide nowhere** out of the box. Seven contexts
   (dungeon, raid, arena, battleground, delve, scenario, open world), all on by default; ten hide

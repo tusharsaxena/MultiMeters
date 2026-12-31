@@ -206,7 +206,7 @@ Damage column.
 `modules/DrillDown.lua`) each walk `combatSpells` through `SafeIterate` to honor their own display
 cap and neither wants the list whole. What it *does* do is refuse — `nil` means "meter off, unknown
 stat, suspended, no such source, or a session this context may not access", and a caller holding a
-table may index it.
+table may index it. A second answer, `"sealed"`, marks the last case, for the log.
 
 ### The unverified assumption, isolated on purpose
 
@@ -562,7 +562,7 @@ position data secret too**, and that propagates to anything anchored to it. So:
   nor in `modules/Row_NameCell.lua`, which carries the leading cell's icons and name text, nor in
   `modules/Row_Border.lua`, which draws the cell outline.
 - `WindowProto:BuildLayout()` computes every coordinate the window will use from **config and
-  test-mode state**, never from widget geometry — padding, row height, spacing, each column's `x` and
+  test-mode state**, never from widget geometry — padding, row height, row and column spacing, each column's `x` and
   `width`, the test-mode strip's room (`stripHeight`), and `maxRows` from the frame height.
   Recomputed on a settings change and on the test-mode toggle (`ApplyTestStrip`), never on a refresh.
 - `Row.OffsetFor(layout, index)` is the same rule on the vertical axis, published so the window can
@@ -590,17 +590,16 @@ it to `settings/Columns.lua` removes the hazard rather than guarding against it.
 
 ### The header line
 
-`WindowProto:UpdateHeaderText` folds the session name, the duration, the group total and the
-restricted-grid notice into one string with `..` and an `add()` helper — **never `table.concat`**. Two of those
-pieces come out of `NS.Format` having been built from a secret, and a formatted secret is itself
-secret. `..` is explicitly legal on one; `table.concat` is the single string operation that *raises*
+`WindowProto:UpdateHeaderText` folds the *Test* word (while no strip says it), the restricted-grid
+notice and the fight's name (**Show fight name**, `frame.showSegmentText`) into one string with `..` and
+an `add()` helper — **never `table.concat`**. A piece may be a formatted secret, and a formatted secret
+is itself secret. `..` is explicitly legal on one; `table.concat` is the single string operation that *raises*
 on one — it is literally the probe LibKa0s uses to detect a secret at all.
 
-Emptiness is decided from the **plain input**, not the formatted output: `if seconds ~= nil then
-add(F.Duration(seconds))`, because the formatted string is a secret that may be neither truth-tested
-nor compared to `""`. The group total is read off `self.aggregate.sortTotal`, parked there by the
-render pass, rather than from a fresh `Provider.GetColumn` — the same reason `percent` moved into the
-aggregator.
+A piece with nothing to say is `nil`, and `part == nil` is the only question asked about it: a piece
+that is present may be neither truth-tested nor compared to `""`. While a breakdown is open the line is
+the drill-down's title instead. The duration and the group total used to be here and are gone with
+their checkboxes.
 
 ## 8. The two side paths
 

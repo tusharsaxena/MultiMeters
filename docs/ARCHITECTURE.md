@@ -90,7 +90,7 @@ touching the data path.
 skin rows are appended by `settings/Schema_Skin.lua`), each one
 wiring automatically into its panel widget — one tab per distinct `group`, via
 `LibKa0s-Options-1.0`'s `RenderTabbedSchema` — its `/mm get|set|list|reset` coverage, and the
-per-page and global defaults reset. A ninth registered page, Profiles, hosts no schema rows at all.
+per-page and global defaults reset. The Profiles page hosts no schema rows at all.
 Adding a setting is one row and never a parallel mutator; adding a tab is a `group` no existing row
 on that page uses, and nothing else.
 
@@ -110,7 +110,7 @@ CLI both point at them: same validation, debug line, `CONFIG_CHANGED` and panel 
 **The window-relative path model** is the one thing here that is not standard-issue. A window row's
 path is relative (`window.frame.width`) and the seam resolves it against `NS.State.activeWindowId`,
 which the settings panel's window picker moves, or against a window id the caller passes. The other
-thirty-six rows keep absolute paths against `db.profile`, so moving one integer retargets **175**
+thirty-seven rows keep absolute paths against `db.profile`, so moving one integer retargets **178**
 rows ([schema.md](schema.md#the-window-relative-path-model) lists both sets).
 
 Profiles carries **zero** rows: AceDBOptions' own tree, the one place `AceConfigDialog` is permitted,
