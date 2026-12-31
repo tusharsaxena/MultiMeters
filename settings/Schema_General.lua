@@ -247,14 +247,14 @@ local ROWS = {
         path = "data.mergePets", type = "bool", default = false,
         page = "general", group = L["Behavior"], subgroup = L["Meter data"],
         label = L["Merge pets into their owner"],
-        desc = L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."],
+        desc = L["Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."],
     },
     {
         path = "data.throttle", type = "number", default = 0.25,
         min = Const.THROTTLE_MIN, max = Const.THROTTLE_MAX, step = 0.05, fmt = "%.2fs",
         page = "general", group = L["Behavior"], subgroup = L["Meter data"],
         label = L["Refresh interval (seconds)"],
-        desc = L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."],
+        desc = L["How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."],
         validate = isNumberIn(Const.THROTTLE_MIN, Const.THROTTLE_MAX),
     },
     {
@@ -266,7 +266,7 @@ local ROWS = {
         fmt = "%.1fs",
         page = "general", group = L["Behavior"], subgroup = L["Simulator"],
         label = L["Simulation step delay (seconds)"],
-        desc = L["Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
+        desc = L["Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."],
         validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
     },
 

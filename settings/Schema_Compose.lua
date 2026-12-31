@@ -670,7 +670,7 @@ local MASTER_ROWS, MASTER_TAIL = compose("MasterControls", {
         alpha        = L["It multiplies into each window's own Window opacity under Windows > Frame > Size and position."],
         locked       = L["It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."],
         debugConsole = L["It does not turn debug logging on."],
-        minimap      = L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."],
+        minimap      = L["Account-wide: shared by every profile."],
         testMode     = L["Combat ends it, and /mm test does the same."],
         simMode      = L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."],
     },

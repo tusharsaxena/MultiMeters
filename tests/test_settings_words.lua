@@ -525,3 +525,25 @@ test("Words: Windows > Columns > Column header (D-20)", function()
             "Draw the strip in the skin's list header color while the mode is Custom. The background color is kept but not read while this is on. Default: on." },
     })
 end)
+
+test("Words: Minimap button says it is account-wide, in the standard's words (D-21)", function()
+    -- options-ui-§32's scope sentence. The row is the library's, and its host can only add a note after
+    -- the library's words; opening with the scope is LibKa0s's change to make.
+    -- red under: the note reworded, or dropped.
+    local inst = T.load()
+    local tip = tipOf(inst, inst.NS.FindSchemaRow("global.minimap.shown"))
+    assertTrue(tip:find("Account-wide: shared by every profile.", 1, true) ~= nil, tip)
+    assertTrue(tip:find("belongs to the installation", 1, true) == nil, tip)
+end)
+
+test("Words: General > Behavior (D-22)", function()
+    -- red under: an old sentence, or a refresh rate described by the engine behind it
+    assertWords(T.load(), {
+        { "data.mergePets", "Merge pets into their owner",
+            "Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends. Default: off." },
+        { "data.throttle", "Refresh interval (seconds)",
+            "How often the windows redraw, in seconds. Lower follows the fight more closely and costs more. Default: 0.25 seconds." },
+        { "sim.stepDelay", "Simulation step delay (seconds)",
+            "Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step. Default: 1 second." },
+    })
+end)

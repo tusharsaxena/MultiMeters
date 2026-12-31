@@ -761,20 +761,20 @@ L["What colors the tint behind each bar. Class color works in combat too."] =
     "What colors the tint behind each bar. Class color works in combat too."
 L["Sort ascending"] = "Sort ascending"
 L["Merge pets into their owner"] = "Merge pets into their owner"
-L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."] =
-    "Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."
+L["Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."] =
+    "Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."
 L["Put the smallest numbers at the top. Off means largest first, which is what a meter is usually read for."] =
     "Put the smallest numbers at the top. Off means largest first, which is what a meter is usually read for."
 L["Which column's numbers decide the row order."] =
     "Which column's numbers decide the row order."
 L["Refresh interval (seconds)"] = "Refresh interval (seconds)"
-L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."] =
-    "Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."
+L["How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."] =
+    "How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."
 -- The simulator's pace (R3-SIM-MM): the General page's Behavior tab, under its own heading.
 L["Simulator"] = "Simulator"
 L["Simulation step delay (seconds)"] = "Simulation step delay (seconds)"
-L["Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."] =
-    "Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."
+L["Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."] =
+    "Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."
 -- The confirmation the header's reset control opens. Its BUTTON label and
 -- tooltip went with the settings-page button that used to sit beside it: the
 -- one way to reach this now is the control on the window whose numbers you are
@@ -909,8 +909,7 @@ L["It locks or unlocks every window at once, the same as /mm lock, and reads tic
     "It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."
 L["It does not turn debug logging on."] =
     "It does not turn debug logging on."
-L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
-    "Shared by every profile, because the button belongs to the installation rather than to one character's layout."
+L["Account-wide: shared by every profile."] = "Account-wide: shared by every profile."
 L["Combat ends it, and /mm test does the same."] =
     "Combat ends it, and /mm test does the same."
 L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."] =

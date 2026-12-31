@@ -106,5 +106,5 @@ One row per decision. A commit is found by its subject, which starts `SETTINGS D
 | D-18 | SR-14 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: Windows > Tooltip > Text | PANEL-87 | done | `SETTINGS D-17 + D-18:` |
 | D-19 | SR-15 | fix | `settings/Schema_General.lua` | `test_settings_words`: Windows > Visibility > Rules | PANEL-88 | done | `SETTINGS D-19 + D-20:` |
 | D-20 | SR-16 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: Windows > Columns > Column header | PANEL-89 | done | `SETTINGS D-19 + D-20:` |
-| D-21 | SR-17 | fix |  |  |  | open |  |
-| D-22 | SR-18 | fix |  |  |  | open |  |
+| D-21 | SR-17 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: General > Master controls | PANEL-90 | done | `SETTINGS D-21 + D-22:` |
+| D-22 | SR-18 | fix | `settings/Schema_General.lua` | `test_settings_words`: General > Behavior | PANEL-91 | done | `SETTINGS D-21 + D-22:` |

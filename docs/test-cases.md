@@ -2546,7 +2546,7 @@ Total.
 - Rework: Columns' Column header tab heads its font block Font
 - Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
-### test_settings_words.lua (25)
+### test_settings_words.lua (27)
 
 - Words: every drawn setting says its own default once, straight after what it does
 - Words: only a fixed sentence follows a default
@@ -2573,6 +2573,8 @@ Total.
 - Words: Windows > Tooltip > Text (D-18)
 - Words: Windows > Visibility > Rules (D-19)
 - Words: Windows > Columns > Column header (D-20)
+- Words: Minimap button says it is account-wide, in the standard's words (D-21)
+- Words: General > Behavior (D-22)
 
 ### test_slash.lua (52)
 
@@ -3426,7 +3428,7 @@ Total.
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 12 |
-| test_settings_words.lua | 25 |
+| test_settings_words.lua | 27 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3470,4 +3472,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2916** |
+| **Total** | **2918** |
