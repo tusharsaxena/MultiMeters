@@ -3164,3 +3164,6 @@ profile switch too, because no text row of this addon is drawn by the library's 
 
 Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13 and
 INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and INSIGHTS-1 for the gear.
+
+Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
+INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.

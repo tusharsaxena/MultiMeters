@@ -81,25 +81,35 @@ local CEIL = {
     exportCopyFirstOpen     = { bytes = 984800, api = 2663, columns = 9, frames = 10, widgets = 0 },
     windowsPageFirstOpen    = { bytes = 583600, api = 128, frames = 15, widgets = 23 },
     windowsEntry_frame      = { bytes = 456800, api = 133, frames = 4, widgets = 30 },
-    windowsTab_frame2       = { bytes = 241500, api = 65, frames = 2, widgets = 16 },
+    -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): frame2's bytes moved before this pass, at MM-A-48: one
+    -- table growing, 16384 bytes to the byte, falls in this case now (232835 -> 249219). frame4 draws
+    -- the new Column spacing slider (337972 -> 351548 bytes, 82 -> 85 calls). Both plus about 2%.
+    windowsTab_frame2       = { bytes = 254200, api = 65, frames = 2, widgets = 16 },
     -- windowsTab_frame3 moves at FU-MM-EXPORT: bisected to the export copy window the run opens
     -- before it, now built by LibKa0s-Export-1.0's window with the CopyWindow defaults (bytes 257865 ->
     -- 265925, measured 2026-12-22; skipping the copy open puts it back), plus about 2%.
     windowsTab_frame3       = { bytes = 271200, api = 66, frames = 2, widgets = 19 },
-    windowsTab_frame4       = { bytes = 343600, api = 84, frames = 2, widgets = 29 },
-    windowsEntry_header     = { bytes = 276700, api = 104, frames = 0, widgets = 16 },
+    windowsTab_frame4       = { bytes = 358600, api = 87, frames = 2, widgets = 30 },
+    -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): Title bar lost its three one-row headings (D-9), so this
+    -- entry makes six widgets fewer (272582 -> 227750 bytes, 101 -> 95 calls). AceGUI's pool then holds
+    -- fewer spare Headings for the tabs measured after it, which make their own: bars2 410439 -> 494279
+    -- and columns2 415060 -> 457220, with the same calls and widgets as before. Plus about 2%.
+    windowsEntry_header     = { bytes = 232400, api = 97, frames = 0, widgets = 10 },
     windowsTab_header2      = { bytes = 272400, api = 70, frames = 0, widgets = 21 },
     windowsTab_header3      = { bytes = 502000, api = 98, frames = 0, widgets = 44 },
     windowsEntry_bars       = { bytes = 779400, api = 190, frames = 0, widgets = 59 },
-    windowsTab_bars2        = { bytes = 416000, api = 88, frames = 0, widgets = 35 },
-    windowsTab_bars3        = { bytes = 129700, api = 45, frames = 0, widgets = 9 },
+    windowsTab_bars2        = { bytes = 504200, api = 88, frames = 0, widgets = 35 },
+    -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): the default sentence in every tooltip (128296 -> 129832), plus about 2%.
+    windowsTab_bars3        = { bytes = 132500, api = 45, frames = 0, widgets = 9 },
     -- frames 23 -> 31 at IR-R-MultiMeters (LibKa0s#161): the first visit builds the pooled list, a
     -- frame, handle and box a row plus the list's own (30 measured 2026-12-22); a later visit binds
     -- and builds none (columnsRepaint). widgets falls 11 -> 5: one SimpleGroup holds the list.
     windowsEntry_columns    = { bytes = 660900, api = 241, frames = 31, widgets = 12 },
-    windowsTab_columns2     = { bytes = 420200, api = 130, frames = 0, widgets = 35 },
-    windowsEntry_tooltip    = { bytes = 223200, api = 113, frames = 0, widgets = 14 },
-    windowsTab_tooltip2     = { bytes = 297500, api = 76, frames = 0, widgets = 25 },
+    windowsTab_columns2     = { bytes = 466400, api = 130, frames = 0, widgets = 35 },
+    -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): the new Show tooltips and Maximum deaths, a widget each
+    -- (220077 -> 234197 bytes and 110 -> 114 calls; tooltip2 292806 -> 306542 and 74 -> 77), plus about 2%.
+    windowsEntry_tooltip    = { bytes = 238900, api = 117, frames = 0, widgets = 15 },
+    windowsTab_tooltip2     = { bytes = 312700, api = 79, frames = 0, widgets = 26 },
     windowsTab_tooltip3     = { bytes = 512500, api = 119, frames = 0, widgets = 45 },
     windowsTab_tooltip4     = { bytes = 437800, api = 76, frames = 0, widgets = 20 },
     -- bytes 516000 -> 751300 at IR-R-MultiMeters: an AceGUI-pool artifact, not a cost of this entry.
@@ -116,7 +126,9 @@ local CEIL = {
     generalTab3             = { bytes = 258000, api = 87, frames = 2, widgets = 18 },
     -- RV-MM (LibKa0s v1.148.0): the Window tab's fourth row, Tool window scale (150604 -> 162500 bytes and
     -- 68 -> 71 calls measured 2026-12-28), plus about 2%.
-    generalTab4             = { bytes = 165800, api = 73, frames = 2, widgets = 9 },
+    -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): the new Insights window scale opens a line of its own
+    -- (162500 -> 191852 bytes, 71 -> 74 calls, 8 -> 11 widgets), plus about 2%.
+    generalTab4             = { bytes = 195700, api = 76, frames = 2, widgets = 12 },
     generalTab5             = { bytes = 629700, api = 196, frames = 2, widgets = 49 },
     generalTab6             = { bytes = 93500, api = 63, frames = 2, widgets = 2 },
     profilesPageFirstOpen   = { bytes = 1000, api = 3, frames = 0, widgets = 0 },

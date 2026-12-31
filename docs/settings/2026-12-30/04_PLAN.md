@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -108,3 +108,10 @@ One row per decision. A commit is found by its subject, which starts `SETTINGS D
 | D-20 | SR-16 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: Windows > Columns > Column header | PANEL-89 | done | `SETTINGS D-19 + D-20:` |
 | D-21 | SR-17 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: General > Master controls | PANEL-90 | done | `SETTINGS D-21 + D-22:` |
 | D-22 | SR-18 | fix | `settings/Schema_General.lua` | `test_settings_words`: General > Behavior | PANEL-91 | done | `SETTINGS D-21 + D-22:` |
+
+The sweep and the raised performance ceilings are the commit `SETTINGS: Sweep the docs and re-pin the page budgets`.
+
+**Performance.** `tests/perf.lua` measured nine settings-tab ceilings again; the reasons stand beside each number in
+`tests/perf_budgets.lua`. The new rows cost a widget each, and Title bar's dropped headings moved widgets out of
+AceGUI's pool, so two later tabs make their own. One ceiling was over before this pass (`windowsTab_frame2`, since
+MM-A-48). No time budget was touched. No per-refresh or per-hover scenario moved.
