@@ -372,6 +372,28 @@ local function compose(name, spec)
     return maker(spec)
 end
 
+--- Compose a block whose rows in `paths` need another setting on, and say so (options-ui-§21).
+---
+--- The tail is the composer's own `needs` (anti-patterns #106), which it puts on EVERY row of a block.
+--- Where only some rows are governed, the block is composed twice and those rows are taken from the copy
+--- that has it. A composer is a pure function of its spec, so the two copies differ in nothing else.
+---
+--- @param name string   the composer's member name
+--- @param spec table    its declaration
+--- @param label string  the governing row's exact label, or what it has to be set to
+--- @param paths table   the governed rows' paths
+--- @return table rows
+local function composeNeeding(name, spec, label, paths)
+    local needing = { needs = label }
+    for k, v in pairs(spec) do needing[k] = v end
+    local rows, governed = compose(name, spec), {}
+    for _, path in ipairs(paths) do governed[path] = true end
+    for i, row in ipairs(compose(name, needing)) do
+        if governed[row.path] then rows[i] = row end
+    end
+    return rows
+end
+
 --- Re-dress composed rows with this addon's own shipped ranges and sentences.
 ---
 --- The composers take `keys`, `defaults` and `labels`, so a block can be composed
@@ -800,10 +822,13 @@ withMode(FRAME_BG_ROWS, "window.frame.backdropColor", {
     page = "frame", group = L["Background and border"], subgroup = L["Background"],
     label = L["Background color mode"],
     classColorSource = "player",
-    desc = L["What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."],
+    desc = L["What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."],
 })
 
-local FRAME_BORDER_ROWS = compose("BorderGroup", {
+--- Gray while the window's edge is the skin's own, which reads neither of the rows below.
+local function edgeIsSkins() return NS.GetSetting("window.frame.borderColorMode") == "skin" end
+
+local FRAME_BORDER_ROWS = composeNeeding("BorderGroup", {
     prefix = "window.frame.",
     page = "frame", group = L["Background and border"], subgroup = L["Border"],
     omit = { useClassColorBorder = true },
@@ -818,16 +843,18 @@ local FRAME_BORDER_ROWS = compose("BorderGroup", {
         borderStyle = "Blizzard Tooltip", borderSize = 2,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around the window."],
+        borderSize = L["Thickness of the window's border, in pixels."],
+    },
     classColor = { source = "player" },
-})
+}, L["Border color mode set to Class color or Custom color"], { "window.frame.borderStyle", "window.frame.borderSize" })
 dress(FRAME_BORDER_ROWS, {
     ["window.frame.borderStyle"] = {
-        values = lsmValues("border"),
-        desc = L["LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."],
+        values = lsmValues("border"), disabledIf = edgeIsSkins,
     },
     ["window.frame.borderSize"] = {
-        min = 0, max = 32, step = 1, fmt = "%d px",
-        desc = L["Border edge size in pixels. Read only under Class or Custom color."],
+        min = 0, max = 32, step = 1, fmt = "%d px", disabledIf = edgeIsSkins,
     },
     ["window.frame.borderColor"] = { desc = L["Color of the window border. Not read while the mode beside it is Skin."] },
 })
@@ -837,7 +864,7 @@ withMode(FRAME_BORDER_ROWS, "window.frame.borderColor", {
     page = "frame", group = L["Background and border"], subgroup = L["Border"],
     label = L["Border color mode"],
     classColorSource = "player",
-    desc = L["What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."],
+    desc = L["What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."],
 })
 
 -- ── Header > Text (options-ui-§16's font block; "Title text" until the 2026-12-09 rework) ──

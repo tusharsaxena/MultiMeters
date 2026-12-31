@@ -92,7 +92,7 @@ One row per decision. A commit is found by its subject, which starts `SETTINGS D
 | D-4 | the 27 P3 rows of `02_FINDINGS.md` | fixed | `docs/settings-panel.md` | none: a document | none: nothing changed in the client | done | `SETTINGS D-4:` |
 | D-5 | SR-1 | fix | `settings/Windows.lua` | `test_confirm_combat`, `test_windows_rail`: the button by its name | PANEL-74 | done | `SETTINGS D-5:` |
 | D-6 | SR-2 | fix | `settings/Schema.lua` | `test_settings_words`: Windows > Frame > Size and position | PANEL-75 | done | `SETTINGS D-6:` |
-| D-7 | SR-3 | fix |  |  |  | open |  |
+| D-7 | SR-3 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: Windows > Frame > Background and border | PANEL-76 | done | `SETTINGS D-7:` |
 | D-8 | SR-4 | fix |  |  |  | open |  |
 | D-9 | SR-5, SL-1 | fix |  |  |  | open |  |
 | D-10 | SR-6 | fix |  |  |  | open |  |

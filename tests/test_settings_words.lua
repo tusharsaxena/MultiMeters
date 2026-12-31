@@ -114,6 +114,16 @@ test("Governed: Tooltip > General's rows need Show tooltips", function()
         " Needs Show tooltips.")
 end)
 
+test("Governed: the window's Border style and thickness need a color mode other than Skin", function()
+    -- D-7. Under Skin the Shell draws the skin's whole edge and neither row is read.
+    -- red under: either row without its predicate, or one that reads Skin only.
+    local inst = T.load()
+    local paths = { "window.frame.borderStyle", "window.frame.borderSize" }
+    local tail = " Needs Border color mode set to Class color or Custom color."
+    assertGoverned(inst, paths, "window.frame.borderColorMode", "class", "skin", tail)
+    assertGoverned(inst, paths, "window.frame.borderColorMode", "custom", "skin", tail)
+end)
+
 -- ---------------------------------------------------------------------------
 -- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
 -- ---------------------------------------------------------------------------
@@ -147,5 +157,19 @@ test("Words: Windows > Frame > Size and position (D-6)", function()
             "Keep the window from being dragged off the edge of the screen. Default: on." },
         { "window.frame.strata", "Frame strata",
             "The layer this frame draws in. Background and Low draw under most of the interface, Medium is the default for displays, and High draws over other windows, in the same layer as the game's Settings window. Dialog and above also cover confirmation dialogs, this addon's debug console and the Settings window, so a frame placed there can hide them. Default: Medium." },
+    })
+end)
+
+test("Words: Windows > Frame > Background and border (D-7)", function()
+    -- red under: an old sentence, or a needs tail lost from the border rows
+    assertWords(T.load(), {
+        { "window.frame.backdropColorMode", "Background color mode",
+            "What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class. Default: Skin." },
+        { "window.frame.borderStyle", "Border style",
+            "Border texture drawn around the window. Default: Blizzard Tooltip. Needs Border color mode set to Class color or Custom color." },
+        { "window.frame.borderSize", "Border thickness (px)",
+            "Thickness of the window's border, in pixels. Default: 2 px. Needs Border color mode set to Class color or Custom color." },
+        { "window.frame.borderColorMode", "Border color mode",
+            "What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class. Default: Skin." },
     })
 end)

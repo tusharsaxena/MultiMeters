@@ -250,12 +250,11 @@ L["Background color"] = "Background color"
 L["Color drawn behind the rows. Not read while the mode beside it is Skin."] =
     "Color drawn behind the rows. Not read while the mode beside it is Skin."
 L["Border style"] = "Border style"
-L["LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."] =
-    "LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."
+L["Border texture drawn around the window."] = "Border texture drawn around the window."
 L["Border thickness (px)"] = "Border thickness (px)"
 L["Border edge size in pixels."] = "Border edge size in pixels."
-L["Border edge size in pixels. Read only under Class or Custom color."] =
-    "Border edge size in pixels. Read only under Class or Custom color."
+L["Thickness of the window's border, in pixels."] = "Thickness of the window's border, in pixels."
+L["Border color mode set to Class color or Custom color"] = "Border color mode set to Class color or Custom color"
 L["Border color"] = "Border color"
 L["Color of the window border. Not read while the mode beside it is Skin."] =
     "Color of the window border. Not read while the mode beside it is Skin."
@@ -355,10 +354,10 @@ L["Background color mode"] = "Background color mode"
 -- surfaces it cannot say anything true about; the window's two take Skin, Class color
 -- and Custom color (MM-A1), the bar borders' Class color and Custom color.
 L["Border color mode"] = "Border color mode"
-L["What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."] =
-    "What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."
-L["What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."] =
-    "What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."
+L["What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."] =
+    "What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."
+L["What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."] =
+    "What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."
 L["What colors the outline around each bar. Class is the class of the row being drawn."] =
     "What colors the outline around each bar. Class is the class of the row being drawn."
 L["What colors the border around each spell bar. Class is the player you are hovering."] =

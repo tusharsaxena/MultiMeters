@@ -2546,13 +2546,15 @@ Total.
 - Rework: Columns' Column header tab heads its font block Font
 - Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
-### test_settings_words.lua (5)
+### test_settings_words.lua (7)
 
 - Words: every drawn setting says its own default once, straight after what it does
 - Words: only a fixed sentence follows a default
 - Words: a Quick style broadcast and the window's name say no default
 - Governed: Tooltip > General's rows need Show tooltips
+- Governed: the window's Border style and thickness need a color mode other than Skin
 - Words: Windows > Frame > Size and position (D-6)
+- Words: Windows > Frame > Background and border (D-7)
 
 ### test_slash.lua (52)
 
@@ -3406,7 +3408,7 @@ Total.
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 12 |
-| test_settings_words.lua | 5 |
+| test_settings_words.lua | 7 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3450,4 +3452,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2896** |
+| **Total** | **2898** |
