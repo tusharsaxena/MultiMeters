@@ -465,3 +465,63 @@ test("Words: Windows > Tooltip > Text (D-18)", function()
             "Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
     })
 end)
+
+test("Words: Windows > Visibility > Rules (D-19)", function()
+    -- red under: an old sentence, or a rule that argues for its default
+    assertWords(T.load(), {
+        { "window.visibility.dungeon", "Dungeons",
+            "Show this window in five-player dungeons, including Mythic+. Default: on." },
+        { "window.visibility.raid", "Raids",
+            "Show this window in raid instances. Default: on." },
+        { "window.visibility.arena", "Arenas",
+            "Show this window in arena matches. Default: on." },
+        { "window.visibility.battleground", "Battlegrounds",
+            "Show this window in battlegrounds. Default: on." },
+        { "window.visibility.delve", "Delves",
+            "Show this window inside delves. Default: on." },
+        { "window.visibility.scenario", "Scenarios",
+            "Show this window in scenarios and follower dungeons. Delves have their own setting. Default: on." },
+        { "window.visibility.world", "Open world",
+            "Show this window outside instances. Default: on." },
+        { "window.visibility.hideWhenSolo", "Hide when solo",
+            "Hide the window whenever you are not in a party or raid. Default: off." },
+        { "window.visibility.hideInVehicle", "Hide in vehicles",
+            "Hide the window while you are controlling a vehicle. Default: off." },
+        { "window.visibility.hideWhenMounted", "Hide when mounted",
+            "Hide the window while you are mounted, including a druid's travel forms. Default: off." },
+        { "window.visibility.hideWhenSkyriding", "Hide when skyriding",
+            "Hide the window while you are on a skyriding mount, from the moment it can glide rather than once you are airborne. Default: off." },
+        { "window.visibility.hideOnTaxi", "Hide on flight paths",
+            "Hide the window while you are riding a flight path. Default: off." },
+        { "window.visibility.hideInHousing", "Hide in player housing",
+            "Hide the window while you are inside your house or on your plot. Default: off." },
+        { "window.visibility.hideInPetBattle", "Hide in pet battles",
+            "Hide the window while a pet battle is on screen. Default: off." },
+        { "window.visibility.hideWhenDead", "Hide while dead",
+            "Hide the window while you are dead or a ghost. Default: off." },
+        { "window.visibility.hideInCombat", "Hide in combat",
+            "Hide the window while you are fighting. Default: off." },
+        { "window.visibility.hideOutOfCombat", "Hide out of combat",
+            "Hide the window whenever you are not fighting. Default: off." },
+    })
+end)
+
+test("Words: Windows > Columns > Column header (D-20)", function()
+    -- red under: an old sentence, the companion naming Draw shadow, or a swatch that gives two defaults
+    assertWords(T.load(), {
+        { "window.columnHeader.size", "Font size",
+            "Height of the text, in points. Default: 11." },
+        { "window.columnHeader.colorMode", "Font color mode",
+            "What colors the column labels. Per-statistic draws each label in its own column's color. Default: Custom color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.columnHeader.colorFromSkin", "Use the skin's color",
+            "Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on. Default: on." },
+        { "window.columnHeader.shadowFromSkin", "Use the skin's shadow",
+            "Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
+        { "window.columnHeader.bgColor", "Background color",
+            "Color drawn behind the column header strip. Default: the skin's color. Not read while the color mode beside it is anything but Custom color, except for its opacity, which always applies." },
+        { "window.columnHeader.bgColorMode", "Background color mode",
+            "What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color. Default: Custom color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.columnHeader.bgColorFromSkin", "Use the skin's color",
+            "Draw the strip in the skin's list header color while the mode is Custom. The background color is kept but not read while this is on. Default: on." },
+    })
+end)

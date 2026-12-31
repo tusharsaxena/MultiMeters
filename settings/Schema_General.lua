@@ -148,7 +148,7 @@ local ROWS = {
         path = "window.visibility.hideWhenDead", type = "bool", default = false,
         page = "visibility", group = L["Rules"], subgroup = L["Hide when"],
         label = L["Hide while dead"],
-        desc = L["Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."],
+        desc = L["Hide the window while you are dead or a ghost."],
         onChange = refreshVisibility,
     },
     -- Two independent rules rather than one tri-state control. Ticking both is a

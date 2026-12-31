@@ -1349,6 +1349,9 @@ local COLHEAD_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 0.82, b = 0, a = 1 },
         fontFlags = "@skin", fontShadow = false,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     -- One strip across the whole window, so `class` can only be the local player's,
     -- exactly as it is for the title bar above it.
@@ -1357,7 +1360,7 @@ local COLHEAD_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         followRow("window.columnHeader.colorFromSkin", L["Use the skin's color"],
             L["Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."]),
         followRow("window.columnHeader.shadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+            L["Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     },
 }))
 dress(COLHEAD_TEXT_ROWS, {
@@ -1366,7 +1369,7 @@ dress(COLHEAD_TEXT_ROWS, {
         desc = L["Font used for the column header strip above the rows."],
     },
     ["window.columnHeader.size"] = {
-        fmt = "%d px", desc = L["Column header text size in pixels."],
+        fmt = "%d pt",
         validate = isNumberIn(6, 32),
     },
     ["window.columnHeader.color"] = { desc = L["Color of the column header labels."] },
@@ -1384,7 +1387,7 @@ withMode(COLHEAD_TEXT_ROWS, "window.columnHeader.color", {
     page = "columns", group = L["Column header"], subgroup = L["Font"],
     label = L["Font color mode"],
     classColorSource = "player",
-    desc = L["What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."],
+    desc = L["What colors the column labels. Per-statistic draws each label in its own column's color."],
 })
 
 local COLHEAD_BG_ROWS = compose("ColorPair", {
@@ -1399,7 +1402,7 @@ local COLHEAD_BG_ROWS = compose("ColorPair", {
 })
 dress(COLHEAD_BG_ROWS, {
     ["window.columnHeader.bgColor"] = {
-        desc = L["Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."],
+        desc = L["Color drawn behind the column header strip."],
     },
 })
 -- NO `bgColorMode` on the title bar's own background, but this strip keeps one: it
@@ -1412,7 +1415,7 @@ withMode(COLHEAD_BG_ROWS, "window.columnHeader.bgColor", {
     page = "columns", group = L["Column header"], subgroup = L["Background"],
     label = L["Background color mode"],
     classColorSource = "player",
-    desc = L["What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."],
+    desc = L["What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."],
 })
 
 -- ---------------------------------------------------------------------------

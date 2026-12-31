@@ -362,10 +362,10 @@ L["What colors the border around each bar. Class color is the class of the playe
     "What colors the border around each bar. Class color is the class of the player in the row."
 L["What colors the border around each spell bar. Class is the player you are hovering."] =
     "What colors the border around each spell bar. Class is the player you are hovering."
-L["What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."] =
-    "What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."
-L["What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."] =
-    "What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."
+L["What colors the column labels. Per-statistic draws each label in its own column's color."] =
+    "What colors the column labels. Per-statistic draws each label in its own column's color."
+L["What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."] =
+    "What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."
 L["What colors the numbers and names. Class is the class of the row being drawn; Per-statistic is the color of the column each cell sits in."] =
     "What colors the numbers and names. Class is the class of the row being drawn; Per-statistic is the color of the column each cell sits in."
 L["What colors the tooltip's text. Class is the class of the player you are hovering; Per-statistic is the color of the column the grid is sorted by."] =
@@ -637,12 +637,10 @@ L["Needs Show targets."] = "Needs Show targets."
 L["Column header"] = "Column header"
 L["Font used for the column header strip above the rows."] =
     "Font used for the column header strip above the rows."
-L["Column header text size in pixels."] = "Column header text size in pixels."
 L["Outline and monochrome flags applied to the column headers. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the column headers. From skin follows the Font outline on the Skin tab."
 L["Color of the column header labels."] = "Color of the column header labels."
-L["Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."] =
-    "Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."
+L["Color drawn behind the column header strip."] = "Color drawn behind the column header strip."
 L["Color of the amount and percentage on each tooltip line."] =
     "Color of the amount and percentage on each tooltip line."
 
@@ -705,8 +703,7 @@ L["Hide in pet battles"] = "Hide in pet battles"
 L["Hide the window while a pet battle is on screen."] =
     "Hide the window while a pet battle is on screen."
 L["Hide while dead"] = "Hide while dead"
-L["Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."] =
-    "Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."
+L["Hide the window while you are dead or a ghost."] = "Hide the window while you are dead or a ghost."
 L["Combat"] = "Combat"
 L["Hide in combat"] = "Hide in combat"
 L["Hide the window while you are fighting."] = "Hide the window while you are fighting."
@@ -879,8 +876,8 @@ L["Draw the tooltip's text in the skin's text shadow. Font shadow is kept but no
     "Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw this text in the skin's font. The font picker is kept but not read while this is on, unless Ignore fonts is ticked on the Skin tab."] =
     "Draw this text in the skin's font. The font picker is kept but not read while this is on, unless Ignore fonts is ticked on the Skin tab."
 L["Draw these bars in the skin's texture. The texture picker is kept but not read while this is on."] =
