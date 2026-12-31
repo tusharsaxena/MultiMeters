@@ -970,3 +970,37 @@ which you would get. Column arrays were missed entirely, because `window.columns
 `default` (it was a seam carve-out then, and is a hidden row with no default now), so no
 `ApplyDefault` can address it.
 
+## Fixed by design
+
+What the addon draws or does with no setting, and why it has none (`options-ui-§27`). A row goes back to the
+owner when its *Re-open when* comes true. A color or texture the skin suite already allows is not listed here.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Meter window: Smallest window size | `modules/Window_Placement.lua`, from `Constants.COLUMN_MIN_WIDTH` | name column plus 50 px a column | Below it a number no longer fits its column | A column can hold a shorter number format | 2026-12-31, `settings/2026-12-30` |
+| Title bar: Always drawn | `modules/Window_Header.lua` | on | The owner ruled on 2026-12-14 that the title bar always draws; it carries the drag, the menus and the controls | A player asks for a bar-free window | 2026-12-31, `settings/2026-12-30` |
+| Title bar: Fight name's widest width | `modules/Window_Header.lua`, `SESSION_LINE_WIDTH` | 220 px | Title bar geometry: a longer name would push the controls out | The title bar gets a second line | 2026-12-31, `settings/2026-12-30` |
+| Title bar: Fold marker's gap | `modules/Window_Header.lua`, `FOLD_MARKER_GAP` | 12 px | Title bar geometry | The title bar is laid out again | 2026-12-31, `settings/2026-12-30` |
+| Header controls: Art size inside a button | `modules/HeaderControls.lua`, `ART_SCALE` | 0.72 of the button | Button geometry; Control size sets the size a player sees | The icon set changes its padding | 2026-12-31, `settings/2026-12-30` |
+| Column header strip: Always drawn | `modules/Window_Header.lua` | on | The strip names each number and is where sorting is chosen | Sorting gets another control, or a player asks for a bare grid | 2026-12-31, `settings/2026-12-30` |
+| Column header strip: Height | `modules/Window.lua`, `HEADER_ROW_FACTOR` | one row's height | It follows Row height, so the grid keeps one rhythm | The header font no longer fits a row at a size a player uses | 2026-12-31, `settings/2026-12-30` |
+| Columns: Narrowest column | `core/Constants.lua`, `COLUMN_MIN_WIDTH` | 50 px | Below it a number is cut | A column can hold a shorter number format | 2026-12-31, `settings/2026-12-30` |
+| Columns: Equal widths; the Player column follows the name length | `core/Constants.lua`, `NAME_COLUMN_WIDTH`, `_MIN` and `_PAD` | 118 px reference, 46 px floor, 9 px pad | Column geometry; Width and Maximum name length already move it | A player asks to size one column | 2026-12-31, `settings/2026-12-30` |
+| Rows: Most rows a window draws | `core/Constants.lua`, `MAX_ROWS` | 40 | The largest group is 40 players, and the cap bounds the frame pool | The game adds a larger group | 2026-12-31, `settings/2026-12-30` |
+| Rows: Width of the own-row edge | `modules/Row.lua`, `SELF_EDGE_WIDTH` | 3 px | Row geometry; the skin draws its own marker | A player reports the edge is hard to see | 2026-12-31, `settings/2026-12-30` |
+| Cells: Percent shown to one decimal | `modules/Format.lua`, `Format.Percent` | 0.1% | Column width is measured against it | A player asks for whole percents | 2026-12-31, `settings/2026-12-30` |
+| Row motion: Length, share of a refresh, smallest slide, flash strength | `core/Constants.lua`, `ROW_ANIM` | 0.2 s, 80%, 0.5 px, 30% | A motion must end before the next refresh; a longer one would show old numbers | The refresh no longer redraws the whole grid | 2026-12-31, `settings/2026-12-30` |
+| Meter tooltip: Icon and bar height | `modules/Tooltip.lua`, `TOOLTIP_ICON_SIZE` | 14 px | Tooltip line geometry: icon, bar and text share one line height | Tooltip font size grows past the line | 2026-12-31, `settings/2026-12-30` |
+| Meter tooltip: Name, spell and killer columns | `modules/Tooltip.lua`, `NAME_COLUMN_CHARS`, `EVENT_SPELL_CHARS`, `EVENT_CASTER_CHARS` | 25, 22 and 16 characters | Tooltip geometry: it keeps the number columns lined up | A player reports a cut name that matters | 2026-12-31, `settings/2026-12-30` |
+| Meter tooltip: Spells and enemies read per tooltip | `modules/Tooltip.lua`, `COLLECT_LIMIT` | 64 (enemies the same, modules/Targets.lua) | A limit on work per hover; the lists shown are far shorter | A Maximum row is allowed past 40 | 2026-12-31, `settings/2026-12-30` |
+| Print to Chat: What a line carries | `modules/Export.lua`, `chatLine` | rank, name, total, then per second and percent | The game limits a chat line's length, and hidden numbers cannot be measured first | A player asks for a shorter line | 2026-12-31, `settings/2026-12-30` |
+| Insights window: Size | `modules/Insights_View.lua`, `WIDTH`, `HEIGHT` | 600 by 640 px | The charts and cards are laid out for this width | Insights gains a second layout | 2026-12-31, `settings/2026-12-30` |
+| Insights window: Position | `modules/Insights_View.lua`, `ensureFrame` | centered at the first open of a session; can be dragged, and is not remembered | It is opened, read and closed; it is not part of the display | A player asks for it to stay where they put it | 2026-12-31, `settings/2026-12-30` |
+| Insights window: Cards in a line, padding, wheel step, cause column | `modules/Insights_View.lua`, `CARD_COLS`, `PAD`, `WHEEL_STEP`, `DEATH_RIGHT_W` | 4, 10 px, 40 px, 150 px | Geometry of a complex window | Insights is laid out again | 2026-12-31, `settings/2026-12-30` |
+| Settle time after mounting, dying or a zone change | `core/Constants.lua`, `PLAYER_STATE_SETTLE` | 0.5 s | The game reports the old state for a moment; a shorter wait reads it wrong | The game sends a settled event | 2026-12-31, `settings/2026-12-30` |
+| Insights refresh delay | `modules/Insights_View.lua`, `REFRESH_DELAY` | 0.2 s | It gathers one fight's burst of updates into one rebuild | Insights shows live numbers in combat | 2026-12-31, `settings/2026-12-30` |
+| Players remembered for names and roles | `modules/Roster.lua`, `REMEMBER_CAP` | 160 | A memory limit with no meaning for a player | Names go missing in a large group | 2026-12-31, `settings/2026-12-30` |
+| Spells listed in a breakdown | `modules/DrillDown.lua`, `MAX_SPELL_ROWS` | 40 | The same cap as the rows of a window; the list scrolls | A player uses more than 40 spells in one fight | 2026-12-31, `settings/2026-12-30` |
+| Wheel step in a meter window | `modules/Window_Frame.lua`, `ScrollBy` | one row | The list moves in whole rows, so a step is one row | A player asks for faster scrolling | 2026-12-31, `settings/2026-12-30` |
+| Clicks on a row | `modules/Row.lua`, the row's `OnClick` | left opens the breakdown, right leaves it | The one way in and the one way out of a breakdown | A second action is added to a row | 2026-12-31, `settings/2026-12-30` |
+| First-run skin picker delay | `core/MultiMeters.lua`, `NS.MaybeShowSkinPicker` | 2 s, once | It runs once, after the loading screen | The picker is opened from the idle queue (LibKa0s#182) | 2026-12-31, `settings/2026-12-30` |
