@@ -815,7 +815,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "MM-A-48:followup",
@@ -831,7 +831,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:general/Master controls:followup",
@@ -895,7 +895,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     }
   ],
   "version": null,
