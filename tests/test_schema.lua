@@ -550,7 +550,7 @@ function()
     local NS, L = inst.NS, inst.NS.L
 
     local perWindow = {
-        ["window.frame.locked"] = L["Lock window"],
+        ["window.frame.locked"] = L["Lock this window"],
         ["window.frame.scale"]  = L["Window scale"],
         ["window.frame.alpha"]  = L["Window opacity"],
     }

@@ -119,11 +119,11 @@ function()
         return false
     end
 
-    assertTrue(labeled(L["Lock window"]), "the Frame page did not open on Size and position")
+    assertTrue(labeled(L["Lock this window"]), "the Frame page did not open on Size and position")
     ctx.__tabKids[2]:__fire("OnClick")
     assertEqual(ctx.activeTab, L["Quick style"])
     assertTrue(labeled(L["Color mode (all surfaces)"]), "the Quick style tab did not render")
-    assertFalse(labeled(L["Lock window"]), "the previous tab's widgets were left behind")
+    assertFalse(labeled(L["Lock this window"]), "the previous tab's widgets were left behind")
 end)
 
 test("Panel: the Master controls tab draws four pairs, Test mode beside Minimap button, then Sim mode",

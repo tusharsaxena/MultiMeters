@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-74 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
+| PANEL-1 to PANEL-75 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -351,7 +351,7 @@ right. Open the panel with `/mm config`.
   whether it reads as tabs or wants Blizzard's tab atlas; changing it is a
   `LibKa0s/OptionsWidgets.lua` change, not a Multi Meters one. Result: pass (owner-marked 2026-10-10)
 - **PANEL-13. Entry shapes.** Visit each entry → the tabs read, in order, each holding the rows named:
-  **Frame**: General (Lock window, Keep on screen, then the four *(all surfaces)* rows), Size and
+  **Frame**: General (Lock this window, Keep on screen, then the four *(all surfaces)* rows), Size and
   position (Width, Height, Scale, Opacity, Frame strata, Padding), Background and border (a
   *Background* heading with Background color and Background color mode, then a *Border* heading with
   Border style, Border thickness, Border color and Border color mode), Row (Maximum rows, Row height,
@@ -574,7 +574,7 @@ right. Open the panel with `/mm config`.
   Settings window. The four choices (Low, Medium, High, Dialog) and the stored value are unchanged.
   Result: pass (owner-marked 2026-10-24)
 - **PANEL-50. The settings-layout pass keeps every setting (SM-MM-LY, item 020, 2026-10-24).** Before
-  updating, note a few non-default values on each Windows entry (for example Width, Lock window,
+  updating, note a few non-default values on each Windows entry (for example Width, Lock this window,
   Row height, Show fight name, Bar color mode, Death timestamps, Tooltip X offset, one Visibility
   rule and a Column header font) and General's Master opacity. Update, `/reload`, and open the
   settings → every value reads as you left it, on its new tab; no setting is missing, none has
@@ -601,7 +601,7 @@ right. Open the panel with `/mm config`.
   to copy is unchanged; PANEL-62 checks the new sentence.) Result: pass (owner-marked 2026-10-24)
 - **PANEL-53. Frame (item 020).** The strip reads Size and position, Quick style, Background and
   border, Rows, and the entry opens on Size and position: a *Geometry* heading (Width | Height,
-  **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock window | Keep on
+  **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock this window | Keep on
   screen, then Frame strata alone on its line). Hover Window scale and Window opacity → each ends
   "Multiplied by Master scale (or Master opacity) on the General page > Master controls.". Quick
   style holds only the six "(all surfaces)" rows under *All surfaces*: the four broadcasts, then Use
@@ -693,7 +693,7 @@ right. Open the panel with `/mm config`.
   repeat with `/mm sim start dungeon` running → the simulation ends. Hover the Windows page's
   **Defaults** → it ends "The General page's Defaults also unlocks every window.". Windows → Frame →
   Size and position: *Size* (**Width (px)** | **Height (px)**, Window scale | Window opacity, **Padding
-  (px)**), *Position* (Lock window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
+  (px)**), *Position* (Lock this window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
   (**Row height (px)** | **Row spacing (px)**, ...) and *Highlighting* (Highlight yourself | Use the
   skin's row marker, Alternating background | Use the skin's row stripe, Highlight on mouseover). Header
   → the strip reads Title bar, **Text**, Controls; Title bar shows **Title bar height (px)**; Controls →
@@ -797,6 +797,10 @@ right. Open the panel with `/mm config`.
   column, a clipped last column, or a Lua error. Result:
 - **PANEL-74. Delete window… (SETTINGS D-5).** Windows → General → the button reads **Delete window…**, with the three
   dots, and still asks first. Fail: no dots, or a window gone without the question. Result:
+- **PANEL-75. Frame > Size and position, the words (SETTINGS D-6).** Windows → Frame → Size and position → hover each
+  row → plain sentences with the default in each; the lock is **Lock this window**, and Window scale and Window
+  opacity end on *Multiplied by Master scale / Master opacity on the General page > Master controls.* Fail: a cut
+  tooltip, a default that is not the shipped one, or an old label. Result:
 
 ## PROFILE
 
@@ -1019,7 +1023,7 @@ right. Open the panel with `/mm config`.
   setting. The grip is LibKa0s-Core's since MultiMeters#58: 16 px (it was 12) and one pixel inside
   the corner; it must not cover the last row's value at the minimum size. Result: pass (owner-marked 2026-10-10)
 - **WIN-25. The lock governs the title-bar drag, not the cells.** `/mm lock off` (or untick Frame →
-  General → Lock window), drag the window by its title bar → it moves as one object (persistence
+  General → Lock this window), drag the window by its title bar → it moves as one object (persistence
   across `/reload` is INSTALL-4). `/mm lock on`, drag the title bar again → it does not move. Locked
   and unlocked alike, hovering a cell shows its tooltip. Result: pass (owner-marked 2026-10-10)
 - **WIN-26. Resetting positions.** With one window, `/mm reset-positions` → *Moved 1 window back to

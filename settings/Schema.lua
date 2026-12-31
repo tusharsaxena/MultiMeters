@@ -202,20 +202,20 @@ NS.Schema = {
         path = "window.frame.width", type = "number", default = 694,
         min = 160, max = 1400, step = 10, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Width (px)"], desc = L["Window width in pixels."],
+        label = L["Width (px)"], desc = L["Width of the window, in pixels."],
     },
     {
         path = "window.frame.height", type = "number", default = 228,
         min = 60, max = 900, step = 10, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Height (px)"], desc = L["Window height in pixels."],
+        label = L["Height (px)"], desc = L["Height of the window, in pixels."],
     },
     {
         path = "window.frame.scale", type = "number", default = 1.0,
         min = 0.5, max = 2.0, step = 0.05, fmt = "%.2fx",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window scale"],
-        desc = L["Scale multiplier applied to the whole window."],
+        desc = L["Scale of the whole window."],
         tail = L["Multiplied by Master scale on the General page > Master controls."],
         validate = isNumberIn(0.5, 2.0),
     },
@@ -224,7 +224,7 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window opacity"],
-        desc = L["Overall opacity of the window."],
+        desc = L["Opacity of the whole window."],
         tail = L["Multiplied by Master opacity on the General page > Master controls."],
         validate = isNumberIn(0, 1),
     },
@@ -232,7 +232,7 @@ NS.Schema = {
         path = "window.frame.padding", type = "number", default = 6,
         min = 0, max = 32, step = 1, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Padding (px)"], desc = L["Gap in pixels between the window edge and the rows inside it."],
+        label = L["Padding (px)"], desc = L["Gap between the window's edge and the rows inside it, in pixels."],
     },
     -- Locking governs movement only -- dragging and resizing, on or off. It does
     -- not touch test mode (modules/WindowManager.lua's SetLocked); a player who
@@ -252,13 +252,13 @@ NS.Schema = {
     {
         path = "window.frame.locked", type = "bool", default = false,
         page = "frame", group = L["Size and position"], subgroup = L["Position"],
-        label = L["Lock window"],
-        desc = L["When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."],
+        label = L["Lock this window"],
+        desc = L["Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."],
     },
     {
         path = "window.frame.clampToScreen", type = "bool", default = true,
         page = "frame", group = L["Size and position"], subgroup = L["Position"],
-        label = L["Keep on screen"], desc = L["Prevent the window from being dragged off the edge of the screen."],
+        label = L["Keep on screen"], desc = L["Keep the window from being dragged off the edge of the screen."],
     },
     {
         path = "window.frame.strata", type = "string", default = Const.LAYERS.STRATA.HUD,

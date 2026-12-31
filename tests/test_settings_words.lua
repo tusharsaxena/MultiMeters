@@ -113,3 +113,39 @@ test("Governed: Tooltip > General's rows need Show tooltips", function()
         "window.tooltip.offsetY", "window.tooltip.hideInCombat" }, "window.tooltip.show", true, false,
         " Needs Show tooltips.")
 end)
+
+-- ---------------------------------------------------------------------------
+-- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
+-- ---------------------------------------------------------------------------
+
+--- Each entry is a path, its label and its whole tooltip as the player reads it.
+local function assertWords(inst, want)
+    for _, entry in ipairs(want) do
+        local row = inst.NS.FindSchemaRow(entry[1])
+        assertTrue(row ~= nil, entry[1] .. " is not in the schema")
+        assertEqual(row.label:gsub("^|T.-|t ", ""), entry[2], entry[1] .. "'s label")
+        assertEqual(tipOf(inst, row), entry[3], entry[1] .. "'s tooltip")
+    end
+end
+
+test("Words: Windows > Frame > Size and position (D-6)", function()
+    -- red under: an old sentence, or Lock window, which the game does not call the setting
+    assertWords(T.load(), {
+        { "window.frame.width", "Width (px)",
+            "Width of the window, in pixels. Default: 694 px." },
+        { "window.frame.height", "Height (px)",
+            "Height of the window, in pixels. Default: 228 px." },
+        { "window.frame.scale", "Window scale",
+            "Scale of the whole window. Default: 1. Multiplied by Master scale on the General page > Master controls." },
+        { "window.frame.alpha", "Window opacity",
+            "Opacity of the whole window. Default: 100%. Multiplied by Master opacity on the General page > Master controls." },
+        { "window.frame.padding", "Padding (px)",
+            "Gap between the window's edge and the rows inside it, in pixels. Default: 6 px." },
+        { "window.frame.locked", "Lock this window",
+            "Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once. Default: off." },
+        { "window.frame.clampToScreen", "Keep on screen",
+            "Keep the window from being dragged off the edge of the screen. Default: on." },
+        { "window.frame.strata", "Frame strata",
+            "The layer this frame draws in. Background and Low draw under most of the interface, Medium is the default for displays, and High draws over other windows, in the same layer as the game's Settings window. Dialog and above also cover confirmation dialogs, this addon's debug console and the Settings window, so a frame placed there can hide them. Default: Medium." },
+    })
+end)

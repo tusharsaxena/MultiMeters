@@ -228,15 +228,15 @@ L["Position"] = "Position"
 L["Layer"] = "Layer"
 L["Quick style"] = "Quick style"
 L["Width (px)"] = "Width (px)"
-L["Window width in pixels."] = "Window width in pixels."
+L["Width of the window, in pixels."] = "Width of the window, in pixels."
 L["Height (px)"] = "Height (px)"
-L["Window height in pixels."] = "Window height in pixels."
+L["Height of the window, in pixels."] = "Height of the window, in pixels."
 L["Window scale"] = "Window scale"
-L["Scale multiplier applied to the whole window."] = "Scale multiplier applied to the whole window."
+L["Scale of the whole window."] = "Scale of the whole window."
 L["Multiplied by Master scale on the General page > Master controls."] =
     "Multiplied by Master scale on the General page > Master controls."
 L["Window opacity"] = "Window opacity"
-L["Overall opacity of the window."] = "Overall opacity of the window."
+L["Opacity of the whole window."] = "Opacity of the whole window."
 L["Multiplied by Master opacity on the General page > Master controls."] =
     "Multiplied by Master opacity on the General page > Master controls."
 L["Frame strata"] = "Frame strata"
@@ -261,16 +261,17 @@ L["Color of the window border. Not read while the mode beside it is Skin."] =
     "Color of the window border. Not read while the mode beside it is Skin."
 L["Background and border"] = "Background and border"
 L["Padding (px)"] = "Padding (px)"
-L["Gap in pixels between the window edge and the rows inside it."] =
-    "Gap in pixels between the window edge and the rows inside it."
+L["Gap between the window's edge and the rows inside it, in pixels."] =
+    "Gap between the window's edge and the rows inside it, in pixels."
 L["Lock window"] = "Lock window"
-L["When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."] =
-    "When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."
+L["Lock this window"] = "Lock this window"
+L["Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."] =
+    "Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."
 L["When unlocked you can drag the window to reposition it, and it fills with placeholder data so you can see the layout."] =
     "When unlocked you can drag the window to reposition it, and it fills with placeholder data so you can see the layout."
 L["Keep on screen"] = "Keep on screen"
-L["Prevent the window from being dragged off the edge of the screen."] =
-    "Prevent the window from being dragged off the edge of the screen."
+L["Keep the window from being dragged off the edge of the screen."] =
+    "Keep the window from being dragged off the edge of the screen."
 L["Show close button"] = "Show close button"
 L["Draw a close button in the title bar."] = "Draw a close button in the title bar."
 L["Show close"] = "Show close"
