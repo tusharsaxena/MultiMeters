@@ -21,7 +21,7 @@ secret-value rules the checks refer to.
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
 | PANEL-1 to PANEL-72 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
-| STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
+| STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
@@ -877,10 +877,11 @@ right. Open the panel with `/mm config`.
   mode or in a fight). Result: pass (owner-marked 2026-10-10)
 - **STATE-5. A perf capture suspends the windows.** `/mm perf start`, then `/mm perf measure b` (the
   suspended arm, which stands the windows down at once). During it: type `/mm toggle` → no window
-  appears and chat prints *Windows are suspended while a performance capture runs.*; right-click the
+  appears and chat prints *Not available during a performance capture.*; right-click the
   minimap button → **Enabled** still ticked and nothing grayed; click **Show window** → the same line
   and no window; left-click → the panel still opens. `/mm perf cancel` afterwards brings the windows
-  back. Result: pass (owner-marked 2026-10-10)
+  back. (Amended 2026-12-31, MM-A-44: this pass was recorded on the line's old wording; the new one is
+  STATE-13's check.) Result: pass (owner-marked 2026-10-10)
 - **STATE-6. Lock and Test mode are independent.** With Test mode off, `/mm lock off` → a real
   (possibly empty) grid, no placeholder rows. `/mm test on` with the window locked → placeholders.
   Unticking Test mode on an unlocked window clears the placeholders. Result: pass (owner-marked 2026-10-10)
@@ -915,6 +916,15 @@ right. Open the panel with `/mm config`.
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* or *Mockfrost* appears. Unlock a window with test
   mode off → its preview rows are the same ten. Fail: a name outside those ten, a row with no spec icon,
   the order changing between loads, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **STATE-13. A perf capture refuses every feature command with one line (MM-A-44).** `/mm perf start`,
+  then `/mm perf measure b`. Type `/mm toggle`, `/mm test`, `/mm lock`, `/mm window list`, `/mm export`,
+  `/mm insights`, `/mm skin`, `/mm reset-positions` and `/mm sim start` → each prints *Not available during
+  a performance capture.* once, and nothing opens or changes. In the minimap menu click **Locked**,
+  **Test mode**, **Sim mode**, **Show window** and **Open skin selector**, and press the *Toggle meter
+  windows* key → the same line each time. `/mm version`, `/mm config` and `/mm perf` still answer. Type
+  `/mm disable`, then `/mm toggle` → the line naming `/mm enable` instead. `/mm enable`, `/mm perf cancel`
+  → every command works again. Fail: any other wording, a second line, a window opening, or a Lua error.
+  Result:
 
 ## WIN
 
@@ -3070,3 +3080,6 @@ each with an empty `Result:`.
 Owed (SB-MM-01 and SB-MM-02, the save box run, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
 `docs/revendor/2026-12-31-v1.151.0/`): PANEL-72, with an empty `Result:`. It covers the page redraw and the
 profile switch too, because no text row of this addon is drawn by the library's row maker.
+
+Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13, with an empty
+`Result:`; STATE-5 amended for the new line.

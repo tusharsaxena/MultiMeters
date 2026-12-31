@@ -168,7 +168,7 @@ LibKa0s#79). The list and the shape: [debug.md](debug.md#reports-go-to-the-conso
 ### Disabled — total, and the slash surface is not
 
 `slash-commands-§7`. Disabled means the addon is not running, and the command surface stays: all
-thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the nine feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's eight) refuse, on one line naming `/mm enable`.
+thirteen live reserved verbs and the `profile` and `probe` verbs answer and only the nine feature verbs (the reserved `skin`, LibKa0s v1.82.0, and this addon's eight) refuse, on one line naming `/mm enable`, or under a perf capture's hold alone *Not available during a performance capture.* (`NS.StandDownRefusal`).
 The gate and its live list: [slash-dispatch.md](slash-dispatch.md#disabled--total-and-the-slash-surface-is-not);
 the teardown: [disabled-state.md](disabled-state.md).
 

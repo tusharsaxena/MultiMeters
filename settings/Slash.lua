@@ -205,8 +205,10 @@ NS.COMMANDS = {
 -- IT ASKS `NS.IsDisabled`, NOT `NS.IsStoodDown`, and the difference is the one
 -- case where the two disagree: a PERF-SUSPENDED addon is stood down and is not
 -- disabled. The refusal line names `/mm enable`, which is the wrong advice for
--- someone mid-capture, and slash-commands-§7 keeps `perf` live for the same
--- reason -- the harness is a diagnostic, not a feature.
+-- someone mid-capture. `isPerfHeld` answers that case (slash-commands-§7, *Which
+-- refusal, by hold*): under the perf hold alone the same feature verbs are refused
+-- with `cli:PerfHeldLine()`, *Not available during a performance capture.*, the live
+-- set is unchanged, and the disabled line wins when both holds are taken.
 
 -- ---------------------------------------------------------------------
 -- The degradation stub
@@ -272,8 +274,8 @@ if not SlashLib then
                 d.slash .. " enable")
         end
         -- The perf-hold refusal line (LibKa0s v1.129.0, Slash minor 24), published instance
-        -- surface. This addon passes no `isPerfHeld`, so nothing reaches it; it answers the
-        -- library's words so a caller still gets a string.
+        -- surface: the library's words, pinned by tests/test_degraded.lua. The stub has no gate,
+        -- so its one caller is NS.StandDownRefusal (core/LifecycleSetup.lua).
         stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
         local function version() return tostring(d.version and d.version() or "?") end
         stub.CliVersion = function() out(L["v%s"]:format(version())) end
@@ -338,6 +340,8 @@ cli = SlashLib:New({
     -- before NS:InitDB has built a store, and `NS.IsDisabled` answers false until
     -- there is one -- absent means "nothing has said otherwise", which is not off.
     isEnabled = function() return not (NS.IsDisabled and NS.IsDisabled()) end,
+    -- The perf hold's own gate (Slash minor 24): the same verbs, the capture line instead.
+    isPerfHeld = function() return NS.IsPerfHeld ~= nil and NS.IsPerfHeld() end,
 
     -- THE BRAND NAME IN PLAIN TEXT -- `Ka0s <Name>` -- and the SAME string
     -- core/LauncherSetup.lua hands the LDB object as its `label` (launcher-§1).
@@ -987,13 +991,17 @@ Sl.__dispatcher = cli
 --- with eleven wordings. The degradation stub above answers it too. Its first
 --- caller was the launcher's refused left click, which Launcher minor 4 retired
 --- (launcher-§2, v2.67.0: the left button opens the panel in either state, and
---- the menu grays its feature entries instead); the suites still read the
---- refusal line through it.
+--- the menu grays its feature entries instead). Today's caller is
+--- NS.StandDownRefusal (core/LifecycleSetup.lua), the one helper every refusal
+--- site past the dispatcher asks, and PerfHeldLine below is its other half.
 ---
 --- Published ONLY when the dispatcher has the member (MultiMeters-R-06): a
 --- wrapper that always existed let a stub without the member raise through it.
 if cli.DisabledLine then
     function Sl:DisabledLine() return cli:DisabledLine() end
+end
+if cli.PerfHeldLine then
+    function Sl:PerfHeldLine() return cli:PerfHeldLine() end
 end
 function Sl:PrintHelp()   return cli:PrintHelp()   end
 function Sl:HelpRows()    return cli:HelpRows()    end

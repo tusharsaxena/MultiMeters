@@ -658,7 +658,8 @@ end
 --- @return table|nil  the frame, or nil when it did not open
 function View.Open(win)
     if NS.IsStoodDown and NS.IsStoodDown() then
-        if NS.Print then NS.Print(L["Insights is not available while Multi Meters is turned off."]) end
+        local line = NS.StandDownRefusal()
+        if line and NS.Print then NS.Print(line) end
         return nil
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end

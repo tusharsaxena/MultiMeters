@@ -838,16 +838,15 @@ end
 --- put it back at the next zone change. That is what a player who typed
 --- `/mm toggle` in the middle of a pull wants.
 ---
---- NOTHING SHOWS WHILE STOOD DOWN. The disabled case never gets here -- the slash
---- gate refuses first, naming `/mm enable`, and the launcher menu grays its *Show
---- window* entry -- so the caller this refusal answers is the perf hold, and its
---- line says so (performance-§6).
+--- NOTHING SHOWS WHILE STOOD DOWN. The slash gate, the launcher menu and the key all
+--- refuse first; this is the backstop for any other caller, with the same one line for
+--- the hold that is taken (NS.StandDownRefusal, slash-commands-§7).
 ---
 --- @param name string|nil
 --- @return boolean ok, string|nil err
 function M:Toggle(name)
     if NS.IsStoodDown and NS.IsStoodDown() then
-        return false, L["Windows are suspended while a performance capture runs."]
+        return false, NS.StandDownRefusal()
     end
     if name == nil then
         local anyShown = M:AnyShown()

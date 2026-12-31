@@ -265,6 +265,7 @@ end
 -- fallback spelling is only reached on an install with no library at all, where
 -- the stub above is the only thing reading it.
 local HOLD_DISABLED = Lifecycle and Lifecycle.HOLD_DISABLED or "disabled"
+local HOLD_PERF     = Lifecycle and Lifecycle.HOLD_PERF or "perf"
 
 -- ---------------------------------------------------------------------------
 -- The `disabled` hold
@@ -314,4 +315,26 @@ end
 function NS.IsDisabled()
     local lc = NS.lifecycle
     return lc ~= nil and lc:IsHeld(HOLD_DISABLED) == true
+end
+
+--- Is the performance capture's hold taken? The slash dispatcher's `isPerfHeld`.
+--- @return boolean
+function NS.IsPerfHeld()
+    local lc = NS.lifecycle
+    return lc ~= nil and lc:IsHeld(HOLD_PERF) == true
+end
+
+--- The one refusal line for the holds taken now, or nil while the addon is up (slash-commands-§7,
+--- *Which refusal, by hold*). The disabled line wins when both are taken: `/mm enable` is still a
+--- step the player has to take, and the capture's hold ends by itself.
+---
+--- EVERY REFUSAL SITE PAST THE DISPATCHER ASKS THIS: the launcher menu and the key, the window
+--- toggle, Insights and the simulator. The wording is the library's, reached through settings/
+--- Slash.lua's published surface at call time, because settings/ loads after core/.
+--- @return string|nil
+function NS.StandDownRefusal()
+    local Sl = NS.Slash
+    if NS.IsDisabled() then return Sl and Sl.DisabledLine and Sl:DisabledLine() or nil end
+    if NS.IsPerfHeld() then return Sl and Sl.PerfHeldLine and Sl:PerfHeldLine() or nil end
+    return nil
 end

@@ -50,6 +50,20 @@ return function(mocks)
       return element
     end
 
+    -- The plain action rows (Open settings, Open skin selector), apart from the checkboxes so
+    -- `entries` stays the toggles alone.
+    menu.buttons = {}
+    function root:CreateButton(text, onClick)
+      menu.buttons[#menu.buttons + 1] = { text = text, onClick = onClick }
+      return {}
+    end
+    function menu:ClickButton(prefix)
+      for _, b in ipairs(self.buttons) do
+        if b.text:sub(1, #prefix) == prefix then return b.onClick() end
+      end
+      error("no menu button " .. prefix)
+    end
+
     --- The entries' texts, in order.
     function menu:Texts()
       local out = {}

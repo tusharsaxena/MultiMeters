@@ -2670,7 +2670,7 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (32)
+### test_disabled.lua (34)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
@@ -2687,6 +2687,8 @@ Total.
 - Disabled 7: the host's `profile` verb answers while disabled, bare and with a name
 - Disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal
 - Disabled 7: every FEATURE verb refuses on exactly one line and reaches no seam
+- Disabled 7: under the perf hold alone every FEATURE verb answers the one capture line
+- Disabled 7: every refusal site past the dispatcher takes its line from the one helper
 - Disabled 8: left-click opens the panel and writes nothing, in either state
 - Disabled 8b: right-click opens the menu with only Enabled live, and writes nothing
 - Disabled 8c: the key press refuses exactly as /mm toggle does
@@ -3154,7 +3156,7 @@ Total.
 - Confirm in combat: neither press opens its popup in combat
 - Confirm in combat: out of combat both accepts still act
 
-### test_degraded.lua (38)
+### test_degraded.lua (39)
 
 - Degraded: the library really is absent, so every case below is measuring a stub
 - Degraded: every seam soft-optionals its major, so a missing library is not a load error
@@ -3190,6 +3192,7 @@ Total.
 - Degraded: the bus stub still hands every receiver a target, untracked
 - Degraded: with only LibKa0s-Slash missing, a disabled left click opens the panel and raises nothing
 - Degraded: the stub's disabled-line format is the library's, byte for byte
+- Degraded: the stub's perf-hold line is the library's, byte for byte
 - Degraded: /mm disable stores enabled=false and stands the addon down with no library
 - Degraded: /mm enable after /mm disable restores the registrations with no library
 - Degraded: with only the Options majors missing, /mm disable and /mm enable still work
@@ -3388,7 +3391,7 @@ Total.
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 32 |
+| test_disabled.lua | 34 |
 | test_library_lines.lua | 11 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
@@ -3415,7 +3418,7 @@ Total.
 | test_windows_rail.lua | 16 |
 | test_save_boxes.lua | 11 |
 | test_confirm_combat.lua | 4 |
-| test_degraded.lua | 38 |
+| test_degraded.lua | 39 |
 | test_surface_parity.lua | 5 |
 | test_eol.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
@@ -3426,4 +3429,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2876** |
+| **Total** | **2879** |

@@ -799,6 +799,13 @@ test("Degraded: the stub's disabled-line format is the library's, byte for byte"
         "DISABLED_LINE_FORMAT")
 end)
 
+test("Degraded: the stub's perf-hold line is the library's, byte for byte", function()
+    -- The refusal helper (NS.StandDownRefusal) prints it on a degraded load too.
+    -- red under: a reworded stub, or a Slash surface that stops publishing PerfHeldLine.
+    local degraded = degradedInstance()
+    T.assertLibraryConstant(degraded.NS.Slash:PerfHeldLine(), "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+end)
+
 -- ── /mm enable and /mm disable with no composed `enabled` row ──────────────
 --
 -- The `Enable Multi Meters` row is composed by LibKa0s-Options-1.0's MasterControls, so a load

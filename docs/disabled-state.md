@@ -53,9 +53,8 @@ is now.
 The paths that show a window **without** asking the ladder ask the latch themselves, through
 `NS.IsStoodDown()`, which covers the `disabled` and `perf` holds both. `WindowProto:Show` (the
 manual Test mode turn-off and `/mm toggle`) returns `false` and shows nothing while stood down.
-`WindowManager:Toggle` refuses first, with *Windows are suspended while a performance capture
-runs.*; the disabled case never reaches it, because the slash gate refuses before it does, so that
-line only answers the perf hold. `Window.New` arms no OnUpdate while stood down, and
+`WindowManager:Toggle` refuses first, with the line for the hold that is taken
+([Which refusal, by hold](#which-refusal-by-hold)). `Window.New` arms no OnUpdate while stood down, and
 `WindowManager:Resume` arms every instance at stand-up, including one created while the addon was
 off.
 
@@ -109,6 +108,23 @@ on it because a profile switch can flip `enabled`, so it is one of the ways back
 line is `cli:DisabledLine()`, built from the format string every addon in the collection shares.
 `isEnabled` is asked at dispatch time and never cached, so the command after `/mm enable` works.
 
+### Which refusal, by hold
+
+`slash-commands-§7`. A perf capture's suspended arm stands the addon down with `enabled` still on, so
+`/mm enable` would be false advice there. The two holds therefore refuse in different words, and the
+same nine feature verbs are refused under either:
+
+| Hold taken | The one line |
+|---|---|
+| `disabled`, or both | *Ka0s Multi Meters is disabled — enable it with /mm enable* |
+| `perf` alone | *Not available during a performance capture.* |
+
+The dispatcher picks the line itself, from `isEnabled` and `isPerfHeld` (`NS.IsPerfHeld()`). Every
+refusal site past it asks **one helper**, `NS.StandDownRefusal()` (`core/LifecycleSetup.lua`), which
+answers the library's line or nil: the launcher menu's feature entries, the key binding, the *Sim
+mode* checkbox, `WindowManager:Toggle`, `InsightsView.Open` and the simulator's start. No site has
+words of its own. The live verbs, `perf` above all, answer under both holds.
+
 **The launcher.** The button stays on the minimap and the broker row stays in the display —
 `minimap.hide` is a per-installation display preference and says nothing about whether the addon is
 running. Since LibKa0s-Launcher minor 4 (`launcher-§2`, standard v2.67.0) its buttons need no
@@ -121,17 +137,15 @@ status tooltip reads *Enabled: No* and the same two fixed hints.
 
 The menu's `isEnabled` asks `NS.IsDisabled()`, **not** `NS.IsStoodDown()`: the *Enabled* box is the
 `enabled` setting, the store its toggle writes, and a perf capture must not untick it. During a
-capture's suspended arm the four feature entries stay live and each verb answers the hold in its own
-words — *Show window* runs `/mm toggle`, which prints *Windows are suspended while a performance
-capture runs.* and shows nothing. Through Launcher minor 3 the left click was refused by the library
+capture's suspended arm the feature entries stay live, and a click on any of them prints *Not
+available during a performance capture.* and does nothing. Through Launcher minor 3 the left click was refused by the library
 while stood down, reading `disabledLine` (`NS.Slash:DisabledLine()`); minor 4 retired that refusal,
 and the descriptor no longer passes `disabledLine`.
 
 **The key binding** (`launcher-§6`). *Show window*'s key, *Toggle meter windows* under Options →
 Keybindings → Ka0s Multi Meters, is a feature surface too, and a key cannot be grayed the way the menu entry is. Its button's
 OnClick is the descriptor's `toggleWindow` function (`core/LauncherSetup.lua`), which runs the verb's
-handler directly and so would skip the dispatcher's gate; it therefore asks `NS.IsDisabled()` itself
-and refuses **exactly as `/mm toggle` does**: one line, `NS.Slash:DisabledLine()`, no write and no
-window. Under the perf hold alone the press reaches the manager and prints `/mm toggle`'s suspend line,
-never the disabled one. `tests/test_disabled.lua` step 8 (*Disabled 8c*) drives both halves.
+handler directly and so would skip the dispatcher's gate; it therefore asks the helper above itself
+and refuses **exactly as `/mm toggle` does**: one line, no write and no window. Under the perf hold
+alone that line is the capture's, never the disabled one. `tests/test_disabled.lua` step 8 (*Disabled 8c*) drives both halves.
 

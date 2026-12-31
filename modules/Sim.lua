@@ -85,17 +85,13 @@ end
 
 -- ── refusals ──────────────────────────────────────────────────────────────────────────────────
 
-local function disabledLine()
-    local Sl = NS.Slash
-    if Sl and Sl.DisabledLine then return Sl:DisabledLine() end
-    return L["A simulation cannot start while the addon is disabled."]
-end
-
 -- Each answers (line, guard) or nil, checked in this order. The library runs the refusal inside
 -- NS.SimSeam:Live, so every read below answers the real client.
 local CHECKS = {
     function()
-        if NS.IsStoodDown() then return disabledLine(), "stoodDown" end
+        -- The one line for the hold taken (core/LifecycleSetup.lua). With no line to give, the
+        -- library's own stood-down check refuses the start right after this ladder.
+        if NS.IsStoodDown() then return NS.StandDownRefusal(), "stoodDown" end
     end,
     function()
         if NS.State.testMode then return L["Turn test mode off before starting a simulation."], "testMode" end

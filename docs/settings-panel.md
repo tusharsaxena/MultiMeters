@@ -248,11 +248,11 @@ Right-click opens the client's context menu, titled *Ka0s Multi Meters*, with th
 | **Locked** | every window is locked (the *Lock frame* row's accessor) | `/mm lock` | yes |
 | **Test mode** | `state.testMode` is on (the *Test mode* row) | `/mm test` | yes |
 | **Sim mode** | the sim window (the step panel) is shown or a simulation runs (`NS.IsSimMode`, the *Sim mode* row's own accessor, R7-SIM) | `NS.ToggleSim`: the bare `/mm sim` (which opens the window) when neither, otherwise `/mm sim stop` if one runs, then the window closes | yes |
-| **Show window** | any meter window is on screen (`WindowManager:AnyShown()`) | `/mm toggle`; the same function is the *Toggle meter windows* key binding (`CLICK MultiMetersToggleWindows:LeftButton`, `launcher-§6`), set under Options → Keybindings → Ka0s Multi Meters or General → Keybindings in this addon's settings, which, since a key cannot be grayed, refuses while disabled with `/mm toggle`'s own line | yes |
+| **Show window** | any meter window is on screen (`WindowManager:AnyShown()`) | `/mm toggle`; the same function is the *Toggle meter windows* key binding (`CLICK MultiMetersToggleWindows:LeftButton`, `launcher-§6`), set under Options → Keybindings → Ka0s Multi Meters or General → Keybindings in this addon's settings, which, since a key cannot be grayed, refuses while stood down with `/mm toggle`'s own line | yes |
 
 Each entry calls the verb's own handler out of `NS.COMMANDS`, so the chat acknowledgment, the write
-through this page's seam and any refusal (test mode will not start in combat; `/mm toggle` answers a
-perf capture with its suspend line) are the verb's. A grayed entry reads *(enable the addon first)*
+through this page's seam and any refusal (test mode will not start in combat) are the verb's. During a
+perf capture every feature entry prints *Not available during a performance capture.* and does nothing. A grayed entry reads *(enable the addon first)*
 and does nothing. With no context-menu API, right-click opens this panel instead.
 
 **The `master.*` rows are ADDON-WIDE, and none of them is a promoted per-window row.** A window

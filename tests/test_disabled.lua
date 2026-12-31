@@ -183,6 +183,10 @@ local function refusalLine(inst)
         :format(inst.NS.Constants.BRAND, "/mm enable")
 end
 
+--- The collection's one line under the `perf` hold alone (slash-commands-§7, *Which refusal, by
+--- hold*), spelled here and pinned against the library's constant in "Disabled 7" below.
+local PERF_LINE = "Not available during a performance capture."
+
 -- ---------------------------------------------------------------------------
 -- 1. Baseline
 -- ---------------------------------------------------------------------------
@@ -693,6 +697,79 @@ test("Disabled 7: every FEATURE verb refuses on exactly one line and reaches no 
     assertEqual(#shownFrames(inst), 0, "a refused verb still showed something")
 end)
 
+test("Disabled 7: under the perf hold alone every FEATURE verb answers the one capture line", function()
+    -- slash-commands-§7, *Which refusal, by hold*: `enabled` is on, so `/mm enable` would be false
+    -- advice. The live verbs keep answering, and with both holds taken the disabled line wins.
+    -- red under: no `isPerfHeld` on settings/Slash.lua's descriptor.
+    T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    local inst, NS = scene()
+    local live = {}
+    for _, verb in ipairs(RESERVED) do live[verb] = true end
+    for _, verb in ipairs(HOST_LIVE) do live[verb] = true end
+    -- Through the write seam first, as the section asks: the disabled hold taken, then released.
+    assertTrue(NS.SetByPath("enabled", false))
+    assertTrue(NS.SetByPath("enabled", true))
+
+    local disabled = refusalLine(inst)
+    local function assertEachRefuses(want, never)
+        inst.mocks.__resetSvWrites()
+        local gated = 0
+        for _, entry in ipairs(NS.COMMANDS) do
+            local verb = entry[1]
+            if not live[verb] then
+                gated = gated + 1
+                local lines = say(inst, verb)
+                assertEqual(#lines, 1, "`/mm " .. verb .. "` said " .. #lines .. " lines")
+                assertTrue(lines[1]:find(want, 1, true) ~= nil, "`/mm " .. verb .. "` said: " .. lines[1])
+                assertTrue(lines[1]:find(never, 1, true) == nil, "`/mm " .. verb .. "` said: " .. lines[1])
+            end
+        end
+        assertTrue(gated >= 6, "only " .. gated .. " feature verbs; the gate proves nothing")
+        assertEqual(#inst.mocks.__svWrites(), 0, "a refused verb still reached the write seam")
+        assertEqual(#shownFrames(inst), 0, "a refused verb still showed something")
+    end
+
+    NS.Perf.Suspend()
+    assertEachRefuses(PERF_LINE, disabled)
+    for _, command in ipairs({ "version", "get enabled", "perf help", "profile", "probe" }) do
+        local lines = say(inst, command)
+        assertTrue(#lines >= 1, "`/mm " .. command .. "` said nothing during a capture")
+        assertTrue(lines[1]:find(PERF_LINE, 1, true) == nil, "`/mm " .. command .. "` was refused")
+    end
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEachRefuses(disabled, PERF_LINE)
+    NS.Perf.Resume()
+end)
+
+test("Disabled 7: every refusal site past the dispatcher takes its line from the one helper", function()
+    -- The window manager's toggle, Insights' open and the simulator's start are each reached without
+    -- the dispatcher too (a menu entry, a key press, a header control), and each used its own words.
+    -- red under: any of the three spelling its own line, or the simulator asking for the disabled
+    -- line whenever the addon is stood down.
+    local inst, NS = scene()
+    local function assertSites(want, label)
+        local ok, err = NS.WindowManager:Toggle()
+        assertFalse(ok, label .. ": Toggle did not refuse")
+        assertEqual(err, want, label .. ": Toggle")
+        assertEqual(NS.SimHost.Refusal({}), want, label .. ": the simulator's start")
+        local n = #inst.mocks.__chat
+        assertEqual(NS.InsightsView.Open(), nil, label .. ": Insights opened")
+        local lines = chatSince(inst, n)
+        assertEqual(#lines, 1, label .. ": Insights said " .. #lines .. " lines")
+        assertTrue(lines[1]:find(want, 1, true) ~= nil, label .. ": Insights said " .. lines[1])
+    end
+
+    assertEqual(NS.StandDownRefusal(), nil, "an addon that is up refuses nothing")
+    NS.Perf.Suspend()
+    assertSites(PERF_LINE, "perf")
+    assertTrue(NS.SetByPath("enabled", false))
+    assertSites(refusalLine(inst), "both holds")
+    NS.Perf.Resume()
+    assertSites(refusalLine(inst), "disabled")
+    assertTrue(NS.SetByPath("enabled", true))
+end)
+
 -- ---------------------------------------------------------------------------
 -- 8. The launcher
 -- ---------------------------------------------------------------------------
@@ -769,11 +846,10 @@ test("Disabled 8c: the key press refuses exactly as /mm toggle does", function()
     -- launcher's handler calls the verb's own handler directly, which bypasses the
     -- dispatcher's disabled gate, so the press carries that refusal itself: one line,
     -- the very line `/mm toggle` prints, no write and no window. Under the perf hold
-    -- alone the addon is not disabled, so the press reaches the manager and prints
-    -- `/mm toggle`'s suspend line instead, never the disabled one.
-    -- red under: a press with no disabled guard (it reaches M:Toggle and prints the
-    -- perf suspend line while the addon is off), or a guard that asked IsStoodDown
-    -- (it would print the disabled line, naming `/mm enable`, mid-capture).
+    -- alone the addon is not disabled, so the press prints the capture line instead,
+    -- never the disabled one.
+    -- red under: a guard that printed the disabled line whenever the addon is stood
+    -- down (it would name `/mm enable` mid-capture).
     local inst, NS = scene()
     local button = inst.mocks.__frameByName["MultiMetersToggleWindows"]
     assertTrue(button ~= nil, "no Show window binding button")
@@ -809,7 +885,7 @@ test("Disabled 8c: the key press refuses exactly as /mm toggle does", function()
 
     assertEqual(#perfGot, 1, "a press under the perf hold printed " .. #perfGot .. " lines")
     assertEqual(perfGot[1], perfWant[1], "a perf-hold press did not answer as /mm toggle does")
-    assertTrue(perfGot[1] ~= got[1], "a perf-hold press printed the disabled line")
+    assertTrue(perfGot[1]:find(PERF_LINE, 1, true) ~= nil, "not the capture line: " .. perfGot[1])
     assertEqual(after, shown, "a perf-hold press changed the windows")
     assertEqual(writes, 0, "a perf-hold press wrote SavedVariables")
 end)
@@ -1079,10 +1155,9 @@ function()
 end)
 
 test("Disabled 11: /mm toggle under a perf suspend shows nothing and says why", function()
-    -- The slash gate refuses feature verbs only while DISABLED (its line names
-    -- `/mm enable`, wrong advice mid-capture), so `/mm toggle` reaches the
-    -- manager under the perf hold. It must refuse there, on its own line.
-    -- red under: dropping M:Toggle's IsStoodDown refusal.
+    -- The slash gate refuses it with the capture line; M:Toggle's own refusal, for the
+    -- callers past the gate, is pinned in "Disabled 7" above.
+    -- red under: no `isPerfHeld` on settings/Slash.lua's descriptor.
     local inst, NS = scene()
     NS.Perf.Suspend()
     assertFalse(anyWindowShown(NS), "the fixture needs suspend to hide")
@@ -1090,9 +1165,8 @@ test("Disabled 11: /mm toggle under a perf suspend shows nothing and says why", 
     local lines = say(inst, "toggle")
     assertFalse(anyWindowShown(NS), "/mm toggle showed a window during a perf suspend")
     assertTrue(#lines >= 1, "/mm toggle printed nothing")
-    local want = NS.L["Windows are suspended while a performance capture runs."]
-    assertTrue(lines[#lines]:find(want, 1, true) ~= nil,
-        "the last line is not the suspend line: " .. tostring(lines[#lines]))
+    assertTrue(lines[#lines]:find(PERF_LINE, 1, true) ~= nil,
+        "the last line is not the capture line: " .. tostring(lines[#lines]))
     NS.Perf.Resume()
 end)
 

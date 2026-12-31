@@ -1118,8 +1118,6 @@ L["Allowed values: %s"] = "Allowed values: %s"
 L["Windows are locked."] = "Windows are locked."
 L["Windows are unlocked \226\128\148 drag them into place."] =
     "Windows are unlocked \226\128\148 drag them into place."
-L["Windows are suspended while a performance capture runs."] =
-    "Windows are suspended while a performance capture runs."
 L["No window is selected."] = "No window is selected."
 -- `/mm enable` / `/mm disable`'s acknowledgment when the composed `enabled` row is absent
 -- (settings/Slash.lua doEnabled). The live CliSet's echo is the library's own formatter.
@@ -1212,7 +1210,8 @@ L["Blizzard\226\128\153s death recap cannot open a simulated death."] =
 L["Blizzard\226\128\153s death recap cannot open a test-mode death."] =
     "Blizzard\226\128\153s death recap cannot open a test-mode death."
 L["The simulator needs LibKa0s-Sim-1.0."] = "The simulator needs LibKa0s-Sim-1.0."
--- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words.
+-- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words. No refusal
+-- site has words of its own: each asks NS.StandDownRefusal (slash-commands-§7).
 L["Not available during a performance capture."] = "Not available during a performance capture."
 L["v%s"] = "v%s"
 L["v%s slash commands"] = "v%s slash commands"
@@ -1278,7 +1277,6 @@ L["A simulation cannot start in an instance."] = "A simulation cannot start in a
 L["A simulation cannot start in combat."] = "A simulation cannot start in combat."
 L["A simulation cannot start while General visibility hides every window."] =
     "A simulation cannot start while General visibility hides every window."
-L["A simulation cannot start while the addon is disabled."] = "A simulation cannot start while the addon is disabled."
 L["Ends"] = "Ends"
 L["Leave your group before starting a simulation."] = "Leave your group before starting a simulation."
 L["Multi Meters - SIM"] = "Multi Meters - SIM"
@@ -1373,8 +1371,6 @@ L["%s, death %d"] = "%s, death %d"
 L["Killing blow: %s"] = "Killing blow: %s"
 L["The Insights charts need LibKa0s."] = "The Insights charts need LibKa0s."
 L["No data for this segment."] = "No data for this segment."
-L["Insights is not available while Multi Meters is turned off."] =
-    "Insights is not available while Multi Meters is turned off."
 L["Group DPS"] = "Group DPS"
 L["Group HPS"] = "Group HPS"
 L["Length"] = "Length"
