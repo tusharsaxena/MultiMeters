@@ -458,10 +458,32 @@ expandBlocks(NS.Schema)
 --
 -- And every color MODE whose value set offers Per-statistic is told where that
 -- palette is edited.
+--
+-- THE SAME PASS SAYS EACH ROW'S DEFAULT AND ITS TAIL (options-ui-§32). The library works out
+-- "Default: <value>." at the hover, from the row's own default, for a row stamped with
+-- `defaultAfter`, and puts it right after the stamped words (OptionsDefaultLine.lua). Its composers
+-- stamp their own rows; this stamps the hand-written ones, so no locale string repeats a default it
+-- could come to disagree with. `row.tail`, a "Needs ..." or "Multiplied by ..." sentence, goes last.
+--
+-- Not stamped: a color, whose swatch shows it; a hidden row, which has no tooltip; the Quick style
+-- broadcasts, which hold the last value sent and not a state a default could describe; and the window
+-- name, since every window is created with a name of its own.
+local QUICK_STYLE = L["Quick style"]
+local function saysDefault(row)
+    return row.defaultAfter == nil and type(row.desc) == "string" and row.type ~= "color"
+        and not row.hidden and row.group ~= QUICK_STYLE and row.path ~= "window.name"
+end
+
+--- The sentence that follows `row`'s default, or nil.
+local function noteOf(row)
+    if row.type == "color" and row.path:sub(1, 11) ~= "statColors." then return SWATCH_NOTE end
+    if type(row.values) == "table" and row.values.stat ~= nil then return STAT_NOTE end
+    return nil
+end
+
 for _, row in ipairs(NS.Schema) do
-    if row.type == "color" and row.path:sub(1, 11) ~= "statColors." then
-        row.desc = (row.desc or "") .. " " .. SWATCH_NOTE
-    elseif type(row.values) == "table" and row.values.stat ~= nil then
-        row.desc = (row.desc or "") .. " " .. STAT_NOTE
-    end
+    if saysDefault(row) then row.defaultAfter = row.desc end
+    local note = noteOf(row)
+    if note then row.desc = (row.desc or "") .. " " .. note end
+    if row.tail then row.desc = row.desc .. " " .. row.tail end
 end

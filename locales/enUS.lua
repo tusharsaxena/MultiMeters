@@ -230,10 +230,13 @@ L["Window width in pixels."] = "Window width in pixels."
 L["Height (px)"] = "Height (px)"
 L["Window height in pixels."] = "Window height in pixels."
 L["Window scale"] = "Window scale"
-L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."] =
-    "Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."
+L["Scale multiplier applied to the whole window."] = "Scale multiplier applied to the whole window."
+L["Multiplied by Master scale on the General page > Master controls."] =
+    "Multiplied by Master scale on the General page > Master controls."
 L["Window opacity"] = "Window opacity"
-L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."] = "Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."
+L["Overall opacity of the window."] = "Overall opacity of the window."
+L["Multiplied by Master opacity on the General page > Master controls."] =
+    "Multiplied by Master opacity on the General page > Master controls."
 L["Frame strata"] = "Frame strata"
 L["Which layer the window sits in relative to the rest of your interface."] =
     "Which layer the window sits in relative to the rest of your interface."

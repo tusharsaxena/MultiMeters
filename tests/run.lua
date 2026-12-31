@@ -408,6 +408,8 @@ local SUITES = {
     "test_schema_defaults",
     "test_settings_pin",
     "test_settings_layout",
+    -- What each settings row says (options-ui-§32): its words, its default, its tail, what grays it.
+    "test_settings_words",
     "test_slash",
     "test_slash_diagnostics",
     -- debug-logging-§15: the report verbs on D:Report (LibKa0s#79).

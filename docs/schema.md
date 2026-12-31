@@ -1462,6 +1462,14 @@ label, desc  displayed strings, localized at declaration through NS.L. The flow
              engine reads `row.tooltip or row.desc`, and this addon spells it
              `desc` everywhere -- including on composed rows, where `dress()`
              clears the composer's English `tooltip` as it writes one.
+tail         the sentence that closes the tooltip: "Needs <row label>." or
+             "Multiplied by ..." (options-ui-§21). `Schema_General.lua`'s last pass
+             appends it, so it always follows the default sentence.
+defaultAfter the library's stamp for its default sentence (options-ui-§32). A
+             composer sets it on its own rows; the same last pass sets it on every
+             drawn hand-written row except a color, a Quick style broadcast and
+             the window's name. "Default: <value>." is worked out at the hover
+             from `default`, so no locale string restates it.
 startsLine   flush the pending line BEFORE this row, so a declared pair cannot be
              split across two lines by an odd number of widgets above it. Carried
              by every color swatch, which is what makes "the mode is immediately

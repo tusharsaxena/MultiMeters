@@ -50,6 +50,10 @@
 --   composed  stamped by expandBlocks on a row a LibKa0s composer emitted. Inert
 --             to every reader; tests/test_degraded.lua is the one consumer.
 --   label     / desc    displayed strings, localized at declaration through NS.L.
+--   tail      the sentence that closes the tooltip, after the default: "Needs
+--             <row label>." or "Multiplied by ..." (options-ui-§21, §32). The
+--             default itself is never typed: settings/Schema_General.lua's last
+--             pass stamps the row and the library says it.
 --   min/max/step/fmt/isPercent   slider shape.
 --   values / sorting / dialogControl   dropdown shape.
 --   validate  optional predicate; a false answer refuses the write.
@@ -210,7 +214,8 @@ NS.Schema = {
         min = 0.5, max = 2.0, step = 0.05, fmt = "%.2fx",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window scale"],
-        desc = L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."],
+        desc = L["Scale multiplier applied to the whole window."],
+        tail = L["Multiplied by Master scale on the General page > Master controls."],
         validate = isNumberIn(0.5, 2.0),
     },
     {
@@ -218,7 +223,8 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window opacity"],
-        desc = L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."],
+        desc = L["Overall opacity of the window."],
+        tail = L["Multiplied by Master opacity on the General page > Master controls."],
         validate = isNumberIn(0, 1),
     },
     {
