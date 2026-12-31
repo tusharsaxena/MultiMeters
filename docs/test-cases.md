@@ -2694,7 +2694,7 @@ Total.
 - Disabled 8: left-click opens the panel and writes nothing, in either state
 - Disabled 8b: right-click opens the menu with only Enabled live, and writes nothing
 - Disabled 8c: the key press refuses exactly as /mm toggle does
-- Disabled 9: re-enabling restores the registration set it had
+- Disabled 9: re-enabling restores the registration set it had, and nothing more
 - Disabled 9: the rebuild reflects a setting changed WHILE disabled
 - Disabled 10: releasing one hold does not resurrect an addon the other holds down
 - Disabled 10: the perf hold is session-only and the disabled hold is stored

@@ -839,7 +839,7 @@ test("Disabled 8b: right-click opens the menu with only Enabled live, and writes
 function()
     -- Step 8's other half: the right button opens the options menu, which the
     -- library draws and grays from the descriptor's `isEnabled`. While disabled
-    -- only Enabled is clickable; Locked, Test mode and Show window are grayed, and
+    -- only Enabled is clickable; Locked, Test mode, Sim mode and Show window are grayed, and
     -- opening the menu (or clicking a grayed entry) writes no SavedVariables,
     -- shows no frame and prints no line. The menu fake is the addon-local
     -- tests/mock_menu.lua, installed the way tests/test_launchersetup.lua does.
@@ -862,7 +862,7 @@ function()
     assertEqual(opened, 0, "a right click that found its menu does not also open the panel")
     local m = menu.last
     assertTrue(m:Find("Enabled").enabled, "Enabled must stay clickable while disabled")
-    for _, prefix in ipairs({ "Locked", "Test mode", "Show window" }) do
+    for _, prefix in ipairs({ "Locked", "Test mode", "Sim mode", "Show window" }) do
         local entry = m:Find(prefix)
         assertTrue(entry ~= nil, "no menu entry " .. prefix)
         assertFalse(entry.enabled, prefix .. " is not grayed while disabled")
@@ -928,8 +928,9 @@ end)
 -- 9. Restoration, from CURRENT state
 -- ---------------------------------------------------------------------------
 
-test("Disabled 9: re-enabling restores the registration set it had", function()
-    -- red under: a standUp that rebuilt from a snapshot taken on the way down.
+test("Disabled 9: re-enabling restores the registration set it had, and nothing more", function()
+    -- red under: a standUp that skipped a module's OnEnable or the bus replay (one missing), or one
+    --            that registered an event the first enable did not (one extra).
     local inst, NS = scene()
     local before = regSet(inst)
 
@@ -939,6 +940,9 @@ test("Disabled 9: re-enabling restores the registration set it had", function()
     local after = regSet(inst)
     for _, key in ipairs(sortedKeys(before)) do
         assertTrue(after[key] ~= nil, "not restored: " .. key)
+    end
+    for _, key in ipairs(sortedKeys(after)) do
+        assertTrue(before[key] ~= nil, "registered only after re-enabling: " .. key)
     end
 end)
 
