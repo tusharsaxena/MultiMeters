@@ -912,6 +912,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "MM-A-53",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Fix MM-A-53 (05_EXECUTION_PLAN row 1, preview-mode, a MUST, Medium): should test mode end when the addon is turned back on during a fight?",
+      "evidence": "core/LifecycleSetup.lua:180",
+      "before": "Turn Test mode on, turn the addon off, enter combat, then /mm enable: the meter windows come back showing invented people and numbers, marked as test data, in a real fight. A performance capture released during a fight does the same.",
+      "after": "The windows come back on live data, and chat says 'Test mode off — combat started' once. Three tests, one document line and one smoke row follow.",
+      "recommendation": "Yes. The fix is a few lines, and an open Medium MUST blocks the release.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "MM-A-52",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Fix MM-A-52 (05_EXECUTION_PLAN row 2, standalone-windows Title text, a MUST, Low): should the Insights and Export windows name the addon in their title bars?",
+      "evidence": "modules/Insights_View.lua:209",
+      "before": "The title bars read 'Insights', 'Export' and 'Export — Ctrl+C, then Esc', so with several Ka0s addons open the title does not say whose window it is.",
+      "after": "They read 'Multi Meters · Insights', 'Multi Meters · Export' and 'Multi Meters · Export — Ctrl+C, then Esc'. Tests and two smoke rows follow; INSIGHTS-1 needs a fresh check.",
+      "recommendation": "Yes, a text change only. It does not block the release and can wait for a later one.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
