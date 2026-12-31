@@ -909,8 +909,8 @@
       "recommendation": "Build. A button that does nothing looks broken. It is small and can also wait for a later release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
