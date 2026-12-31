@@ -408,14 +408,14 @@ L["Where the window's title and the fight name beside it sit horizontally."] = "
 -- Rows page
 -- ---------------------------------------------------------------------------
 
-L["Maximum rows"] = "Maximum rows"
-L["Largest number of rows to draw. Set to 0 to draw as many as the window has room for."] =
-    "Largest number of rows to draw. Set to 0 to draw as many as the window has room for."
+L["Maximum rows (0 = as many as fit)"] = "Maximum rows (0 = as many as fit)"
+L["The most rows this window draws, up to 40."] = "The most rows this window draws, up to 40."
 L["Row height (px)"] = "Row height (px)"
-L["Height of one row in pixels."] = "Height of one row in pixels."
+L["Height of one row, in pixels. The column header strip is as tall as a row."] =
+    "Height of one row, in pixels. The column header strip is as tall as a row."
 L["Row spacing (px)"] = "Row spacing (px)"
 L["Column spacing (px)"] = "Column spacing (px)"
-L["Gap in pixels between adjacent rows."] = "Gap in pixels between adjacent rows."
+L["Gap between the rows, in pixels."] = "Gap between the rows, in pixels."
 L["Gap between the columns, in pixels."] = "Gap between the columns, in pixels."
 L["Growth direction"] = "Growth direction"
 L["Whether rows stack downward from the header or upward from the bottom."] =

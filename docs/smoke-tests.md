@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-76 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
+| PANEL-1 to PANEL-77 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -806,6 +806,9 @@ right. Open the panel with `/mm config`.
   tooltips end on *Needs Border color mode set to Class color or Custom color.* Choose Class color → both come alive
   at once and draw. Choose Skin → gray again, and the skin edge is back. Fail: a live row that does nothing, or a gray
   one under Class or Custom color. Result:
+- **PANEL-77. Frame > Rows, the words (SETTINGS D-8).** Windows → Frame → Rows → the count reads **Maximum rows (0 =
+  as many as fit)** and its tooltip says up to 40; every row gives its default. Set 3 → three rows; 0 → as many as
+  fit. Fail: a cut label, or an old sentence. Result:
 
 ## PROFILE
 
@@ -1365,7 +1368,7 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   accented character → no replacement box. Result: pass (owner-marked 2026-10-10)
 - **GRID-11. Spell names keep their hyphens.** Drill into a player → a spell name containing a hyphen
   keeps it (the realm strip does not reach breakdown rows). Result: pass (owner-marked 2026-10-10)
-- **GRID-12. Always show yourself.** In a raid, on the shipped window (Frame → Row → **Maximum rows**
+- **GRID-12. Always show yourself.** In a raid, on the shipped window (Frame → Row → **Maximum rows (0 = as many as fit)**
   0) with Frame → Row → **Always show yourself** on (the default), be ranked below the last visible row
   → the last row drawn is you and the rows above are the top of the list in order. Scroll with the
   wheel until your own row is in view → the last slot returns to its own rank and you appear once.
@@ -1450,10 +1453,10 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   combat the client's menu still opens with plain entries and no tick (amended by SD-SK-MM, 2026-11-20: mid-pull it is the skinned menu, ticked, SKIN-53). Fail: no tick, two ticks, or a
   tick that stays on the old entry. Result: not run
 - **GRID-36. The self pin in test mode (TS-8, test-sim 2026-12-09).** `/mm test` → the placeholder
-  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows**
+  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows (0 = as many as fit)**
   to 5 with **Always show yourself** on → five rows, the top four by rank and *Sampleiron* pinned into
   the fifth slot. Untick **Always show yourself** → the fifth slot is the fifth-ranked member. Set
-  **Maximum rows** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
+  **Maximum rows (0 = as many as fit)** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
 - **GRID-37. Merge pets in test mode (TS-9, test-sim 2026-12-09).** With General → Behavior → **Merge
   pets** off (the default), `/mm test` → beside the ten members a pet row, *Mockfang*, *Samplehunter*'s

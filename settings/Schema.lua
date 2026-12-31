@@ -389,13 +389,13 @@ NS.Schema = {
         path = "window.rows.height", type = "number", default = 16,
         min = 8, max = 40, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row height (px)"], desc = L["Height of one row in pixels."],
+        label = L["Row height (px)"], desc = L["Height of one row, in pixels. The column header strip is as tall as a row."],
     },
     {
         path = "window.rows.spacing", type = "number", default = 1,
         min = 0, max = 10, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row spacing (px)"], desc = L["Gap in pixels between adjacent rows."],
+        label = L["Row spacing (px)"], desc = L["Gap between the rows, in pixels."],
     },
     {
         path = "window.rows.columnSpacing", type = "number", default = Const.COLUMN_GAP,
@@ -407,8 +407,8 @@ NS.Schema = {
         path = "window.rows.maxRows", type = "number", default = 0,
         min = 0, max = Const.MAX_ROWS, step = 1,
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Maximum rows"],
-        desc = L["Largest number of rows to draw. Set to 0 to draw as many as the window has room for."],
+        label = L["Maximum rows (0 = as many as fit)"],
+        desc = L["The most rows this window draws, up to 40."],
         validate = isNumberIn(0, Const.MAX_ROWS),
     },
     {

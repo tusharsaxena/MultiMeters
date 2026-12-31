@@ -173,3 +173,29 @@ test("Words: Windows > Frame > Background and border (D-7)", function()
             "What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class. Default: Skin." },
     })
 end)
+
+test("Words: Windows > Frame > Rows (D-8)", function()
+    -- red under: an old sentence, or a label that hides what 0 means
+    assertWords(T.load(), {
+        { "window.rows.height", "Row height (px)",
+            "Height of one row, in pixels. The column header strip is as tall as a row. Default: 16 px." },
+        { "window.rows.spacing", "Row spacing (px)",
+            "Gap between the rows, in pixels. Default: 1 px." },
+        { "window.rows.maxRows", "Maximum rows (0 = as many as fit)",
+            "The most rows this window draws, up to 40. Default: 0." },
+        { "window.rows.growthDirection", "Growth direction",
+            "Whether rows stack downward from the header or upward from the bottom. Default: Down." },
+        { "window.rows.alwaysShowSelf", "Always show yourself",
+            "Keep your own row visible even when it would fall outside the maximum row count. Default: on." },
+        { "window.rows.highlightSelf", "Highlight yourself",
+            "Mark your own row so it stands out at a glance. Default: off." },
+        { "window.rows.highlightSelfFromSkin", "Use the skin's row marker",
+            "Mark your own row in a skin that draws a marker, even with Highlight yourself off. Ka0s Default draws none. Default: on." },
+        { "window.rows.alternatingBackground", "Alternating background",
+            "Shade every other row slightly so the grid is easier to read across. Sits behind each cell's bar background (Windows > Bars > Bar), so a strong tint there will hide it. Default: off." },
+        { "window.rows.alternatingBackgroundFromSkin", "Use the skin's row stripe",
+            "Shade every other row in a skin that draws a stripe, even with Alternating background off. Ka0s Default draws none. Default: on." },
+        { "window.rows.mouseoverHighlight", "Highlight on mouseover",
+            "Brighten the row under the cursor. Default: on." },
+    })
+end)
