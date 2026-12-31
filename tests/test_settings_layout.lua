@@ -95,7 +95,7 @@ test("Layout: the relabels of the pass", function()
     local want = {
         ["window.header.align"]             = "Text alignment",           -- L06
         ["window.header.height"]            = "Title bar height (px)",    -- L25, S-1
-        ["window.header.bgColor"]           = "Title bar background",     -- L25
+        ["window.header.bgColor"]           = "Background color",         -- L25, then D-9 of 2026-12-31
         ["window.bars.border"]              = "Show border",              -- L26
         ["window.text.maxNameLength"]       = "Maximum name length (characters)", -- L27, S-1
         ["window.tooltip.offsetX"]          = "X offset (px)",            -- L-new2, S-1

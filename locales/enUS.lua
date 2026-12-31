@@ -137,7 +137,6 @@ L["Statistic colors"] = "Statistic colors"
 -- "Background" and "Border" are not repeated here: they are already declared
 -- below, and one key is one string whichever surface asks for it. Since item 020
 -- they are subsection headings on Bars > Bar and Tooltip > Bar.
-L["Layout"] = "Layout"
 L["Color"] = "Color"
 -- General > Behavior's two data rows (the 2026-12-09 settings rework, C-1), and Header >
 -- Controls' merged size-and-fade heading (C-5).
@@ -394,13 +393,12 @@ L["Set the font outline for the cell text, both header strips and the tooltip at
 -- with the strings that labeled them: each said something already on screen.
 -- The header draws the window's name now.
 L["Title bar height (px)"] = "Title bar height (px)"
-L["Height of the title bar in pixels."] = "Height of the title bar in pixels."
-L["Title bar background"] = "Title bar background"
+L["Height of the title bar, in pixels."] = "Height of the title bar, in pixels."
 L["Use the skin's background"] = "Use the skin's background"
-L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."] =
-    "Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."
-L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."] =
-    "Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."
+L["Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."] =
+    "Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."
+L["Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."] =
+    "Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."
 L["Text alignment"] = "Text alignment"
 L["Where the window's title and the fight name beside it sit horizontally."] = "Where the window's title and the fight name beside it sit horizontally."
 

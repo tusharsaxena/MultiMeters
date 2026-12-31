@@ -466,7 +466,9 @@ expandBlocks(NS.Schema)
 --
 -- THE PALETTE IS EXEMPT and is the only exemption the rule has: `statColors.*` is
 -- one color per STATISTIC, identifying a column rather than a player, so there is
--- no class for it to take and no mode beside it to warn about.
+-- no class for it to take and no mode beside it to warn about. The title bar's
+-- background has no mode either (the documented deviation in docs/ARCHITECTURE.md),
+-- so the sentence is left off it as well.
 --
 -- And every color MODE whose value set offers Per-statistic is told where that
 -- palette is edited.
@@ -488,7 +490,10 @@ end
 
 --- The sentence that follows `row`'s default, or nil.
 local function noteOf(row)
-    if row.type == "color" and row.path:sub(1, 11) ~= "statColors." then return SWATCH_NOTE end
+    if row.type == "color" then
+        local noMode = row.path:sub(1, 11) == "statColors." or row.path == "window.header.bgColor"
+        return not noMode and SWATCH_NOTE or nil
+    end
     if type(row.values) == "table" and row.values.stat ~= nil then return STAT_NOTE end
     return nil
 end

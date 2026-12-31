@@ -94,7 +94,7 @@ One row per decision. A commit is found by its subject, which starts `SETTINGS D
 | D-6 | SR-2 | fix | `settings/Schema.lua` | `test_settings_words`: Windows > Frame > Size and position | PANEL-75 | done | `SETTINGS D-6:` |
 | D-7 | SR-3 | fix | `settings/Schema_Compose.lua` | `test_settings_words`: Windows > Frame > Background and border | PANEL-76 | done | `SETTINGS D-7:` |
 | D-8 | SR-4 | fix | `settings/Schema.lua` | `test_settings_words`: Windows > Frame > Rows | PANEL-77 | done | `SETTINGS D-8:` |
-| D-9 | SR-5, SL-1 | fix |  |  |  | open |  |
+| D-9 | SR-5, SL-1 | fix | `settings/Schema.lua`, `settings/Schema_General.lua` | `test_settings_words`: Windows > Header > Title bar | PANEL-78 | done | `SETTINGS D-9:` |
 | D-10 | SR-6 | fix |  |  |  | open |  |
 | D-11 | SR-7 | fix |  |  |  | open |  |
 | D-12 | SR-8 | fix |  |  |  | open |  |

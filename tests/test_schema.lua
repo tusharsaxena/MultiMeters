@@ -718,9 +718,9 @@ test("Schema: NO color row is ever disabled, and every one says why in words", f
                 row.path .. " carries disabledIf")
         end
         if row.type == "color" then
-            if row.path:sub(1, 11) == "statColors." then
+            if row.path:sub(1, 11) == "statColors." or NO_COMPANION[row.path] then
                 assertTrue((row.desc or ""):find(note, 1, true) == nil,
-                    row.path .. " is a palette swatch and has no mode to warn about")
+                    row.path .. " has no color mode beside it to warn about")
             else
                 swatches = swatches + 1
                 assertTrue((row.desc or ""):find(note, 1, true) ~= nil,
@@ -785,6 +785,8 @@ test("Schema: a tab that mixes kinds of control names each kind between them", f
     -- options-ui-§7. The four tabs here genuinely mix, and the merge is deliberate
     -- in every case -- what the rule adds is the heading that says where one kind
     -- stops and the next starts, never an un-merge.
+    -- Header > Title bar is not here: its three rows are one subject and carry no heading since
+    -- 2026-12-31 (docs/settings/2026-12-30/, D-9).
     -- red under: dropping a subgroup, or naming one after its own tab.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
@@ -797,7 +799,6 @@ test("Schema: a tab that mixes kinds of control names each kind between them", f
         { "frame",  L["Quick style"],           { L["All surfaces"] } },
         { "frame",  L["Background and border"], { L["Background"], L["Border"] } },
         { "frame",  L["Rows"],                  { L["Grid"], L["Highlighting"] } },
-        { "header", L["Title bar"],             { L["Layout"], L["Background"] } },
         { "header", L["Controls"],              { L["Shown"], L["Color"], L["Size and opacity"] } },
         { "bars",   L["Bar"],                   { L["Fill"], L["Background"], L["Border"] } },
         { "bars",   L["Text"],                  { L["Content"], L["Font"] } },

@@ -199,3 +199,28 @@ test("Words: Windows > Frame > Rows (D-8)", function()
             "Brighten the row under the cursor. Default: on." },
     })
 end)
+
+test("Words: Windows > Header > Title bar (D-9)", function()
+    -- red under: the swatch still told about a color mode it does not have, or the Layout heading back
+    assertWords(T.load(), {
+        { "window.header.height", "Title bar height (px)",
+            "Height of the title bar, in pixels. Default: 26 px." },
+        { "window.header.bgColor", "Background color",
+            "Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on." },
+        { "window.header.bgColorFromSkin", "Use the skin's background",
+            "Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on. Default: on." },
+    })
+end)
+
+test("Words: the Title bar tab is one subject, under no heading", function()
+    -- D-9. red under: a `subgroup` back on any of the three rows.
+    local NS = T.load().NS
+    local seen = 0
+    for _, row in ipairs(NS.SchemaForPage("header")) do
+        if row.group == NS.L["Title bar"] then
+            seen = seen + 1
+            assertTrue(row.subgroup == nil, row.path .. " stands under a heading")
+        end
+    end
+    assertEqual(seen, 3)
+end)

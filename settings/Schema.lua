@@ -501,16 +501,13 @@ NS.Schema = {
     -- (`window.header.show`) is gone, the owner's ruling D3 of 2026-12-14 ("I never
     -- want the title bar to be hidden"), and migrations[29] prunes what a profile
     -- stored for it.
-    -- THREE KINDS OF CONTROL ON ONE TAB, so three subsection headings
-    -- (options-ui-§7): the strip's own shape, the fill behind it, and the hairline
-    -- under it. The rows are re-ordered to make each block contiguous -- a heading
-    -- is emitted when `subgroup` CHANGES, so an interleaved block would print one
-    -- of them twice -- and nothing stored moved.
+    -- THREE ROWS, ONE SUBJECT, so no subsection heading (options-ui-§7): *Layout* stood over the
+    -- height alone, and *Background* over the other two.
     {
         path = "window.header.height", type = "number", default = 26,
         min = 8, max = 48, step = 1, fmt = "%d px",
-        page = "header", group = L["Title bar"], subgroup = L["Layout"],
-        label = L["Title bar height (px)"], desc = L["Height of the title bar in pixels."],
+        page = "header", group = L["Title bar"],
+        label = L["Title bar height (px)"], desc = L["Height of the title bar, in pixels."],
     },
     -- THE ONE SWATCH IN THIS ADDON WITH NO COLOR MODE BESIDE IT, and the absence
     -- is argued rather than overlooked -- see the note on the column-header strip's
@@ -523,16 +520,16 @@ NS.Schema = {
     {
         path = "window.header.bgColor", type = "color",
         default = { r = 0, g = 0, b = 0, a = 0.5 },
-        page = "header", group = L["Title bar"], subgroup = L["Background"],
+        page = "header", group = L["Title bar"],
         startsLine = true,
-        label = L["Title bar background"], desc = L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."],
+        label = L["Background color"], desc = L["Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."],
     },
     -- Its "Use the skin's ..." companion (MM-A1, DECISIONS D3): `title.bg` while on. The swatch is
     -- not disabled by it (options-ui-§17: a color row never is).
     {
         path = "window.header.bgColorFromSkin", type = "bool", default = true,
-        page = "header", group = L["Title bar"], subgroup = L["Background"],
-        label = L["Use the skin's background"], desc = L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."],
+        page = "header", group = L["Title bar"],
+        label = L["Use the skin's background"], desc = L["Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."],
     },
     -- NO DIVIDER ROWS (R4-SEP, the owner's 2026-11-03 sign-off): no Ka0s window draws a line
     -- under its title, so Show divider, its thickness, color and color mode are gone, and the
