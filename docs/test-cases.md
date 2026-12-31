@@ -2980,7 +2980,7 @@ Total.
 - window titles: the debug console reads the bare name
 - window titles: the perf panel reads the bare name
 
-### test_header_buttons.lua (11)
+### test_header_buttons.lua (14)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
 - Header buttons: the meter strip sits HEADER.PAD in from the band's corner, HEADER.GAP apart
@@ -2993,6 +2993,9 @@ Total.
 - Header buttons: a config pass that does not fold or expand leaves the minimize mark alone
 - Header buttons: the Export modal is a companion, its title bar reads the close alone
 - Header buttons: the Export modal's close hides it, in every skin
+- Header buttons: the Insights window carries the settings mark beside its close
+- Header buttons: Insights' settings mark opens the settings and takes Insights off them
+- Header buttons: Insights stays up when combat refuses the settings
 
 ### test_header_band.lua (12)
 
@@ -3409,7 +3412,7 @@ Total.
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
 | test_window_titles.lua | 3 |
-| test_header_buttons.lua | 11 |
+| test_header_buttons.lua | 14 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
@@ -3431,4 +3434,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2881** |
+| **Total** | **2884** |

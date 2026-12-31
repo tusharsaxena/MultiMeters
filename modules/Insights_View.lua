@@ -7,11 +7,12 @@
 -- segment per player in their class color), Utility vs output, Avoidable damage with its spells,
 -- and Deaths with the killing blow.
 --
--- A COMPANION, like the export modal (standalone-windows, *Settings is on every window but a
--- companion*): it opens from a meter window's segment menu (*Insights*) and from `/mm insights
--- [window]`, starts on that window's segment, keeps a segment picker of its own (Current, Overall
--- and every stored segment) that never moves the meter window's, and saves no position. Escape and
--- its close mark hide it.
+-- A WINDOW OF ITS OWN, NOT A COMPANION (standalone-windows, *Settings is on every window but a
+-- companion*; MM-A-48, the owner's ruling of 2026-12-31): it opens from a meter window's segment menu
+-- (*Insights*) and from `/mm insights [window]`, starts on that window's segment, keeps a segment
+-- picker of its own (Current, Overall and every stored segment) that never moves the meter window's,
+-- and stays open when that window hides, so it carries the settings mark. It saves no position.
+-- Escape and its close mark hide it, and so does its settings mark, which opens the panel under it.
 --
 -- IN COMBAT IT SAYS "Available after combat" AND COMPUTES NOTHING. Refresh asks Insights.Build,
 -- which reads nothing while the restriction holds; the charts are released and the notice shows.
@@ -31,7 +32,7 @@
 -- does (modules/Window_Frame.lua): amber for test mode, cyan for a session, docked under the title bar,
 -- the picker and the body moved down by the shown strip's BodyOffset. The title carries no word (one
 -- marker per mode). TEST_MODE_CHANGED and SIM_CHANGED place the strips and book a refresh, so an open
--- window never keeps the other mode's model. Nothing in this companion minimizes.
+-- window never keeps the other mode's model. Nothing in this window minimizes.
 --
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
 --
@@ -182,7 +183,16 @@ end
 -- The frame
 -- ---------------------------------------------------------------------------
 
---- The dragging title bar with the companion's close mark (the export modal's shape).
+--- The settings mark's click. Insights is a strata above the client's settings panel and in the same
+--- place, so it goes once the panel opens; combat refuses the panel (NS.OpenOptionsPanel says so),
+--- and then Insights stays.
+local function openSettings()
+    local refused = InCombatLockdown and InCombatLockdown()
+    if NS.OpenOptionsPanel then NS.OpenOptionsPanel() end
+    if not refused then View.Hide() end
+end
+
+--- The dragging title bar with its settings and close marks.
 local function makeTitleBar(f)
     local bar = CreateFrame("Frame", nil, f)
     bar:SetPoint("TOPLEFT", 1, -1)
@@ -197,7 +207,8 @@ local function makeTitleBar(f)
     caption:SetText(L["Insights"])
     f.title = caption
     local hb = W and type(W.HeaderButtons) == "function" and W.HeaderButtons(bar, {
-        owner = addonName, frame = f, companion = true, close = function() NS.FadeHide(f) end,
+        owner = addonName, frame = f, close = function() NS.FadeHide(f) end,
+        settings = openSettings, settingsTip = L["Open settings"],
     }) or nil
     if hb then
         f.closeButton = hb.close

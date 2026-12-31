@@ -79,7 +79,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Option A. The standard lists the export window as a companion, and Insights was modeled on it, so C is defensible.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "MM-A-06",
@@ -813,6 +813,22 @@
       "recommendation": "Yes. It is small, and the fix was tried in a copy: the export and simulator windows closed with the suite green; the copy window needs its own hide.",
       "changes_files": true,
       "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "MM-A-48:followup",
+      "asked_by": "fixes",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Insights now carries the settings gear, so it is no longer a companion window, and the standard asks every other titled window for a minimize mark: record that Insights has none as an accepted deviation?",
+      "evidence": "modules/Insights_View.lua:210",
+      "before": "Insights shows the gear and the close mark, no minimize mark, and docs/ARCHITECTURE.md has no Documented deviations row for it (standalone-windows, The minimize mark, a MUST; anti-pattern #133).",
+      "after": "Yes: one row in Documented deviations says why Insights has no minimize mark. To have the mark instead, answer 'add the minimize mark': the library's mark and fold, a new saved setting that remembers whether Insights is folded, tests, docs and a smoke row.",
+      "recommendation": "Yes, record it. Insights saves nothing today, not even its position, and Escape or the close mark puts it away in one step.",
+      "changes_files": true,
+      "blocks_release": false,
       "answer": null,
       "date": null,
       "applied": false

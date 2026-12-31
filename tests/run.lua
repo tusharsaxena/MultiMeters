@@ -460,7 +460,7 @@ local SUITES = {
     "test_titlebar",
     -- Every window title bar reads the bare name, without Ka0s (WT-MM, owner ruling 2026-12-18).
     "test_window_titles",
-    -- The same two title bars on LibKa0s-Widgets-1.0's HeaderButtons (AD-86-MM, LibKa0s#86):
+    -- The same two title bars, and Insights', on LibKa0s-Widgets-1.0's HeaderButtons (AD-86-MM, LibKa0s#86):
     -- extras · settings · close, the library's pitch, and each settings mark opening the settings.
     "test_header_buttons",
     -- The meter window's title band (R5-MM1, R5-WIN): flush inside the edge at the edge's own inset,

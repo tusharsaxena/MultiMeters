@@ -27,7 +27,7 @@ secret-value rules the checks refer to.
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
 | TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
-| INSIGHTS-1 to INSIGHTS-18 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
+| INSIGHTS-1 to INSIGHTS-19 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
@@ -1911,8 +1911,8 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
 
 - **INSIGHTS-1. It opens from the segment menu.** Out of combat after a pull, open a window's segment
   control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
-  opens in the middle of the screen, titled **Insights**, with a close mark and no gear, and its picker
-  reads the segment that window shows. Fail: no entry, a tick on it, a gear, or a Lua error.
+  opens in the middle of the screen, titled **Insights**, and its picker reads the segment that window
+  shows. (Its gear is INSIGHTS-19's check.) Fail: no entry, a tick on it, or a Lua error.
   Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
   panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
@@ -2014,6 +2014,12 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   name and end a small gap before the numbers, all bars of a section start and end level, and no name or number
   is cut that has room. With the window open, change the skin and the font → the bars are laid again at once.
   Fail: a wide empty strip beside the numbers, text over a bar, a name newly cut with "…", or a Lua error. Result:
+- **INSIGHTS-19. The settings gear (MM-A-48).** Open Insights out of combat → its title bar ends with a gear
+  and the close mark, in that order, and hovering the gear says *Open settings*. Click it → this addon's
+  settings open and Insights fades out, so nothing covers them. Open Insights again, enter combat and click
+  the gear → chat says the settings can't open in combat and Insights stays up. Hide every meter window with
+  `/mm toggle` → Insights stays. Fail: no gear, Insights left over the settings, Insights gone in combat with
+  no settings, or a Lua error. Result:
 
 ## COMBAT
 
@@ -3081,5 +3087,5 @@ Owed (SB-MM-01 and SB-MM-02, the save box run, Ka0sAddonsCommonTasks `docs/2026-
 `docs/revendor/2026-12-31-v1.151.0/`): PANEL-72, with an empty `Result:`. It covers the page redraw and the
 profile switch too, because no text row of this addon is drawn by the library's row maker.
 
-Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13, with an empty
-`Result:`; STATE-5 amended for the new line.
+Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13 and
+INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and INSIGHTS-1 for the gear.
