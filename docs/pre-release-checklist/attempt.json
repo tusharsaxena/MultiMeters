@@ -896,6 +896,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "DEBUG:missing:settings/Windows.lua:doCopy",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Should the Copy button on the Windows page say why nothing happened when no source window is picked?",
+      "evidence": "settings/Windows.lua:366",
+      "before": "Nothing: pressing Copy before picking a Source window writes no chat line and no log line. The picker starts empty.",
+      "after": "Chat says `Pick a source window first.`, and the log gets `[Cfg] refused: Pick a source window first.`",
+      "recommendation": "Build. A button that does nothing looks broken. It is small and can also wait for a later release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
