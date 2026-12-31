@@ -2546,7 +2546,7 @@ Total.
 - Rework: Columns' Column header tab heads its font block Font
 - Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
 
-### test_settings_words.lua (19)
+### test_settings_words.lua (21)
 
 - Words: every drawn setting says its own default once, straight after what it does
 - Words: only a fixed sentence follows a default
@@ -2556,6 +2556,7 @@ Total.
 - Governed: Control opacity needs Reveal controls on hover
 - Governed: a cell border's style, thickness and skin companion need Show border
 - Governed: the icon's position, border and size need Show icon
+- Governed: each Maximum row needs the list it caps
 - Words: Windows > Frame > Size and position (D-6)
 - Words: Windows > Frame > Background and border (D-7)
 - Words: Windows > Frame > Rows (D-8)
@@ -2567,6 +2568,7 @@ Total.
 - Words: Windows > Bars > Text (D-13)
 - Words: Windows > Bars > Icons (D-14)
 - Words: Windows > Tooltip > General (D-15)
+- Words: Windows > Tooltip > Contents (D-16)
 
 ### test_slash.lua (52)
 
@@ -3420,7 +3422,7 @@ Total.
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 12 |
-| test_settings_words.lua | 19 |
+| test_settings_words.lua | 21 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
@@ -3464,4 +3466,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2910** |
+| **Total** | **2912** |

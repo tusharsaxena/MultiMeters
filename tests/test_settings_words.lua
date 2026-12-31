@@ -157,6 +157,16 @@ test("Governed: the icon's position, border and size need Show icon", function()
         "window.icons.showIcon", true, false, " Needs Show icon.")
 end)
 
+test("Governed: each Maximum row needs the list it caps", function()
+    -- D-16. Show targets ships off, so its slider was dead as shipped. Maximum deaths has no switch.
+    -- red under: either row live while its list is off.
+    local inst = T.load()
+    assertGoverned(inst, { "window.tooltip.maxSpells" }, "window.tooltip.showSpells", true, false,
+        " Needs Show spell breakdown.")
+    assertGoverned(inst, { "window.tooltip.maxTargets" }, "window.tooltip.showTargets", true, false,
+        " Needs Show targets.")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
 -- ---------------------------------------------------------------------------
@@ -393,5 +403,27 @@ test("Words: Windows > Tooltip > General (D-15)", function()
             "Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down. Default: 0 px. Needs Show tooltips." },
         { "window.tooltip.hideInCombat", "Hide tooltips in combat",
             "Show no tooltips over the meter while you are in combat. Default: off. Needs Show tooltips." },
+    })
+end)
+
+test("Words: Windows > Tooltip > Contents (D-16)", function()
+    -- red under: an old sentence, or a Maximum row without its Needs line
+    assertWords(T.load(), {
+        { "window.tooltip.showSpells", "Show spell breakdown",
+            "List the individual spells behind a cell's number when you hover it. Default: on." },
+        { "window.tooltip.maxSpells", "Maximum spells (0 = all)",
+            "The most spells the breakdown lists. Default: 10. Needs Show spell breakdown." },
+        { "window.tooltip.showTargets", "Show targets",
+            "On a Damage cell, list the enemies this player hit. Not available while you are in combat. Default: off." },
+        { "window.tooltip.maxTargets", "Maximum targets",
+            "The most enemies the list shows. Default: 3. Needs Show targets." },
+        { "window.tooltip.showAllStatsOnName", "Show all statistics on name hover",
+            "Hovering a player's name shows every enabled statistic for that player at once. Default: on." },
+        { "window.text.deathTimeFormat", "Death timestamps",
+            "How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown. Default: Time of day." },
+        { "window.tooltip.showDeathCaster", "Name the killer",
+            "Add whoever landed the killing blow to each line of the Deaths list. Left off a death with no caster to name, such as a fall or a fire. Default: on." },
+        { "window.tooltip.showDeathSpell", "Name the killing spell",
+            "Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off. Default: off." },
     })
 end)

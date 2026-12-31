@@ -589,8 +589,8 @@ L["Y offset (px)"] = "Y offset (px)"
 L["Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."] =
     "Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."
 L["Maximum spells (0 = all)"] = "Maximum spells (0 = all)"
-L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."] =
-    "How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."
+L["The most spells the breakdown lists."] = "The most spells the breakdown lists."
+L["Needs Show spell breakdown."] = "Needs Show spell breakdown."
 L["Show all statistics on name hover"] = "Show all statistics on name hover"
 L["Hovering a player's name shows every enabled statistic for that player at once."] =
     "Hovering a player's name shows every enabled statistic for that player at once."
@@ -621,11 +621,11 @@ L["Add whoever landed the killing blow to each line of the Deaths list. Left off
 L["Name the killing spell"] = "Name the killing spell"
 L["Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off."] =
     "Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off."
-L["On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."] =
-    "On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."
+L["On a Damage cell, list the enemies this player hit. Not available while you are in combat."] =
+    "On a Damage cell, list the enemies this player hit. Not available while you are in combat."
 L["Maximum targets"] = "Maximum targets"
-L["How many enemies to list before stopping."] =
-    "How many enemies to list before stopping."
+L["The most enemies the list shows."] = "The most enemies the list shows."
+L["Needs Show targets."] = "Needs Show targets."
 
 -- ---------------------------------------------------------------------------
 -- Columns page

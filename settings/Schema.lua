@@ -999,7 +999,8 @@ NS.Schema = {
         min = 0, max = 30, step = 1,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
         label = L["Maximum spells (0 = all)"],
-        desc = L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."],
+        desc = L["The most spells the breakdown lists."],
+        tail = L["Needs Show spell breakdown."], disabledIf = unless("window.tooltip.showSpells"),
         validate = isNumberIn(0, 30),
     },
     -- OFF by default, and for two reasons that are worth stating separately.
@@ -1011,13 +1012,14 @@ NS.Schema = {
         path = "window.tooltip.showTargets", type = "bool", default = false,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
         label = L["Show targets"],
-        desc = L["On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."],
+        desc = L["On a Damage cell, list the enemies this player hit. Not available while you are in combat."],
     },
     {
         path = "window.tooltip.maxTargets", type = "number", default = 3,
         min = 1, max = 10, step = 1,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
-        label = L["Maximum targets"], desc = L["How many enemies to list before stopping."],
+        label = L["Maximum targets"], desc = L["The most enemies the list shows."],
+        tail = L["Needs Show targets."], disabledIf = unless("window.tooltip.showTargets"),
         validate = isNumberIn(1, 10),
     },
     -- THE NAME TOOLTIP, last under Breakdown on its own line. It had a one-row "Player
