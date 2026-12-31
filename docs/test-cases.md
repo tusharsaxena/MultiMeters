@@ -2719,7 +2719,7 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_options_panel.lua (38)
+### test_options_panel.lua (39)
 
 - Options: General is the FIRST page, above Windows
 - Options: the tree is General, Windows, Profiles, with no nesting mark
@@ -2727,6 +2727,7 @@ Total.
 - Options: the parent category is registered at CreateOptionsPanel time
 - Options: every page's subcategory is registered eagerly, before any panel is shown
 - Options: the panel's set answers what the write seam did, true or false
+- Options: the panel's applyDefault answers true for a row it wrote and false for one it left alone
 - Options: a page's ctx carries its page key
 - Options: the body is NOT built until the panel's first OnShow
 - Options: a second OnShow does NOT re-render an already-rendered page
@@ -3389,7 +3390,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 32 |
 | test_library_lines.lua | 11 |
-| test_options_panel.lua | 38 |
+| test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
 | test_skin_outline.lua | 9 |
@@ -3425,4 +3426,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2875** |
+| **Total** | **2876** |

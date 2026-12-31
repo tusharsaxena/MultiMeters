@@ -172,9 +172,12 @@ local descriptor = {
     -- THE ONE EXEMPTION IS HERE, not per page and not per reset. See "The one row no reset in
     -- this panel may write" above: the minimap row is a display preference the player arranged
     -- once, and neither the page's Defaults button nor Reset all settings may write it.
+    --
+    -- It answers whether the row was written: on a false a page's Defaults keeps that row's unsaved
+    -- text (LibKa0s-Options-1.0 minor 45). NS.ApplyDefault answers nil for a refusal, so not its answer.
     applyDefault = function(row)
-        if survivesEveryReset(row) then return end
-        if NS.ApplyDefault then NS.ApplyDefault(row) end
+        if survivesEveryReset(row) or not NS.ApplyDefault then return false end
+        return NS.ApplyDefault(row) == true
     end,
 
     -- `filter` is ctx.unit, passed through by the library without interpreting
