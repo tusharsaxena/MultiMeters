@@ -338,8 +338,8 @@ L["Move the window selected on the Windows page back to the center of the screen
 L["Title bar"] = "Title bar"
 L["Font for the window's title and the fight name beside it."] =
     "Font for the window's title and the fight name beside it."
-L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."] =
-    "What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."
+L["What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."] =
+    "What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."
 L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."] =
     "Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."
 L["Controls"] = "Controls"
@@ -400,7 +400,8 @@ L["Draw the title bar in the skin's title bar color. Background color is kept bu
 L["Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."] =
     "Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."
 L["Text alignment"] = "Text alignment"
-L["Where the window's title and the fight name beside it sit horizontally."] = "Where the window's title and the fight name beside it sit horizontally."
+L["Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."] =
+    "Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."
 
 -- ---------------------------------------------------------------------------
 -- Rows page
@@ -518,6 +519,7 @@ L["Font used for every number in the grid. A monospace font keeps the columns fr
     "Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."
 L["Font size"] = "Font size"
 L["Text size in pixels."] = "Text size in pixels."
+L["Height of the text, in points."] = "Height of the text, in points."
 L["Font flags"] = "Font flags"
 L["Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."
@@ -836,8 +838,8 @@ L["Use the skin's border"] = "Use the skin's border"
 -- The title alignment, icon border and header band companions (FS-MM-FIX).
 L["Use the skin's alignment"] = "Use the skin's alignment"
 L["Use the skin's icon border"] = "Use the skin's icon border"
-L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."] =
-    "Place the title where the skin places a title. The alignment above is kept but not read while this is on."
+L["Place the title where the skin places a title. Text alignment is kept but not read while this is on."] =
+    "Place the title where the skin places a title. Text alignment is kept but not read while this is on."
 L["Draw the skin's icon border around the icon. Off, the icon has no border."] =
     "Draw the skin's icon border around the icon. Off, the icon has no border."
 L["Draw the strip in the skin's list header color while the mode is Custom. The background color is kept but not read while this is on."] =
@@ -854,8 +856,8 @@ L["Use the skin's color"] = "Use the skin's color"
 L["Use the skin's shadow"] = "Use the skin's shadow"
 L["Draw this border in the skin's border style and thickness. Both are kept but not read while this is on."] =
     "Draw this border in the skin's border style and thickness. Both are kept but not read while this is on."
-L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."] =
     "Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."
 L["Draw the bars in the skin's bar fill color while the mode is Custom. The bar color is kept but not read while this is on."] =

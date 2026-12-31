@@ -566,13 +566,13 @@ NS.Schema = {
         page = "header", group = L["Text"],
         disabledIf = "window.header.alignFromSkin",
         startsLine = true,
-        label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit horizontally."],
+        label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."],
     },
     -- Its "Use the skin's ..." companion (cause L9): `title.align` while on.
     {
         path = "window.header.alignFromSkin", type = "bool", default = false,
         page = "header", group = L["Text"],
-        label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."],
+        label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. Text alignment is kept but not read while this is on."],
     },
     -- ── The meter's controls (issue #6) ────────────────────────────────────
     -- ON THE HEADER PAGE, which is where a player looks for them. They were on

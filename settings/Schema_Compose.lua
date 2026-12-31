@@ -878,19 +878,22 @@ local HEADER_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 0.82, b = 0, a = 1 },
         fontFlags = "@skin", fontShadow = true,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     -- The color mode's Skin answer (its default) is this title's companion, so no bool (minor 20).
     colorFromSkin = false,
     classColor = { source = "player" },
     extra = { followRow("window.header.shadowFromSkin", L["Use the skin's shadow"],
-        L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."]) },
+        L["Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."]) },
 }))
 dress(HEADER_TEXT_ROWS, {
     ["window.header.font"] = {
         values = lsmValues("font"),
         desc = L["Font for the window's title and the fight name beside it."],
     },
-    ["window.header.size"] = { fmt = "%d px", desc = L["Text size in pixels."] },
+    ["window.header.size"] = { fmt = "%d pt" },
     ["window.header.color"] = { desc = L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."] },
     ["window.header.outline"] = {
         values = OUTLINE_VALUES, sorting = OUTLINE_SORT,
@@ -906,7 +909,7 @@ withMode(HEADER_TEXT_ROWS, "window.header.color", {
     page = "header", group = L["Text"],
     label = L["Font color mode"],
     classColorSource = "player",
-    desc = L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."],
+    desc = L["What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."],
 })
 
 -- ── Bars > Bar: Fill, Background and Border (options-ui-§16) ────────────────

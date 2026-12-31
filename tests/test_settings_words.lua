@@ -224,3 +224,19 @@ test("Words: the Title bar tab is one subject, under no heading", function()
     end
     assertEqual(seen, 3)
 end)
+
+test("Words: Windows > Header > Text (D-10)", function()
+    -- red under: an old sentence, or the companion naming a row called Draw shadow, which there is not
+    assertWords(T.load(), {
+        { "window.header.size", "Font size",
+            "Height of the text, in points. Default: 12." },
+        { "window.header.colorMode", "Font color mode",
+            "What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class. Default: Skin." },
+        { "window.header.shadowFromSkin", "Use the skin's shadow",
+            "Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
+        { "window.header.align", "Text alignment",
+            "Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on. Default: Left." },
+        { "window.header.alignFromSkin", "Use the skin's alignment",
+            "Place the title where the skin places a title. Text alignment is kept but not read while this is on. Default: off." },
+    })
+end)
