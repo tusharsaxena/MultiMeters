@@ -251,7 +251,7 @@ L["Color drawn behind the rows. Not read while the mode beside it is Skin."] =
 L["Border style"] = "Border style"
 L["Border texture drawn around the window."] = "Border texture drawn around the window."
 L["Border thickness (px)"] = "Border thickness (px)"
-L["Border edge size in pixels."] = "Border edge size in pixels."
+L["Thickness of the border around each spell bar, in pixels."] = "Thickness of the border around each spell bar, in pixels."
 L["Thickness of the window's border, in pixels."] = "Thickness of the window's border, in pixels."
 L["Border color mode set to Class color or Custom color"] = "Border color mode set to Class color or Custom color"
 L["Border color"] = "Border color"
@@ -600,16 +600,14 @@ L["Show no tooltips over the meter while you are in combat."] = "Show no tooltip
 L["LibSharedMedia statusbar texture drawn behind each spell line."] =
     "LibSharedMedia statusbar texture drawn behind each spell line."
 L["Line spacing (px)"] = "Line spacing (px)"
-L["Gap in pixels between one tooltip line and the next."] =
-    "Gap in pixels between one tooltip line and the next."
-L["LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."] =
-    "LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."
+L["Gap between the tooltip's lines, in pixels."] = "Gap between the tooltip's lines, in pixels."
+L["Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."] =
+    "Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."
 L["Color of the border around each spell bar."] =
     "Color of the border around each spell bar."
 
 L["Font used for the tooltip's spell names and numbers."] =
     "Font used for the tooltip's spell names and numbers."
-L["Tooltip text size in pixels."] = "Tooltip text size in pixels."
 L["Outline and monochrome flags applied to the tooltip text. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the tooltip text. From skin follows the Font outline on the Skin tab."
 
@@ -877,8 +875,8 @@ L["Draw the border in the skin's bar border color while the mode is Custom. The 
     "Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."
 L["Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."
 L["Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."] =

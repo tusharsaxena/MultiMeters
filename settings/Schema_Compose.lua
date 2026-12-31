@@ -1180,7 +1180,7 @@ local TIP_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
     extra = { {
         path = "window.tooltip.barSpacing", type = "number", default = 1,
         min = 0, max = 12, step = 1, fmt = "%d px",
-        label = L["Line spacing (px)"], desc = L["Gap in pixels between one tooltip line and the next."],
+        label = L["Line spacing (px)"], desc = L["Gap between the tooltip's lines, in pixels."],
         validate = isNumberIn(0, 12),
     } },
 }))
@@ -1258,6 +1258,10 @@ local TIP_BARBORDER_ROWS = compose("BorderGroup", followsSkin("border", {
         borderStyle = "None", borderSize = 1,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."],
+        borderSize = L["Thickness of the border around each spell bar, in pixels."],
+    },
     classColor = { source = "unit" },
     extra = { followRow("window.tooltip.barBorderColorFromSkin", L["Use the skin's color"],
         L["Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."]) },
@@ -1265,11 +1269,9 @@ local TIP_BARBORDER_ROWS = compose("BorderGroup", followsSkin("border", {
 dress(TIP_BARBORDER_ROWS, {
     ["window.tooltip.barBorderStyle"] = {
         values = lsmValues("border"),
-        desc = L["LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."],
     },
     ["window.tooltip.barBorderSize"] = {
         min = 0, max = 16, step = 1, fmt = "%d px",
-        desc = L["Border edge size in pixels."],
         validate = isNumberIn(0, 16),
     },
     ["window.tooltip.barBorderColor"] = {
@@ -1295,13 +1297,16 @@ local TIP_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 1, b = 1, a = 1 },
         fontFlags = "@skin", fontShadow = false,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     classColor = { source = "unit" },
     extra = {
         followRow("window.tooltip.textColorFromSkin", L["Use the skin's color"],
             L["Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."]),
         followRow("window.tooltip.fontShadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+            L["Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     },
 }))
 dress(TIP_TEXT_ROWS, {
@@ -1310,8 +1315,7 @@ dress(TIP_TEXT_ROWS, {
         desc = L["Font used for the tooltip's spell names and numbers."],
     },
     ["window.tooltip.fontSize"] = {
-        min = 6, max = 32, step = 1, fmt = "%d px",
-        desc = L["Tooltip text size in pixels."],
+        min = 6, max = 32, step = 1, fmt = "%d pt",
         validate = isNumberIn(6, 32),
     },
     ["window.tooltip.textColor"] = {

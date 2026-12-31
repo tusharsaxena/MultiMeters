@@ -427,3 +427,41 @@ test("Words: Windows > Tooltip > Contents (D-16)", function()
             "Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off. Default: off." },
     })
 end)
+
+test("Words: Windows > Tooltip > Bar (D-17)", function()
+    -- red under: an old sentence, or a size with no unit
+    assertWords(T.load(), {
+        { "window.tooltip.barColorMode", "Bar color mode",
+            "What colors the filled part of each tooltip bar. Class is the player you are hovering; Per-statistic is the color of the column the grid is sorted by. Default: Class color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.tooltip.barSpacing", "Line spacing (px)",
+            "Gap between the tooltip's lines, in pixels. Default: 1 px." },
+        { "window.tooltip.barBgColorMode", "Background color mode",
+            "What colors the unfilled part of each tooltip bar. Default: Custom color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.tooltip.barBgColorFromSkin", "Use the skin's color",
+            "Draw the unfilled part in the skin's bar background while the mode is Custom. The background color and opacity are kept but not read while this is on. Default: on." },
+        { "window.tooltip.barBgAlpha", "Background opacity",
+            "Opacity of the unfilled part of each tooltip bar. Default: 10%." },
+        { "window.tooltip.barBorderStyle", "Border style",
+            "Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar. Default: the skin's border." },
+        { "window.tooltip.barBorderSize", "Border thickness (px)",
+            "Thickness of the border around each spell bar, in pixels. Default: 1 px." },
+        { "window.tooltip.barBorderColorMode", "Border color mode",
+            "What colors the border around each spell bar. Class is the player you are hovering. Default: Custom color." },
+        { "window.tooltip.barBorderColorFromSkin", "Use the skin's color",
+            "Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on. Default: on." },
+    })
+end)
+
+test("Words: Windows > Tooltip > Text (D-18)", function()
+    -- red under: an old sentence, or the companion naming a row called Draw shadow, which there is not
+    assertWords(T.load(), {
+        { "window.tooltip.fontSize", "Font size",
+            "Height of the text, in points. Default: 12." },
+        { "window.tooltip.colorMode", "Font color mode",
+            "What colors the tooltip's text. Class is the class of the player you are hovering; Per-statistic is the color of the column the grid is sorted by. Default: Custom color. Per-statistic colors are set on the General page > Statistic colors." },
+        { "window.tooltip.textColorFromSkin", "Use the skin's color",
+            "Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on. Default: on." },
+        { "window.tooltip.fontShadowFromSkin", "Use the skin's shadow",
+            "Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
+    })
+end)
