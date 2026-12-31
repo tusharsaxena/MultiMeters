@@ -573,7 +573,7 @@ cover, refusal or render guard of its own.
 **A confirmation the page opens is refused at its accept too** (`options-ui-§2`, anti-pattern #132;
 LibKa0s v1.130.0, `O.RefuseInCombat`). A `StaticPopup` sits at `DIALOG`, above the cover, so one opened
 before a pull can be accepted during it, where no write seam sees it. The two the settings pages open,
-*Reset all settings* (`MULTIMETERS_RESET_ALL`, `settings/General.lua`) and *Delete window*
+*Reset all settings* (`MULTIMETERS_RESET_ALL`, `settings/General.lua`) and *Delete window…*
 (`MULTIMETERS_DELETE_WINDOW`, `settings/Windows.lua`), ask `H.RefuseInCombat` at the top of `OnAccept`,
 which prints the same gray line once per combat and writes one `Cfg` refusal line; the host prints no
 sentence of its own. The press needs no guard of its own: both buttons are library buttons, whose click

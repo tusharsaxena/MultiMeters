@@ -475,7 +475,7 @@ local function renderWindowTab(ctx)
             onClick = doDuplicate,
         },
         {
-            text    = L["Delete window"],
+            text    = L["Delete window…"],
             tooltip = L["Delete the active window. This cannot be undone."],
             onClick = function()
                 local w = activeWindow()

@@ -174,7 +174,7 @@ test("Windows rail: General is one General tab holding the window's acts and a C
     -- red under: the old Window / Copy from pair, or Copy from left on a tab of its own
     assertEqual(P.tabLabels(), L["General"])
     assertEqual(ctx.activeTab, L["General"])
-    for _, b in ipairs({ "Duplicate window", "Delete window", "Copy" }) do
+    for _, b in ipairs({ "Duplicate window", "Delete window\226\128\166", "Copy" }) do
         assertTrue(has(ctx.scroll, "Button", L[b]), "General draws " .. b)
     end
     -- New window is the band's create control (options-ui-§14, item 020 MUL-L17), not a General act.

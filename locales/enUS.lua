@@ -182,7 +182,7 @@ L["Create a new window with the default settings."] =
 L["Duplicate window"] = "Duplicate window"
 L["Create a copy of the active window, including every setting and column."] =
     "Create a copy of the active window, including every setting and column."
-L["Delete window"] = "Delete window"
+L["Delete window…"] = "Delete window…"
 L["Delete the active window. This cannot be undone."] =
     "Delete the active window. This cannot be undone."
 L["Delete the window '%s'?"] = "Delete the window '%s'?"

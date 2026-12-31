@@ -19,7 +19,7 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-73 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
+| PANEL-1 to PANEL-74 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
 | STATE-1 to STATE-13 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
@@ -244,7 +244,7 @@ secret-value rules the checks refer to.
   Solo`, then `/mm window copy Raid Solo` → *Copied everything from 'Raid'.* and Solo takes Raid's
   settings (the source is the first word, so a source whose name has a space is copied from Windows
   → General instead); `/mm window delete Solo` → *Window 'Solo' deleted.* with no confirmation (the
-  panel's **Delete window** asks first, WIN-34); `/mm window delete Raid` the same. Result:
+  panel's **Delete window…** asks first, WIN-34); `/mm window delete Raid` the same. Result:
 - **SLASH-12. `/mm config` in combat.** Enter combat (a dummy is fine), type `/mm config`, then a bare
   `/mm` → each refuses with one gray notice; leaving combat does not open the panel (nothing was
   queued). Result: pass (owner-marked 2026-10-10)
@@ -490,7 +490,7 @@ right. Open the panel with `/mm config`.
   AddOn*. After combat the page on screen draws without a click. "Two pages covered and one rendering"
   is the failure. Result: pass (owner-marked 2026-10-10)
 - **PANEL-31. The Windows → General entry.** Rename the window in the name box and press Enter, click
-  **New window**, **Duplicate window**, then **Delete window** and confirm; then under *Copy settings
+  **New window**, **Duplicate window**, then **Delete window…** and confirm; then under *Copy settings
   from* pick the other window as Source window and Bars under Settings to copy, and click **Copy** → the
   entry shows one tab, General; each act works, and the band follows a new or duplicated window; the
   copy changes only the active window's Bars settings. Result: pass (owner-marked 2026-10-10)
@@ -589,7 +589,7 @@ right. Open the panel with `/mm config`.
   Windows > Bars > Text and Windows > Columns > Column header. Result: pass (owner-marked 2026-10-24)
 - **PANEL-52. Windows band and General entry (item 020).** The band shows the Active window picker
   with **New window** beside it; clicking it creates a window and the band follows it. The General
-  entry shows Window name, then **Duplicate window** and **Delete window** on one line, then Copy
+  entry shows Window name, then **Duplicate window** and **Delete window…** on one line, then Copy
   settings from. Hover Source window → "The window to copy from. Pick what to copy beside it, then
   press Copy."; hover Copy → "Copy the chosen settings from the source window onto this one.".
   Settings to copy lists Everything, Frame and header buttons, Rows, Title bar and title text, Bars,
@@ -716,7 +716,7 @@ right. Open the panel with `/mm config`.
   tooltip names Window too, "Restore Master controls, Behavior, Statistic colors, Window and Skin ...";
   PANEL-66 checks it.) Result: pass (owner-marked 2026-12-10)
 - **PANEL-63. A confirmation accepted in combat is refused (LG, LibKa0s v1.130.0 `O.RefuseInCombat`;
-  options-ui-§2).** With two windows, open Windows → General → **Delete window** out of combat and leave
+  options-ui-§2).** With two windows, open Windows → General → **Delete window…** out of combat and leave
   the popup up; pull a training dummy, then press **Yes** → the window stays, one gray *settings are
   locked during combat* line prints, and pressing **Yes** on a second such popup in the same pull prints
   nothing more. Repeat with General → **Reset all settings**, and with `/mm resetall` typed mid-pull → the
@@ -795,6 +795,8 @@ right. Open the panel with `/mm config`.
   window the columns move apart and each header label stays over its column. Set 0 → they touch. Set 2 → the grid is
   as it was. Drag the window as narrow as it goes at 10 → every column still shows its number. Fail: a label off its
   column, a clipped last column, or a Lua error. Result:
+- **PANEL-74. Delete window… (SETTINGS D-5).** Windows → General → the button reads **Delete window…**, with the three
+  dots, and still asks first. Fail: no dots, or a window gone without the question. Result:
 
 ## PROFILE
 
@@ -1040,7 +1042,7 @@ right. Open the panel with `/mm config`.
 - **WIN-32. Duplicate.** **Duplicate window** → the new window is offset 24px down and right. Result: pass (owner-marked 2026-10-10)
 - **WIN-33. The band is keyed by id.** Name two windows "Raid" → each is still selectable in the band.
   Result: pass (owner-marked 2026-10-10)
-- **WIN-34. Delete.** **Delete window** → it confirms first; on the last window → refused with *The
+- **WIN-34. Delete.** **Delete window…** → it confirms first; on the last window → refused with *The
   last window cannot be deleted.* Result: pass (owner-marked 2026-10-10)
 - **WIN-35. Deleting the selected window.** Delete the window the band is on → every Windows entry
   re-renders against the first surviving window, with no empty widgets. Result: pass (owner-marked 2026-10-10)
