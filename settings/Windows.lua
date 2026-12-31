@@ -104,6 +104,16 @@ H.ActionDropdown = function(parent, relativeWidth, spec)
     return dd
 end
 
+--- Say why a page action did not happen, to the player and to the log (debug-logging-§8): the
+--- Windows page's buttons and the Columns entry's block list. NOT for a refusal the settings
+--- writer answered, because NS.SetByPath and NS.SetByPaths already log that one as `[Set]`.
+---
+--- @param line string  the sentence
+H.SayRefused = function(line)
+    if NS.Print then NS.Print(line) end
+    if NS.Debug then NS.Debug("Cfg", "refused: %s", line) end
+end
+
 --- Ask the page's scroll to measure itself again.
 ---
 --- RenderRows ends with its own DoLayout; RenderGrid deliberately does not, and
@@ -205,6 +215,8 @@ local function print_(line)
     if NS.Print then NS.Print(line) end
 end
 
+local refuse = H.SayRefused
+
 --- Call one WindowManager method, honestly, whether or not it is there.
 ---
 --- The module can be absent — a raising module file costs itself and not the
@@ -213,7 +225,7 @@ end
 local function manager(method)
     local M = NS.WindowManager
     if M and type(M[method]) == "function" then return M end
-    print_(L["No window is selected."])
+    refuse(L["No window is selected."])
     return nil
 end
 
@@ -300,30 +312,31 @@ function doCreate()
     -- No name: the registry mints "Multi Meters #<n>" off how many windows
     -- there are (modules/WindowManager.lua's defaultName).
     local ok, err = M:Create()
-    if not ok then return print_(err or L["No window is selected."]) end
+    if not ok then return refuse(err or L["No window is selected."]) end
     selectLast()
     afterRegistryChange()
 end
 
 local function doDuplicate()
     local w = activeWindow()
-    if not w then return print_(L["No window is selected."]) end
+    if not w then return refuse(L["No window is selected."]) end
     local M = manager("Duplicate")
     if not M then return end
     local ok, err = M:Duplicate(w.name)
-    if not ok then return print_(err or L["No window is selected."]) end
+    if not ok then return refuse(err or L["No window is selected."]) end
     selectLast()
     afterRegistryChange()
 end
 
 local function doRename(newName)
     local w = activeWindow()
-    if not w then return print_(L["No window is selected."]) end
+    if not w then return refuse(L["No window is selected."]) end
     newName = (newName or ""):match("^%s*(.-)%s*$")
     if newName == "" or newName == w.name then return end
     local M = manager("Rename")
     if not M then return end
     -- By id: `/mm set window.name` can give two windows one name.
+    -- Chat only: what can stop this is the settings writer, and it logs its own refusal.
     local ok, err = M:Rename(w.id, newName)
     if not ok then return print_(err or L["No window is selected."]) end
     afterRegistryChange()
@@ -331,15 +344,15 @@ end
 
 local function doDelete()
     local w = activeWindow()
-    if not w then return print_(L["No window is selected."]) end
+    if not w then return refuse(L["No window is selected."]) end
     -- The last window is not deletable: an empty registry would leave every
     -- window-relative schema path unresolvable, so the panel would render pages
     -- of dead widgets. core/Database.lua seeds one window for the same reason.
-    if #windows() <= 1 then return print_(L["The last window cannot be deleted."]) end
+    if #windows() <= 1 then return refuse(L["The last window cannot be deleted."]) end
     local M = manager("Delete")
     if not M then return end
     local ok, err = M:Delete(w.name)
-    if not ok then return print_(err or L["No window is selected."]) end
+    if not ok then return refuse(err or L["No window is selected."]) end
     -- Clear rather than reassign: activeWindow() heals the pointer to the first
     -- surviving window on its next read, so there is one rule for where the
     -- selection lands instead of two.
@@ -349,7 +362,7 @@ end
 
 local function doCopy()
     local dst = activeWindow()
-    if not dst then return print_(L["No window is selected."]) end
+    if not dst then return refuse(L["No window is selected."]) end
     if copySourceId == nil or copySourceId == dst.id then return end
 
     local src
@@ -361,6 +374,7 @@ local function doCopy()
     local M = manager("CopyFrom")
     if not M then return end
     local group = (copyGroup ~= COPY_ALL) and copyGroup or nil
+    -- Chat only: what can stop this is the settings writer, and it logs its own refusal.
     local ok, err = M:CopyFrom(src.name, dst.name, group)
     if not ok then return print_(err or L["No window is selected."]) end
     afterRegistryChange()
@@ -466,8 +480,8 @@ local function renderWindowTab(ctx)
             tooltip = L["Delete the active window. This cannot be undone."],
             onClick = function()
                 local w = activeWindow()
-                if not w then return print_(L["No window is selected."]) end
-                if #windows() <= 1 then return print_(L["The last window cannot be deleted."]) end
+                if not w then return refuse(L["No window is selected."]) end
+                if #windows() <= 1 then return refuse(L["The last window cannot be deleted."]) end
                 StaticPopup_Show("MULTIMETERS_DELETE_WINDOW", w.name or "")
             end,
         })

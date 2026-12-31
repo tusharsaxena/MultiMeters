@@ -108,13 +108,14 @@ end
 --- reason is printed.
 local function commit(cols)
     if InCombatLockdown and InCombatLockdown() then
-        print_(L["Columns cannot be changed during combat."])
+        H.SayRefused(L["Columns cannot be changed during combat."])
         return false
     end
     if not NS.SetByPath then return false end
 
     local ok, err = NS.SetByPath("window.columns", cols)
     if not ok then
+        -- Chat only: the writer has logged its own refusal.
         print_(err or L["That column change could not be applied."])
         return false
     end
@@ -162,7 +163,7 @@ local function toggle(index)
             if c.enabled then shown = shown + 1 end
         end
         if shown <= 1 then
-            print_(L["A window must keep at least one column."])
+            H.SayRefused(L["A window must keep at least one column."])
             return false
         end
     end

@@ -1,7 +1,7 @@
 -- tests/test_trace_coverage.lua
 --
 -- What a pasted log has to be able to explain (debug-logging-§8 to §10, §14): the rows of
--- docs/debug-coverage/2026-12-30/, built on the owner's rulings of 2026-12-31. Each case plays one
+-- docs/debug-coverage/2026-12-30/ and 2026-12-31/, built on the owner's rulings of 2026-12-31. Each case plays one
 -- flow to the end the bundle found silent, unclear or repeated, and reads this addon's own console
 -- buffer. Three things are held per row: the line is there with its reason, an unchanged pass does
 -- not repeat it, and with logging off nothing is written or built.
@@ -550,4 +550,127 @@ test("Trace: the diagnostics report names the segment a window reads in words", 
     NS.DebugLog:RunDiagnostics()
     drain(NS)
     assertLines(NS, ("window #%d type=Overall pinned=none -> reads Overall"):format(window.id), 1)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Refused in a menu, by the key or on a settings page (docs/debug-coverage/2026-12-31/)
+-- ---------------------------------------------------------------------------
+
+--- An instance whose chat lines are kept in the list answered second.
+local function heard()
+    local _, NS, mocks, window = scene()
+    local said = {}
+    NS.Print = function(line) said[#said + 1] = tostring(line) end
+    return NS, said, mocks, window
+end
+
+test("Trace: a menu pick, the window key or Insights refused while stood down says why, once", function()
+    -- red under: LauncherSetup's refused() and View.Open printing to chat with no line in the log.
+    for _, hold in ipairs({ "disabled", "perf" }) do
+        local NS, said, mocks, window = heard()
+        if hold == "perf" then NS.lifecycle:Hold("perf") else NS.SetByPath("enabled", false) end
+        local why = NS.StandDownRefusal()
+        assertTrue(type(why) == "string" and why ~= "", hold .. ": no sentence to log")
+        why = why:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")   -- the console keeps no color code
+        local function refused(tag, act)
+            NS.DebugLog:Clear()
+            local before = #said
+            act()
+            assertEqual(#said, before + 1, hold .. ": chat still says it once")
+            assertLines(NS, ("[%s] refused: %s"):format(tag, why), 1, hold)
+            assertLines(NS, "refused", 1, hold .. ": one refusal, one line")
+        end
+        refused("Launcher", function() mocks._G.MultiMetersToggleWindows:GetScript("OnClick")() end)
+        refused("Launcher", NS.ToggleSim)
+        refused("Insights", function() NS.InsightsView.Open(window) end)
+
+        NS.DebugLog:SetEnabled(false)
+        local lines = #NS.DebugLog.buffer
+        mocks._G.MultiMetersToggleWindows:GetScript("OnClick")()
+        NS.InsightsView.Open(window)
+        assertEqual(#NS.DebugLog.buffer, lines, hold .. ": written with logging off")
+    end
+end)
+
+test("Trace: the window key and Insights write no refusal while the addon is up", function()
+    local NS, _, mocks, window = heard()
+    mocks._G.MultiMetersToggleWindows:GetScript("OnClick")()
+    NS.InsightsView.Open(window)
+    assertLines(NS, "refused", 0)
+end)
+
+--- The first live button named `label`.
+local function pageButton(mocks, label)
+    for _, w in ipairs(mocks.LibStub("AceGUI-3.0", true).__created) do
+        if w.type == "Button" and not w.__released and (w.text == label or w.labelText == label) then return w end
+    end
+    error("the page drew no button " .. label, 2)
+end
+
+test("Trace: a Windows page action refused by the addon leaves one line with the sentence chat shows", function()
+    -- red under: settings/Windows.lua printing a refusal to chat only.
+    local NS, said, mocks = heard()
+    local L = NS.L
+    local panel = NS.Helpers.__panelFor("windows").panel
+    panel:Hide()
+    panel:Show()
+    local delete = pageButton(mocks, L["Delete window\226\128\166"])
+    NS.DebugLog:Clear()
+    delete:__fire("OnClick")
+    assertEqual(said[#said], L["The last window cannot be deleted."])
+    assertLines(NS, "[Cfg] refused: " .. L["The last window cannot be deleted."], 1)
+    assertLines(NS, "refused", 1, "one refusal, one line")
+
+    NS.DebugLog:SetEnabled(false)
+    local lines = #NS.DebugLog.buffer
+    delete:__fire("OnClick")
+    assertEqual(#NS.DebugLog.buffer, lines, "written with logging off")
+end)
+
+test("Trace: a rename the settings writer refuses is logged by the writer alone", function()
+    -- red under: a [Cfg] line beside the writer's own `[Set] window.name refused`.
+    local NS, said, mocks = heard()
+    local panel = NS.Helpers.__panelFor("windows").panel
+    panel:Hide()
+    panel:Show()
+    local box
+    for _, w in ipairs(mocks.LibStub("AceGUI-3.0", true).__created) do
+        if w.type == "EditBox" and w.labelText == NS.L["Window name"] and not w.__released then box = w end
+    end
+    assertTrue(box ~= nil, "the page drew no Window name box")
+    NS.FindSchemaRow("window.name").validate = function() return false end
+    NS.DebugLog:Clear()
+    box:__fire("OnEnterPressed", "Other")
+    assertTrue(#said > 0, "chat says why")
+    assertLines(NS, "[Set] window.name refused: ", 1)
+    assertLines(NS, "refused", 1, "one refusal, one line")
+end)
+
+test("Trace: a column change the addon refuses leaves one line, and none beside the writer's", function()
+    -- red under: settings/Columns.lua printing a refusal to chat only, or logging the writer's twice.
+    local NS, said, mocks, window = heard()
+    local L, spec = NS.L, nil
+    NS.ReorderableBlocks = function(_, s) spec = s end
+    local panel = NS.Helpers.__panelFor("windows").panel
+    panel:Hide()
+    panel:Show()
+    NS.Helpers.SelectSection("columns")
+    assertTrue(spec ~= nil, "the Columns entry drew no block list")
+
+    local function refused(needle, sentence)
+        NS.DebugLog:Clear()
+        assertEqual(spec.onToggle(1), false)
+        if sentence then assertEqual(said[#said], sentence) end
+        assertLines(NS, needle, 1)
+        assertLines(NS, "refused", 1, "one refusal, one line")
+    end
+    mocks.setRestricted(true)
+    refused("[Cfg] refused: " .. L["Columns cannot be changed during combat."], L["Columns cannot be changed during combat."])
+    mocks.setRestricted(false)
+
+    NS.FindSchemaRow("window.columns").validate = function() return false end
+    refused("[Set] window.columns refused: ")
+
+    for i, c in ipairs(window.config.columns) do c.enabled = i == 1 end
+    refused("[Cfg] refused: " .. L["A window must keep at least one column."], L["A window must keep at least one column."])
 end)

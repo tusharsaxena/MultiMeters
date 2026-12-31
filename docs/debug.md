@@ -108,7 +108,7 @@ the flood.
 
 `NS.Debug(channel, format, ...)` is the sink; the channel is the bracketed tag at the head of the
 line. This section is the map of what writes each tag and when, so a log read back after a repro can
-be matched to the code that wrote it (`debug-logging-§8`). Twenty-six tags come from this addon's own
+be matched to the code that wrote it (`debug-logging-§8`). Twenty-seven tags come from this addon's own
 call sites; `Perf` is written straight to the buffer by the perf harness with `DebugLog:Add`.
 
 **The library's tags.** `Lifecycle`, `Launcher`, most of `Cmd` and `Cfg` and part of `Set` are written by
@@ -116,7 +116,7 @@ LibKa0s itself, through the gated sink this addon hands each descriptor as `debu
 `debug-logging-§4`; LibKa0s v1.65.0): the slash dispatcher's refusals, the stand-down latch's edges,
 the options panel's combat lock, the launcher, and the schema runtime's write lines. The wording is
 the library's, and this addon never writes a second line for an event the library logged. What it adds
-under `Cmd` and `Cfg` is what only its own code decides (the table below). The `[Init] stood
+under `Cmd`, `Cfg` and `Launcher` is what only its own code decides (the table below). The `[Init] stood
 down` / `stood up` pair `core/LifecycleSetup.lua` used to write is gone, replaced by the library's
 `[Lifecycle]` line. `tests/test_library_lines.lua` pins each landing here once. A **state** line
 written while logging is off at login (the launcher's registration, the rejected events) goes through
@@ -168,6 +168,7 @@ the route for a host that keeps its own.
 | `DrillDown` | `modules/DrillDown.lua` | entering a drill view (its stat, kind and segment, never the player's name, which can be secret) and leaving it, a recap opened; `exit all (N views)` when a meter reset or a profile change closes them together | — |
 | `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn; an empty one ends `(no source)`, `(sealed)` or `(no spells)` | yes |
 | `Insights` | `modules/Insights_View.lua` | `segment=Overall players=3 deaths=1`, or `segment=Current notice: <the sentence shown>`, when the window draws something new | on change |
+| `Insights` | `modules/Insights_View.lua` | `refused: <the sentence chat shows>`: opened while the addon is off or a performance capture holds it | — |
 | `Export` | `modules/Export.lua` (the lines are LibKa0s-Export-1.0's ExportChat, through the window's `debug`) | a chat dump sent (at once, staggered, or printed locally); a staggered dump's hold (`sent line 1 of N to X, the rest queued`) pairs with `sent the queued rest of a dump (N-1 lines) to X` when the last queued line goes out, or with `canceled the queued rest of a dump: <why>` when the tail is dropped — a hold with neither is a tail whose timers never ran | — |
 | `Export` | `modules/Export.lua` | `open refused: <sentence>`, and `csv` or `chat refused: There is nothing to export.` — the refusal the player was shown (a click refused by the restriction or a recipient is said in chat by the library window, with no log line) | — |
 | `Format` | `modules/Format.lua` | the number formatter degrading at build (no breakpoints, no floor) | — |
@@ -177,7 +178,9 @@ the route for a host that keeps its own.
 | `Blocks` | `settings/ColumnBlocks.lua` | the pooled list parked before a clear (`parked the list (N rows)`), and the list's own trace (`bound N rows`, the drop) | — |
 | `Cfg` | `LibKa0s-Options-1.0` (the library's) | the settings panel opened, or its open or register held in combat and the parked register's `register flushed (combat ended)`; each write, Defaults, tab, rail or page show the combat lock refused, as `<what> refused (in combat)`, once per text per combat | — |
 | `Cfg` | `settings/Windows.lua` | `<label> failed: <error>`: a choice in a Windows page dropdown raised | once per distinct error |
+| `Cfg` | `settings/Windows.lua` (`H.SayRefused`), `settings/Columns.lua` | `refused: <the sentence chat shows>`: a Windows page action or a column change this addon refused; one the settings writer refused is its `[Set]` line alone | — |
 | `Launcher` | `LibKa0s-Launcher-1.0` (the library's) | the minimap and compartment button's own trace; its state lines (`registered`, a broker library absent) are held by the at-enable queue and written when logging is turned on | — |
+| `Launcher` | `core/LauncherSetup.lua` | `refused: <the sentence chat shows>`: a menu pick, the window key or the Sim mode checkbox while the addon is off or a performance capture holds it | — |
 | `Sim` | `modules/Sim.lua`, `core/SimSetup.lua` (through the seam's `debug`), LibKa0s-Sim-1.0 (through the descriptor's `debug`) | `/mm sim`: a start refused (`start refused: <guard>`), the world built, a real event consumed or delivered during a session, the library's own session lines (the start, a step, gate or listener that failed, the stop with its reason and events), and beside its stop line `sends: N, segments: N`, which only this addon counts | — |
 | `Skin` | `core/SkinSetup.lua` (the owner's `log`, which LibKa0s-Skin-1.0 calls) | the one line the EllesmereUI provider writes when it refuses this addon's facade, or an owner token the library refuses; `picker held: in combat` and `held picker released` for the first-run skin picker | — |
 | `Perf` | the perf harness | a capture's steps | — |

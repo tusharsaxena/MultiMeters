@@ -2767,7 +2767,7 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
-### test_trace_coverage.lua (28)
+### test_trace_coverage.lua (33)
 
 - Trace: a schema migration at login is in the log once logging is turned on, as one line
 - Trace: a login with nothing to migrate writes no [Migrate] line
@@ -2797,6 +2797,11 @@ Total.
 - Trace: Insights' two segments are each summarized once, however often it re-reads them
 - Trace: a source each Insights segment drops is said once a segment, not on every update
 - Trace: the diagnostics report names the segment a window reads in words
+- Trace: a menu pick, the window key or Insights refused while stood down says why, once
+- Trace: the window key and Insights write no refusal while the addon is up
+- Trace: a Windows page action refused by the addon leaves one line with the sentence chat shows
+- Trace: a rename the settings writer refuses is logged by the writer alone
+- Trace: a column change the addon refuses leaves one line, and none beside the writer's
 
 ### test_options_panel.lua (37)
 
@@ -3459,7 +3464,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 43 |
 | test_library_lines.lua | 11 |
-| test_trace_coverage.lua | 28 |
+| test_trace_coverage.lua | 33 |
 | test_options_panel.lua | 37 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3495,4 +3500,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2941** |
+| **Total** | **2946** |

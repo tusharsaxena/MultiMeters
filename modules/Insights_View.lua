@@ -704,12 +704,14 @@ end
 -- ---------------------------------------------------------------------------
 
 --- Open Insights on a meter window's segment (`win` a Window instance or config; nil keeps the
---- last target). Refused, with a chat line, while the addon is stood down.
+--- last target). Refused, with a chat line and the same sentence in the log, while the addon is
+--- stood down.
 --- @return table|nil  the frame, or nil when it did not open
 function View.Open(win)
     if NS.IsStoodDown and NS.IsStoodDown() then
         local line = NS.StandDownRefusal()
         if line and NS.Print then NS.Print(line) end
+        if line and NS.Debug then NS.Debug("Insights", "refused: %s", line) end
         return nil
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end

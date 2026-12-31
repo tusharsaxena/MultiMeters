@@ -140,11 +140,14 @@ local TOGGLE_BUTTON = "MultiMetersToggleWindows"
 
 --- Whether the addon is stood down, printing the one refusal line for the hold taken
 --- (NS.StandDownRefusal, core/LifecycleSetup.lua; its degraded Slash stub answers both lines too).
+--- The log gets the same sentence (debug-logging-§8): nothing past here reaches the dispatcher,
+--- which logs its own refusals.
 --- @return boolean
 local function refused()
     if not (NS.IsStoodDown and NS.IsStoodDown()) then return false end
     local line = NS.StandDownRefusal()
     if line and NS.Print then NS.Print(line) end
+    if line and NS.Debug then NS.Debug("Launcher", "refused: %s", line) end
     return true
 end
 

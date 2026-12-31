@@ -29,7 +29,7 @@ secret-value rules the checks refer to.
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-20 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade, its own scale |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-57 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log, a quiet log over a dungeon |
+| DIAG-1 to DIAG-58 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log, a quiet log over a dungeon, menu, key and settings page refusals in the log |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-29 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
@@ -2502,6 +2502,13 @@ stayed empty; "no errors" from a dummy is not evidence here.
   `type=Current`, and the death recap is one line naming `/mm probe recap`; that command still writes the
   whole probe. Fail: two `window=insights` lines taking turns, a `type=` with a number, or a Lua error.
   Result:
+- **DIAG-58. Refusals in the menu, by the key and on a settings page (debug coverage 2026-12-31, DC-1 and DC-2).**
+  `/mm debug on`, console open, a key set for *Toggle meter windows*. `/mm disable`, press the key → one chat
+  line, and one `[Launcher] refused: …` line with the same sentence. `/mm enable`; with one window left, press
+  *Delete window…* on the Windows page → `[Cfg] refused: The last window cannot be deleted.` On Columns, untick
+  blocks until one is left and untick that one → `[Cfg] refused: A window must keep at least one column.`
+  Fail: a refusal said twice, a missing line, or a Lua error.
+  Result:
 
 ## DEGRADED
 
@@ -3201,3 +3208,5 @@ INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as it
 
 Owed (the 2026-12-30 debug coverage check, `docs/debug-coverage/2026-12-30/`): DIAG-55 to
 DIAG-57, each with an empty `Result:`.
+
+Owed (the 2026-12-31 debug coverage check, `docs/debug-coverage/2026-12-31/`): DIAG-58, with an empty `Result:`.
