@@ -51,12 +51,12 @@ The minimap button opens the settings on a left-click; a right-click gives you E
 
 ### Meter windows
 
-Setting a window up comes down to four things, mostly on the Windows page, where the Active window dropdown at the top picks the window you're working on.
+Setting a window up comes down to four things, mostly on the Windows page, where the Active window dropdown at the top picks which one you're editing.
 
-- Pick your columns. The Column list tab, under the Columns entry, shows every statistic the game offers, and the ticked ones are the columns this window shows. A new window starts with Damage, Healing, Interrupts, Dispels, Avoidable Damage and Deaths. Click a block to show or hide it, and drag its handle to reorder. Columns only change out of combat.
-- Decide when it shows. On Visibility you tell the window which content it belongs in (dungeons and raids only, say) and when to get out of the way: ten hide rules, such as solo, mounted, dead or on a flight path.
+- Pick your columns. The Column list tab, under the Columns entry, shows every statistic the game offers, and the ticked ones are the columns this window shows. A new window starts with Damage, Healing, Interrupts, Dispels, Avoidable Damage and Deaths. Click a block to show or hide it, and drag its handle to reorder. Columns only change out of combat. Click a column's header to sort by it, and click again to flip the order.
+- Decide when it shows. On Visibility you tell the window which content it belongs in (dungeons and raids only, say) and when to hide: ten rules, such as solo, mounted, dead or on a flight path.
 - Choose your header controls. The title bar has room for seven (export, reset, segment, lock, minimize, settings and close), and Header → Controls picks which ones this window draws. The segment control, the three horizontal lines, is the one people miss: it picks which fight the window shows, and the pick sticks through a reload.
-- Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
+- Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in, and right-click to come back. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
 
 ### Extra windows and profiles
 
