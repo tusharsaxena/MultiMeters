@@ -408,6 +408,7 @@ re-check re-runs the count rather than re-arguing the verdict. **Eight ship; thr
 | `debug-coverage/` | Frozen — one dated bundle per `/dev-copilot:wow-debug-coverage` run: the flows and debug lines, the coverage with its measured counts, the fix list and the plan with its rulings |
 | `audits/` | Frozen — one dated bundle per `/dev-copilot:wow-standards-audit` run: the state, the deviations and the evidence as they stood on that date |
 | `reviews/` | Frozen — one dated bundle per `/dev-copilot:review` run: the findings, the proposed changes and the plan as they stood on that date |
+| `pre-release-checklist/` | One dated record per `/dev-copilot:wow-release-checklist` run, frozen, and `attempt.json`, the open release attempt's questions and answers, which only the helper script writes |
 
 ## Documented deviations
 
