@@ -151,6 +151,12 @@ test("Governed: a cell border's style, thickness and skin companion need Show bo
     assertEqual(gray(NS, NS.FindSchemaRow(STYLE)), false, "the player's style is drawn")
 end)
 
+test("Governed: the icon's position, border and size need Show icon", function()
+    -- D-14. red under: any of the three left live with no icon drawn.
+    assertGoverned(T.load(), { "window.icons.position", "window.icons.borderFromSkin", "window.icons.size" },
+        "window.icons.showIcon", true, false, " Needs Show icon.")
+end)
+
 -- ---------------------------------------------------------------------------
 -- The words, one case per tab (docs/settings/2026-12-30/, D-6 to D-22)
 -- ---------------------------------------------------------------------------
@@ -357,5 +363,19 @@ test("Words: Windows > Bars > Text (D-13)", function()
             "Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on. Default: on." },
         { "window.text.alpha", "Text opacity",
             "Opacity of the numbers and names. Default: 100%." },
+    })
+end)
+
+test("Words: Windows > Bars > Icons (D-14)", function()
+    -- red under: an old sentence, or a row without its Needs line
+    assertWords(T.load(), {
+        { "window.icons.showIcon", "Show icon",
+            "Show one icon beside each player's name: their specialization where it is known, and their class where it is not. Default: on." },
+        { "window.icons.position", "Icon position",
+            "Which side of the player's name the icon sits on. Default: Left. Needs Show icon." },
+        { "window.icons.borderFromSkin", "Use the skin's icon border",
+            "Draw the skin's icon border around the icon. Off, the icon has no border. Default: on. Needs Show icon." },
+        { "window.icons.size", "Icon size (px)",
+            "Size of the icon, in pixels. Default: 14 px. Needs Show icon." },
     })
 end)

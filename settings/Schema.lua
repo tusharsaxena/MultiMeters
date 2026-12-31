@@ -898,18 +898,21 @@ NS.Schema = {
         path = "window.icons.position", type = "string", default = "LEFT",
         values = SIDE_VALUES, sorting = SIDE_SORT,
         page = "bars", group = L["Icons"],
-        label = L["Icon position"], desc = L["Which side of the player's name the icons sit on."],
+        label = L["Icon position"], desc = L["Which side of the player's name the icon sits on."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
     {
         path = "window.icons.borderFromSkin", type = "bool", default = true,
         page = "bars", group = L["Icons"],
         label = L["Use the skin's icon border"], desc = L["Draw the skin's icon border around the icon. Off, the icon has no border."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
     {
         path = "window.icons.size", type = "number", default = 14,
         min = 8, max = 32, step = 1, fmt = "%d px",
         page = "bars", group = L["Icons"],
-        label = L["Icon size (px)"], desc = L["Size of the row icons in pixels."],
+        label = L["Icon size (px)"], desc = L["Size of the icon, in pixels."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
 
     -- ── Tooltip ────────────────────────────────────────────────────

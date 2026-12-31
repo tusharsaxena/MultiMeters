@@ -542,10 +542,10 @@ L["Show icon"] = "Show icon"
 L["Show one icon beside each player's name: their specialization where it is known, and their class where it is not."] =
     "Show one icon beside each player's name: their specialization where it is known, and their class where it is not."
 L["Icon size (px)"] = "Icon size (px)"
-L["Size of the row icons in pixels."] = "Size of the row icons in pixels."
+L["Size of the icon, in pixels."] = "Size of the icon, in pixels."
+L["Needs Show icon."] = "Needs Show icon."
 L["Icon position"] = "Icon position"
-L["Which side of the player's name the icons sit on."] =
-    "Which side of the player's name the icons sit on."
+L["Which side of the player's name the icon sits on."] = "Which side of the player's name the icon sits on."
 
 -- ---------------------------------------------------------------------------
 -- Tooltip page
