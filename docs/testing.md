@@ -184,6 +184,9 @@ player's rows come back when either mode ends. The 2026-12-30 re-look (`docs/tes
 adds two scenarios: `tests/test_sim_world.lua` pins the delve companion's and the guardian's sources and
 that neither moves the group's seeded numbers (TS-32), and `tests/test_sim_e2e.lua` plays `delve`, both
 rows on the grid with no owner, and `night`, a row in the billions over 4:12:00 (TS-33).
+The 2026-12-31 re-look (`docs/test-sim/2026-12-31/`) gives that night one mate's 15 deaths (TS-35):
+`tests/test_sim_drivers.lua` pins that a raised death leaves its mate fighting and is stamped at its own time, and
+the `night` runs that the Deaths cell's tooltip lists more, or fewer, as Maximum deaths moves.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and

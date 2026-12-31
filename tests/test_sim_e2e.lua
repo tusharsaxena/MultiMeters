@@ -503,8 +503,9 @@ CHECK.delve = function(obs, tag)
 end
 
 -- The night scenario (test-sim 2026-12-30, TS-33): the widest text a window draws, totals in the
--- billions over a length in hours.
--- red under: no `night` scenario; or a shorter secondsPerTick.
+-- billions over a length in hours. Since 2026-12-31 (TS-35) one mate also dies 15 times over the evening,
+-- more than a Deaths cell's tooltip lists as shipped.
+-- red under: no `night` scenario; a shorter secondsPerTick; or no raised deaths.
 CHECK.night = function(obs, tag)
     assertGroup(obs[1], 20, tag)
     assertEqual(obs[2].context, "raid", tag .. ": context after the zone step")
@@ -512,7 +513,14 @@ CHECK.night = function(obs, tag)
     assertTrue(o.current.rows[1].dd >= 1e9, tag .. ": no row in the billions: " .. tostring(o.current.rows[1].dd))
     assertTrue(o.length >= 3600, tag .. ": the segment is under an hour")
     assertEqual(o.lengthText, "4:12:00", tag .. ": the drawn length")
-    assertEqual(#o.world.segments[1].deaths, 0, tag .. ": a death")
+    local deaths = o.world.segments[1].deaths
+    assertEqual(#deaths, 15, tag .. ": the evening's deaths")
+    local row = rowOf(o.current, deaths[1].guid)
+    assertEqual(row.deaths, 15, tag .. ": one mate's Deaths cell")
+    assertFalse(row.isPlayer, tag .. ": the player died for a mate")
+    assertTrue(row.dd >= 1e9, tag .. ": the mate stopped dealing damage after a raise")
+    assertEqual(o.tipLines[0] - o.tipLines[12], 3, tag .. ": Maximum deaths 0 lists the three past the shipped 12")
+    assertEqual(o.tipLines[12] - o.tipLines[3], 9, tag .. ": Maximum deaths 3 lists nine fewer")
 end
 
 --- Per scenario, work done right after a step's observation (both runs).
@@ -542,6 +550,21 @@ MID = {
             local ns = inst.NS
             o.length = ns.Provider.GetSessionDuration(ns.Constants.SESSION_TYPE.Current)
             o.lengthText = ns.Format.Duration(o.length)
+            -- The Deaths cell's tooltip off the engine's own row, at three caps (TS-35).
+            local cfg = windowCfg(ns, "current")
+            local row
+            for _, r in ipairs(ns.Aggregator.Build(cfg)) do
+                if r.guid == o.world.segments[1].deaths[1].guid then row = r end
+            end
+            local tip, anchor = inst.mocks.GameTooltip, inst.mocks.__stubFrame("Frame")
+            o.tipLines = {}
+            for _, cap in ipairs({ 0, 3, 12 }) do
+                cfg.tooltip = { maxDeaths = cap }
+                tip:ClearLines()
+                ns.Tooltip:CellTooltip(row, "Deaths", anchor, cfg)
+                o.tipLines[cap] = #tip.__lines
+            end
+            ns.Tooltip:Hide()
         end,
     },
     wipe = {
@@ -663,6 +686,7 @@ local FIGHT_DEATHS = {
     dungeonBoss = { 15 },
     raidBoss = { 11, 16 },
     wipeBoss = { 13, 16, 21 },
+    raidNight = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 },   -- TS-35
 }
 
 test("Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)", function()

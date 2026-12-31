@@ -43,7 +43,8 @@ local PET_GUID_FMT = "Pet-0-9998-SIM%04d"
 -- Recap timestamps are the WALL CLOCK at the death (World.Die reads time()), so Death timestamps
 -- on *ago* reads a simulated death seconds ago (test-sim 2026-12-09, TS-6). The clock is not drawn
 -- from the seeded generator, so a replay of one seed still gives the same people and numbers.
--- A fixed epoch read every death a hundred thousand minutes ago.
+-- A fixed epoch read every death a hundred thousand minutes ago. A raid night's deaths say how long
+-- before now they happened (World.Die's `ago`, test-sim 2026-12-31, TS-35), so they spread over it.
 local function wallClock() return (_G.time and _G.time()) or 0 end
 
 World.SIM_ID_BASE = SIM_ID_BASE
@@ -409,14 +410,21 @@ local function buildRecap(seg, now)
 end
 
 --- One death in the current segment: a Deaths row and its recap. Answers the recap id.
-function World.Die(w, guid)
+--- @param ago number|nil  seconds before now the recap is stamped (0 when absent)
+function World.Die(w, guid, ago)
     local seg = w.current
     if not seg or not w.known[guid] then return nil end
     local recapID = nextId(w)
     table.insert(seg.deaths, 1, { guid = guid, time = seg.duration, recapID = recapID })
     seg.dead[guid] = true
-    w.recaps[recapID] = buildRecap(seg, wallClock())
+    w.recaps[recapID] = buildRecap(seg, wallClock() - (ago or 0))
     return recapID
+end
+
+--- Raise a dead member: they fight on from the next tick, and the death stays counted
+--- (test-sim 2026-12-31, TS-35).
+function World.Raise(w, guid)
+    if w.current then w.current.dead[guid] = nil end
 end
 
 --- The meter reset: every segment and recap goes.

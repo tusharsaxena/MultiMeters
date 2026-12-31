@@ -31,7 +31,8 @@ local World = assert(Host.World, "modules/SimScenario.lua loads after modules/Si
 --
 -- modules/SimDrivers.lua's fight shape: { name, enemy, ticks, secondsPerTick, ends, deaths, surges,
 -- helpers }.
--- A death names a role (the first living mate of that role, never the player), or `all`; a surge
+-- A death names a role (the first living mate of that role, never the player), or `all`, and a
+-- `raised` one leaves that mate fighting; a surge
 -- names a role and a tick range and multiplies that mate's damage over it.
 --
 -- WALL TIME (R4-MM1, Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4). Every fight plays for
@@ -52,6 +53,14 @@ local TICKS = math.floor(Host.FIGHT_SECONDS / D.TICK + 0.5) + 1
 -- and the client's partial Creature table holds neither boss to check a real one against.
 local CUSTOS = { creatureID = 299001, name = "Arcanotron Custos" }
 local AVERZIAN = { creatureID = 299002, name = "Imperator Averzian" }
+
+-- A raid night's deaths (test-sim 2026-12-31, TS-35): one damage dealer dies every twelve minutes and is
+-- raised each time. Fifteen, so a Deaths cell's tooltip holds more than the 12 it lists as shipped.
+local function nightDeaths()
+    local out = {}
+    for tick = 4, 18 do out[#out + 1] = { tick = tick, role = "DAMAGER", raised = true } end
+    return out
+end
 
 local FIGHTS = {
     dungeonTrash = { name = "Trash", ticks = TICKS, secondsPerTick = 1, ends = true },
@@ -81,7 +90,7 @@ local FIGHTS = {
     -- size a long evening's Overall reaches. 21 x 720 s is 4:12:00, over which the slowest damage dealer
     -- (0.8 x 90000 a second) still passes a billion.
     raidNight = { name = AVERZIAN.name .. " (raid night)", enemy = AVERZIAN, ticks = TICKS, secondsPerTick = 720,
-        ends = true },
+        ends = true, deaths = nightDeaths() },
 }
 Host.FIGHTS = FIGHTS
 

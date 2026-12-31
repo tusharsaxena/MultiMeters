@@ -15,10 +15,12 @@ local _, NS = ...
 --
 -- A FIGHT is a plain table the scenarios declare (modules/SimScenario.lua):
 --   { name, enemy = { creatureID, name }|nil, ticks, secondsPerTick, ends = boolean,
---     deaths = { { tick, guid = <guid> | role = <role> | all = true }, ... }|nil,
+--     deaths = { { tick, guid = <guid> | role = <role> | all = true, raised = true|nil }, ... }|nil,
 --     surges = { { from, to, role, factor }, ... }|nil, helpers = boolean|nil }
 -- A surge multiplies the damage of the first mate of `role` (never the player) by `factor` on ticks
 -- from..to, through World.Surge (test-sim 2026-12-14, TS-24); every surge clears at the pull.
+-- A `raised` death is one of a long evening: the mate fights on from the next tick, so the same one can
+-- die again, and the recap reads as long ago as the fight still has to run (test-sim 2026-12-31, TS-35).
 -- `helpers` puts the delve companion and an unowned guardian beside the group for that fight
 -- (World.SetHelpers, test-sim 2026-12-30, TS-32); every other pull clears them.
 -- The tick counter lives on the world (w.tick), never on the fight: a scenario's fight table is
@@ -127,7 +129,11 @@ end
 local function runDeaths(w, fight)
     for _, death in ipairs(fight.deaths or {}) do
         if death.tick == w.tick then
-            for _, guid in ipairs(victims(w, death)) do World.Die(w, guid) end
+            local ago = death.raised and (fight.ticks - w.tick) * (fight.secondsPerTick or 1) or 0
+            for _, guid in ipairs(victims(w, death)) do
+                World.Die(w, guid, ago)
+                if death.raised then World.Raise(w, guid) end
+            end
         end
     end
 end

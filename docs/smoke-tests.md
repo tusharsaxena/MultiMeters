@@ -31,7 +31,7 @@ secret-value rules the checks refer to.
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
 | DIAG-1 to DIAG-57 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log, a quiet log over a dungeon |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-28 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
+| SIM-1 to SIM-29 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -1728,9 +1728,10 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   below it gray out. Hover a cell, a name, and in a breakdown a spell and a death → nothing opens; the title bar
   buttons still say what they do. Tick it → the rows are live and every tooltip is back. Fail: an empty tooltip, a row
   still live, or a Lua error. Result:
-- **TIP-47. Maximum deaths (SETTINGS D-1).** `/mm test`, then hover a Deaths cell with several deaths → up to 12
-  lines, as before. Tooltip → Contents → **Maximum deaths (0 = all)** 3 → three lines, the newest. 0 → every death.
-  Fail: another number of lines, or a Lua error. Result:
+- **TIP-47. Maximum deaths (SETTINGS D-1).** `/mm sim start night` and let the pull finish, then hover the Deaths
+  cell that reads 15 → 12 lines. Tooltip → Contents → **Maximum deaths (0 = all)** 3 → three lines, the newest. 0 →
+  all 15. (Test mode's rows hold three deaths at most, so they cannot show the cap.) Fail: another number of lines,
+  or a Lua error. Result:
 
 ## EXPORT
 
@@ -2724,6 +2725,13 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   the segment picker lists *Imperator Averzian (raid night)* with *4:12:00*; the last step's Insights cards
   show the billions and the length without cutting them off. Fail: a total cut off or drawn over
   its neighbor at the default number format, a wrong length, or a Lua error. Result:
+- **SIM-29. The raid night's fifteen deaths (TS-35, test-sim 2026-12-31).** `/mm sim start night` → hover the *Pull*
+  row in the step panel → its tip says *15 deaths*. Once the pull ends, one damage dealer's Deaths cell reads 15 and
+  their Damage still reads in billions. Click that cell → the breakdown lists 15 deaths, newest first, each about 12
+  minutes from the next, and scrolls when the window is shorter than the list. Windows → Tooltip → Contents → Death timestamps
+  on *ago* → they run from about 36m to about 204m ago. The last step's Insights deaths panel
+  shows its first ten. Fail: two deaths with one time, a death on your own row, the mate's Damage stopped, or a Lua
+  error. Result:
 
 ## SKIN
 
@@ -3181,6 +3189,9 @@ with an empty `Result:`.
 
 Owed (TS-32 and TS-33, the 2026-12-30 test and sim re-look, `docs/test-sim/2026-12-30/`): SIM-27 and SIM-28,
 each with an empty `Result:`.
+
+Owed (TS-35, the 2026-12-31 test and sim re-look, `docs/test-sim/2026-12-31/`): SIM-29, with an empty `Result:`;
+TIP-47, not run yet, now uses the raid night.
 
 Owed (SB-MM-01 and SB-MM-02, the save box run, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
 `docs/revendor/2026-12-31-v1.151.0/`): PANEL-72, with an empty `Result:`. It covers the page redraw and the

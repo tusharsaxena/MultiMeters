@@ -706,7 +706,7 @@ Total.
 - SimWorld: helpers fight as sources of their own and leave the seeded numbers alone
 - SimWorld: a surge multiplies one member's damage and clearing it puts the rate back
 
-### test_sim_drivers.lua (10)
+### test_sim_drivers.lua (11)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
 - SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
@@ -714,6 +714,7 @@ Total.
 - SimDrivers: Fight books its ticks, grows the totals and ends with one session event per stat
 - SimDrivers: EndFight sends the stats' session events in catalog order, after REGEN
 - SimDrivers: a death booked for a tick happens on that tick
+- SimDrivers: a raised death leaves its mate fighting, each at its own time of the evening
 - SimDrivers: Reset empties the segments and reaches DAMAGE_METER_RESET through the dispatch
 - SimDrivers: no driver reaches the mock's C_DamageMeter
 - SimDrivers: with no world, every driver changes and fires nothing
@@ -3398,7 +3399,7 @@ Total.
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
 | test_sim_world.lua | 21 |
-| test_sim_drivers.lua | 10 |
+| test_sim_drivers.lua | 11 |
 | test_sim_session.lua | 26 |
 | test_sim_e2e.lua | 22 |
 | test_sim_checkbox.lua | 12 |
@@ -3504,4 +3505,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2946** |
+| **Total** | **2947** |
