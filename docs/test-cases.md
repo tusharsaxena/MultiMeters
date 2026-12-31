@@ -2760,6 +2760,20 @@ Total.
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
 
+### test_trace_coverage.lua (11)
+
+- Trace: a schema migration at login is in the log once logging is turned on, as one line
+- Trace: a login with nothing to migrate writes no [Migrate] line
+- Trace: the window seeded into an empty profile at login is in the log once logging is on
+- Trace: a window that draws only the meter notice says so once, with the client's reason
+- Trace: the meter notice speaks again when the meter goes away a second time
+- Trace: a window shown by a toggle or by a rule says so, and only when it was hidden
+- Trace: Insights says which segment it drew, and is quiet while nothing changes
+- Trace: Insights opened in combat names the notice it showed instead
+- Trace: an empty breakdown names why it is empty: no source, sealed, or no spells
+- Trace: a breakdown with spells gives no reason, and entering names its kind and segment
+- Trace: with logging off none of these paths reaches the sink, a gate or the segment word
+
 ### test_options_panel.lua (39)
 
 - Options: General is the FIRST page, above Windows
@@ -3436,6 +3450,7 @@ Total.
 | test_slash_profile.lua | 11 |
 | test_disabled.lua | 36 |
 | test_library_lines.lua | 11 |
+| test_trace_coverage.lua | 11 |
 | test_options_panel.lua | 39 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3472,4 +3487,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2918** |
+| **Total** | **2929** |

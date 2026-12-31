@@ -463,7 +463,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Window_Render.lua:WindowProto:Refresh",
@@ -479,7 +479,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Window_Placement.lua:WindowProto:Show",
@@ -495,7 +495,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Insights_View.lua:View.Refresh",
@@ -511,7 +511,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/DrillDown.lua:DrillDown:BuildRows",
@@ -527,7 +527,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/Export.lua:refuse",

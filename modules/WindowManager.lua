@@ -851,7 +851,7 @@ function M:Toggle(name)
     if name == nil then
         local anyShown = M:AnyShown()
         for _, inst in ipairs(M.All()) do
-            if anyShown then inst:Hide("toggled") else inst:Show() end
+            if anyShown then inst:Hide("toggled") else inst:Show("toggled") end
         end
         return true
     end
@@ -860,7 +860,7 @@ function M:Toggle(name)
     if not inst then
         return false, unknownWindow(name)
     end
-    if inst:IsShown() then inst:Hide("toggled") else inst:Show() end
+    if inst:IsShown() then inst:Hide("toggled") else inst:Show("toggled") end
     return true
 end
 

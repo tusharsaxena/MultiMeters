@@ -113,6 +113,10 @@ unbound `_G.X` would read nil and every secret-value case would quietly measure 
 fallback* instead of the API. `tests/run.lua` closes that by publishing the kit-built environment
 back as `mocks._G`, per instance.
 
+`tests/test_trace_coverage.lua` follows the log rather than one module: what a pasted trace has to
+explain, one group of cases per row of `docs/debug-coverage/2026-12-30/`. `tests/test_library_lines.lua`
+beside it holds the lines LibKa0s writes.
+
 ### The suites the 2026-09-09 peel added
 
 Seven source files and eight suites sat over `layout-§1`'s 1500-line cap on 2026-09-09. Peeling them

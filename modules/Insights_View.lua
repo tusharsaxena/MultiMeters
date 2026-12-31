@@ -576,6 +576,21 @@ function View.NoticeText()
     return nil
 end
 
+--- What the redraw put on screen: the segment with its counts, or the notice shown instead
+--- (debug-logging-§8, View open and recompute). Both shapes share ONE key of the console's change
+--- gate, so a notice between two equal draws is a change and a repeated draw is not.
+local function traceDraw(text)
+    if not (NS.State and NS.State.debug) then return end
+    local segment = NS.Database.SegmentWord(state.sessionType, state.sessionID)
+    if text then
+        NS.DebugChanged("insights", "Insights", "segment=%s notice: %s", segment, text)
+        return
+    end
+    local model = state.model
+    NS.DebugChanged("insights", "Insights", "segment=%s players=%d deaths=%d", segment,
+        #model.players, #(model.deaths or {}))
+end
+
 --- Redraw the window: the picker always; the charts only when the model or the notice moved since the
 --- last draw, or when `force` (an open: the skin may have moved while the window was hidden). A
 --- refresh that answers the cached model (modules/Insights.lua, THE MODEL CACHE) releases nothing and
@@ -592,6 +607,7 @@ local function draw(f, force)
     end
     if same then return end
     f.drawn = { model = state.model, text = text }
+    traceDraw(text)
     if f.ctx then
         f.ctx:ReleaseAll()
         hideChrome(f)

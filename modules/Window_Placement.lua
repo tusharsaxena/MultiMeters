@@ -425,6 +425,14 @@ function WindowProto:EffectiveOverRule(show, reason)
     return s, r
 end
 
+--- The partner of Hide's line: a window that comes on screen says so, and why (debug-logging-§8, View
+--- open). Called BEFORE the show, so a window already up writes nothing.
+local function traceShown(self, reason)
+    if NS.State and NS.State.debug and not self:IsShown() then
+        NS.Debug("Window", "%d shown (%s)", self.id, reason or "requested")
+    end
+end
+
 function WindowProto:RefreshVisibility()
     local show, reason = true, "shown"
     if NS.ShouldShow then show, reason = NS.ShouldShow(self.config) end
@@ -434,6 +442,7 @@ function WindowProto:RefreshVisibility()
         -- LOGICAL, so a window fading out that the ladder now wants is shown again by reversing
         -- the fade, never left to finish its Hide (LibKa0s#98).
         if not self:IsShown() then
+            traceShown(self, reason)
             self.releaseOnHide = nil
             if self.anchor then self.anchor:Show() end
             NS.FadeShow(self.frame)
@@ -446,13 +455,16 @@ function WindowProto:RefreshVisibility()
     return show, reason
 end
 
-function WindowProto:Show()
+--- @param reason string|nil  why, for the log: "toggled", or nil for any other explicit request
+--- @return boolean  false when the addon is stood down
+function WindowProto:Show(reason)
     -- AN EXPLICIT SHOW NEVER OVERRIDES THE LATCH. This path shows the frame
     -- itself rather than asking NS.ShouldShow, so it has to ask the latch on its
     -- own: a disabled or perf-suspended addon puts nothing on screen, whoever
     -- asks (slash-commands-§7, performance-§6).
     if NS.IsStoodDown and NS.IsStoodDown() then return false end
     self:BuildFrame()
+    traceShown(self, reason)
     -- An explicit request. See RefreshVisibility for why it is remembered.
     self.forcedShow = true
     -- THE ANCHOR GOES WITH THE BODY, both ways. It is the empty geometry frame

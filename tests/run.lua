@@ -425,6 +425,8 @@ local SUITES = {
     -- (debug-logging-§4): Slash refusals, Lifecycle edges, Options combat-lock
     -- refusals, the at-enable queue and the Clear re-arm.
     "test_library_lines",
+    -- The addon's own trace lines (docs/debug-coverage/), beside the library's.
+    "test_trace_coverage",
     "test_options_panel",
     "test_options_tabs",
     -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua): the owner, the skin rows, the Skin tab,

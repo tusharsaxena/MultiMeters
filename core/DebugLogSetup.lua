@@ -394,6 +394,8 @@ if not lib then
     NS.DebugLog = D
     NS.Debug = D.Debug
     NS.DebugAtEnable = D.DebugAtEnable
+    NS.DebugOnce = D.DebugOnce
+    NS.DebugChanged = D.DebugChanged
     return
 end
 
@@ -504,6 +506,12 @@ NS.Debug = NS.DebugLog.Debug
 -- (debug-logging-§8, dependencies once at enable). Bound bare, as NS.Debug is.
 -- Falls back to the gated sink on a console built without the gates file.
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable or NS.Debug
+
+-- The console's two change gates (the same file), bound bare: once per key, and once per change of
+-- the whole line under a key. NS.DebugSteady above stays the gate of the timer-driven passes, whose
+-- runs are counted; these serve a line that is not a pass, or that has two shapes under one key.
+NS.DebugOnce = NS.DebugLog.DebugOnce
+NS.DebugChanged = NS.DebugLog.DebugChanged
 
 -- The open timer (DebugLogTiming 1, performance-§13 *Measured in game*): each window's open and each
 -- heavy transition is bracketed, and `/mm debug` prints one [TIMING] line per bracket. The counts are

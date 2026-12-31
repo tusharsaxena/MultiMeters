@@ -1,0 +1,272 @@
+-- tests/test_trace_coverage.lua
+--
+-- What a pasted log has to be able to explain (debug-logging-§8 to §10, §14): the rows of
+-- docs/debug-coverage/2026-12-30/, built on the owner's rulings of 2026-12-31. Each case plays one
+-- flow to the end the bundle found silent, unclear or repeated, and reads this addon's own console
+-- buffer. Three things are held per row: the line is there with its reason, an unchanged pass does
+-- not repeat it, and with logging off nothing is written or built.
+--
+-- test_library_lines.lua covers the lines LibKa0s writes; this file covers the addon's own.
+
+local T = _G.MULTIMETERS_TEST
+local test = T.test
+local assertEqual, assertTrue = T.assertEqual, T.assertTrue
+
+local CURRENT, OVERALL = 1, 0
+local ALPHA, BETA = "Player-1-0000000A", "Player-1-0000000B"
+
+local GROUP = {
+    { guid = ALPHA, name = "Alpha", class = "PALADIN", role = "TANK"   },
+    { guid = BETA,  name = "Beta",  class = "HUNTER",  role = "DAMAGER" },
+}
+
+local function src(guid, total, extra)
+    local s = { sourceGUID = guid, name = guid, classFilename = guid == ALPHA and "PALADIN" or "HUNTER",
+                isLocalPlayer = guid == ALPHA, totalAmount = total, amountPerSecond = 1, sourceDisplayType = 1 }
+    for k, v in pairs(extra or {}) do s[k] = v end
+    return s
+end
+
+local function session(list)
+    local total = 0
+    for _, s in ipairs(list) do total = total + s.totalAmount end
+    return { combatSources = list, maxAmount = total, totalAmount = total }
+end
+
+--- An enabled instance with logging on over an empty console, and its one window.
+local function scene(opts)
+    opts = opts or {}
+    local inst = T.load{ enable = true, mutate = opts.mutate }
+    local NS, mocks = inst.NS, inst.mocks
+    mocks.setGroup(GROUP)
+    NS.Roster.Refresh()
+    for _, st in ipairs({ CURRENT, OVERALL }) do
+        mocks.setSession(st, "*", session{ src(ALPHA, 60), src(BETA, 30) })
+        mocks.setSessionDuration(st, 100)
+    end
+    if not opts.quiet then
+        NS.DebugLog:SetEnabled(true)
+        NS.DebugLog:Clear()
+    end
+    return inst, NS, mocks, NS.WindowManager.All()[1]
+end
+
+--- How many buffered lines carry `needle`, and the last of them.
+local function count(NS, needle)
+    local n, last = 0, nil
+    for _, line in ipairs(NS.DebugLog.buffer) do
+        if tostring(line):find(needle, 1, true) then n, last = n + 1, line end
+    end
+    return n, last
+end
+
+local function dump(NS) return "\n" .. table.concat(NS.DebugLog.buffer, "\n") end
+
+local function assertLines(NS, needle, want, why)
+    local n = count(NS, needle)
+    assertEqual(n, want, (why or needle) .. dump(NS))
+end
+
+--- One draw of `window`, as its throttle tick would make it.
+local function draw(window)
+    window:MarkDirty()
+    window.frame:GetScript("OnUpdate")(window.frame, 1)
+end
+
+-- ---------------------------------------------------------------------------
+-- DC-1: a stored profile migrated at login
+-- ---------------------------------------------------------------------------
+
+--- An instance whose stored schema stamp is `version` before the walk runs, logging still off.
+local function migrated(version)
+    local inst = T.load{ enable = false, initDB = false, options = false }
+    local NS = inst.NS
+    NS:InitDB()
+    NS.db.global.schemaVersion = version
+    NS:RunMigrations()
+    return NS
+end
+
+test("Trace: a schema migration at login is in the log once logging is turned on, as one line", function()
+    -- red under: the [Migrate] line written through NS.Debug, which is gated off at login.
+    local NS = migrated(27)
+    local now = NS.db.global.schemaVersion
+    NS.DebugLog:SetEnabled(true)
+    assertLines(NS, ("[Migrate] v27 -> v%d (%d steps)"):format(now, now - 27), 1)
+    assertLines(NS, "[Migrate] v27", 1, "one line for the walk, not one per step")
+end)
+
+test("Trace: a login with nothing to migrate writes no [Migrate] line", function()
+    -- red under: a line written whether or not a step ran.
+    local inst = T.load{ enable = false, initDB = false, options = false }
+    local NS = inst.NS
+    local queued = {}
+    NS.DebugAtEnable = function(tag) queued[#queued + 1] = tag end
+    NS:InitDB()
+    queued = {}
+    NS:RunMigrations()
+    assertEqual(#queued, 0, "a walk with no step queued a line: " .. table.concat(queued, " "))
+end)
+
+test("Trace: the window seeded into an empty profile at login is in the log once logging is on", function()
+    -- red under: the [Init] seed line written through NS.Debug.
+    local inst = T.load{ enable = true }
+    inst.NS.DebugLog:SetEnabled(true)
+    assertLines(inst.NS, "[Init] seeded default window id=", 1)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-2: a window draws only the notice that the meter is unavailable
+-- ---------------------------------------------------------------------------
+
+test("Trace: a window that draws only the meter notice says so once, with the client's reason", function()
+    -- red under: Refresh returning after ShowNotice with no line.
+    local _, NS, _, window = scene{ mutate = function(m) m.setMeterAvailable(false, "DISABLED_BY_CVAR") end }
+    for _ = 1, 100 do draw(window) end
+    assertLines(NS, "[Render] window " .. window.id .. " drew nothing: meter unavailable (DISABLED_BY_CVAR)", 1)
+end)
+
+test("Trace: the meter notice speaks again when the meter goes away a second time", function()
+    -- red under: a change gate that never hears about the draw in between.
+    local _, NS, mocks, window = scene()
+    for _ = 1, 2 do
+        mocks.setMeterAvailable(false, "DISABLED_BY_CVAR")
+        NS.Provider.InvalidateAvailability()
+        draw(window)
+        mocks.setMeterAvailable(true)
+        NS.Provider.InvalidateAvailability()
+        draw(window)
+    end
+    assertLines(NS, "drew nothing: meter unavailable", 2)
+    assertLines(NS, "[Render] window " .. window.id .. " drew 2/2 rows", 2, "each recovery's first draw")
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-3: a meter window opens
+-- ---------------------------------------------------------------------------
+
+test("Trace: a window shown by a toggle or by a rule says so, and only when it was hidden", function()
+    -- red under: Show and RefreshVisibility putting the frame up with no line.
+    local _, NS, _, window = scene()
+    local id = window.id
+    window:RefreshVisibility()
+    assertLines(NS, "shown (", 0, "a window already on screen has not opened")
+
+    NS.WindowManager:Toggle()
+    NS.WindowManager:Toggle()
+    assertLines(NS, ("[Window] %d shown (toggled)"):format(id), 1)
+    window:Show()
+    assertLines(NS, "shown (", 1, "a second show opens nothing")
+
+    window:ClearForcedShow()
+    window:Hide("world")
+    local _, reason = window:RefreshVisibility()
+    assertLines(NS, ("[Window] %d shown (%s)"):format(id, reason), 1, "the rule that brought it back")
+    assertLines(NS, "shown (", 2)
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-4: Insights opens or redraws
+-- ---------------------------------------------------------------------------
+
+test("Trace: Insights says which segment it drew, and is quiet while nothing changes", function()
+    -- red under: draw() with no line, or one line per refresh.
+    local _, NS, _, window = scene()
+    window.config.data.sessionType = OVERALL
+    NS.InsightsView.Open(window)
+    for _ = 1, 100 do NS.InsightsView.Refresh() end
+    local n, line = count(NS, "[Insights] segment=")
+    assertEqual(n, 1, dump(NS))
+    assertTrue(line:find("segment=Overall players=2 deaths=", 1, true) ~= nil, line)
+end)
+
+test("Trace: Insights opened in combat names the notice it showed instead", function()
+    -- red under: the notice drawn with no line.
+    local _, NS, mocks, window = scene()
+    window.config.data.sessionType = CURRENT
+    mocks.setRestricted(true)
+    NS.InsightsView.Open(window)
+    NS.InsightsView.Refresh(true)
+    assertLines(NS, "[Insights] segment=Current notice: Available after combat", 1)
+    mocks.setRestricted(false)
+    NS.InsightsView.Refresh(true)
+    assertLines(NS, "[Insights] segment=Current players=2", 1, "the charts after the notice are a change")
+end)
+
+-- ---------------------------------------------------------------------------
+-- DC-5: a breakdown opens and is empty
+-- ---------------------------------------------------------------------------
+
+--- The last breakdown line after drilling into ALPHA's damage and building its rows.
+local function breakdownLine(prepare)
+    local _, NS, mocks, window = scene()
+    window.config.data.sessionType = CURRENT
+    prepare(mocks)
+    NS.DrillDown:Enter(window.config, { guid = ALPHA, name = "Alpha", classFilename = "PALADIN" }, "DamageDone")
+    NS.DrillDown:BuildRows(window.config)
+    local _, line = count(NS, "[DrillDown] rows window=")
+    return line, NS, window
+end
+
+local function endsWith(line, tail) return line ~= nil and line:sub(-#tail) == tail end
+
+test("Trace: an empty breakdown names why it is empty: no source, sealed, or no spells", function()
+    -- red under: `n=0` alone on the line.
+    local none = breakdownLine(function() end)
+    assertTrue(endsWith(none, "n=0 (no source)"), tostring(none))
+
+    local empty = breakdownLine(function(m)
+        m.setSourceDetail(CURRENT, "*", "*", { combatSpells = {}, maxAmount = 0, totalAmount = 0 })
+    end)
+    assertTrue(endsWith(empty, "n=0 (no spells)"), tostring(empty))
+
+    local sealed = breakdownLine(function(m)
+        m.setSourceDetail(CURRENT, "*", "*", { maxAmount = 5, totalAmount = 5,
+            combatSpells = m.secretTable({ { spellID = 101, totalAmount = 5 } }) })
+        m.setSecretsAccessible(false)
+    end)
+    assertTrue(endsWith(sealed, "n=0 (sealed)"), tostring(sealed))
+end)
+
+test("Trace: a breakdown with spells gives no reason, and entering names its kind and segment", function()
+    -- red under: a reason left on a filled breakdown, or the enter line naming only the stat.
+    local line, NS, window = breakdownLine(function(m)
+        m.setSourceDetail(CURRENT, "*", "*", { maxAmount = 5, totalAmount = 5,
+            combatSpells = { { spellID = 101, totalAmount = 5, amountPerSecond = 1 } } })
+    end)
+    assertTrue(endsWith(line, "n=1"), tostring(line))
+    assertLines(NS, ("[DrillDown] enter window=%d stat=DamageDone kind=spells segment=Current"):format(window.id), 1)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Logging off: nothing written, nothing built (debug-logging-§4)
+-- ---------------------------------------------------------------------------
+
+test("Trace: with logging off none of these paths reaches the sink, a gate or the segment word", function()
+    -- red under: any of the calls above made outside its `State.debug` check.
+    local _, NS, mocks, window = scene{ quiet = true }
+    local reached = {}
+    local function spy(owner, name)
+        owner[name] = function() reached[#reached + 1] = name end
+    end
+    spy(NS, "Debug")
+    spy(NS, "DebugSteady")
+    spy(NS, "DebugChanged")
+    spy(NS, "DebugOnce")
+    spy(NS.Database, "SegmentWord")
+    local before = #NS.DebugLog.buffer
+
+    NS.WindowManager:Toggle()
+    NS.WindowManager:Toggle()
+    draw(window)
+    NS.InsightsView.Open(window)
+    NS.InsightsView.Refresh(true)
+    NS.DrillDown:Enter(window.config, { guid = ALPHA, name = "Alpha", classFilename = "PALADIN" }, "DamageDone")
+    NS.DrillDown:BuildRows(window.config)
+    mocks.setMeterAvailable(false, "DISABLED_BY_CVAR")
+    NS.Provider.InvalidateAvailability()
+    draw(window)
+
+    assertEqual(#reached, 0, "reached with logging off: " .. table.concat(reached, " "))
+    assertEqual(#NS.DebugLog.buffer, before)
+end)

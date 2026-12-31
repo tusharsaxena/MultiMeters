@@ -29,7 +29,7 @@ secret-value rules the checks refer to.
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
 | INSIGHTS-1 to INSIGHTS-20 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade, its own scale |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
+| DIAG-1 to DIAG-55 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
 | SIM-1 to SIM-28 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
@@ -2480,6 +2480,16 @@ stayed empty; "no errors" from a dummy is not evidence here.
   in order under its own tag. Run it again while it is still filling → the second report follows the
   first, never interleaved. Press Copy mid-fill → the copy window holds the whole report. Fail: a hitch,
   out-of-order or interleaved lines, a truncated copy, or a Lua error. Result: owner reported pass (2026-12-25)
+- **DIAG-55. The log says what opened and why something is empty (debug coverage 2026-12-30, DC-2 to DC-5).**
+  `/mm debug on`, console open. `/mm toggle` twice → `[Window] 1 hidden (toggled)`, then `[Window] 1 shown
+  (toggled)`. Zone into a place where a visibility rule hides the window and back out → the hidden and the
+  shown line each name the rule. Turn Blizzard's damage meter off in the game's options → one `[Render]
+  window 1 drew nothing: meter unavailable (…)` line with the game's reason; turn it on again → a `drew`
+  line follows. In combat, open Insights → `[Insights] segment=… notice: …`; after combat →
+  `[Insights] segment=… players=N deaths=N`. Open a breakdown mid-pull and one out of combat → the `rows`
+  line gives a count, or `n=0` with a reason in brackets, and `<secret>` appears nowhere in either. Fail:
+  a missing line, a line that repeats while nothing changes, or a Lua error.
+  Result:
 
 ## DEGRADED
 
@@ -3167,3 +3177,5 @@ INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and 
 
 Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
 INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.
+
+Owed (the 2026-12-30 debug coverage check, `docs/debug-coverage/2026-12-30/`): DIAG-55, with an empty `Result:`.

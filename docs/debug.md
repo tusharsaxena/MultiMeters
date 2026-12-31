@@ -108,7 +108,7 @@ the flood.
 
 `NS.Debug(channel, format, ...)` is the sink; the channel is the bracketed tag at the head of the
 line. This section is the map of what writes each tag and when, so a log read back after a repro can
-be matched to the code that wrote it (`debug-logging-§8`). Twenty-three tags come from this addon's own
+be matched to the code that wrote it (`debug-logging-§8`). Twenty-four tags come from this addon's own
 call sites; `Perf` is written straight to the buffer by the perf harness with `DebugLog:Add`.
 
 **The library's tags.** `Cmd`, `Lifecycle`, `Cfg`, `Launcher` and part of `Set` are written by
@@ -140,11 +140,11 @@ the route for a host that keeps its own.
 | Tag | Written by | When | Steady-gated |
 |---|---|---|---|
 | `Init` | the library's `initSummary` (`core/DebugLogSetup.lua`) | on `/mm debug on`: version, schema, profile, window count, whether LibSharedMedia loaded | — |
-| `Init` | `core/Database.lua` | a default window seeded into an empty profile | — |
+| `Init` | `core/Database.lua` | a default window seeded into an empty profile; held by the at-enable queue at login | — |
 | `Init` | `core/MultiMeters.lua` | an enable whose event registrations the client refused, naming them; at login it is held by the at-enable queue and written when logging is turned on | — |
 | `Lifecycle` | `LibKa0s-Lifecycle-1.0` (the library's) | `stood down: added <hold> (holds: <set>)` and `stood up: released <hold> (holds: none)`, one line per edge of the addon's own latch; a hold that moves no edge writes nothing | — |
 | `Cmd` | `LibKa0s-Slash-1.0` (the library's) | `refused <verb>[ <path>]: <guard>` — each refusal the dispatcher decides: the disabled gate (`refused lock: disabled`), the capture's (`refused lock: perf`), an unknown verb, a get/set/reset path not found or a value it could not parse, a profile switch refused (unknown, already current, in combat); the chat line is unchanged | — |
-| `Migrate` | `core/Database_Migrations.lua` | each schema step that runs, and a version with no step | — |
+| `Migrate` | `core/Database_Migrations.lua` | `v27 -> v30 (3 steps)`: one line for the walk, only when a step ran, and a version with no step; both held by the at-enable queue, since the walk runs at login | — |
 | `Profile` | `core/Database.lua` | a profile switch | — |
 | `Set` | the schema runtime (library) and `core/Database.lua` | every settings write, bulk act and profile reset or copy — see [Settings lines](#settings-lines) | — |
 | `Set` | `settings/Schema_Paths.lua` | `<path> refused: <reason>` — a write the seam rejected, with the sentence the caller shows | — |
@@ -155,15 +155,17 @@ the route for a host that keeps its own.
 | `Aggregator` | `modules/Aggregator.lua` | `dropped guid=…` — why the first refused source of a pass was refused | yes |
 | `Aggregator` | `modules/Aggregator_Identity.lua` | the identity-correlation rectangle, on a mid-pull pass | yes |
 | `Render` | `modules/Window_Render.lua` | `window N drew D/E rows` per window per pass | yes |
+| `Render` | `modules/Window_Render.lua` | `window N drew nothing: meter unavailable (<reason>)`, the notice a window shows instead of rows | yes |
 | `Roster` | `modules/Roster.lua` | `built members=…` or `partial build (a of b) — will retry` (a held build, flushed by the next `built`) | yes |
 | `Roster` | `modules/Roster.lua` | the remembered roster pruned or forgotten | — |
 | `Visibility` | `modules/Visibility.lua` | every window's show answer and its rule (`#1=show(dungeon)`), plus the effective outcome when the window's explicit show overrules a context rule (`#1=hide(world)->show(requested)`), on a roster, zone, combat or player-state edge, under debug only | yes |
-| `Window` | `modules/Window_Placement.lua` | a window moved by a drag; a shown window hidden, with the reason | — |
+| `Window` | `modules/Window_Placement.lua` | a window moved by a drag; `N hidden (<reason>)` and its partner `N shown (<reason>)`, only when the window was the other way: `toggled`, `closed`, the visibility rule that decided, or `requested` for any other explicit show | — |
 | `Window` | `modules/Window_Header.lua` | a pinned segment dropped as stale; `sort by name refused: restricted` | — |
 | `Windows` | `modules/WindowManager.lua` | a window created, deleted, renamed, copied or reset | — |
 | `Test` | `core/State.lua`, `modules/WindowManager.lua` | test mode on or off; `start refused: in combat` | — |
-| `DrillDown` | `modules/DrillDown.lua` | entering and leaving a drill view, a recap opened | — |
-| `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn | yes |
+| `DrillDown` | `modules/DrillDown.lua` | entering a drill view (its stat, kind and segment, never the player's name, which can be secret) and leaving it, a recap opened | — |
+| `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn; an empty one ends `(no source)`, `(sealed)` or `(no spells)` | yes |
+| `Insights` | `modules/Insights_View.lua` | `segment=Overall players=3 deaths=1`, or `segment=Current notice: <the sentence shown>`, when the window draws something new | on change |
 | `Export` | `modules/Export.lua` (the lines are LibKa0s-Export-1.0's ExportChat, through the window's `debug`) | a chat dump sent (at once, staggered, or printed locally); a staggered dump's hold (`sent line 1 of N to X, the rest queued`) pairs with `sent the queued rest of a dump (N-1 lines) to X` when the last queued line goes out, or with `canceled the queued rest of a dump: <why>` when the tail is dropped — a hold with neither is a tail whose timers never ran | — |
 | `Export` | `modules/Export.lua` | `open refused: <sentence>`, and `csv` or `chat refused: There is nothing to export.` — the refusal the player was shown (a click refused by the restriction or a recipient is said in chat by the library window, with no log line) | — |
 | `Format` | `modules/Format.lua` | the number formatter degrading at build (no breakpoints, no floor) | — |
