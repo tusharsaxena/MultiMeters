@@ -397,6 +397,12 @@ NS.Schema = {
         label = L["Row spacing (px)"], desc = L["Gap in pixels between adjacent rows."],
     },
     {
+        path = "window.rows.columnSpacing", type = "number", default = Const.COLUMN_GAP,
+        min = 0, max = 10, step = 1, fmt = "%d px",
+        page = "frame", group = L["Rows"], subgroup = L["Grid"],
+        label = L["Column spacing (px)"], desc = L["Gap between the columns, in pixels."],
+    },
+    {
         path = "window.rows.maxRows", type = "number", default = 0,
         min = 0, max = Const.MAX_ROWS, step = 1,
         page = "frame", group = L["Rows"], subgroup = L["Grid"],

@@ -1390,7 +1390,7 @@ Total.
 - Both strips are docked by the library under the title band (AD-88-MM)
 - With no Widgets library the window builds and reserves nothing
 
-### test_window_layout.lua (18)
+### test_window_layout.lua (20)
 
 - BuildLayout computes every coordinate from config alone
 - The name column's formula is calibrated to the shipped width at a 20 cap
@@ -1403,6 +1403,8 @@ Total.
 - The stored per-column width is what a NEW column is born at, never the drawn one
 - The name column is excluded from the share, and is not sized by the frame
 - The name column is placed first, at x 0, and carries its bar unconditionally
+- Column spacing places the columns: 2 is the shipped grid, 0 and 10 move it
+- Column spacing: `/mm set` holds its bounds and the open window follows
 - A window with every column disabled still lays out
 - The title bar always takes its height: a stored header.show = false zeroes nothing
 - bodyWidth is the frame minus its padding, whatever the grid inside it costs
@@ -3361,7 +3363,7 @@ Total.
 | test_aggregator_preview.lua | 20 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
-| test_window_layout.lua | 18 |
+| test_window_layout.lua | 20 |
 | test_window_static.lua | 1 |
 | test_window_header.lua | 65 |
 | test_window_header_sort.lua | 17 |
@@ -3441,4 +3443,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2887** |
+| **Total** | **2889** |

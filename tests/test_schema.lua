@@ -292,10 +292,12 @@ local PARTITION = {
     -- more row in its tab, and the two meta companions two more in Quick style; the title bar's
     -- background companion (MM-A1) one more in Title bar. The swatch companions of LibKa0s
     -- v1.108.0 (R-2, SD-SK-MM.2, .4, .5): two more in Bars > Bar, one more in Tooltip > Bar.
+    -- The owner's 2026-12-31 rulings (docs/settings/2026-12-30/, D-1 to D-3): Column spacing in Rows,
+    -- Show tooltips and Maximum deaths on Tooltip, and Insights window scale in Window.
     -- Issue #62's three row-animation switches (rank slide, fades, pulse): three more in Bars > Bar.
     windows    = { { "Window", 1 } },
     frame      = { { "Size and position", 8 }, { "Quick style", 6 },
-                   { "Background and border", 6 }, { "Rows", 10 } },
+                   { "Background and border", 6 }, { "Rows", 11 } },
     -- Header's text tab is "Text" since the 2026-12-09 settings rework (C-3, options-ui-§16).
     header     = { { "Title bar", 3 }, { "Text", 10 }, { "Controls", 16 } },
     bars       = { { "Bar", 22 }, { "Text", 14 }, { "Icons", 4 } },

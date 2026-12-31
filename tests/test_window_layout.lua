@@ -291,6 +291,48 @@ test("The name column is placed first, at x 0, and carries its bar unconditional
     assertTrue(layout.nameColumn.showBar, "the name column's bar is not a setting")
 end)
 
+test("Column spacing places the columns: 2 is the shipped grid, 0 and 10 move it", function()
+    -- `window.rows.columnSpacing` (docs/settings/2026-12-30/, D-2). The gap was the constant 2, so the
+    -- shipped value must reproduce those positions exactly; a missing value reads as 2 too.
+    -- red under: any of modules/Window.lua's gap reads left on a constant, or the smallest width
+    -- computed without the setting.
+    local inst, window, cfg = scene()
+    local Const = inst.NS.Constants
+    assertEqual(cfg.rows.columnSpacing, 2, "a new window's spacing")
+    cfg.text.maxNameLength = 0
+    cfg.frame.width, cfg.frame.padding = 500, 6
+    cfg.columns = { { stat = "DamageDone", enabled = true }, { stat = "Interrupts", enabled = true } }
+
+    local name = Const.NAME_COLUMN_WIDTH
+    local shipped = window:BuildLayout()
+    for _, gap in ipairs({ 2, 0, 10 }) do
+        cfg.rows.columnSpacing = gap
+        local layout = window:BuildLayout()
+        local width = math.floor((500 - 12 - name - gap * 2) / 2)
+        assertEqual(layout.columns[1].x, name + gap, "first column at " .. gap)
+        assertEqual(layout.columns[2].x, name + gap + width + gap, "second column at " .. gap)
+        assertEqual(layout.columns[2].width, width, "column width at " .. gap)
+        assertEqual(layout.rowWidth, name + (gap + width) * 2, "row width at " .. gap)
+        assertEqual(layout.minWidth, name + 12 + 2 * (Const.COLUMN_MIN_WIDTH + gap), "smallest width at " .. gap)
+    end
+    cfg.rows.columnSpacing = nil
+    local unset = window:BuildLayout()
+    assertEqual(unset.columns[2].x, shipped.columns[2].x, "a missing value is the shipped spacing")
+    assertEqual(unset.minWidth, shipped.minWidth)
+end)
+
+test("Column spacing: `/mm set` holds its bounds and the open window follows", function()
+    -- red under: the row without its min or max, or declared off the layout route.
+    local inst, window, cfg = scene()
+    inst.NS.Slash:OnSlash("set window.rows.columnSpacing 40")
+    assertEqual(inst.NS.GetSetting("window.rows.columnSpacing"), 10, "held at the most")
+    inst.NS.Slash:OnSlash("set window.rows.columnSpacing -3")
+    assertEqual(inst.NS.GetSetting("window.rows.columnSpacing"), 0, "held at the least")
+    cfg.rows.columnSpacing = 10
+    window:ApplyConfig()
+    assertEqual(window.layout.columns[1].x, window.layout.nameColumn.width + 10, "the live layout follows")
+end)
+
 test("A window with every column disabled still lays out", function()
     -- The zero-column arm: nothing divides by #visible, `rowWidth` is the name
     -- column alone with no trailing seam, and `minWidth` still reserves room for
@@ -308,7 +350,7 @@ test("A window with every column disabled still lays out", function()
         "the row is the name column, and no seam hangs off its right edge")
     assertEqual(layout.minWidth,
         Const.NAME_COLUMN_WIDTH + (cfg.frame.padding or 6) * 2
-            + Const.COLUMN_MIN_WIDTH + Const.COLUMN_GAP,
+            + Const.COLUMN_MIN_WIDTH + 2,
         "an empty grid still reserves one column's worth of floor")
 end)
 

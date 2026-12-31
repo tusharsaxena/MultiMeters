@@ -819,10 +819,15 @@ they grow decide the shape of every bar drawn under them, so the two groups sit 
 The Rows page is gone; the paths did not move with it.
 
 `maxRows = 0` (0 means "as many as fit the frame"; a positive value caps it, hard-ceilinged at
-`Constants.MAX_ROWS = 40`) · `height = 16` · `spacing = 1` · `growthDirection = "DOWN"` ·
+`Constants.MAX_ROWS = 40`) · `height = 16` · `spacing = 1` · `columnSpacing = 2` · `growthDirection = "DOWN"` ·
 `alwaysShowSelf = true` · `highlightSelf = **false**` · `highlightSelfFromSkin = true` ·
 `alternatingBackground = **false**` · `alternatingBackgroundFromSkin = true` ·
 `mouseoverHighlight = true`.
+
+`columnSpacing` is the gap between two columns, 0 to 10 pixels. The window keeps its width, so a wider
+gap makes the columns narrower and raises the smallest width the window can be dragged to.
+`Constants.COLUMN_GAP` keeps the shipped 2 for a window that stores none and for the width migration,
+which ran before the setting existed.
 
 `alwaysShowSelf` spends the last visible slot on the local player rather than growing the list, so
 the row count stays exactly at the cap (`Aggregator.ApplyRowLimit`). The slot that reaches the screen

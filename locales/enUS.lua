@@ -412,7 +412,9 @@ L["Largest number of rows to draw. Set to 0 to draw as many as the window has ro
 L["Row height (px)"] = "Row height (px)"
 L["Height of one row in pixels."] = "Height of one row in pixels."
 L["Row spacing (px)"] = "Row spacing (px)"
+L["Column spacing (px)"] = "Column spacing (px)"
 L["Gap in pixels between adjacent rows."] = "Gap in pixels between adjacent rows."
+L["Gap between the columns, in pixels."] = "Gap between the columns, in pixels."
 L["Growth direction"] = "Growth direction"
 L["Whether rows stack downward from the header or upward from the bottom."] =
     "Whether rows stack downward from the header or upward from the bottom."

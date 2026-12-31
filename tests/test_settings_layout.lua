@@ -210,8 +210,9 @@ function()
         under(L["Position"], { "window.frame.locked", "window.frame.clampToScreen" }),
         under(L["Layer"], { "window.frame.strata" }) }, ","))
     assertEqual(tabOf(NS, "frame", L["Rows"]), table.concat({
-        under(L["Grid"], { "window.rows.height", "window.rows.spacing", "window.rows.maxRows",
-            "window.rows.growthDirection", "window.rows.alwaysShowSelf" }),
+        under(L["Grid"], { "window.rows.height", "window.rows.spacing",
+            "window.rows.columnSpacing", "window.rows.maxRows", "window.rows.growthDirection",
+            "window.rows.alwaysShowSelf" }),
         under(L["Highlighting"], { "window.rows.highlightSelf", "window.rows.highlightSelfFromSkin",
             "window.rows.alternatingBackground", "window.rows.alternatingBackgroundFromSkin",
             "window.rows.mouseoverHighlight" }) }, ","))

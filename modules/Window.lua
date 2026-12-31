@@ -102,7 +102,8 @@ WindowProto.__index = WindowProto
 -- load-bearing.
 NS.WindowProto = WindowProto
 
--- Gap between two adjacent columns. Defined in core/Constants.lua because
+-- The gap between two adjacent columns when a window stores none. The setting is
+-- `window.rows.columnSpacing`; the constant lives in core/Constants.lua because
 -- core/Database_Migrations.lua's width migration sizes a frame around the same seam.
 local COLUMN_GAP = Const.COLUMN_GAP
 
@@ -217,8 +218,9 @@ end
 --- @param frame table  cfg.frame, already defaulted to a table by the caller
 --- @param pad number  the frame padding
 --- @param nameWidth number  the Player column's width
+--- @param gap number  the space between two columns, in pixels
 --- @return table columns, number x, number minWidth
-local function columnLayout(cfg, frame, pad, nameWidth)
+local function columnLayout(cfg, frame, pad, nameWidth, gap)
     -- STAT COLUMNS SHARE WHATEVER THE FRAME HAS LEFT, EQUALLY.
     --
     -- Dragging the window wider used to leave the grid where it was and add empty
@@ -254,13 +256,13 @@ local function columnLayout(cfg, frame, pad, nameWidth)
     local statWidth = Const.COLUMN_WIDTH
     if #visible > 0 then
         local available = (frame.width or 694) - pad * 2
-            - nameWidth - COLUMN_GAP * #visible
+            - nameWidth - gap * #visible
         statWidth = math.floor(available / #visible)
         if statWidth < Const.COLUMN_MIN_WIDTH then statWidth = Const.COLUMN_MIN_WIDTH end
     end
 
     local columns = {}
-    local x = nameWidth + COLUMN_GAP
+    local x = nameWidth + gap
     for _, entry in ipairs(visible) do
         columns[#columns + 1] = {
             key   = entry.col.stat,
@@ -268,13 +270,13 @@ local function columnLayout(cfg, frame, pad, nameWidth)
             x     = x,
             width = statWidth,
         }
-        x = x + statWidth + COLUMN_GAP
+        x = x + statWidth + gap
     end
 
     -- Zero visible columns is a live arm: math.max(#visible, 1) still reserves one
     -- column of floor, so the window cannot be dragged down onto the name alone.
     local minWidth = nameWidth + pad * 2
-        + math.max(#visible, 1) * (Const.COLUMN_MIN_WIDTH + COLUMN_GAP)
+        + math.max(#visible, 1) * (Const.COLUMN_MIN_WIDTH + gap)
 
     return columns, x, minWidth
 end
@@ -324,7 +326,8 @@ function WindowProto:BuildLayout()
     -- The name column is not a stat and can never be removed, so it is placed
     -- first and separately (core/Constants.lua).
     local nameWidth = nameColumnWidth(cfg)
-    local columns, x, minWidth = columnLayout(cfg, frame, pad, nameWidth)
+    local gap = rows.columnSpacing or COLUMN_GAP
+    local columns, x, minWidth = columnLayout(cfg, frame, pad, nameWidth, gap)
 
     local layout = {
         padding     = pad,
@@ -339,7 +342,7 @@ function WindowProto:BuildLayout()
         -- arithmetic that just laid it out. Published on the layout so the resize
         -- clamp and the layout can never disagree about it.
         minWidth    = minWidth,
-        rowWidth    = x - COLUMN_GAP,
+        rowWidth    = x - gap,
         bodyWidth   = (frame.width or 694) - pad * 2,
     }
     -- THE TEST-MODE STRIP takes its room out of the ROWS, never out of the window:

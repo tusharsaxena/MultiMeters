@@ -70,6 +70,9 @@ end
 -- The three swatch companions (LibKa0s v1.108.0 OptionsCompose minor 20's own rows; the owner's
 -- R-2, SD-SK-MM.2, .4, .5 of Ka0sAddonsCommonTasks docs/2026-11-20-SKIN_DEFAULTS_AUDIT) are new
 -- settings too, each default on.
+-- window.rows.columnSpacing, window.tooltip.show, window.tooltip.maxDeaths and insights.scale are new
+-- settings the owner ruled in on 2026-12-31 (docs/settings/2026-12-30/, D-1 to D-3), each shipping the
+-- value the addon used before it had a row.
 -- path|type|default|min|max|step|value keys|sessionOnly|hidden|invert
 local PIN = {
     "data.mergePets|bool|false|nil|nil|nil|-|false|false|false",
@@ -215,6 +218,7 @@ local PIN = {
     "window.rows.maxRows|number|0|0|40|1|-|false|false|false",
     "window.rows.mouseoverHighlight|bool|true|nil|nil|nil|-|false|false|false",
     "window.rows.spacing|number|1|0|10|1|-|false|false|false",
+    "window.rows.columnSpacing|number|2|0|10|1|-|false|false|false",
     "window.text.alpha|number|1|0|1|0.01|-|false|false|false",
     "window.text.colorFromSkin|bool|true|nil|nil|nil|-|false|false|false",
     "window.text.colorMode|string|custom|nil|nil|nil|class,custom,stat|false|false|false",

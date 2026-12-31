@@ -309,6 +309,7 @@ local WINDOW_TEMPLATE = {
         maxRows               = 0,
         height                = 16,
         spacing               = 1,
+        columnSpacing         = 2,        -- between two columns; Constants.COLUMN_GAP before it was a row
         growthDirection       = "DOWN",   -- DOWN | UP
         -- Pin the local player into view even when they fall off the bottom of
         -- a capped list. The single most-requested behavior of every meter.
