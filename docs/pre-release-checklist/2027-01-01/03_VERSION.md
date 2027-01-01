@@ -10,7 +10,7 @@
 
 ## Drafted highlights for the next version
 
-Drafted by this chain's version step, which ran the de-AI pass. No words of the owner's are stored.
+Drafted by the version step of today's earlier run, which ran the de-AI pass; no player file changed since. No words of the owner's are stored.
 
 - Added Show tooltips, which can switch off a window's tooltips, and Maximum deaths, which sets how many deaths the Deaths tooltip lists (0 lists them all)
 - Added Column spacing for the gap between columns, and Insights window scale and Tool window scale on General > Window
@@ -24,6 +24,9 @@ Perf sentence: none. The perf suite ran.
 
 | Commit | Level | Reason |
 |---|---|---|
+| fac5a5c Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 12b3f7d Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| b5ac9c4 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | f925593 Record automated tests 20270101-125651 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 8b78e60 PERF:ceiling:windowsTab_frame2: fit the byte ceiling to a recorded run | none | touches only paths .pkgmeta ignores |
 | 47098b8 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |

@@ -2,14 +2,14 @@
 
 - Moment: `check`
 - Standard: v2.154.0
-- HEAD: f925593 on feat/2026-12-30-pre-release
-- Last tag: 2.2.0-release (2026-12-26), 96 commits since without merges
+- HEAD: fac5a5c on feat/2026-12-30-pre-release
+- Last tag: 2.2.0-release (2026-12-26), 99 commits since without merges
 
-Verdict: blocked by B8 and B11. No question is open.
+Verdict: blocked by B4 alone, because the commit gate was not run at this HEAD. No failure is known. B8 is clear and B11 is waived. No question is open.
 
 Proposed version: 2.3.0 (minor, from 2.2.0; see 03_VERSION.md). The owner confirms it.
 
-Next: run or rule the 39 smoke rows and take or waive the capture in 02_OWED.md, then
-`/dev-copilot:wow-pre-release MultiMeters` again (releasing-§4 step 2).
+Next: run the commit gate at HEAD, then `/dev-copilot:wow-release-checklist commit retail=120107` again for a ready record
+(releasing-§4 step 2).
 
-Blockers: 12 passed / 2 blocking / 2 owed / 2 n/a / 0 not evaluated. Warnings raised: 4.
+Blockers: 12 passed / 1 waived / 0 blocking / 2 owed / 2 n/a / 1 not evaluated (it blocks). Warnings raised: 4.

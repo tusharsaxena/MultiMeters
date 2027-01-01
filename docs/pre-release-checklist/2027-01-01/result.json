@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "f925593b7895340c23edcab7cd0db35607a78b99",
+  "evaluated_head": "fac5a5c79f91536f7cec8fccd792e38d9708569d",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,11 +17,11 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
     "B7": "n/a",
-    "B8": "block",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
@@ -70,7 +70,14 @@
       "read_at": "modules/Insights_View.lua:209"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "MM-A-44",
@@ -1017,26 +1024,5 @@
       "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "debug",
-      "status": "unchanged",
-      "head": "8b78e60ef92c7d14fd0ebe45381a53413d046346",
-      "commits": []
-    },
-    {
-      "id": "version",
-      "status": "done",
-      "head": "8b78e60ef92c7d14fd0ebe45381a53413d046346",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "f925593b7895340c23edcab7cd0db35607a78b99",
-      "commits": [
-        "f925593b7895340c23edcab7cd0db35607a78b99"
-      ]
-    }
-  ]
+  "steps": []
 }
