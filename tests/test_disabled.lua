@@ -1290,6 +1290,73 @@ function()
     end
 end)
 
+-- ---------------------------------------------------------------------------
+-- 13. Test mode across a stand-down and a fight (preview-mode, MM-A-53)
+-- ---------------------------------------------------------------------------
+--
+-- Test mode ends when combat starts, on an event a stood-down addon no longer hears. So the
+-- stand-up asks whether a fight is under way before it brings the windows back.
+
+--- Each hold's way down and way back up.
+local TEST_MODE_HOLDS = {
+    disabled = {
+        down = function(NS) assertTrue(NS.SetByPath("enabled", false)) end,
+        up   = function(NS) assertTrue(NS.SetByPath("enabled", true)) end,
+    },
+    perf = {
+        down = function(NS) NS.Perf.Suspend() end,
+        up   = function(NS) NS.Perf.Resume() end,
+    },
+}
+
+--- Test mode on, down by `hold`, then up again, in a fight or out of one. The chat lines are the
+--- ones the stand-up printed.
+local function testModeAcross(hold, inCombat)
+    local inst, NS = scene()
+    NS.Database.GetWindows()[1].visibility.hideInCombat = true
+    -- The scene's own Show outranks the rules; only what the stand-up does is measured here.
+    for _, w in ipairs(NS.WindowManager.All()) do w.forcedShow = nil end
+    assertTrue(NS.WindowManager:SetTestMode(true))
+    TEST_MODE_HOLDS[hold].down(NS)
+    assertFalse(anyWindowShown(NS), "the fixture needs the stand-down to hide")
+    if inCombat then
+        inst.mocks.setInCombat(true)
+        inst.mocks.__fire("PLAYER_REGEN_DISABLED")
+    end
+    assertTrue(NS.WindowManager:IsTest(), "the stand-down itself does not end test mode")
+    local n = #inst.mocks.__chat
+    TEST_MODE_HOLDS[hold].up(NS)
+    local ended = 0
+    for _, line in ipairs(chatSince(inst, n)) do
+        if tostring(line):find(NS.L["Test mode off \226\128\148 combat started"], 1, true) then ended = ended + 1 end
+    end
+    return NS, ended
+end
+
+for _, hold in ipairs({ "disabled", "perf" }) do
+    test("Disabled 13: standing up from the " .. hold .. " hold in a fight ends test mode, said once", function()
+        -- red under: core/LifecycleSetup.lua's standUp without EndTestModeIfFighting.
+        local NS, ended = testModeAcross(hold, true)
+        assertFalse(NS.WindowManager:IsTest(), "test mode came back in a fight")
+        assertEqual(ended, 1, "the line saying so")
+        for _, w in ipairs(NS.WindowManager.All()) do
+            assertFalse(w.testStrip:IsShown(), "the test strip is up in a fight")
+        end
+        assertFalse(NS.WindowManager.All()[1].frame:IsShown(),
+            "the ending overruled a window's hide-in-combat rule")
+    end)
+end
+
+test("Disabled 13: standing up out of combat leaves test mode on and says nothing", function()
+    -- red under: the stand-up, or the stand-down, ending test mode whatever the player is doing.
+    for hold in pairs(TEST_MODE_HOLDS) do
+        local NS, ended = testModeAcross(hold, false)
+        assertTrue(NS.WindowManager:IsTest(), hold .. ": test mode went with the stand-down")
+        assertEqual(ended, 0, hold .. ": a line about combat with no combat")
+        assertTrue(anyWindowShown(NS), hold .. ": no window came back")
+    end
+end)
+
 --- How many buffered console lines contain `needle` (a plain find).
 local function countLines(NS, needle)
     local n = 0

@@ -196,7 +196,10 @@ local function standUp()
     local provider = mod("Provider")
     if provider and provider.Resume then provider:Resume() end
 
+    -- Test mode ends first when a fight began while the addon was down, so no window comes back on
+    -- test data in it (preview-mode, MM-A-53).
     local wm = mod("WindowManager")
+    if wm and wm.EndTestModeIfFighting then wm:EndTestModeIfFighting() end
     if wm and wm.Resume then wm:Resume() end
 
     local vis = mod("Visibility")

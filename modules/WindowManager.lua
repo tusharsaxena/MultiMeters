@@ -817,6 +817,13 @@ function M:EndTestModeForCombat()
     if NS.Print then NS.Print(L["Test mode off \226\128\148 combat started"]) end
 end
 
+--- The addon is standing up (core/LifecycleSetup.lua): end test mode when a fight is under way.
+--- A stood-down addon does not hear PLAYER_REGEN_DISABLED, so a pull that began meanwhile ended
+--- nothing (preview-mode). `fighting` is the check that refuses a start, so the two cannot disagree.
+function M:EndTestModeIfFighting()
+    if fighting() then M:EndTestModeForCombat() end
+end
+
 function M:IsTest()
     return (NS.State and NS.State.testMode) and true or false
 end

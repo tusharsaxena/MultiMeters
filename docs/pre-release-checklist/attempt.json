@@ -927,7 +927,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2027-01-01",
-      "applied": false
+      "applied": true
     },
     {
       "id": "MM-A-52",

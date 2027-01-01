@@ -53,7 +53,8 @@ switch's back. A frame hidden imperatively comes back. The windows the ladder do
 skin picker, the simulator's, the export's two and Insights) are closed by the rows above, and every
 way to open one refuses, or is off screen, until the stand-up. `standUp` rebuilds from **current state**,
 never from a snapshot: a window created or a column toggled while the addon was off comes back as it
-is now.
+is now. Test mode survives a stand-down, but a stand-up during a fight ends it before the windows come
+back (`WindowManager:EndTestModeIfFighting`), because the combat start went unheard (MM-A-53).
 
 The paths that show a window **without** asking the ladder ask the latch themselves, through
 `NS.IsStoodDown()`, which covers the `disabled` and `perf` holds both. `WindowProto:Show` (the

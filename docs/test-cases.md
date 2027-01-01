@@ -2707,7 +2707,7 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (43)
+### test_disabled.lua (46)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
@@ -2751,6 +2751,9 @@ Total.
 - Disabled 10: an explicit WindowProto:Show while stood down refuses and shows nothing
 - Disabled 11: /mm toggle under a perf suspend shows nothing and says why
 - Disabled 12: a window created while disabled carries no OnUpdate, and enable arms it
+- Disabled 13: standing up from the disabled hold in a fight ends test mode, said once
+- Disabled 13: standing up from the perf hold in a fight ends test mode, said once
+- Disabled 13: standing up out of combat leaves test mode on and says nothing
 - Disabled: the stand-down and the stand-up are one [Lifecycle] line each, naming the holds
 
 ### test_library_lines.lua (11)
@@ -3463,7 +3466,7 @@ Total.
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 43 |
+| test_disabled.lua | 46 |
 | test_library_lines.lua | 11 |
 | test_trace_coverage.lua | 34 |
 | test_options_panel.lua | 37 |
@@ -3501,4 +3504,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2947** |
+| **Total** | **2950** |
