@@ -24,6 +24,9 @@ Perf sentence: none. The perf suite ran.
 
 | Commit | Level | Reason |
 |---|---|---|
+| f925593 Record automated tests 20270101-125651 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| 8b78e60 PERF:ceiling:windowsTab_frame2: fit the byte ceiling to a recorded run | none | touches only paths .pkgmeta ignores |
+| 47098b8 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | c149cb6 Record automated tests 20270101-103345 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 24ffbaf DOCS: Sync the docs with MM-A-52 and MM-A-53 | none | touches only paths .pkgmeta ignores |
 | bc17e11 TEST-SIM: Test and sim re-look of 2027-01-01, one smoke row corrected | none | touches only paths .pkgmeta ignores |

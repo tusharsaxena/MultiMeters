@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/MultiMeters",
   "addon": "MultiMeters",
-  "head": "c149cb6ee2e10c7083f0fd73fd60f99f3cd32465",
+  "head": "f925593b7895340c23edcab7cd0db35607a78b99",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 93,
+  "commits_since_tag": 96,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 617,
@@ -816,6 +816,24 @@
       }
     ],
     "commits": [
+      {
+        "sha": "f925593b78",
+        "subject": "Record automated tests 20270101-125651 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "8b78e60ef9",
+        "subject": "PERF:ceiling:windowsTab_frame2: fit the byte ceiling to a recorded run",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "47098b84c6",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "c149cb6ee2",
         "subject": "Record automated tests 20270101-103345 for 2.3.0",
@@ -2296,8 +2314,6 @@
     "version": null,
     "interface": null,
     "waivers": [],
-    "open_questions": [
-      "PERF:ceiling:windowsTab_frame2"
-    ]
+    "open_questions": []
   }
 }

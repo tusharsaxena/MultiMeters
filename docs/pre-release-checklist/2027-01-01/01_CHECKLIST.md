@@ -1,14 +1,14 @@
 # MultiMeters: release checklist, 2027-01-01
 
-Moment `check`, standard v2.154.0, fetched today. HEAD c149cb6; last release 2.2.0-release (2026-12-26), 93 commits
-since without merges.
+Moment `check`, standard v2.154.0, fetched today. HEAD f925593; last release 2.2.0-release (2026-12-26), 96 commits
+since without merges. The second run of the day, after the byte ceiling was raised and the battery made again.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. On feat/2026-12-30-pre-release |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:63 v1.152.0 = the newest remote tag; byte identity proved by the commit gate in B4 |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; docs/midnight-quirks.md stamp v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | block | Quick gate at HEAD green: `ka0s-bounded lua tests/run.lua` 2952 passed, 0 failed, 1 skipped; `--jobs 4` the same; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 212 files. Battery: docs/automated-tests/20270101-103345 is amber, and `holds --step tests --version 2.3.0` prints "does not pass: perf is fail". `windowsTab_frame2` allocated 254307 bytes against a ceiling of 254200 (tests/perf_budgets.lua:87). Waits for `PERF:ceiling:windowsTab_frame2` |
+| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD green: `ka0s-bounded lua tests/run.lua` 2952 passed, 0 failed, 1 skipped; `--jobs 4` the same; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 212 files. Battery: docs/automated-tests/20270101-125651/manifest.json, release 2.3.0 at 8b78e60, clean tree: lint, tests, perf and complexity all `pass`, tests failed 0, budgets 56 checked and 0 over, complexity warnings 0, blindFiles 0, crashedFiles 0. `holds --step tests --version 2.3.0` prints `holds`. `windowsTab_frame2` still reads 254307 bytes; it passes because 8b78e60 raised its ceiling to 259400 (tests/perf_budgets.lua:89), decided by the main session under the owner's ruling of 2026-12-28 |
 | releasing-§2.B5 | Interface number current | pass | MultiMeters.toc:1 `120107`, Clients Retail; Live Retail 120107 was passed to this run as `retail=120107`; README.md:3 badge Midnight-12.1.7 matches (`badges_match` true) |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md present, stamp v2.154.0; docs/forever-quirks.md absent and not expected |
 | releasing-§2.B7 | Loads clean on each client | n/a | Clients is Retail |
@@ -19,7 +19,7 @@ since without merges.
 | releasing-§2.B12 | Version named everywhere | owed | written by the bump |
 | releasing-§2.B13 | No doc drift outside the README | pass | The sync-docs analysis, read-only, finds nothing it would change (below) |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json is at HEAD; after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
-| releasing-§2.B15 | Test and sim re-look | pass | docs/automated-tests/20270101-103345/ANALYSIS.md, *Preview and simulation data*: Current. docs/test-sim/2027-01-01/03_FIX_LIST.md has no P1 row, and the one P1 before it, TS-36, was closed by a68ca82. The next battery's write-up has to carry the section again |
+| releasing-§2.B15 | Test and sim re-look | pass | docs/automated-tests/20270101-125651/ANALYSIS.md, *Preview and simulation data*: Current. docs/test-sim/2027-01-01/03_FIX_LIST.md has no P1 row, and the one P1 before it, TS-36, was closed by a68ca82. |
 | releasing-§2.B16 | README passes the README check | pass | no finding in README.md, 146 lines; the counter's rows are below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-3 (v2.154.0) has one, MM-A-53, closed by a68ca82: core/LifecycleSetup.lua:202 ends test mode before the windows resume when a fight is on (modules/WindowManager.lua:823) |
 | releasing-§2.B18 | The log explains a bug, no unsafe line | pass | `holds --step debug` prints `holds`; docs/debug-coverage/2027-01-01 has no blocking row |
@@ -95,8 +95,10 @@ only on request or with logging on.
 
 ## B13: what was read
 
-`holds --step docs` prints `holds`, and only docs/automated-tests/ and the attempt file changed since the docs sync at
-24ffbaf. This run checked again: relative links and backticked paths in the living documents, the Documentation map against
+Since the docs sync at 24ffbaf, only docs/automated-tests/, this record, the attempt file and `tests/perf_budgets.lua` changed.
+`holds --step docs` names that last file, so this run read its diff: one ceiling and its comment. No living document quotes
+either figure, and docs/performance.md:303-329 still describes the file correctly.
+The first run of today read the rest, on files that have not changed since: relative links and backticked paths in the living documents, the Documentation map against
 docs/ in both directions, docs/module-map.md against the TOC, the slash verbs in docs/slash-dispatch.md against
 settings/Slash.lua, counts of events and scenarios, exports with no caller, and paths named in comments. Every path that did not resolve
 names a retired file as history, or a file in LibKa0s, the workspace repo or, in the quirks catalog, another addon.

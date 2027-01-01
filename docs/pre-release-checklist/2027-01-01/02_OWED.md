@@ -53,15 +53,13 @@ A capture (B11):
 
 ## The owner, a decision
 
-- `PERF:ceiling:windowsTab_frame2` **blocks** (tests/perf_budgets.lua:87): May the byte ceiling of the windowsTab_frame2 performance check go up by about 2%? The recorded release run fails on it every time, by 107 bytes, while a trial run passes. Recommendation: Yes. The addon does no more work than the trial shows; only the way the check is started moves the figure. No time budget changes.
 - Confirm version 2.3.0 (03_VERSION.md).
 - Warnings to read: 17 older smoke rows not cleared (W1), 8 open enhancements (W2), screenshots older than the look (W3),
-  one small gap in the log (W7). Lists in 01_CHECKLIST.md.
+  one small gap in the log (W7: DC-1, recorded with the advice to leave it for a later release and never put to the owner). Lists in 01_CHECKLIST.md.
 
 ## A command
 
-- After a yes to the question above: `/dev-copilot:wow-pre-release MultiMeters`, which raises the ceiling
-  (`/dev-copilot:wow-apply-fixes`) and runs the battery again (`/dev-copilot:wow-automated-tests release=2.3.0 commit`) for B4.
+- After the smoke rows and the capture or its waiver: `/dev-copilot:wow-pre-release MultiMeters` again, for a ready record.
 - For W3, if wanted: `/dev-copilot:wow-screenshot-showcase`. For W7, if wanted: `/dev-copilot:wow-debug-coverage fix`.
 
 ## The bump
