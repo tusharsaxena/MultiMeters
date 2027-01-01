@@ -925,8 +925,8 @@
       "recommendation": "Yes. The fix is a few lines, and an open Medium MUST blocks the release.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     },
     {
@@ -941,8 +941,8 @@
       "recommendation": "Yes, a text change only. It does not block the release and can wait for a later one.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
