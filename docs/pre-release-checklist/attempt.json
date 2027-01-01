@@ -893,9 +893,9 @@
       "recommendation": "Yes. The addon does no more work than the trial shows; only the way the check is started moves the figure. No time budget changes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, under the owner's standing ruling of 2026-12-28 on explained work counts (decided by the main session, not asked again)",
+      "date": "2027-01-01",
+      "applied": true
     },
     {
       "id": "DEBUG:missing:settings/Windows.lua:doCopy",

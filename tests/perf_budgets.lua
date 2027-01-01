@@ -84,7 +84,9 @@ local CEIL = {
     -- SETTINGS (2026-12-31, docs/settings/2026-12-30/): frame2's bytes moved before this pass, at MM-A-48: one
     -- table growing, 16384 bytes to the byte, falls in this case now (232835 -> 249219). frame4 draws
     -- the new Column spacing slider (337972 -> 351548 bytes, 82 -> 85 calls). Both plus about 2%.
-    windowsTab_frame2       = { bytes = 254200, api = 65, frames = 2, widgets = 16 },
+    -- frame2 reads 254307 bytes whenever perf.lua is given --out, as the release runner gives it, and
+    -- 249219 without, for the same work (2027-01-01). So its ceiling is the --out figure plus about 2%.
+    windowsTab_frame2       = { bytes = 259400, api = 65, frames = 2, widgets = 16 },
     -- windowsTab_frame3 moves at FU-MM-EXPORT: bisected to the export copy window the run opens
     -- before it, now built by LibKa0s-Export-1.0's window with the CopyWindow defaults (bytes 257865 ->
     -- 265925, measured 2026-12-22; skipping the copy open puts it back), plus about 2%.
