@@ -9,9 +9,6 @@
 
 ## A command
 
-- B4, not evaluated: the commit gate at HEAD, `lua tests/run.lua`, the same with `--jobs auto`, and
-  `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`, which `/dev-copilot:wow-release-checklist commit retail=120107` runs when it
-  is not told to skip the suites. The battery for 2.3.0 still holds and does not need another run.
 - For W3, if wanted: `/dev-copilot:wow-screenshot-showcase`. For W7, if wanted: `/dev-copilot:wow-debug-coverage fix`.
 
 ## The bump

@@ -24,6 +24,7 @@ Perf sentence: none. The perf suite ran.
 
 | Commit | Level | Reason |
 |---|---|---|
+| 1b3702b Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | fac5a5c Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 12b3f7d Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | b5ac9c4 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |

@@ -1,16 +1,15 @@
 # MultiMeters: release checklist, 2027-01-01
 
-Moment `check`, standard v2.154.0, fetched today. HEAD fac5a5c; last release 2.2.0-release (2026-12-26), 99 commits
-since without merges. The third run of the day, after the owner passed the open smoke rows and waived the capture. Since the second
-run (f925593) only docs/smoke-tests.md, the attempt file and this record changed, so the readings of B13 and B15 to B18 from that run stand.
-No test suite or lint was run this time.
+Moment `check`, standard v2.154.0. HEAD 1b3702b; last release 2.2.0-release (2026-12-26), 100 commits
+since without merges. The fourth run of the day, made to run the commit gate. Since the third run (fac5a5c) only this record
+changed, so its readings of B13 and B15 to B18 stand. The facts, the issue lists and the `holds` tests were read again.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. On feat/2026-12-30-pre-release |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:63 v1.152.0 = the newest remote tag; byte identity proved by the battery in B4 (8b78e60), and libs/ has not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:63 v1.152.0 = the newest remote tag; byte identity proved by the commit gate in B4 |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; docs/midnight-quirks.md stamp v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: docs/automated-tests/20270101-125651/manifest.json, release 2.3.0 at 8b78e60, lint, tests, perf and complexity all `pass`, tests failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds`. The commit gate was not run at this HEAD: this run was told to run no suite, and releasing-§2.B4 asks for it on every checklist run. It was last green at f925593 (2952 passed, 0 failed, 1 skipped; luacheck 0 / 0), the previous record's run. Since then only docs/smoke-tests.md Result text, the attempt file and this record changed |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at HEAD 1b3702b: `lua tests/run.lua` 2952 passed, 0 failed, 1 skipped; the same with `--jobs 4` (four shards, in place of `auto`, because other repos shared the machine) 2952 passed, 0 failed, 1 skipped; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 212 files. The battery: docs/automated-tests/20270101-125651/manifest.json, release 2.3.0 at 8b78e60, lint, tests, perf and complexity all `pass`, tests failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface number current | pass | MultiMeters.toc:1 `120107`, Clients Retail; Live Retail 120107 was passed to this run as `retail=120107`; README.md:3 badge Midnight-12.1.7 matches (`badges_match` true) |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md present, stamp v2.154.0; docs/forever-quirks.md absent and not expected |
 | releasing-§2.B7 | Loads clean on each client | n/a | Clients is Retail |
