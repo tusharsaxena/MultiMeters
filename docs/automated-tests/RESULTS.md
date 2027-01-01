@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-125651`](20270101-125651/) | `8b78e60` | clean | 2.2.0 → 2.3.0 | 0/0 | 212 | 2952/1/2953 | pass (budgets 56/56) | 64675 | 7071 | 8.3 | 2.5 | 15 | 0 | **green** |
 | [`20270101-103345`](20270101-103345/) | `24ffbaf` | clean | 2.2.0 → 2.3.0 | 0/0 | 212 | 2952/1/2953 | fail (budgets 55/56) | 64675 | 7071 | 8.3 | 2.5 | 15 | 0 | **amber** |
 | [`20261226-134104`](20261226-134104/) | `6bdc384` | clean | 2.1.1 → 2.2.0 | 0/0 | 210 | 2847/1/2848 | pass (budgets 56/56) | 62631 | 6844 | 8.3 | 2.5 | 15 | 0 | **green** |
 | [`20261226-111525`](20261226-111525/) | `e2f4027` | clean | 2.1.0 → 2.1.1 | 0/0 | 210 | 2847/1/2848 | pass (budgets 56/56) | 62631 | 6844 | 8.3 | 2.5 | 15 | 0 | **green** |
@@ -69,10 +70,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **2953 cases** — 2952 passed, 0 failed, 1 skipped. The generated inventory
-[`20270101-103345/test-cases.md`](20270101-103345/test-cases.md) is the authority on which cases existed at this run;
+[`20270101-125651/test-cases.md`](20270101-125651/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2848 → 2953** since the previous run.
+Unchanged from the previous run at 2953 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -89,100 +90,100 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **20 scenarios** from `tests/perf.lua`; the measurements are in
-[`20270101-103345/perf.json`](20270101-103345/perf.json).
+[`20270101-125651/perf.json`](20270101-125651/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `refresh20x7` | 300 | 0.78216 | 8.00 | 297226.3 |
-| `refresh20x7Restricted` | 300 | 0.89950 | 8.00 | 360212.1 |
-| `throttleBurst` | 1 | 16.17200 | 8.00 | 316764.0 |
-| `throttleIdle` | 300 | 0.00067 | 0.00 | 0.0 |
-| `drillOpenClose` | 300 | 0.02858 | 1.00 | 12746.2 |
-| `refreshWhileDrilled` | 300 | 0.06109 | 1.00 | 16172.3 |
-| `rosterRebuild` | 300 | 0.68666 | 8.00 | 315142.4 |
-| `rosterBurst` | 300 | 0.78728 | 8.00 | 315140.4 |
-| `rosterCached` | 300 | 0.65616 | 8.00 | 297218.2 |
-| `rosterPartial` | 300 | 0.68034 | 8.00 | 314372.8 |
-| `applyConfig` | 300 | 0.67470 | 0.00 | 26804.0 |
-| `probeOverheadOff` | 300 | 0.66173 | 8.00 | 297218.2 |
-| `probeOverheadOn` | 300 | 0.74462 | 8.00 | 297223.0 |
+| `refresh20x7` | 300 | 0.83308 | 8.00 | 297226.3 |
+| `refresh20x7Restricted` | 300 | 1.05890 | 8.00 | 360212.1 |
+| `throttleBurst` | 1 | 18.05300 | 8.00 | 316764.0 |
+| `throttleIdle` | 300 | 0.00062 | 0.00 | 0.0 |
+| `drillOpenClose` | 300 | 0.02821 | 1.00 | 12746.2 |
+| `refreshWhileDrilled` | 300 | 0.06686 | 1.00 | 16172.3 |
+| `rosterRebuild` | 300 | 0.74927 | 8.00 | 315142.4 |
+| `rosterBurst` | 300 | 0.72986 | 8.00 | 315140.4 |
+| `rosterCached` | 300 | 0.68681 | 8.00 | 297218.2 |
+| `rosterPartial` | 300 | 0.72795 | 8.00 | 314372.8 |
+| `applyConfig` | 300 | 0.71877 | 0.00 | 26804.0 |
+| `probeOverheadOff` | 300 | 0.61023 | 8.00 | 297218.2 |
+| `probeOverheadOn` | 300 | 0.65351 | 8.00 | 297223.0 |
 | `suspended` | 300 | 0.00012 | 0.00 | 0.0 |
-| `feignTraceAbsent` | 300 | 0.19210 | 2.00 | 65352.0 |
-| `feignTraceOff` | 300 | 0.19800 | 2.00 | 65346.2 |
-| `spellEventOff` | 300 | 0.00022 | 0.00 | 0.0 |
-| `spellEventOn` | 300 | 0.00043 | 0.00 | 0.7 |
-| `rerank20` | 300 | 0.73342 | 8.00 | 304578.2 |
-| `rerank20NoAnim` | 300 | 0.72822 | 8.00 | 304578.2 |
+| `feignTraceAbsent` | 300 | 0.16928 | 2.00 | 65352.0 |
+| `feignTraceOff` | 300 | 0.17438 | 2.00 | 65346.2 |
+| `spellEventOff` | 300 | 0.00020 | 0.00 | 0.0 |
+| `spellEventOn` | 300 | 0.00037 | 0.00 | 0.7 |
+| `rerank20` | 300 | 0.72139 | 8.00 | 304578.2 |
+| `rerank20NoAnim` | 300 | 0.68623 | 8.00 | 304578.2 |
 
-**Frame budgets: 55 of 56 checks within budget** (`performance-§13`; the kit's
+**Frame budgets: 56 of 56 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
 their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `meterWindowFirstBuild` | open | ok | `ms=14.824/100 bytes=2514907/2563900 api=3373/3428 columns=8/9 frames=127/130 widgets=0/0` |
-| `meterRepaint40` | repaint | ok | `ms=2.450/32 bytes=703904/718000 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0` |
-| `drillEnter` | transition | ok | `ms=0.356/32 bytes=32987/33700 api=37/38 columns=0/0 frames=0/0 widgets=0/0` |
-| `drillExit` | transition | ok | `ms=2.273/32 bytes=702320/716400 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0` |
-| `sortClick` | repaint | ok | `ms=3.180/32 bytes=754101/769000 api=1878/1906 columns=7/8 frames=0/0 widgets=0/0` |
-| `segmentPick` | transition | ok | `ms=3.197/32 bytes=748093/763000 api=1870/1898 columns=7/8 frames=0/0 widgets=0/0` |
-| `foldToggle` | transition | ok | `ms=3.494/32 bytes=747117/766600 api=1882/1910 columns=7/8 frames=0/0 widgets=0/0` |
-| `lockToggle` | transition | ok | `ms=3.286/32 bytes=747392/762300 api=1932/1961 columns=7/8 frames=0/0 widgets=0/0` |
-| `reskin` | repaint | ok | `ms=4.200/32 bytes=744485/759400 api=1864/1892 columns=7/8 frames=0/0 widgets=0/0` |
-| `tooltipCell` | frame | ok | `ms=1.468/32 bytes=317838/323900 api=270/276 columns=0/0 frames=21/22 widgets=0/0` |
-| `tooltipName` | frame | ok | `ms=0.456/32 bytes=53225/54300 api=46/47 columns=0/0 frames=0/0 widgets=0/0` |
-| `tooltipDeaths` | frame | ok | `ms=0.495/32 bytes=24091/24600 api=121/124 columns=0/0 frames=0/0 recaps=3/4 widgets=0/0` |
-| `insightsFirstOpen` | open | ok | `ms=4.717/100 bytes=1721407/1770000 api=4198/4269 columns=8/9 frames=39/39 recaps=10/10 widgets=0/0` |
-| `insightsFirstSections` | frame | ok | `ms=6.862/32 bytes=2507189/2528100 api=2431/2480 columns=0/0 frames=134/137 recaps=0/0 widgets=0/0` |
-| `insightsRefresh` | repaint | ok | `ms=0.023/32 bytes=384/400 api=3/4 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0` |
-| `insightsRebuild` | repaint | ok | `ms=6.494/32 bytes=1472260/1479100 api=4935/5034 columns=8/9 frames=0/0 recaps=0/0 widgets=0/0` |
-| `insightsPick` | transition | ok | `ms=6.076/32 bytes=1488510/1493900 api=5047/5148 columns=8/9 frames=0/0 recaps=10/10 widgets=0/0` |
-| `insightsReopen` | frame | ok | `ms=2.923/32 bytes=276274/281800 api=1122/1145 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0` |
-| `exportFirstOpen` | open | ok | `ms=1.441/100 bytes=350733/354900 api=121/124 applies=0/0 columns=0/0 frames=25/25 widgets=0/0` |
-| `exportReopen` | frame | ok | `ms=0.135/32 bytes=14532/14900 api=8/9 columns=0/0 frames=0/0 widgets=0/0` |
-| `exportCsv` | frame | ok | `ms=3.110/32 bytes=896127/914100 api=2572/2624 rows=40/41 columns=8/9 frames=0/0 widgets=0/0` |
-| `exportCopyFirstOpen` | open | ok | `ms=3.123/100 bytes=963520/984800 api=2610/2663 columns=8/9 frames=9/10 widgets=0/0` |
-| `windowsPageFirstOpen` | open | ok | `ms=1.379/100 bytes=572641/583600 api=125/128 frames=14/15 widgets=22/23` |
-| `windowsEntry_frame` | transition | ok | `ms=1.309/32 bytes=451420/456800 api=130/133 frames=3/4 widgets=29/30` |
-| `windowsTab_frame2` | transition | **OVER** | `ms=1.067/32 bytes=254307/254200 api=63/65 frames=1/2 widgets=15/16 over=bytes` |
-| `windowsTab_frame3` | transition | ok | `ms=0.825/32 bytes=259689/271200 api=64/66 frames=1/2 widgets=18/19` |
-| `windowsTab_frame4` | transition | ok | `ms=0.928/32 bytes=351548/358600 api=85/87 frames=1/2 widgets=29/30` |
-| `windowsEntry_header` | transition | ok | `ms=1.229/32 bytes=227750/232400 api=95/97 frames=0/0 widgets=9/10` |
-| `windowsTab_header2` | transition | ok | `ms=1.022/32 bytes=270649/272400 api=68/70 frames=0/0 widgets=20/21` |
-| `windowsTab_header3` | transition | ok | `ms=1.438/32 bytes=480509/502000 api=96/98 frames=0/0 widgets=43/44` |
-| `windowsEntry_bars` | transition | ok | `ms=1.927/32 bytes=771958/779400 api=188/190 frames=0/0 widgets=57/59` |
-| `windowsTab_bars2` | transition | ok | `ms=1.402/32 bytes=494279/504200 api=86/88 frames=0/0 widgets=34/35` |
-| `windowsTab_bars3` | transition | ok | `ms=0.812/32 bytes=129832/132500 api=44/45 frames=0/0 widgets=8/9` |
-| `windowsEntry_columns` | transition | ok | `ms=2.537/32 bytes=629105/660900 api=232/241 frames=30/31 widgets=5/12` |
-| `windowsTab_columns2` | transition | ok | `ms=1.964/32 bytes=457220/466400 api=127/130 frames=0/0 widgets=34/35` |
-| `windowsEntry_tooltip` | transition | ok | `ms=1.388/32 bytes=234197/238900 api=114/117 frames=0/0 widgets=14/15` |
-| `windowsTab_tooltip2` | transition | ok | `ms=1.785/32 bytes=306542/312700 api=77/79 frames=0/0 widgets=25/26` |
-| `windowsTab_tooltip3` | transition | ok | `ms=1.560/32 bytes=507817/512500 api=116/119 frames=0/0 widgets=44/45` |
-| `windowsTab_tooltip4` | transition | ok | `ms=1.631/32 bytes=268858/437800 api=74/76 frames=0/0 widgets=19/20` |
-| `windowsEntry_visibility` | transition | ok | `ms=3.225/32 bytes=740622/751300 api=144/147 frames=0/0 widgets=46/47` |
-| `windowsEntry_windows` | transition | ok | `ms=1.290/32 bytes=254388/259400 api=102/105 frames=0/0 widgets=20/21` |
-| `columnsRepaint` | transition | ok | `ms=1.499/32 bytes=114524/116900 api=182/186 binds=7/7 built=0/0 frames=0/0 widgets=5/5` |
-| `generalPageFirstOpen` | open | ok | `ms=1.702/100 bytes=533729/540400 api=116/119 frames=9/10 widgets=25/26` |
-| `generalTab2` | transition | ok | `ms=1.073/32 bytes=207142/208800 api=74/76 frames=1/2 widgets=13/14` |
-| `generalTab3` | transition | ok | `ms=1.716/32 bytes=254662/258000 api=85/87 frames=1/2 widgets=17/18` |
-| `generalTab4` | transition | ok | `ms=1.168/32 bytes=191852/195700 api=74/76 frames=1/2 widgets=11/12` |
-| `generalTab5` | transition | ok | `ms=2.505/32 bytes=617770/629700 api=192/196 frames=1/2 widgets=48/49` |
-| `generalTab6` | transition | ok | `ms=1.096/32 bytes=92153/93500 api=61/63 frames=1/2 widgets=1/2` |
-| `profilesPageFirstOpen` | open | ok | `ms=0.046/100 bytes=944/1000 api=2/3 frames=0/0 widgets=0/0` |
-| `reportDiagnostics` | frame | ok | `ms=4.504/32 bytes=850628/1829400 api=1283/2238 frames=1/1 lines=141/224 widgets=0/0` |
-| `reportWindowList` | frame | ok | `ms=0.326/32 bytes=3111/3200 api=2/3 frames=0/0 lines=3/4 widgets=0/0` |
-| `reportList` | frame | ok | `ms=1.293/32 bytes=143697/144000 api=0/0 frames=0/0 lines=240/240 widgets=0/0` |
-| `testModeStart` | transition | ok | `ms=1.453/32 bytes=118796/120400 api=352/360 columns=7/8 frames=1/1 widgets=0/0` |
-| `simStart` | transition | ok | `ms=3.338/32 bytes=683130/698900 api=315/322 columns=7/8 frames=38/38 widgets=0/0` |
-| `loginInit` | frame | ok | `ms=1.687/32 bytes=46735/47400 api=417/426 columns=0/0 frames=0/0 widgets=0/0` |
-| `loginWindowSteps` | step | ok | `ms=1.677/10 bytes=1029253/1038900 api=799/800 steps=3/=3 columns=0/0 frames=82/84 widgets=0/0` |
+| `meterWindowFirstBuild` | open | ok | `ms=21.256/100 bytes=2514907/2563900 api=3373/3428 columns=8/9 frames=127/130 widgets=0/0` |
+| `meterRepaint40` | repaint | ok | `ms=2.257/32 bytes=703904/718000 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0` |
+| `drillEnter` | transition | ok | `ms=0.577/32 bytes=32987/33700 api=37/38 columns=0/0 frames=0/0 widgets=0/0` |
+| `drillExit` | transition | ok | `ms=2.270/32 bytes=702320/716400 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0` |
+| `sortClick` | repaint | ok | `ms=5.897/32 bytes=754101/769000 api=1878/1906 columns=7/8 frames=0/0 widgets=0/0` |
+| `segmentPick` | transition | ok | `ms=3.412/32 bytes=748093/763000 api=1870/1898 columns=7/8 frames=0/0 widgets=0/0` |
+| `foldToggle` | transition | ok | `ms=4.691/32 bytes=747117/766600 api=1882/1910 columns=7/8 frames=0/0 widgets=0/0` |
+| `lockToggle` | transition | ok | `ms=5.256/32 bytes=747392/762300 api=1932/1961 columns=7/8 frames=0/0 widgets=0/0` |
+| `reskin` | repaint | ok | `ms=3.906/32 bytes=744485/759400 api=1864/1892 columns=7/8 frames=0/0 widgets=0/0` |
+| `tooltipCell` | frame | ok | `ms=1.037/32 bytes=317838/323900 api=270/276 columns=0/0 frames=21/22 widgets=0/0` |
+| `tooltipName` | frame | ok | `ms=0.481/32 bytes=53225/54300 api=46/47 columns=0/0 frames=0/0 widgets=0/0` |
+| `tooltipDeaths` | frame | ok | `ms=0.402/32 bytes=24091/24600 api=121/124 columns=0/0 frames=0/0 recaps=3/4 widgets=0/0` |
+| `insightsFirstOpen` | open | ok | `ms=4.500/100 bytes=1721407/1770000 api=4198/4269 columns=8/9 frames=39/39 recaps=10/10 widgets=0/0` |
+| `insightsFirstSections` | frame | ok | `ms=7.530/32 bytes=2507189/2528100 api=2431/2480 columns=0/0 frames=134/137 recaps=0/0 widgets=0/0` |
+| `insightsRefresh` | repaint | ok | `ms=0.019/32 bytes=384/400 api=3/4 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0` |
+| `insightsRebuild` | repaint | ok | `ms=9.105/32 bytes=1472260/1479100 api=4935/5034 columns=8/9 frames=0/0 recaps=0/0 widgets=0/0` |
+| `insightsPick` | transition | ok | `ms=7.291/32 bytes=1488510/1493900 api=5047/5148 columns=8/9 frames=0/0 recaps=10/10 widgets=0/0` |
+| `insightsReopen` | frame | ok | `ms=4.722/32 bytes=276274/281800 api=1122/1145 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0` |
+| `exportFirstOpen` | open | ok | `ms=1.315/100 bytes=350733/354900 api=121/124 applies=0/0 columns=0/0 frames=25/25 widgets=0/0` |
+| `exportReopen` | frame | ok | `ms=0.184/32 bytes=14532/14900 api=8/9 columns=0/0 frames=0/0 widgets=0/0` |
+| `exportCsv` | frame | ok | `ms=5.438/32 bytes=896127/914100 api=2572/2624 rows=40/41 columns=8/9 frames=0/0 widgets=0/0` |
+| `exportCopyFirstOpen` | open | ok | `ms=3.196/100 bytes=963520/984800 api=2610/2663 columns=8/9 frames=9/10 widgets=0/0` |
+| `windowsPageFirstOpen` | open | ok | `ms=1.337/100 bytes=572641/583600 api=125/128 frames=14/15 widgets=22/23` |
+| `windowsEntry_frame` | transition | ok | `ms=1.306/32 bytes=451420/456800 api=130/133 frames=3/4 widgets=29/30` |
+| `windowsTab_frame2` | transition | ok | `ms=0.899/32 bytes=254307/259400 api=63/65 frames=1/2 widgets=15/16` |
+| `windowsTab_frame3` | transition | ok | `ms=0.973/32 bytes=259689/271200 api=64/66 frames=1/2 widgets=18/19` |
+| `windowsTab_frame4` | transition | ok | `ms=1.614/32 bytes=351548/358600 api=85/87 frames=1/2 widgets=29/30` |
+| `windowsEntry_header` | transition | ok | `ms=1.041/32 bytes=227750/232400 api=95/97 frames=0/0 widgets=9/10` |
+| `windowsTab_header2` | transition | ok | `ms=1.194/32 bytes=270649/272400 api=68/70 frames=0/0 widgets=20/21` |
+| `windowsTab_header3` | transition | ok | `ms=1.650/32 bytes=480509/502000 api=96/98 frames=0/0 widgets=43/44` |
+| `windowsEntry_bars` | transition | ok | `ms=2.081/32 bytes=771958/779400 api=188/190 frames=0/0 widgets=57/59` |
+| `windowsTab_bars2` | transition | ok | `ms=1.241/32 bytes=494279/504200 api=86/88 frames=0/0 widgets=34/35` |
+| `windowsTab_bars3` | transition | ok | `ms=0.849/32 bytes=129832/132500 api=44/45 frames=0/0 widgets=8/9` |
+| `windowsEntry_columns` | transition | ok | `ms=2.807/32 bytes=629105/660900 api=232/241 frames=30/31 widgets=5/12` |
+| `windowsTab_columns2` | transition | ok | `ms=1.747/32 bytes=457220/466400 api=127/130 frames=0/0 widgets=34/35` |
+| `windowsEntry_tooltip` | transition | ok | `ms=1.454/32 bytes=234197/238900 api=114/117 frames=0/0 widgets=14/15` |
+| `windowsTab_tooltip2` | transition | ok | `ms=1.384/32 bytes=306542/312700 api=77/79 frames=0/0 widgets=25/26` |
+| `windowsTab_tooltip3` | transition | ok | `ms=1.585/32 bytes=507817/512500 api=116/119 frames=0/0 widgets=44/45` |
+| `windowsTab_tooltip4` | transition | ok | `ms=1.048/32 bytes=268858/437800 api=74/76 frames=0/0 widgets=19/20` |
+| `windowsEntry_visibility` | transition | ok | `ms=1.888/32 bytes=740622/751300 api=144/147 frames=0/0 widgets=46/47` |
+| `windowsEntry_windows` | transition | ok | `ms=1.921/32 bytes=254388/259400 api=102/105 frames=0/0 widgets=20/21` |
+| `columnsRepaint` | transition | ok | `ms=1.679/32 bytes=114524/116900 api=182/186 binds=7/7 built=0/0 frames=0/0 widgets=5/5` |
+| `generalPageFirstOpen` | open | ok | `ms=1.410/100 bytes=533729/540400 api=116/119 frames=9/10 widgets=25/26` |
+| `generalTab2` | transition | ok | `ms=1.158/32 bytes=207142/208800 api=74/76 frames=1/2 widgets=13/14` |
+| `generalTab3` | transition | ok | `ms=1.176/32 bytes=254662/258000 api=85/87 frames=1/2 widgets=17/18` |
+| `generalTab4` | transition | ok | `ms=1.345/32 bytes=191852/195700 api=74/76 frames=1/2 widgets=11/12` |
+| `generalTab5` | transition | ok | `ms=2.191/32 bytes=617770/629700 api=192/196 frames=1/2 widgets=48/49` |
+| `generalTab6` | transition | ok | `ms=1.187/32 bytes=92153/93500 api=61/63 frames=1/2 widgets=1/2` |
+| `profilesPageFirstOpen` | open | ok | `ms=0.039/100 bytes=944/1000 api=2/3 frames=0/0 widgets=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=3.465/32 bytes=850628/1829400 api=1283/2238 frames=1/1 lines=141/224 widgets=0/0` |
+| `reportWindowList` | frame | ok | `ms=0.525/32 bytes=3111/3200 api=2/3 frames=0/0 lines=3/4 widgets=0/0` |
+| `reportList` | frame | ok | `ms=1.945/32 bytes=143697/144000 api=0/0 frames=0/0 lines=240/240 widgets=0/0` |
+| `testModeStart` | transition | ok | `ms=1.434/32 bytes=118796/120400 api=352/360 columns=7/8 frames=1/1 widgets=0/0` |
+| `simStart` | transition | ok | `ms=2.707/32 bytes=683130/698900 api=315/322 columns=7/8 frames=38/38 widgets=0/0` |
+| `loginInit` | frame | ok | `ms=1.702/32 bytes=46735/47400 api=417/426 columns=0/0 frames=0/0 widgets=0/0` |
+| `loginWindowSteps` | step | ok | `ms=1.534/10 bytes=1029253/1038900 api=799/800 steps=3/=3 columns=0/0 frames=82/84 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20270101-103345`](20270101-103345/) — **this run's measurement, not its diff.** Max CCN **15** across 7071
+Current as of [`20270101-125651`](20270101-125651/) — **this run's measurement, not its diff.** Max CCN **15** across 7071
 functions, **0** of them warned on; 31 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

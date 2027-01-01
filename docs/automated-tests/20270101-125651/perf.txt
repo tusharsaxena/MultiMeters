@@ -1,0 +1,85 @@
+budget: meterWindowFirstBuild open ok ms=21.256/100 bytes=2514907/2563900 api=3373/3428 columns=8/9 frames=127/130 widgets=0/0
+budget: meterRepaint40 repaint ok ms=2.257/32 bytes=703904/718000 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0
+budget: drillEnter transition ok ms=0.577/32 bytes=32987/33700 api=37/38 columns=0/0 frames=0/0 widgets=0/0
+budget: drillExit transition ok ms=2.270/32 bytes=702320/716400 api=1454/1473 columns=7/8 frames=0/0 widgets=0/0
+budget: sortClick repaint ok ms=5.897/32 bytes=754101/769000 api=1878/1906 columns=7/8 frames=0/0 widgets=0/0
+budget: segmentPick transition ok ms=3.412/32 bytes=748093/763000 api=1870/1898 columns=7/8 frames=0/0 widgets=0/0
+budget: foldToggle transition ok ms=4.691/32 bytes=747117/766600 api=1882/1910 columns=7/8 frames=0/0 widgets=0/0
+budget: lockToggle transition ok ms=5.256/32 bytes=747392/762300 api=1932/1961 columns=7/8 frames=0/0 widgets=0/0
+budget: reskin repaint ok ms=3.906/32 bytes=744485/759400 api=1864/1892 columns=7/8 frames=0/0 widgets=0/0
+budget: tooltipCell frame ok ms=1.037/32 bytes=317838/323900 api=270/276 columns=0/0 frames=21/22 widgets=0/0
+budget: tooltipName frame ok ms=0.481/32 bytes=53225/54300 api=46/47 columns=0/0 frames=0/0 widgets=0/0
+budget: tooltipDeaths frame ok ms=0.402/32 bytes=24091/24600 api=121/124 columns=0/0 frames=0/0 recaps=3/4 widgets=0/0
+budget: insightsFirstOpen open ok ms=4.500/100 bytes=1721407/1770000 api=4198/4269 columns=8/9 frames=39/39 recaps=10/10 widgets=0/0
+budget: insightsFirstSections frame ok ms=7.530/32 bytes=2507189/2528100 api=2431/2480 columns=0/0 frames=134/137 recaps=0/0 widgets=0/0
+budget: insightsRefresh repaint ok ms=0.019/32 bytes=384/400 api=3/4 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0
+budget: insightsRebuild repaint ok ms=9.105/32 bytes=1472260/1479100 api=4935/5034 columns=8/9 frames=0/0 recaps=0/0 widgets=0/0
+budget: insightsPick transition ok ms=7.291/32 bytes=1488510/1493900 api=5047/5148 columns=8/9 frames=0/0 recaps=10/10 widgets=0/0
+budget: insightsReopen frame ok ms=4.722/32 bytes=276274/281800 api=1122/1145 columns=0/0 frames=0/0 recaps=0/0 widgets=0/0
+budget: exportFirstOpen open ok ms=1.315/100 bytes=350733/354900 api=121/124 applies=0/0 columns=0/0 frames=25/25 widgets=0/0
+budget: exportReopen frame ok ms=0.184/32 bytes=14532/14900 api=8/9 columns=0/0 frames=0/0 widgets=0/0
+budget: exportCsv frame ok ms=5.438/32 bytes=896127/914100 api=2572/2624 rows=40/41 columns=8/9 frames=0/0 widgets=0/0
+budget: exportCopyFirstOpen open ok ms=3.196/100 bytes=963520/984800 api=2610/2663 columns=8/9 frames=9/10 widgets=0/0
+budget: windowsPageFirstOpen open ok ms=1.337/100 bytes=572641/583600 api=125/128 frames=14/15 widgets=22/23
+budget: windowsEntry_frame transition ok ms=1.306/32 bytes=451420/456800 api=130/133 frames=3/4 widgets=29/30
+budget: windowsTab_frame2 transition ok ms=0.899/32 bytes=254307/259400 api=63/65 frames=1/2 widgets=15/16
+budget: windowsTab_frame3 transition ok ms=0.973/32 bytes=259689/271200 api=64/66 frames=1/2 widgets=18/19
+budget: windowsTab_frame4 transition ok ms=1.614/32 bytes=351548/358600 api=85/87 frames=1/2 widgets=29/30
+budget: windowsEntry_header transition ok ms=1.041/32 bytes=227750/232400 api=95/97 frames=0/0 widgets=9/10
+budget: windowsTab_header2 transition ok ms=1.194/32 bytes=270649/272400 api=68/70 frames=0/0 widgets=20/21
+budget: windowsTab_header3 transition ok ms=1.650/32 bytes=480509/502000 api=96/98 frames=0/0 widgets=43/44
+budget: windowsEntry_bars transition ok ms=2.081/32 bytes=771958/779400 api=188/190 frames=0/0 widgets=57/59
+budget: windowsTab_bars2 transition ok ms=1.241/32 bytes=494279/504200 api=86/88 frames=0/0 widgets=34/35
+budget: windowsTab_bars3 transition ok ms=0.849/32 bytes=129832/132500 api=44/45 frames=0/0 widgets=8/9
+budget: windowsEntry_columns transition ok ms=2.807/32 bytes=629105/660900 api=232/241 frames=30/31 widgets=5/12
+budget: windowsTab_columns2 transition ok ms=1.747/32 bytes=457220/466400 api=127/130 frames=0/0 widgets=34/35
+budget: windowsEntry_tooltip transition ok ms=1.454/32 bytes=234197/238900 api=114/117 frames=0/0 widgets=14/15
+budget: windowsTab_tooltip2 transition ok ms=1.384/32 bytes=306542/312700 api=77/79 frames=0/0 widgets=25/26
+budget: windowsTab_tooltip3 transition ok ms=1.585/32 bytes=507817/512500 api=116/119 frames=0/0 widgets=44/45
+budget: windowsTab_tooltip4 transition ok ms=1.048/32 bytes=268858/437800 api=74/76 frames=0/0 widgets=19/20
+budget: windowsEntry_visibility transition ok ms=1.888/32 bytes=740622/751300 api=144/147 frames=0/0 widgets=46/47
+budget: windowsEntry_windows transition ok ms=1.921/32 bytes=254388/259400 api=102/105 frames=0/0 widgets=20/21
+budget: columnsRepaint transition ok ms=1.679/32 bytes=114524/116900 api=182/186 binds=7/7 built=0/0 frames=0/0 widgets=5/5
+budget: generalPageFirstOpen open ok ms=1.410/100 bytes=533729/540400 api=116/119 frames=9/10 widgets=25/26
+budget: generalTab2 transition ok ms=1.158/32 bytes=207142/208800 api=74/76 frames=1/2 widgets=13/14
+budget: generalTab3 transition ok ms=1.176/32 bytes=254662/258000 api=85/87 frames=1/2 widgets=17/18
+budget: generalTab4 transition ok ms=1.345/32 bytes=191852/195700 api=74/76 frames=1/2 widgets=11/12
+budget: generalTab5 transition ok ms=2.191/32 bytes=617770/629700 api=192/196 frames=1/2 widgets=48/49
+budget: generalTab6 transition ok ms=1.187/32 bytes=92153/93500 api=61/63 frames=1/2 widgets=1/2
+budget: profilesPageFirstOpen open ok ms=0.039/100 bytes=944/1000 api=2/3 frames=0/0 widgets=0/0
+budget: reportDiagnostics frame ok ms=3.465/32 bytes=850628/1829400 api=1283/2238 frames=1/1 lines=141/224 widgets=0/0
+budget: reportWindowList frame ok ms=0.525/32 bytes=3111/3200 api=2/3 frames=0/0 lines=3/4 widgets=0/0
+budget: reportList frame ok ms=1.945/32 bytes=143697/144000 api=0/0 frames=0/0 lines=240/240 widgets=0/0
+budget: testModeStart transition ok ms=1.434/32 bytes=118796/120400 api=352/360 columns=7/8 frames=1/1 widgets=0/0
+budget: simStart transition ok ms=2.707/32 bytes=683130/698900 api=315/322 columns=7/8 frames=38/38 widgets=0/0
+budget: loginInit frame ok ms=1.702/32 bytes=46735/47400 api=417/426 columns=0/0 frames=0/0 widgets=0/0
+budget: loginWindowSteps step ok ms=1.534/10 bytes=1029253/1038900 api=799/800 steps=3/=3 columns=0/0 frames=82/84 widgets=0/0
+budget: 56 checks, 0 over (factor 2)
+
+Ka0s Multi Meters — offline perf  (v2.2.0, label 'offline')
+20 group members, 7 columns, throttle 0.25s, 200 events per burst
+
+scenario                  iters     ms/iter   api/iter   bytes/iter
+refresh20x7                 300     0.83308       8.00     297226.3
+refresh20x7Restricted       300     1.05890       8.00     360212.1
+throttleBurst                 1    18.05300       8.00     316764.0
+throttleIdle                300     0.00062       0.00          0.0
+drillOpenClose              300     0.02821       1.00      12746.2
+refreshWhileDrilled         300     0.06686       1.00      16172.3
+rosterRebuild               300     0.74927       8.00     315142.4
+rosterBurst                 300     0.72986       8.00     315140.4
+rosterCached                300     0.68681       8.00     297218.2
+rosterPartial               300     0.72795       8.00     314372.8
+applyConfig                 300     0.71877       0.00      26804.0
+probeOverheadOff            300     0.61023       8.00     297218.2
+probeOverheadOn             300     0.65351       8.00     297223.0
+suspended                   300     0.00012       0.00          0.0
+feignTraceAbsent            300     0.16928       2.00      65352.0
+feignTraceOff               300     0.17438       2.00      65346.2
+spellEventOff               300     0.00020       0.00          0.0
+spellEventOn                300     0.00037       0.00          0.7
+rerank20                    300     0.72139       8.00     304578.2
+rerank20NoAnim              300     0.68623       8.00     304578.2
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20270101-125651/perf.json
