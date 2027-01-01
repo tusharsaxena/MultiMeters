@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2857%2F2857_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2952%2F2952_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Multi Meters: Every stat for every player, in one grid](https://media.forgecdn.net/attachments/2505/406/multimeters-showcase-webp.webp)
 
@@ -51,12 +51,12 @@ The minimap button opens the settings on a left-click; a right-click gives you E
 
 ### Meter windows
 
-Setting a window up comes down to four things, mostly on the Windows page, where the Active window dropdown at the top picks the window you're working on.
+Setting a window up comes down to four things, mostly on the Windows page, where the Active window dropdown at the top picks which one you're editing.
 
-- Pick your columns. The Column list tab, under the Columns entry, shows every statistic the game offers, and the ticked ones are the columns this window shows. A new window starts with Damage, Healing, Interrupts, Dispels, Avoidable Damage and Deaths. Click a block to show or hide it, and drag its handle to reorder. Columns only change out of combat.
-- Decide when it shows. On Visibility you tell the window which content it belongs in (dungeons and raids only, say) and when to get out of the way: ten hide rules, such as solo, mounted, dead or on a flight path.
+- Pick your columns. The Column list tab, under the Columns entry, shows every statistic the game offers, and the ticked ones are the columns this window shows. A new window starts with Damage, Healing, Interrupts, Dispels, Avoidable Damage and Deaths. Click a block to show or hide it, and drag its handle to reorder. Columns only change out of combat. Click a column's header to sort by it, and click again to flip the order.
+- Decide when it shows. On Visibility you tell the window which content it belongs in (dungeons and raids only, say) and when to hide: ten rules, such as solo, mounted, dead or on a flight path.
 - Choose your header controls. The title bar has room for seven (export, reset, segment, lock, minimize, settings and close), and Header → Controls picks which ones this window draws. The segment control, the three horizontal lines, is the one people miss: it picks which fight the window shows, and the pick sticks through a reload.
-- Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
+- Dig into the numbers. Hover a cell to see the spells behind it, or hover a name to see everything tracked for that player. Click either one to drill in, and right-click to come back. A Deaths cell opens the death recap instead. The tooltip opens beside the window, never over its rows, on the right if there's room; Tooltip → General → Tooltip side can try the left first. On Tooltip → Contents, **Show targets** adds the enemies each player hit, and **Death timestamps** picks whether each death shows the time of day it happened or how long ago.
 
 ### Extra windows and profiles
 
@@ -64,13 +64,13 @@ For a second window, click **New window** beside the window picker at the top of
 
 ### Sim mode
 
-To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of six scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, and a tour of every place a window can be told to show or hide in. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
+To watch the meter work without a group, type `/mm sim` or tick **Sim mode** next to Test mode. That opens the simulator's step panel, where you pick one of eight scenarios: a dungeon pull and boss, a 20-player raid boss, a wipe and reset, a zone change with someone leaving the group, rows changing rank as someone surges, joins and leaves, a tour of every place a window can be told to show or hide in, a delve with a companion, and a raid night with totals in the billions. It only starts when you're solo and outside an instance. Every window shows a SIM strip while it plays; you can pause and step through it, and **Simulation step delay (seconds)** on General → Behavior sets the pace. The group and its numbers are made up, nothing is saved or sent to chat, and your real segments come back when it stops.
 
 ### Skins and motion
 
 Multi Meters wears one of nine skins, and a picker asks you to choose one the first time you log in on a profile. `/mm skin` opens that picker again: hover or select a skin to preview it on the windows, press **Apply** to keep it, or close it to put everything back. The eye in its header turns test mode on or off so the preview has rows to paint. General → Skin holds the same choice plus the font, bar texture, **Font outline**, **Ignore fonts** (keep every font your own), a button to copy your skin to your other Ka0s addons, and EllesmereUI's look if you have it. Each window font, bar texture and border follows the skin while its **Use the skin's** box is ticked; untick it to bring your own pick back.
 
-Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off.
+Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off. **Tool window scale** on the same tab resizes the export window, the skin picker, the simulator panel and the debug windows.
 
 Rows slide to their new place when the order changes, and fade in and out as players join and leave the list. Windows → Bars → Bar has a switch for each, next to the one for the bar fill slide, and **Flash changed values** (off to start with) briefly lights a cell whose number changed. That one works out of combat only, because in combat the game hides the numbers from addons.
 
@@ -82,7 +82,7 @@ The export control in the header, or `/mm export`, turns a window's segment into
 
 Everything else is on the addon's page under Settings → AddOns, which `/mm` (or `/mm config`, or `/multimeters`) opens, and `/mm help` (or `/multimeters help`) prints the full command list.
 
-## How it works
+## How the grid works
 
 Blizzard's meter already tracks all of these and exposes them through an in-game API. Multi Meters asks it for the figures and lays them out as a grid, so what you read here is what the built-in meter would have told you. Nothing chews through the combat log a second time. The simulator behind `/mm sim` runs that same engine: it stands in for the game's answers with an invented group and invented numbers, and everything after that is the code a real pull runs.
 
@@ -96,7 +96,7 @@ That design is also where the one odd behavior comes from. In Midnight, addons g
 | Does it replace my damage meter? | It can. Add the Damage and Healing columns and the usual numbers sit right next to the ones you'd otherwise switch windows to see. Plenty of people run both anyway. |
 | Why is a cell empty mid-fight, and why is the header gray? | For the length of a fight, Midnight hides the tag that says which player a number belongs to. The rows follow the live ranking of the column you sort by, which is filled for everyone. The other columns can only be matched by class and spec, and that match can be wrong, so only your own row gets them; everyone else's fill in when the fight ends. The header keeps a running count, in the form `restricted — 17 of 18 blank till combat ends`. |
 | Can nothing be done about that? | Not from an addon. Three ways around it were tried and measured, and none work. The game refuses to look a row up by the sealed tag it just handed over, no other field it sends mid-fight separates two players of one spec, and the columns disagree about which of a duplicate pair they're reporting on. A blank cell is the honest result. |
-| Can I look back at an earlier fight? | Yes. The three horizontal lines in the header list every fight the game still holds, by name and length, with Current and Overall at the bottom. Your pick sticks across reloads. If the game drops that fight, the window quietly falls back to Current. |
+| Can I look back at an earlier fight? | Yes. The three horizontal lines in the header list every fight the game still holds, by name and length, with Current and Overall below them. Your pick sticks across reloads. If the game drops that fight, the window quietly falls back to Current. |
 | Can I have one window for damage and another for utility? | Yes. Make a second one on the Windows page and give it different columns. Almost every setting is per window. |
 | Does it work in raids and PvP? | Yes. Visibility is per window, so you can have one that only appears in dungeons and another that only appears in arenas. |
 
@@ -128,6 +128,7 @@ Bugs and feature requests are tracked at [github.com/tusharsaxena/MultiMeters/is
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Added Show tooltips, which can switch off a window's tooltips, and Maximum deaths, which sets how many deaths the Deaths tooltip lists (0 lists them all)<br>- Added Column spacing for the gap between columns, and Insights window scale and Tool window scale on General > Window<br>- The Insights window has a settings button, and the Insights and Export title bars now say Multi Meters<br>- The export window says when its rows are test mode samples or come from a simulation<br>- Turning the addon off now closes the export and simulator windows, and turning it back on during a fight no longer brings back test mode's made-up players |
 | 2.2.0 | 2026-12-26 | - The export window is now the shared Ka0s export window, with Metric, Lines, Channel and the Whisper-to box in that order, and it still remembers your choices<br>- Logging in builds your first meter window at once and the others one per frame, so a login or /reload with several windows no longer stalls<br>- The Insights window opens faster: the cards draw first and the sections a frame later, and the deaths panel reads killing blows only for the ten deaths it shows<br>- The Columns editor marks where the shown columns stop with a thin line in the skin's divider color, and spell, class and spec icons are trimmed like the other Ka0s addons' |
 | 2.1.0 | 2026-12-17 | - Added an Insights window, opened from a meter window's segment menu or `/mm insights`. After combat it explains a finished segment: group DPS and HPS, each player's share of every stat, avoidable damage by spell, and every death with its killing blow<br>- Rows now slide to their new rank and fade in and out as players arrive and leave, and a changed cell can pulse. Each has its own switch on Windows > Bars > Bar<br>- Windows fade in and out, set on a new General > Window tab that also covers Insights, the export window and the debug console<br>- The title bar is always shown, and the Show title bar setting is gone. A window you had hidden it on gets it back<br>- Sim mode no longer puts your character's real name on its rows, tooltips and exports |
 | 2.0.0 | 2026-12-13 | - Added nine Ka0s skins for the windows, tooltips, export window and debug console. A picker asks on first login, and `/mm skin`, the minimap menu or the new Skin tab change it later with no reload. The Skin tab also sets the font, bar texture and text outline<br>- Added Sim mode: `/mm sim`, the Sim mode box or the minimap menu plays one of five scripted fights through the meter, from a dungeon pull to a 20-player raid boss, with a step panel to pause and step through it<br>- Test mode marks each window with a yellow strip, and its sample group now includes your own row, a Hunter's pet, a cross-realm player, enemies and recent deaths. It no longer posts sample numbers to your group or opens Blizzard's death recap<br>- Tooltips open beside the window instead of over the rows, the title bar is taller with its controls in one order, and a key can show and hide the windows. Several settings moved or were renamed, for example Scale is now Window scale and Show segment is Show fight name<br>- Mid-fight, only the sort column and your own row fill in, and the rest fills in when the fight ends. Updated for patch 12.1.7, and the addon no longer loads on WoW Forever because it's built for Retail only |

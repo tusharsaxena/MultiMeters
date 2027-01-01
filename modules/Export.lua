@@ -79,6 +79,9 @@ local L     = NS.L
 -- edited by tools whose encoding cannot be assumed; the escape always survives.
 local EM_DASH = " \226\128\148 "
 
+-- The title bar names the addon, then the view (standalone-windows, *Title text*; MM-A-52).
+local WINDOW_TITLE = Const.BRAND_SHORT .. " \194\183 " .. L["Export"]
+
 --- Resolve a collaborator by either shape it can have: a plain table hung on NS,
 --- or an AceAddon module in the registry. Same helper modules/Window.lua uses,
 --- and here for a second reason as well — modules/ load order relative to this
@@ -709,7 +712,7 @@ end
 --- @param act string     csv | chat | open
 --- @param line string    the sentence
 local function refuse(act, line)
-    traceExport("%s refused: %s", act, NS.SafeToString and NS.SafeToString(line) or tostring(line))
+    traceExport("%s refused: %s", act, line)
     if NS.Print then NS.Print(line) end
 end
 
@@ -804,7 +807,7 @@ end
 --- Every sentence the window says, in this addon's locale (the library has none).
 local function windowStrings()
     return {
-        title     = L["Export"],
+        title     = WINDOW_TITLE,
         button    = L["Export to CSV"],   -- CSV only; the library formats in the label it would say
         channel   = L["Channel: "],
         whisperTo = L["Whisper to:"] .. " ",
@@ -825,7 +828,7 @@ local function descriptor()
         addonName  = NS.name,
         name       = "MultiMetersExportWindow",
         copyName   = "MultiMetersExportCopyWindow",
-        copyTitle  = L["Export"] .. EM_DASH .. L["Ctrl+C, then Esc"],
+        copyTitle  = WINDOW_TITLE .. EM_DASH .. L["Ctrl+C, then Esc"],
         font       = Const.FONT_MONO,
         fontSize   = 10,
         -- DIALOG (LAYERS.STRATA.MODAL): above the HUD windows, below the copy window
@@ -868,7 +871,7 @@ end
 -- The view: one dataset, CSV only. Every function in it reads `invoker` at call
 -- time, so one table serves every Open.
 local VIEW = {
-    title    = L["Export"],
+    title    = WINDOW_TITLE,   -- the library's window shows this one, over strings.title
     formats  = { "csv" },
     datasets = { { key = "segment", label = L["Segment"], get = segmentTable } },
 }
@@ -963,6 +966,18 @@ end
 --- @return boolean  whether a tail was dropped
 function Export.CancelSend()
     return handle ~= nil and handle:CancelSend() or false
+end
+
+--- Close the export window and its copy window. core/LifecycleSetup.lua's stand-down calls it:
+--- neither window asks the show ladder, so left alone both stay up, and Print to Chat keeps
+--- printing, over an addon that is off (slash-commands-§7, MM-A-50). Hiding the modal cancels a CSV
+--- build under way with it. Nothing is built for this: no handle means no export was ever opened,
+--- and the copy window's own Hide does nothing before its first Show.
+function Export.Hide()
+    if not handle then return end
+    handle:Hide()
+    local copy = handle:GetCopyWindow()
+    if copy then copy:Hide() end
 end
 
 --- One CHAT_MSG_SYSTEM line, offered by core/MultiMeters.lua's fan-out. While a

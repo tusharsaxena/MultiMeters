@@ -206,7 +206,7 @@ Damage column.
 `modules/DrillDown.lua`) each walk `combatSpells` through `SafeIterate` to honor their own display
 cap and neither wants the list whole. What it *does* do is refuse — `nil` means "meter off, unknown
 stat, suspended, no such source, or a session this context may not access", and a caller holding a
-table may index it.
+table may index it. A second answer, `"sealed"`, marks the last case, for the log.
 
 ### The unverified assumption, isolated on purpose
 
@@ -301,7 +301,7 @@ aggregator's contract is to **drop the row, not guess**.
 
 Deferring the scoring feature rests on exactly this fact — see [scope.md](scope.md#deferred-scoring).
 
-## 5. The three sort modes, and identity mode
+## 5. The four sort modes, and identity mode
 
 | Mode | Behavior | Legal in combat? |
 |---|---|---|
@@ -481,8 +481,8 @@ pass, after the row cap, so nothing is divided for rows nobody will see. It reac
 **plain number** — every other figure on a cell is opaque.
 
 The consequence is worth stating plainly, because it looks like a bug and is not: **a column
-configured to show percentages goes quiet in combat.** That is why the text slots default to
-total/rate.
+configured to show percentages goes quiet in combat.** That is why neither
+text slot ships as `percent`.
 
 ## 6. The formatter
 
@@ -562,7 +562,7 @@ position data secret too**, and that propagates to anything anchored to it. So:
   nor in `modules/Row_NameCell.lua`, which carries the leading cell's icons and name text, nor in
   `modules/Row_Border.lua`, which draws the cell outline.
 - `WindowProto:BuildLayout()` computes every coordinate the window will use from **config and
-  test-mode state**, never from widget geometry — padding, row height, spacing, each column's `x` and
+  test-mode state**, never from widget geometry — padding, row height, row and column spacing, each column's `x` and
   `width`, the test-mode strip's room (`stripHeight`), and `maxRows` from the frame height.
   Recomputed on a settings change and on the test-mode toggle (`ApplyTestStrip`), never on a refresh.
 - `Row.OffsetFor(layout, index)` is the same rule on the vertical axis, published so the window can
@@ -590,17 +590,16 @@ it to `settings/Columns.lua` removes the hazard rather than guarding against it.
 
 ### The header line
 
-`WindowProto:UpdateHeaderText` folds the session name, the duration, the group total and the
-restricted-grid notice into one string with `..` and an `add()` helper — **never `table.concat`**. Two of those
-pieces come out of `NS.Format` having been built from a secret, and a formatted secret is itself
-secret. `..` is explicitly legal on one; `table.concat` is the single string operation that *raises*
+`WindowProto:UpdateHeaderText` folds the *Test* word (while no strip says it), the restricted-grid
+notice and the fight's name (**Show fight name**, `frame.showSegmentText`) into one string with `..` and
+an `add()` helper — **never `table.concat`**. A piece may be a formatted secret, and a formatted secret
+is itself secret. `..` is explicitly legal on one; `table.concat` is the single string operation that *raises*
 on one — it is literally the probe LibKa0s uses to detect a secret at all.
 
-Emptiness is decided from the **plain input**, not the formatted output: `if seconds ~= nil then
-add(F.Duration(seconds))`, because the formatted string is a secret that may be neither truth-tested
-nor compared to `""`. The group total is read off `self.aggregate.sortTotal`, parked there by the
-render pass, rather than from a fresh `Provider.GetColumn` — the same reason `percent` moved into the
-aggregator.
+A piece with nothing to say is `nil`, and `part == nil` is the only question asked about it: a piece
+that is present may be neither truth-tested nor compared to `""`. While a breakdown is open the line is
+the drill-down's title instead. The duration and the group total used to be here and are gone with
+their checkboxes.
 
 ## 8. The two side paths
 
@@ -777,7 +776,9 @@ does can edit the world. `modules/SimDrivers.lua` edits the world and fires the 
 role's shape times a jitter of plus or minus 20%), a tick adds rate times seconds to each stat, and `amountPerSecond` is total over
 duration. A rate is constant through a fight except under a fight's `surges` (the `ranks` scenario,
 test-sim 2026-12-14, TS-24): `World.Surge` multiplies one mate's damage over a tick range, so rows
-re-rank with nobody dead, and the pull clears it. They are ordinary Lua numbers, so `Secrets.CanCompare` answers true and a session takes the
+re-rank with nobody dead, and the pull clears it. A fight with `helpers` (the `delve` scenario,
+test-sim 2026-12-30, TS-32) adds the delve companion and an unowned guardian, whose rates are fixed
+rather than drawn, so everyone else's numbers stay the seed's. They are ordinary Lua numbers, so `Secrets.CanCompare` answers true and a session takes the
 GUID join and the value sort, exactly as the client's data does out of combat. **The simulator never
 produces a secret and never simulates the `Combat` restriction.** `Secrets.IsRestricted()` stays live,
 and a session cannot coexist with real combat: it is refused at the start and stopped at

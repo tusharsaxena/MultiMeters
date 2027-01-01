@@ -404,6 +404,8 @@ local SUITES = {
     "test_schema_defaults",
     "test_settings_pin",
     "test_settings_layout",
+    -- What each settings row says (options-ui-§32): its words, its default, its tail, what grays it.
+    "test_settings_words",
     "test_slash",
     "test_slash_diagnostics",
     -- debug-logging-§15: the report verbs on D:Report (LibKa0s#79).
@@ -419,6 +421,8 @@ local SUITES = {
     -- (debug-logging-§4): Slash refusals, Lifecycle edges, Options combat-lock
     -- refusals, the at-enable queue and the Clear re-arm.
     "test_library_lines",
+    -- The addon's own trace lines (docs/debug-coverage/), beside the library's.
+    "test_trace_coverage",
     "test_options_panel",
     "test_options_tabs",
     -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua): the owner, the skin rows, the Skin tab,
@@ -456,7 +460,7 @@ local SUITES = {
     "test_titlebar",
     -- Every window title bar reads the bare name, without Ka0s (WT-MM, owner ruling 2026-12-18).
     "test_window_titles",
-    -- The same two title bars on LibKa0s-Widgets-1.0's HeaderButtons (AD-86-MM, LibKa0s#86):
+    -- The same two title bars, and Insights', on LibKa0s-Widgets-1.0's HeaderButtons (AD-86-MM, LibKa0s#86):
     -- extras · settings · close, the library's pitch, and each settings mark opening the settings.
     "test_header_buttons",
     -- The meter window's title band (R5-MM1, R5-WIN): flush inside the edge at the edge's own inset,

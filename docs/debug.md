@@ -108,14 +108,15 @@ the flood.
 
 `NS.Debug(channel, format, ...)` is the sink; the channel is the bracketed tag at the head of the
 line. This section is the map of what writes each tag and when, so a log read back after a repro can
-be matched to the code that wrote it (`debug-logging-§8`). Twenty-three tags come from this addon's own
+be matched to the code that wrote it (`debug-logging-§8`). Twenty-seven tags come from this addon's own
 call sites; `Perf` is written straight to the buffer by the perf harness with `DebugLog:Add`.
 
-**The library's tags.** `Cmd`, `Lifecycle`, `Cfg`, `Launcher` and part of `Set` are written by
+**The library's tags.** `Lifecycle`, `Launcher`, most of `Cmd` and `Cfg` and part of `Set` are written by
 LibKa0s itself, through the gated sink this addon hands each descriptor as `debug` (standard v2.73.0,
 `debug-logging-§4`; LibKa0s v1.65.0): the slash dispatcher's refusals, the stand-down latch's edges,
 the options panel's combat lock, the launcher, and the schema runtime's write lines. The wording is
-the library's, and this addon writes **no** line of its own beside any of them: the `[Init] stood
+the library's, and this addon never writes a second line for an event the library logged. What it adds
+under `Cmd`, `Cfg` and `Launcher` is what only its own code decides (the table below). The `[Init] stood
 down` / `stood up` pair `core/LifecycleSetup.lua` used to write is gone, replaced by the library's
 `[Lifecycle]` line. `tests/test_library_lines.lua` pins each landing here once. A **state** line
 written while logging is off at login (the launcher's registration, the rejected events) goes through
@@ -140,30 +141,34 @@ the route for a host that keeps its own.
 | Tag | Written by | When | Steady-gated |
 |---|---|---|---|
 | `Init` | the library's `initSummary` (`core/DebugLogSetup.lua`) | on `/mm debug on`: version, schema, profile, window count, whether LibSharedMedia loaded | — |
-| `Init` | `core/Database.lua` | a default window seeded into an empty profile | — |
+| `Init` | `core/Database.lua` | a default window seeded into an empty profile; held by the at-enable queue at login | — |
 | `Init` | `core/MultiMeters.lua` | an enable whose event registrations the client refused, naming them; at login it is held by the at-enable queue and written when logging is turned on | — |
 | `Lifecycle` | `LibKa0s-Lifecycle-1.0` (the library's) | `stood down: added <hold> (holds: <set>)` and `stood up: released <hold> (holds: none)`, one line per edge of the addon's own latch; a hold that moves no edge writes nothing | — |
-| `Cmd` | `LibKa0s-Slash-1.0` (the library's) | `refused <verb>[ <path>]: <guard>` — each refusal the dispatcher decides: the disabled gate (`refused lock: disabled`), an unknown verb, a get/set/reset path not found or a value it could not parse, a profile switch refused (unknown, already current, in combat); the chat line is unchanged | — |
-| `Migrate` | `core/Database_Migrations.lua` | each schema step that runs, and a version with no step | — |
+| `Cmd` | `LibKa0s-Slash-1.0` (the library's) | `refused <verb>[ <path>]: <guard>` — each refusal the dispatcher decides: the disabled gate (`refused lock: disabled`), the capture's (`refused lock: perf`), an unknown verb, a get/set/reset path not found or a value it could not parse, a profile switch refused (unknown, already current, in combat); the chat line is unchanged | — |
+| `Cmd` | `settings/Slash.lua` | the same shape for the refusals this addon decides: `refused window delete: <the sentence chat shows>`, and the like for `window`, `toggle`, `export` and `insights` | — |
+| `Migrate` | `core/Database_Migrations.lua` | `v27 -> v30 (3 steps)`: one line for the walk, only when a step ran, and a version with no step; `v0` is a store with no stamp, a new install; both held by the at-enable queue, since the walk runs at login | — |
 | `Profile` | `core/Database.lua` | a profile switch | — |
 | `Set` | the schema runtime (library) and `core/Database.lua` | every settings write, bulk act and profile reset or copy — see [Settings lines](#settings-lines) | — |
-| `Set` | `settings/Schema_Paths.lua` | `<path> refused: <reason>` — a write the seam rejected, with the sentence the caller shows | — |
-| `Event` | `core/MultiMeters.lua` | each world entry, zone, group and combat edge and each restriction change (below) | — |
+| `Set` | `settings/Schema_Paths.lua` | `<path> refused: <reason>` — a write the seam rejected, single or batch, with the sentence the caller shows; a batch names the path that stopped it | — |
+| `Event` | `core/MultiMeters.lua` | each world entry, zone, group and combat edge, each restriction change and each meter reset (below) | — |
 | `Bus` | `core/Namespace.lua` | message registrations the bus refused on stand-up | — |
 | `Provider` | `modules/Provider.lua` | `meter available` / `meter unavailable: <reason>` when the answer changes; a reset of every session; suspend and resume | availability |
-| `Aggregator` | `modules/Aggregator.lua` | one pass summary per window (`window=… rows=… dropped=… sort=… reason=…`) | yes |
+| `Aggregator` | `modules/Aggregator.lua` | one pass summary per window (`window=… segment=Overall rows=… dropped=… sort=… reason=no session (Absorbs)`): the segment it read, the column its reason came from, and `feigned=N` when a death was left out as a Feign Death. Insights and the export read with no window of their own, so each of their segments is change-gated apart | yes |
 | `Aggregator` | `modules/Aggregator.lua` | `dropped guid=…` — why the first refused source of a pass was refused | yes |
 | `Aggregator` | `modules/Aggregator_Identity.lua` | the identity-correlation rectangle, on a mid-pull pass | yes |
 | `Render` | `modules/Window_Render.lua` | `window N drew D/E rows` per window per pass | yes |
+| `Render` | `modules/Window_Render.lua` | `window N drew nothing: meter unavailable (<reason>)`, the notice a window shows instead of rows | yes |
 | `Roster` | `modules/Roster.lua` | `built members=…` or `partial build (a of b) — will retry` (a held build, flushed by the next `built`) | yes |
 | `Roster` | `modules/Roster.lua` | the remembered roster pruned or forgotten | — |
 | `Visibility` | `modules/Visibility.lua` | every window's show answer and its rule (`#1=show(dungeon)`), plus the effective outcome when the window's explicit show overrules a context rule (`#1=hide(world)->show(requested)`), on a roster, zone, combat or player-state edge, under debug only | yes |
-| `Window` | `modules/Window_Placement.lua` | a window moved by a drag; a shown window hidden, with the reason | — |
+| `Window` | `modules/Window_Placement.lua` | a window moved by a drag; `N hidden (<reason>)` and its partner `N shown (<reason>)`, only when the window was the other way: `toggled`, `closed`, the visibility rule that decided, or `requested` for any other explicit show | — |
 | `Window` | `modules/Window_Header.lua` | a pinned segment dropped as stale; `sort by name refused: restricted` | — |
 | `Windows` | `modules/WindowManager.lua` | a window created, deleted, renamed, copied or reset | — |
-| `Test` | `core/State.lua`, `modules/WindowManager.lua` | test mode on or off; `start refused: in combat` | — |
-| `DrillDown` | `modules/DrillDown.lua` | entering and leaving a drill view, a recap opened | — |
-| `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn | yes |
+| `Test` | `core/State.lua`, `modules/WindowManager.lua` | test mode on or off; `start refused: in combat` or `start refused: a simulation is running` | — |
+| `DrillDown` | `modules/DrillDown.lua` | entering a drill view (its stat, kind and segment, never the player's name, which can be secret) and leaving it, a recap opened; `exit all (N views)` when a meter reset or a profile change closes them together | — |
+| `DrillDown` | `modules/DrillDown.lua` | `rows window=… n=…` for the drill view being drawn; an empty one ends `(no source)`, `(sealed)` or `(no spells)` | yes |
+| `Insights` | `modules/Insights_View.lua` | `segment=Overall players=3 deaths=1`, or `segment=Current notice: <the sentence shown>`, when the window draws something new | on change |
+| `Insights` | `modules/Insights_View.lua` | `refused: <the sentence chat shows>`: opened while the addon is off or a performance capture holds it | — |
 | `Export` | `modules/Export.lua` (the lines are LibKa0s-Export-1.0's ExportChat, through the window's `debug`) | a chat dump sent (at once, staggered, or printed locally); a staggered dump's hold (`sent line 1 of N to X, the rest queued`) pairs with `sent the queued rest of a dump (N-1 lines) to X` when the last queued line goes out, or with `canceled the queued rest of a dump: <why>` when the tail is dropped — a hold with neither is a tail whose timers never ran | — |
 | `Export` | `modules/Export.lua` | `open refused: <sentence>`, and `csv` or `chat refused: There is nothing to export.` — the refusal the player was shown (a click refused by the restriction or a recipient is said in chat by the library window, with no log line) | — |
 | `Format` | `modules/Format.lua` | the number formatter degrading at build (no breakpoints, no floor) | — |
@@ -172,19 +177,17 @@ the route for a host that keeps its own.
 | `Columns` | `settings/Columns.lua` | the settings panel's Columns entry painted | — |
 | `Blocks` | `settings/ColumnBlocks.lua` | the pooled list parked before a clear (`parked the list (N rows)`), and the list's own trace (`bound N rows`, the drop) | — |
 | `Cfg` | `LibKa0s-Options-1.0` (the library's) | the settings panel opened, or its open or register held in combat and the parked register's `register flushed (combat ended)`; each write, Defaults, tab, rail or page show the combat lock refused, as `<what> refused (in combat)`, once per text per combat | — |
+| `Cfg` | `settings/Windows.lua` | `<label> failed: <error>`: a choice in a Windows page dropdown raised | once per distinct error |
+| `Cfg` | `settings/Windows.lua` (`H.SayRefused`), `settings/Columns.lua` | `refused: <the sentence chat shows>`: a Windows page action or a column change this addon refused; one the settings writer refused is its `[Set]` line alone | — |
 | `Launcher` | `LibKa0s-Launcher-1.0` (the library's) | the minimap and compartment button's own trace; its state lines (`registered`, a broker library absent) are held by the at-enable queue and written when logging is turned on | — |
-| `Sim` | `modules/Sim.lua`, `core/SimSetup.lua` (through the seam's `debug`), LibKa0s-Sim-1.0 (through the descriptor's `debug`) | `/mm sim`: a start refused (`start refused: <guard>`), the world built, a real event consumed or delivered during a session, the stop with its counts (`simulation stopped (<reason>): N events, N sends`), and the library's own session lines (a step, gate or listener that failed) | — |
-| `Skin` | `core/SkinSetup.lua` (the owner's `log`, which LibKa0s-Skin-1.0 calls) | the one line the EllesmereUI provider writes when it refuses this addon's facade, or an owner token the library refuses | — |
+| `Launcher` | `core/LauncherSetup.lua` | `refused: <the sentence chat shows>`: a menu pick, the window key or the Sim mode checkbox while the addon is off or a performance capture holds it | — |
+| `Sim` | `modules/Sim.lua`, `core/SimSetup.lua` (through the seam's `debug`), LibKa0s-Sim-1.0 (through the descriptor's `debug`) | `/mm sim`: a start refused (`start refused: <guard>`), the world built, a real event consumed or delivered during a session, the library's own session lines (the start, a step, gate or listener that failed, the stop with its reason and events), and beside its stop line `sends: N, segments: N`, which only this addon counts | — |
+| `Skin` | `core/SkinSetup.lua` (the owner's `log`, which LibKa0s-Skin-1.0 calls) | the one line the EllesmereUI provider writes when it refuses this addon's facade, or an owner token the library refuses; `picker held: in combat` and `held picker released` for the first-run skin picker | — |
 | `Perf` | the perf harness | a capture's steps | — |
 
-**Deliberately not logged.** The player-state block (mount, vehicle, form, gliding, pet battle,
-death) has no `[Event]` line by the owner's ruling; its effect shows in the `[Visibility]` line. The
-spellcast, system-message and `DAMAGE_METER_*` events fire constantly and are not traced; their
-effect is the pass lines above. The `pcall`s in `core/Compat.lua`, `core/CoreSetup.lua`,
-`core/Secrets.lua` and `modules/Format.lua` are probes whose failure is an answer (a secret refused, a
-formatter missing), not an error, and a line per failure would be a line per cell. The disabled
-refusal a slash verb prints is the library's `[Cmd]` line above, not this addon's;
-`/mm diagnostics`'s `state` section records the disabled hold.
+The disabled refusal a slash verb prints is the library's `[Cmd]` line above, not this addon's;
+`/mm diagnostics`'s `state` section records the disabled hold. What has no line at all, by ruling, is
+under [Not traced on purpose](#not-traced-on-purpose).
 
 ### The `[Event]` line
 
@@ -193,7 +196,7 @@ the meters may read: `[Event] <EVENT> lockdown=<bool> restricted=<bool>`, then t
 `restricted=` is `NS.State.restricted` as the line is written; for
 `ADDON_RESTRICTION_STATE_CHANGED … type=<n> state=<n>` that is after the handler refreshed it. The
 others are `PLAYER_ENTERING_WORLD … login=<bool> reload=<bool>`, `ZONE_CHANGED_NEW_AREA`,
-`GROUP_ROSTER_UPDATE` and both `PLAYER_REGEN_` edges.
+`GROUP_ROSTER_UPDATE`, both `PLAYER_REGEN_` edges and `DAMAGE_METER_RESET`, which empties every window.
 
 ### Settings lines
 
@@ -230,6 +233,17 @@ next bracket starts unmarked. `OnProfileReset` works the same way: it logs its l
 rebuild, as `[Set] reset profile '<name>' to defaults (stopped by an error)` when the rebuild
 raised. A reset-all whose `ResetProfile` itself raised never reaches that handler, so its bracket
 logs `[Set] reset all: N rows (stopped by an error)` instead.
+
+## Not traced on purpose
+
+Flows the owner ruled need no line (`debug-logging-§8`). A flow listed here is not a gap. The list
+excuses no refusal, no held work and no caught error.
+
+| Flow | Why | Ruled |
+|---|---|---|
+| The player's own state: mount, vehicle, form, gliding, pet battle, death (`core/MultiMeters.lua`, `NS:OnPlayerStateChanged`) | It has no `[Event]` line. What it changes, whether a window shows, is in the `[Visibility]` and `[Window]` lines. | 2026-09-29 |
+| Spell casts, system messages and the meter's own update events (`core/MultiMeters.lua`) | They fire constantly. Their effect is the pass lines, a noted feign and a canceled whisper, each traced. A meter **reset** is traced. | 2026-12-31 |
+| The `pcall` probes in `core/Compat.lua`, `core/CoreSetup.lua`, `core/Secrets.lua` and `modules/Format.lua`, and the one that places a tooltip in `modules/Tooltip.lua` | A failure there is an answer (a secret refused, a formatter missing), not an error, and a line per failure would be a line per cell or per hover. | 2026-12-31 |
 
 ## The diagnostics report
 
@@ -270,11 +284,11 @@ descriptor field `diagnostics`, in this order:
 | `settings` | same | the profile's rows that differ from their defaults, plus `enabled`, `master.visibility` and `data.mergePets` always |
 | `window settings` | same | each window diffed against its default; colors and position as one value each, from config |
 | `windows` | same | the resolved context, then per window: built, shown, minimized, locked, rows drawn, `ShouldShow`'s answer and the rule behind it, size and position from config |
-| `sessions` | same | the sessions the client holds, each window's pin, and the fallback a stale pin takes |
+| `sessions` | same | the sessions the client holds, what each window reads in words (`type=Overall`), its pin, and the fallback a stale pin takes |
 | `aggregator` | same | the last render pass per window |
 | `roster and caches` | same | the cached group, the remembered map, every `State.cache` table's size |
 | `sim` | same | whether LibKa0s-Sim-1.0 loaded (`library: present` / `absent`); `active: no`, or `active: yes scenario=<name>` with the step (`pos/total`, playing, paused, settling) and the counters (events, ticks pending, segments held, sends); `last stop:` with its reason, events, sends and segments, or `none`; the seam's wrapped key count and `unwrapped:` (expected 0, the escaped keys named when not) |
-| `atlases` … `death recap` | `core/Diagnostics.lua`, `core/Diagnostics_DeathRecap.lua` | the client probes: atlases, number formatting, visibility, header, name column, cells, tooltip font and width, targets, provider order, death recap |
+| `atlases` … `death recap` | `core/Diagnostics.lua` | the client probes: atlases, number formatting, visibility, header, name column, cells, tooltip font and width, targets, provider order; then one line, `death recap: run /mm probe recap`, because that probe is long and answers one feature's question |
 | `events` | `core/Diagnostics.lua` | the event registrations the client refused, last |
 
 **It reads and never changes.** Nothing it reaches takes or releases a hold, registers an event,

@@ -281,10 +281,11 @@ local PARTITION = {
     -- Appearance is the eight skip-render skin rows (settings/Schema_Skin.lua): the group whose
     -- place the library's Skin tab takes, keyed "Appearance" because that is the key
     -- O.AppearanceTab answers.
-    -- Window is the fade's three rows and Tool window scale (LibKa0s#98, #167, the library's FadeRows), after the schema-drawn
+    -- Window is the fade's three rows and Tool window scale (LibKa0s#98, #167, the library's FadeRows),
+    -- then this addon's Insights window scale, after the schema-drawn
     -- tabs and before Skin (options-ui, standard v2.133.0).
     general    = { { "Master controls", 9 }, { "Behavior", 3 }, { "Statistic colors", 8 },
-                   { "Window", 4 }, { "Appearance", 8 } },
+                   { "Window", 5 }, { "Appearance", 8 } },
     -- The Windows rail's strips after item 020 (the settings-layout pass): Size and position
     -- leads Frame, the broadcasts are Quick style, one Bar tab per styled surface on Bars and
     -- Tooltip, one Controls tab on Header, one Rules tab on Visibility and one Column header
@@ -292,14 +293,16 @@ local PARTITION = {
     -- more row in its tab, and the two meta companions two more in Quick style; the title bar's
     -- background companion (MM-A1) one more in Title bar. The swatch companions of LibKa0s
     -- v1.108.0 (R-2, SD-SK-MM.2, .4, .5): two more in Bars > Bar, one more in Tooltip > Bar.
+    -- The owner's 2026-12-31 rulings (docs/settings/2026-12-30/, D-1 to D-3): Column spacing in Rows,
+    -- Show tooltips and Maximum deaths on Tooltip, and Insights window scale in Window.
     -- Issue #62's three row-animation switches (rank slide, fades, pulse): three more in Bars > Bar.
     windows    = { { "Window", 1 } },
     frame      = { { "Size and position", 8 }, { "Quick style", 6 },
-                   { "Background and border", 6 }, { "Rows", 10 } },
+                   { "Background and border", 6 }, { "Rows", 11 } },
     -- Header's text tab is "Text" since the 2026-12-09 settings rework (C-3, options-ui-§16).
     header     = { { "Title bar", 3 }, { "Text", 10 }, { "Controls", 16 } },
     bars       = { { "Bar", 22 }, { "Text", 14 }, { "Icons", 4 } },
-    tooltip    = { { "General", 5 }, { "Contents", 8 }, { "Bar", 17 }, { "Text", 9 } },
+    tooltip    = { { "General", 6 }, { "Contents", 9 }, { "Bar", 17 }, { "Text", 9 } },
     visibility = { { "Rules", 17 } },
     columns    = { { "Column header", 12 } },
 }
@@ -547,7 +550,7 @@ function()
     local NS, L = inst.NS, inst.NS.L
 
     local perWindow = {
-        ["window.frame.locked"] = L["Lock window"],
+        ["window.frame.locked"] = L["Lock this window"],
         ["window.frame.scale"]  = L["Window scale"],
         ["window.frame.alpha"]  = L["Window opacity"],
     }
@@ -687,6 +690,16 @@ test("Schema: every color swatch has its mode beside it, on the same line", func
     end
 end)
 
+--- Whether a row that carries a disabledIf is one of the kinds allowed to; the case below says which.
+local function mayGray(row)
+    local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
+    -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
+    local words = row.tooltip or row.desc or ""
+    return row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"
+        or (type(row.disabledIf) == "function" and words:find(" Needs ", 1, true) ~= nil)
+        or (thickness and (row.type == "number" or type(row.disabledIf) == "function")))
+end
+
 test("Schema: NO color row is ever disabled, and every one says why in words", function()
     -- options-ui-§17 / anti-patterns #74. The swatch is still read for its ALPHA
     -- under every mode -- no class color and no palette entry carries one -- so
@@ -703,17 +716,15 @@ test("Schema: NO color row is ever disabled, and every one says why in words", f
         -- by its own "Use the skin's ..." companion (skinning-§6), or on the thickness beside a
         -- bar-family border, which that border's companion governs: never a swatch.
         -- The fade's two sliders (LibKa0s#98) are the library's, disabled while the fade is off.
+        -- And a row another setting governs, which says "Needs <that row>." (options-ui-§21); which
+        -- rows those are, and that each does gray, is tests/test_settings_words.lua's.
         if row.disabledIf ~= nil and not FADE_SLIDERS[row.path] then
-            local thickness = row.path:find("border", 1, true) ~= nil or row.path:find("Border", 1, true) ~= nil
-            -- A bar family row's is a predicate since OptionsCompose minor 18, Show border included.
-            assertTrue(row.type ~= "color" and (row.disabledIf == row.path .. "FromSkin"
-                or (thickness and (row.type == "number" or type(row.disabledIf) == "function"))),
-                row.path .. " carries disabledIf")
+            assertTrue(mayGray(row), row.path .. " carries disabledIf")
         end
         if row.type == "color" then
-            if row.path:sub(1, 11) == "statColors." then
+            if row.path:sub(1, 11) == "statColors." or NO_COMPANION[row.path] then
                 assertTrue((row.desc or ""):find(note, 1, true) == nil,
-                    row.path .. " is a palette swatch and has no mode to warn about")
+                    row.path .. " has no color mode beside it to warn about")
             else
                 swatches = swatches + 1
                 assertTrue((row.desc or ""):find(note, 1, true) ~= nil,
@@ -778,6 +789,8 @@ test("Schema: a tab that mixes kinds of control names each kind between them", f
     -- options-ui-§7. The four tabs here genuinely mix, and the merge is deliberate
     -- in every case -- what the rule adds is the heading that says where one kind
     -- stops and the next starts, never an un-merge.
+    -- Header > Title bar is not here: its three rows are one subject and carry no heading since
+    -- 2026-12-31 (docs/settings/2026-12-30/, D-9).
     -- red under: dropping a subgroup, or naming one after its own tab.
     local inst = T.load()
     local NS, L = inst.NS, inst.NS.L
@@ -790,7 +803,6 @@ test("Schema: a tab that mixes kinds of control names each kind between them", f
         { "frame",  L["Quick style"],           { L["All surfaces"] } },
         { "frame",  L["Background and border"], { L["Background"], L["Border"] } },
         { "frame",  L["Rows"],                  { L["Grid"], L["Highlighting"] } },
-        { "header", L["Title bar"],             { L["Layout"], L["Background"] } },
         { "header", L["Controls"],              { L["Shown"], L["Color"], L["Size and opacity"] } },
         { "bars",   L["Bar"],                   { L["Fill"], L["Background"], L["Border"] } },
         { "bars",   L["Text"],                  { L["Content"], L["Font"] } },

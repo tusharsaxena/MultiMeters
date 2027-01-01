@@ -50,6 +50,10 @@
 --   composed  stamped by expandBlocks on a row a LibKa0s composer emitted. Inert
 --             to every reader; tests/test_degraded.lua is the one consumer.
 --   label     / desc    displayed strings, localized at declaration through NS.L.
+--   tail      the sentence that closes the tooltip, after the default: "Needs
+--             <row label>." or "Multiplied by ..." (options-ui-§21, §32). The
+--             default itself is never typed: settings/Schema_General.lua's last
+--             pass stamps the row and the library says it.
 --   min/max/step/fmt/isPercent   slider shape.
 --   values / sorting / dialogControl   dropdown shape.
 --   validate  optional predicate; a false answer refuses the write.
@@ -120,6 +124,7 @@ local broadcastOutline     = SC.broadcastOutline
 local controlLabel         = SC.controlLabel
 local isNumberIn           = SC.isNumberIn
 local lsmValues            = SC.lsmValues
+local unless              = SC.unless
 
 -- The four orders modules/Aggregator.lua knows. `name` is what the Player
 -- header chooses; `provider` and `roster` are reachable from `/mm set` alone.
@@ -197,20 +202,21 @@ NS.Schema = {
         path = "window.frame.width", type = "number", default = 694,
         min = 160, max = 1400, step = 10, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Width (px)"], desc = L["Window width in pixels."],
+        label = L["Width (px)"], desc = L["Width of the window, in pixels."],
     },
     {
         path = "window.frame.height", type = "number", default = 228,
         min = 60, max = 900, step = 10, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Height (px)"], desc = L["Window height in pixels."],
+        label = L["Height (px)"], desc = L["Height of the window, in pixels."],
     },
     {
         path = "window.frame.scale", type = "number", default = 1.0,
         min = 0.5, max = 2.0, step = 0.05, fmt = "%.2fx",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window scale"],
-        desc = L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."],
+        desc = L["Scale of the whole window."],
+        tail = L["Multiplied by Master scale on the General page > Master controls."],
         validate = isNumberIn(0.5, 2.0),
     },
     {
@@ -218,14 +224,15 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
         label = L["Window opacity"],
-        desc = L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."],
+        desc = L["Opacity of the whole window."],
+        tail = L["Multiplied by Master opacity on the General page > Master controls."],
         validate = isNumberIn(0, 1),
     },
     {
         path = "window.frame.padding", type = "number", default = 6,
         min = 0, max = 32, step = 1, fmt = "%d px",
         page = "frame", group = L["Size and position"], subgroup = L["Size"],
-        label = L["Padding (px)"], desc = L["Gap in pixels between the window edge and the rows inside it."],
+        label = L["Padding (px)"], desc = L["Gap between the window's edge and the rows inside it, in pixels."],
     },
     -- Locking governs movement only -- dragging and resizing, on or off. It does
     -- not touch test mode (modules/WindowManager.lua's SetLocked); a player who
@@ -245,13 +252,13 @@ NS.Schema = {
     {
         path = "window.frame.locked", type = "bool", default = false,
         page = "frame", group = L["Size and position"], subgroup = L["Position"],
-        label = L["Lock window"],
-        desc = L["When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."],
+        label = L["Lock this window"],
+        desc = L["Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."],
     },
     {
         path = "window.frame.clampToScreen", type = "bool", default = true,
         page = "frame", group = L["Size and position"], subgroup = L["Position"],
-        label = L["Keep on screen"], desc = L["Prevent the window from being dragged off the edge of the screen."],
+        label = L["Keep on screen"], desc = L["Keep the window from being dragged off the edge of the screen."],
     },
     {
         path = "window.frame.strata", type = "string", default = Const.LAYERS.STRATA.HUD,
@@ -382,20 +389,26 @@ NS.Schema = {
         path = "window.rows.height", type = "number", default = 16,
         min = 8, max = 40, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row height (px)"], desc = L["Height of one row in pixels."],
+        label = L["Row height (px)"], desc = L["Height of one row, in pixels. The column header strip is as tall as a row."],
     },
     {
         path = "window.rows.spacing", type = "number", default = 1,
         min = 0, max = 10, step = 1, fmt = "%d px",
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Row spacing (px)"], desc = L["Gap in pixels between adjacent rows."],
+        label = L["Row spacing (px)"], desc = L["Gap between the rows, in pixels."],
+    },
+    {
+        path = "window.rows.columnSpacing", type = "number", default = Const.COLUMN_GAP,
+        min = 0, max = 10, step = 1, fmt = "%d px",
+        page = "frame", group = L["Rows"], subgroup = L["Grid"],
+        label = L["Column spacing (px)"], desc = L["Gap between the columns, in pixels."],
     },
     {
         path = "window.rows.maxRows", type = "number", default = 0,
         min = 0, max = Const.MAX_ROWS, step = 1,
         page = "frame", group = L["Rows"], subgroup = L["Grid"],
-        label = L["Maximum rows"],
-        desc = L["Largest number of rows to draw. Set to 0 to draw as many as the window has room for."],
+        label = L["Maximum rows (0 = as many as fit)"],
+        desc = L["The most rows this window draws, up to 40."],
         validate = isNumberIn(0, Const.MAX_ROWS),
     },
     {
@@ -488,16 +501,13 @@ NS.Schema = {
     -- (`window.header.show`) is gone, the owner's ruling D3 of 2026-12-14 ("I never
     -- want the title bar to be hidden"), and migrations[29] prunes what a profile
     -- stored for it.
-    -- THREE KINDS OF CONTROL ON ONE TAB, so three subsection headings
-    -- (options-ui-§7): the strip's own shape, the fill behind it, and the hairline
-    -- under it. The rows are re-ordered to make each block contiguous -- a heading
-    -- is emitted when `subgroup` CHANGES, so an interleaved block would print one
-    -- of them twice -- and nothing stored moved.
+    -- THREE ROWS, ONE SUBJECT, so no subsection heading (options-ui-§7): *Layout* stood over the
+    -- height alone, and *Background* over the other two.
     {
         path = "window.header.height", type = "number", default = 26,
         min = 8, max = 48, step = 1, fmt = "%d px",
-        page = "header", group = L["Title bar"], subgroup = L["Layout"],
-        label = L["Title bar height (px)"], desc = L["Height of the title bar in pixels."],
+        page = "header", group = L["Title bar"],
+        label = L["Title bar height (px)"], desc = L["Height of the title bar, in pixels."],
     },
     -- THE ONE SWATCH IN THIS ADDON WITH NO COLOR MODE BESIDE IT, and the absence
     -- is argued rather than overlooked -- see the note on the column-header strip's
@@ -510,16 +520,16 @@ NS.Schema = {
     {
         path = "window.header.bgColor", type = "color",
         default = { r = 0, g = 0, b = 0, a = 0.5 },
-        page = "header", group = L["Title bar"], subgroup = L["Background"],
+        page = "header", group = L["Title bar"],
         startsLine = true,
-        label = L["Title bar background"], desc = L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."],
+        label = L["Background color"], desc = L["Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."],
     },
     -- Its "Use the skin's ..." companion (MM-A1, DECISIONS D3): `title.bg` while on. The swatch is
     -- not disabled by it (options-ui-§17: a color row never is).
     {
         path = "window.header.bgColorFromSkin", type = "bool", default = true,
-        page = "header", group = L["Title bar"], subgroup = L["Background"],
-        label = L["Use the skin's background"], desc = L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."],
+        page = "header", group = L["Title bar"],
+        label = L["Use the skin's background"], desc = L["Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."],
     },
     -- NO DIVIDER ROWS (R4-SEP, the owner's 2026-11-03 sign-off): no Ka0s window draws a line
     -- under its title, so Show divider, its thickness, color and color mode are gone, and the
@@ -556,13 +566,13 @@ NS.Schema = {
         page = "header", group = L["Text"],
         disabledIf = "window.header.alignFromSkin",
         startsLine = true,
-        label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit horizontally."],
+        label = L["Text alignment"], desc = L["Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."],
     },
     -- Its "Use the skin's ..." companion (cause L9): `title.align` while on.
     {
         path = "window.header.alignFromSkin", type = "bool", default = false,
         page = "header", group = L["Text"],
-        label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."],
+        label = L["Use the skin's alignment"], desc = L["Place the title where the skin places a title. Text alignment is kept but not read while this is on."],
     },
     -- ── The meter's controls (issue #6) ────────────────────────────────────
     -- ON THE HEADER PAGE, which is where a player looks for them. They were on
@@ -612,7 +622,7 @@ NS.Schema = {
     {
         path = "window.frame.showReset", type = "bool", default = true,
         page = "header", group = L["Controls"], subgroup = L["Shown"],
-        label = controlLabel("reset", L["Show reset"]), desc = L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."],
+        label = controlLabel("reset", L["Show reset"]), desc = L["Clear every recorded combat session. It asks first, because the game's own meter data goes too."],
     },
     {
         path = "window.frame.showSegment", type = "bool", default = true,
@@ -772,18 +782,15 @@ NS.Schema = {
     -- slider is drawn exactly as it was.
     --
     -- `controlAlpha` IS READ ONLY WHILE THE REVEAL IS ON -- with fading off there
-    -- is no faded state to have an opacity -- and it is deliberately NOT disabled
-    -- on the panel when it is off, which is the same bargain `bars.customColor`
-    -- gets under a non-custom color mode: setting the faded level before
-    -- switching fading on is the normal order of operations, and a grayed-out
-    -- slider makes that a two-visit job. See modules/HeaderControls.lua's
+    -- is no faded state to have an opacity -- so it grays out while it is off and
+    -- says what it needs (the owner, 2026-12-31). See modules/HeaderControls.lua's
     -- stripAlphas.
     {
         path = "window.frame.controlSize", type = "number", default = 18,
         min = 10, max = 32, step = 1,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
-        label = L["Control size (px)"], desc = L["How large each header control is drawn, in pixels."],
+        label = L["Control size (px)"], desc = L["Size of each header control, in pixels."],
     },
     {
         path = "window.frame.hoverReveal", type = "bool", default = false,
@@ -797,7 +804,8 @@ NS.Schema = {
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         startsLine = true,
         label = L["Control opacity"],
-        desc = L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."],
+        desc = L["Opacity of the controls the pointer is not over."],
+        tail = L["Needs Reveal controls on hover."], disabledIf = unless("window.frame.hoverReveal"),
         validate = isNumberIn(0, 1),
     },
     {
@@ -805,7 +813,7 @@ NS.Schema = {
         min = 0, max = 1, step = 0.01, isPercent = true,
         page = "header", group = L["Controls"], subgroup = L["Size and opacity"],
         label = L["Control hover opacity"],
-        desc = L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."],
+        desc = L["Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."],
         validate = isNumberIn(0, 1),
     },
 
@@ -844,21 +852,21 @@ NS.Schema = {
         path = "window.text.leftSlot", type = "string", default = "smart",
         values = SLOT_VALUES, sorting = SLOT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
-        label = L["Left text"], desc = L["What to show on the left of each cell. The two smart values both follow the column: one shows the per-second figure where there is one and the absolute figure everywhere else, the other shows both side by side and falls back to the absolute alone. None means none: the cell is left empty."],
+        label = L["Left text"], desc = L["What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."],
     },
     {
         path = "window.text.rightSlot", type = "string", default = "none",
         values = SLOT_VALUES, sorting = SLOT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
         label = L["Right text"],
-        desc = L["What to show on the right of each cell, beside the left figure. Per-second figures exist only for Damage and Healing; a column without one renders nothing rather than substituting its total."],
+        desc = L["What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."],
     },
     {
         path = "window.text.numberFormat", type = "string", default = "abbreviated",
         values = NUMFMT_VALUES, sorting = NUMFMT_SORT,
         page = "bars", group = L["Text"], subgroup = L["Content"],
         label = L["Number format"],
-        desc = L["How large numbers are written. The three abbreviated forms differ only in how many decimal places they keep; Full writes every digit. There is no thousands-separated form -- separating digits means reading them, and a meter value cannot be read while a pull is running. The tooltip's numbers use it too."],
+        desc = L["How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."],
     },
     {
         -- 15 rather than WoW's 12-character player-name limit: a group meter also
@@ -870,8 +878,8 @@ NS.Schema = {
         path = "window.text.maxNameLength", type = "number", default = 15,
         min = 0, max = 40, step = 1, fmt = "%d",
         page = "bars", group = L["Text"], subgroup = L["Content"],
-        label = L["Maximum name length (characters)"],
-        desc = L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."],
+        label = L["Maximum name length (0 = no limit)"],
+        desc = L["The most characters of a player's name to show. The realm is never shown."],
     },
     -- ── Text > Font (was Style) ───────────────────────────────────
     -- options-ui-§16's font block, composed -- see BARS_TEXT_ROWS above. Text
@@ -890,18 +898,21 @@ NS.Schema = {
         path = "window.icons.position", type = "string", default = "LEFT",
         values = SIDE_VALUES, sorting = SIDE_SORT,
         page = "bars", group = L["Icons"],
-        label = L["Icon position"], desc = L["Which side of the player's name the icons sit on."],
+        label = L["Icon position"], desc = L["Which side of the player's name the icon sits on."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
     {
         path = "window.icons.borderFromSkin", type = "bool", default = true,
         page = "bars", group = L["Icons"],
         label = L["Use the skin's icon border"], desc = L["Draw the skin's icon border around the icon. Off, the icon has no border."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
     {
         path = "window.icons.size", type = "number", default = 14,
         min = 8, max = 32, step = 1, fmt = "%d px",
         page = "bars", group = L["Icons"],
-        label = L["Icon size (px)"], desc = L["Size of the row icons in pixels."],
+        label = L["Icon size (px)"], desc = L["Size of the icon, in pixels."],
+        tail = L["Needs Show icon."], disabledIf = unless("window.icons.showIcon"),
     },
 
     -- ── Tooltip ────────────────────────────────────────────────────
@@ -915,11 +926,19 @@ NS.Schema = {
     -- placement*): the player picks only which side is tried first. See
     -- settings/Schema_Vocab.lua's ANCHOR_VALUES.
     {
+        -- The row the rest of this tab needs: off, nothing below it can be seen.
+        path = "window.tooltip.show", type = "bool", default = true,
+        page = "tooltip", group = L["General"],
+        label = L["Show tooltips"],
+        desc = L["Show a tooltip when you hover a cell or a name in this window."],
+    },
+    {
         path = "window.tooltip.anchor", type = "string", default = "BESIDE",
         values = ANCHOR_VALUES, sorting = ANCHOR_SORT,
         page = "tooltip", group = L["General"],
         label = L["Tooltip side"],
         desc = L["The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
     },
     {
         -- The tooltip's own, not the window's: a player who wants a bigger grid
@@ -930,7 +949,8 @@ NS.Schema = {
         min = 0.5, max = 2.0, step = 0.05, fmt = "%.2fx",
         page = "tooltip", group = L["General"],
         label = L["Tooltip scale"],
-        desc = L["How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."],
+        desc = L["Scale of the tooltip. Other addons' tooltips and the game's are not changed."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(0.5, 2.0),
     },
     {
@@ -938,7 +958,8 @@ NS.Schema = {
         min = -400, max = 400, step = 1, fmt = "%d px",
         page = "tooltip", group = L["General"],
         label = L["X offset (px)"],
-        desc = L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."],
+        desc = L["Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(-400, 400),
     },
     {
@@ -946,7 +967,8 @@ NS.Schema = {
         min = -400, max = 400, step = 1, fmt = "%d px",
         page = "tooltip", group = L["General"],
         label = L["Y offset (px)"],
-        desc = L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."],
+        desc = L["Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
         validate = isNumberIn(-400, 400),
     },
     -- Off by default. Nothing about a tooltip is unsafe in combat -- its numbers go
@@ -956,7 +978,8 @@ NS.Schema = {
         path = "window.tooltip.hideInCombat", type = "bool", default = false,
         page = "tooltip", group = L["General"],
         label = L["Hide tooltips in combat"],
-        desc = L["Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."],
+        desc = L["Show no tooltips over the meter while you are in combat."],
+        tail = L["Needs Show tooltips."], disabledIf = unless("window.tooltip.show"),
     },
     -- ── Contents ──────────────────────────────────────────────
     -- SECOND, after General (item 020, MUL-L13): what the tooltip shows comes
@@ -976,7 +999,8 @@ NS.Schema = {
         min = 0, max = 30, step = 1,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
         label = L["Maximum spells (0 = all)"],
-        desc = L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."],
+        desc = L["The most spells the breakdown lists."],
+        tail = L["Needs Show spell breakdown."], disabledIf = unless("window.tooltip.showSpells"),
         validate = isNumberIn(0, 30),
     },
     -- OFF by default, and for two reasons that are worth stating separately.
@@ -988,13 +1012,14 @@ NS.Schema = {
         path = "window.tooltip.showTargets", type = "bool", default = false,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
         label = L["Show targets"],
-        desc = L["On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."],
+        desc = L["On a Damage cell, list the enemies this player hit. Not available while you are in combat."],
     },
     {
         path = "window.tooltip.maxTargets", type = "number", default = 3,
         min = 1, max = 10, step = 1,
         page = "tooltip", group = L["Contents"], subgroup = L["Breakdown"],
-        label = L["Maximum targets"], desc = L["How many enemies to list before stopping."],
+        label = L["Maximum targets"], desc = L["The most enemies the list shows."],
+        tail = L["Needs Show targets."], disabledIf = unless("window.tooltip.showTargets"),
         validate = isNumberIn(1, 10),
     },
     -- THE NAME TOOLTIP, last under Breakdown on its own line. It had a one-row "Player
@@ -1006,6 +1031,16 @@ NS.Schema = {
         startsLine = true,
         label = L["Show all statistics on name hover"],
         desc = L["Hovering a player's name shows every enabled statistic for that player at once."],
+    },
+    -- HOW LONG THE DEATHS LIST IS. A raid night can hold more than anyone reads in a hover, and the
+    -- drill-down is one click away with the whole list in it, so it ships at the 12 it always drew.
+    {
+        path = "window.tooltip.maxDeaths", type = "number", default = 12,
+        min = 0, max = 40, step = 1,
+        page = "tooltip", group = L["Contents"], subgroup = L["Deaths"],
+        startsLine = true,
+        label = L["Maximum deaths (0 = all)"], desc = L["The most deaths the Deaths tooltip lists."],
+        validate = isNumberIn(0, 40),
     },
     -- DEATH TIMESTAMPS, moved here from Bars > Text content (item 020, MUL-L09): no
     -- cell reads it -- the Deaths tooltip (modules/Tooltip_Builders.lua) and the
@@ -1020,7 +1055,6 @@ NS.Schema = {
         path = "window.text.deathTimeFormat", type = "string", default = "clock",
         values = DEATHTIME_VALUES, sorting = DEATHTIME_SORT,
         page = "tooltip", group = L["Contents"], subgroup = L["Deaths"],
-        startsLine = true,
         label = L["Death timestamps"],
         desc = L["How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."],
     },

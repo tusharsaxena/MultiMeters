@@ -23,7 +23,7 @@ such rather than listed as a requirement.
   When it is unavailable the addon surfaces Blizzard's own `failureReason` in the window.
 
 - **Large data: none** (performance-§14). No LoadOnDemand data addon (no ForeverDB), no embedded data
-  file past the step budget (the largest Lua file is `locales/enUS.lua`, 97 KB) and no SavedVariables
+  file past the step budget (the largest Lua file is `locales/enUS.lua`, 96 KB) and no SavedVariables
   table that is walked or indexed as play grows. `docs/performance.md`, *Large data*, says so too.
 
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), so the
@@ -103,10 +103,10 @@ and `media/logos/multimeters.logo.128.tga` is `Constants.LOGO_128` — the icon 
 the package by `.pkgmeta`.
 `media/screenshots/` holds the CurseForge showcase: `showcase.json` (the shot list and slide copy),
 the in-game captures and their cleaned and cropped cuts under `captures/`, and the rendered deck
-under `showcase/` (six slides, the animated GIF and the social preview). The dev-copilot plugin's
-`/dev-copilot:wow-screenshot-showcase` builds the deck with its own toolchain, so nothing in this
-repo needs one, and the README embeds the slides and the GIF from CurseForge's own CDN rather than
-from this repo.
+under `showcase/` (six slides, the deck as an animated WebP and GIF, each regular and hi-res, and the
+social preview). The dev-copilot plugin's `/dev-copilot:wow-screenshot-showcase` builds the deck with
+its own toolchain, so nothing in this repo needs one, and the README embeds the slides and the WebP from
+CurseForge's own CDN rather than from this repo.
 
 ## Am I set up correctly?
 

@@ -70,6 +70,9 @@ end
 -- The three swatch companions (LibKa0s v1.108.0 OptionsCompose minor 20's own rows; the owner's
 -- R-2, SD-SK-MM.2, .4, .5 of Ka0sAddonsCommonTasks docs/2026-11-20-SKIN_DEFAULTS_AUDIT) are new
 -- settings too, each default on.
+-- window.rows.columnSpacing, window.tooltip.show, window.tooltip.maxDeaths and insights.scale are new
+-- settings the owner ruled in on 2026-12-31 (docs/settings/2026-12-30/, D-1 to D-3), each shipping the
+-- value the addon used before it had a row.
 -- path|type|default|min|max|step|value keys|sessionOnly|hidden|invert
 local PIN = {
     "data.mergePets|bool|false|nil|nil|nil|-|false|false|false",
@@ -79,6 +82,7 @@ local PIN = {
     "general.fadeOut|number|0.2|0|1|0.05|-|false|false|false",
     -- Tool window scale (RV-MM, LibKa0s#167, v1.148.0): FadeRows' fourth row, added the same way.
     "general.toolScale|number|1|0.5|2|0.05|-|false|false|false",
+    "insights.scale|number|1|0.5|2|0.05|-|false|false|false",
     "data.throttle|number|0.25|0.05|2|0.05|-|false|false|false",
     "enabled|bool|true|nil|nil|nil|-|false|false|false",
     "export.channel|string|SELF|nil|nil|nil|GUILD,INSTANCE_CHAT,PARTY,RAID,SAY,SELF,TARGET,WHISPER|false|true|false",
@@ -215,6 +219,7 @@ local PIN = {
     "window.rows.maxRows|number|0|0|40|1|-|false|false|false",
     "window.rows.mouseoverHighlight|bool|true|nil|nil|nil|-|false|false|false",
     "window.rows.spacing|number|1|0|10|1|-|false|false|false",
+    "window.rows.columnSpacing|number|2|0|10|1|-|false|false|false",
     "window.text.alpha|number|1|0|1|0.01|-|false|false|false",
     "window.text.colorFromSkin|bool|true|nil|nil|nil|-|false|false|false",
     "window.text.colorMode|string|custom|nil|nil|nil|class,custom,stat|false|false|false",
@@ -258,10 +263,12 @@ local PIN = {
     "window.tooltip.hideInCombat|bool|false|nil|nil|nil|-|false|false|false",
     "window.tooltip.maxSpells|number|10|0|30|1|-|false|false|false",
     "window.tooltip.maxTargets|number|3|1|10|1|-|false|false|false",
+    "window.tooltip.maxDeaths|number|12|0|40|1|-|false|false|false",
     "window.tooltip.offsetX|number|0|-400|400|1|-|false|false|false",
     "window.tooltip.offsetY|number|0|-400|400|1|-|false|false|false",
     "window.tooltip.scale|number|1|0.5|2|0.05|-|false|false|false",
     "window.tooltip.showAllStatsOnName|bool|true|nil|nil|nil|-|false|false|false",
+    "window.tooltip.show|bool|true|nil|nil|nil|-|false|false|false",
     "window.tooltip.showDeathCaster|bool|true|nil|nil|nil|-|false|false|false",
     "window.tooltip.showDeathSpell|bool|false|nil|nil|nil|-|false|false|false",
     "window.tooltip.showSpells|bool|true|nil|nil|nil|-|false|false|false",

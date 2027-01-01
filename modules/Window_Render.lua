@@ -294,6 +294,33 @@ function WindowProto:IsTest()
     return (NS.State and NS.State.testMode) and true or false
 end
 
+--- Trace the meter's own absence, which is the one draw with no rows line (debug-logging-§8): the
+--- provider names its answer once, usually before logging is on, and the window then says nothing.
+---
+--- KEYED ON THE WINDOW OBJECT, not on its id, so it is a run of its own beside the pass lines. The
+--- two edges re-arm each other: the first notice forgets the window's pass lines, so the draw that
+--- ends the outage speaks although its counts are the old ones, and that draw forgets the notice,
+--- so a second outage speaks too. Written on change only, and nothing is built with logging off.
+---
+--- @param self table        the window
+--- @param available boolean
+--- @param reason any        the client's own reason
+local function traceMeter(self, available, reason)
+    if available then
+        if self.meterNoticed then
+            self.meterNoticed = nil
+            NS.DebugSteadyForget(self)
+        end
+        return
+    end
+    if not (NS.State and NS.State.debug) then return end
+    if not self.meterNoticed then
+        self.meterNoticed = true
+        NS.DebugSteadyForget(self.id)
+    end
+    NS.DebugSteady(self, "Render", "window %d drew nothing: meter unavailable (%s)", self.id, reason)
+end
+
 --- Draw the window.
 ---
 --- The order matters. Availability is asked FIRST, because a client with the
@@ -318,6 +345,7 @@ function WindowProto:Refresh()
     local t0 = Perf.on and debugprofilestop()
 
     local available, reason = meterAvailability()
+    traceMeter(self, available, reason)
     if not available then
         self:ShowNotice(reason)
         if t0 then Perf.Note("refresh", debugprofilestop() - t0) end

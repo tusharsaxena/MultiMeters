@@ -614,14 +614,14 @@ test("D4: with no library the tooltip bar's backdrop is the player's color and o
     sameColor(style.barBgColor, { 0.2, 0.3, 0.4, 0.6 }, "the stored backdrop")
 end)
 
-test("L9: the Export modal's title reads Export", function()
+test("L9: the Export modal's title reads the addon's name and Export", function()
     -- The band and the caption's place are the library window's S.Header (FU-MM-EXPORT; this
     -- addon's S.TitleBar `place` went with modules/Export_Modal.lua, and the library pins its
     -- own). red under: a view without its title, which reads the library's default.
     local inst = T.load{}
     local NS = inst.NS
     local modal = NS.Export.Open(NS.Database.GetWindows()[1])
-    assertEqual(modal.title:GetText(), NS.L["Export"])
+    assertEqual(modal.title:GetText(), NS.Constants.BRAND_SHORT .. " \194\183 " .. NS.L["Export"])
 end)
 
 test("skin gate: every allow row names a cause of the run's SKIN_CAUSES.md, or MC", function()

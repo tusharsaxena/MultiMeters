@@ -205,8 +205,10 @@ NS.COMMANDS = {
 -- IT ASKS `NS.IsDisabled`, NOT `NS.IsStoodDown`, and the difference is the one
 -- case where the two disagree: a PERF-SUSPENDED addon is stood down and is not
 -- disabled. The refusal line names `/mm enable`, which is the wrong advice for
--- someone mid-capture, and slash-commands-§7 keeps `perf` live for the same
--- reason -- the harness is a diagnostic, not a feature.
+-- someone mid-capture. `isPerfHeld` answers that case (slash-commands-§7, *Which
+-- refusal, by hold*): under the perf hold alone the same feature verbs are refused
+-- with `cli:PerfHeldLine()`, *Not available during a performance capture.*, the live
+-- set is unchanged, and the disabled line wins when both holds are taken.
 
 -- ---------------------------------------------------------------------
 -- The degradation stub
@@ -272,8 +274,8 @@ if not SlashLib then
                 d.slash .. " enable")
         end
         -- The perf-hold refusal line (LibKa0s v1.129.0, Slash minor 24), published instance
-        -- surface. This addon passes no `isPerfHeld`, so nothing reaches it; it answers the
-        -- library's words so a caller still gets a string.
+        -- surface: the library's words, pinned by tests/test_degraded.lua. The stub has no gate,
+        -- so its one caller is NS.StandDownRefusal (core/LifecycleSetup.lua).
         stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
         local function version() return tostring(d.version and d.version() or "?") end
         stub.CliVersion = function() out(L["v%s"]:format(version())) end
@@ -338,6 +340,8 @@ cli = SlashLib:New({
     -- before NS:InitDB has built a store, and `NS.IsDisabled` answers false until
     -- there is one -- absent means "nothing has said otherwise", which is not off.
     isEnabled = function() return not (NS.IsDisabled and NS.IsDisabled()) end,
+    -- The perf hold's own gate (Slash minor 24): the same verbs, the capture line instead.
+    isPerfHeld = function() return NS.IsPerfHeld ~= nil and NS.IsPerfHeld() end,
 
     -- THE BRAND NAME IN PLAIN TEXT -- `Ka0s <Name>` -- and the SAME string
     -- core/LauncherSetup.lua hands the LDB object as its `label` (launcher-§1).
@@ -500,6 +504,20 @@ local function wm()
     return nil
 end
 
+--- A refusal this file decides: the sentence to the player, and one [Cmd] line for the log, in the
+--- shape LibKa0s-Slash-1.0 gives the refusals it decides itself (debug-logging-§8). The act, in
+--- words, is joined only while logging is on.
+---
+--- @param line string      the sentence the player is shown
+--- @param verb string      the command
+--- @param arg string|nil   what followed it, "" for nothing
+local function refuse(line, verb, arg)
+    out(line)
+    if not (NS.State and NS.State.debug and NS.Debug) then return end
+    local gap = (arg == nil or arg == "") and "" or " "
+    NS.Debug("Cmd", "refused %s%s%s: %s", verb, gap, arg or "", line)
+end
+
 --- `on` / `off` / anything, through the library's own boolean vocabulary rather
 --- than a private one. A `nil` answer means "not a boolean word", which is
 --- exactly the signal that distinguishes `/mm lock` (toggle) from `/mm lock off`
@@ -582,7 +600,7 @@ function doToggle(rest)
     if not (M and M.Toggle) then return end
     local name = tostring(rest or ""):match("^%s*(.-)%s*$")
     local ok, err = M:Toggle(name ~= "" and name or nil)
-    if not ok and err then out(err) end
+    if not ok and err then refuse(err, "toggle", name) end
 end
 
 function doResetPositions()
@@ -673,10 +691,10 @@ function doWindow(rest)
 
     -- A bare `/mm window` means "show me what I have", which is the listing.
     local handler = WINDOW_VERBS[verb == "" and "list" or verb]
-    if not handler then return out(WINDOW_USAGE) end
+    if not handler then return refuse(WINDOW_USAGE, "window", verb) end
 
     local ok, err = handler(M, tail)
-    if not ok and err then out(err) end
+    if not ok and err then refuse(err, "window", verb) end
 end
 
 --- The window `/mm export` means when the player named none.
@@ -726,7 +744,7 @@ function doExport(rest)
 
     local ok, reason = E.Available()
     if not ok then
-        out(reason or L["export is not available right now."])
+        refuse(reason or L["export is not available right now."], "export")
         return
     end
 
@@ -738,13 +756,13 @@ function doExport(rest)
     if name ~= "" then
         cfg = M.Resolve(name)
         if not cfg then
-            out(L["No window named '%s'."]:format(name))
+            refuse(L["No window named '%s'."]:format(name), "export", name)
             return
         end
     else
         cfg = defaultWindow(M)
         if not cfg then
-            out(L["there is no window to export."])
+            refuse(L["there is no window to export."], "export")
             return
         end
     end
@@ -769,7 +787,7 @@ function doInsights(rest)
     if name ~= "" then
         cfg = M.Resolve(name)
         if not cfg then
-            out(L["No window named '%s'."]:format(name))
+            refuse(L["No window named '%s'."]:format(name), "insights", name)
             return
         end
     else
@@ -987,13 +1005,17 @@ Sl.__dispatcher = cli
 --- with eleven wordings. The degradation stub above answers it too. Its first
 --- caller was the launcher's refused left click, which Launcher minor 4 retired
 --- (launcher-§2, v2.67.0: the left button opens the panel in either state, and
---- the menu grays its feature entries instead); the suites still read the
---- refusal line through it.
+--- the menu grays its feature entries instead). Today's caller is
+--- NS.StandDownRefusal (core/LifecycleSetup.lua), the one helper every refusal
+--- site past the dispatcher asks, and PerfHeldLine below is its other half.
 ---
 --- Published ONLY when the dispatcher has the member (MultiMeters-R-06): a
 --- wrapper that always existed let a stub without the member raise through it.
 if cli.DisabledLine then
     function Sl:DisabledLine() return cli:DisabledLine() end
+end
+if cli.PerfHeldLine then
+    function Sl:PerfHeldLine() return cli:PerfHeldLine() end
 end
 function Sl:PrintHelp()   return cli:PrintHelp()   end
 function Sl:HelpRows()    return cli:HelpRows()    end

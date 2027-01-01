@@ -257,12 +257,13 @@ test("Diagnostics: a secret id is described rather than called", function()
         "the probe called the client with a secret")
 end)
 
-test("Diagnostics: the recap probe also rides along in the full report", function()
-    -- A player running `/mm diagnostics` after a dungeon hands over the evidence
-    -- for free, which is worth more than a tidier report.
+test("Diagnostics: the full report names the recap probe's command and leaves its lines out", function()
+    -- The owner's ruling of 2026-12-31 (docs/debug-coverage/2026-12-30/, DC-17): the probe was a
+    -- fifth of the report and answers one feature's question, so it runs only when it is asked for.
     local inst = T.load{ enable = true }
     local text = report(inst)
-    assertTrue(text:find("death recap", 1, true) ~= nil, "missing section: death recap")
+    assertTrue(text:find("death recap: run /mm probe recap", 1, true) ~= nil, "the pointer is missing")
+    assertTrue(text:find("-- death recap (issue #1) --", 1, true) == nil, "the probe is still in the report")
 end)
 
 -- ---------------------------------------------------------------------------

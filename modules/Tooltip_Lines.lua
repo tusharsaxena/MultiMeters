@@ -748,11 +748,6 @@ local function addSpellLine(spell, numberStyle, max, style, sourceTotal)
     drawLine(GameTooltip:NumLines(), amount, share, spell.totalAmount, max, style, nil)
 end
 
--- How many deaths a grid cell's tooltip will list before it stops. A raid night
--- can hold more than anyone reads in a hover, and the drill-down is one click
--- away with the whole list in it.
-local MAX_DEATH_LINES = 12
-
 -- What a death shows in place of a time when the client no longer holds its
 -- recap. The same em dash modules/DrillDown.lua puts in the cell.
 local NO_CLOCK_TEXT = "\226\128\148"
@@ -882,7 +877,6 @@ I.applyDeathMinimumWidth = applyDeathMinimumWidth
 I.lineStyle = lineStyle
 I.drawLine = drawLine
 I.addSpellLine = addSpellLine
-I.MAX_DEATH_LINES = MAX_DEATH_LINES
 I.NO_CLOCK_TEXT = NO_CLOCK_TEXT
 I.deathClockOf = deathClockOf
 I.killingBlowOf = killingBlowOf

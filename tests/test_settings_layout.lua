@@ -44,8 +44,9 @@ function()
         "Multiplied by Master opacity on the General page > Master controls.", 1, true) ~= nil)
 end)
 
-test("Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line", function()
+test("Layout: Death timestamps lives on Tooltip > Contents > Deaths, beside Maximum deaths", function()
     -- MUL-L09/L13. The PATH is unchanged (window.text.deathTimeFormat); only its page moved.
+    -- Maximum deaths leads the heading since 2026-12-31 (docs/settings/2026-12-30/, D-1).
     -- red under: the row left on Bars, or the killer pair sharing its line.
     local NS = T.load().NS
     local L = NS.L
@@ -53,14 +54,14 @@ test("Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and o
     assertEqual(row.page, "tooltip")
     assertEqual(row.group, L["Contents"])
     assertEqual(row.subgroup, L["Deaths"])
-    assertTrue(row.startsLine, "Death timestamps does not open its own line")
+    assertTrue(rowOf(NS, "window.tooltip.maxDeaths").startsLine, "Maximum deaths does not open the heading's line")
     assertTrue(row.desc:find("Also used by the death list in the window's breakdown.", 1, true) ~= nil)
     local deaths = {}
     for _, r in ipairs(NS.SchemaForPage("tooltip")) do
         if r.subgroup == L["Deaths"] then deaths[#deaths + 1] = r.path end
     end
     assertEqual(table.concat(deaths, ","),
-        "window.text.deathTimeFormat,window.tooltip.showDeathCaster,window.tooltip.showDeathSpell")
+        "window.tooltip.maxDeaths,window.text.deathTimeFormat,window.tooltip.showDeathCaster,window.tooltip.showDeathSpell")
     assertTrue(rowOf(NS, "window.tooltip.showDeathCaster").startsLine,
         "Name the killer does not open the line after Death timestamps")
     assertEqual(rowOf(NS, "window.tooltip.showDeathSpell").label, L["Name the killing spell"])
@@ -94,9 +95,9 @@ test("Layout: the relabels of the pass", function()
     local want = {
         ["window.header.align"]             = "Text alignment",           -- L06
         ["window.header.height"]            = "Title bar height (px)",    -- L25, S-1
-        ["window.header.bgColor"]           = "Title bar background",     -- L25
+        ["window.header.bgColor"]           = "Background color",         -- L25, then D-9 of 2026-12-31
         ["window.bars.border"]              = "Show border",              -- L26
-        ["window.text.maxNameLength"]       = "Maximum name length (characters)", -- L27, S-1
+        ["window.text.maxNameLength"]       = "Maximum name length (0 = no limit)", -- L27, then D-13 of 2026-12-31
         ["window.tooltip.offsetX"]          = "X offset (px)",            -- L-new2, S-1
         ["window.tooltip.offsetY"]          = "Y offset (px)",            -- L-new2, S-1
         ["window.tooltip.barSpacing"]       = "Line spacing (px)",        -- L12, S-1
@@ -210,8 +211,9 @@ function()
         under(L["Position"], { "window.frame.locked", "window.frame.clampToScreen" }),
         under(L["Layer"], { "window.frame.strata" }) }, ","))
     assertEqual(tabOf(NS, "frame", L["Rows"]), table.concat({
-        under(L["Grid"], { "window.rows.height", "window.rows.spacing", "window.rows.maxRows",
-            "window.rows.growthDirection", "window.rows.alwaysShowSelf" }),
+        under(L["Grid"], { "window.rows.height", "window.rows.spacing",
+            "window.rows.columnSpacing", "window.rows.maxRows", "window.rows.growthDirection",
+            "window.rows.alwaysShowSelf" }),
         under(L["Highlighting"], { "window.rows.highlightSelf", "window.rows.highlightSelfFromSkin",
             "window.rows.alternatingBackground", "window.rows.alternatingBackgroundFromSkin",
             "window.rows.mouseoverHighlight" }) }, ","))
@@ -262,7 +264,7 @@ test("Rework: Bars' strip, and Text > Font keeps the three skin companions toget
             "window.text.fontFromSkin", "window.text.colorFromSkin", "window.text.shadowFromSkin",
             "window.text.alpha" }) }, ","))
     -- C-9: the number format says it reaches the tooltip too.
-    assertTrue(rowOf(NS, "window.text.numberFormat").desc:find("The tooltip's numbers use it too.", 1, true) ~= nil,
+    assertTrue(rowOf(NS, "window.text.numberFormat").desc:find("in the cells and in the tooltip.", 1, true) ~= nil,
         "Number format does not say the tooltip reads it")
     assertEqual(rowOf(NS, "window.icons.size").label, L["Icon size (px)"], "S-1")
     assertEqual(rowOf(NS, "window.bars.borderThickness").label, "Border thickness (px)", "S-2")
@@ -277,8 +279,8 @@ test("Rework: Tooltip's strip, Contents on two headings, and Bar > Background mi
     assertEqual(tabOf(NS, "tooltip", L["Contents"]), table.concat({
         under(L["Breakdown"], { "window.tooltip.showSpells", "window.tooltip.maxSpells",
             "window.tooltip.showTargets", "window.tooltip.maxTargets", "window.tooltip.showAllStatsOnName" }),
-        under(L["Deaths"], { "window.text.deathTimeFormat", "window.tooltip.showDeathCaster",
-            "window.tooltip.showDeathSpell" }) }, ","))
+        under(L["Deaths"], { "window.tooltip.maxDeaths", "window.text.deathTimeFormat",
+            "window.tooltip.showDeathCaster", "window.tooltip.showDeathSpell" }) }, ","))
     assertTrue(rowOf(NS, "window.tooltip.showAllStatsOnName").startsLine,
         "Show all statistics on name hover shares a line with Maximum targets")
     local bg = {}

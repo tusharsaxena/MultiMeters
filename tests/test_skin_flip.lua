@@ -201,6 +201,7 @@ test("Skin flip: the border groups put the thickness on the skin with the style"
     local Skin = inst.mocks.LibStub("LibKa0s-Skin-1.0", true)
     local cfg = NS.Database.GetWindows()[1]
     NS.State.SetActiveWindow(cfg.id)
+    cfg.bars.border = true   -- a cell's thickness needs a border to be the thickness of (D-12)
     for _, path in ipairs({ "window.bars.borderThickness", "window.tooltip.barBorderSize", "window.bars.border" }) do
         local row = rowAt(NS, path)
         assertEqual(type(row.disabledIf), "function", path)

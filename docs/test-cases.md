@@ -415,7 +415,7 @@ Total.
 - Diagnostics: a reader that refuses an id is reported, not swallowed
 - Diagnostics: the probe survives a client that answers nothing at all
 - Diagnostics: a secret id is described rather than called
-- Diagnostics: the recap probe also rides along in the full report
+- Diagnostics: the full report names the recap probe's command and leaves its lines out
 - Diagnostics: the probe prints the whole namespace surface, unfiltered
 - Diagnostics: an absent namespace reads absent, not empty
 - Diagnostics: it says WHICH search found each reader
@@ -681,7 +681,7 @@ Total.
 - TOC: core/SimSetup.lua loads immediately after core/Compat.lua, annotated LOAD-BEARING
 - Sim seam: with LibKa0s absent, NS.SimSeam and NS.Sim are the stubs, at full parity
 
-### test_sim_world.lua (20)
+### test_sim_world.lua (21)
 
 - SimWorld: the same seed gives the same members, names and totals after N ticks
 - SimWorld: the local player is the real player, first, with the live role
@@ -702,9 +702,10 @@ Total.
 - SimWorld: every wrapped key that is not guarded has a provider
 - SimWorld: during a session every meter read answers from the world, never the client
 - SimWorld: solo, the player's role is left to the spec read, as the client's is
+- SimWorld: helpers fight as sources of their own and leave the seeded numbers alone
 - SimWorld: a surge multiplies one member's damage and clearing it puts the rate back
 
-### test_sim_drivers.lua (10)
+### test_sim_drivers.lua (11)
 
 - SimDrivers: FormGroup(5) leaves Roster.GetGroup() with 5 members, player first
 - SimDrivers: Zone('magisters') reads as a dungeon and sends ENTERING_WORLD and ZONE_CHANGED
@@ -712,6 +713,7 @@ Total.
 - SimDrivers: Fight books its ticks, grows the totals and ends with one session event per stat
 - SimDrivers: EndFight sends the stats' session events in catalog order, after REGEN
 - SimDrivers: a death booked for a tick happens on that tick
+- SimDrivers: a raised death leaves its mate fighting, each at its own time of the evening
 - SimDrivers: Reset empties the segments and reaches DAMAGE_METER_RESET through the dispatch
 - SimDrivers: no driver reaches the mock's C_DamageMeter
 - SimDrivers: with no world, every driver changes and fires nothing
@@ -746,9 +748,9 @@ Total.
 - Sim step delay: Host.StepDelay reads the stored setting, else the default
 - Sim step delay: a playing run waits the sim.stepDelay setting between steps
 
-### test_sim_e2e.lua (18)
+### test_sim_e2e.lua (22)
 
-- Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps
+- Sim e2e: SimScenario lists the eight scenarios, each with labeled, tipped steps
 - Sim e2e: dungeon by step
 - Sim e2e: dungeon by run
 - Sim e2e: raid by step
@@ -761,6 +763,10 @@ Total.
 - Sim e2e: ranks by run
 - Sim e2e: contexts by step
 - Sim e2e: contexts by run
+- Sim e2e: delve by step
+- Sim e2e: delve by run
+- Sim e2e: night by step
+- Sim e2e: night by run
 - Sim e2e: the panel's rows are the step labels, and a step waits while the gate is closed
 - Sim e2e: every zone and fight names current content, and a boss is fought in its own instance
 - Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)
@@ -1384,7 +1390,7 @@ Total.
 - Both strips are docked by the library under the title band (AD-88-MM)
 - With no Widgets library the window builds and reserves nothing
 
-### test_window_layout.lua (18)
+### test_window_layout.lua (20)
 
 - BuildLayout computes every coordinate from config alone
 - The name column's formula is calibrated to the shipped width at a 20 cap
@@ -1397,6 +1403,8 @@ Total.
 - The stored per-column width is what a NEW column is born at, never the drawn one
 - The name column is excluded from the share, and is not sized by the frame
 - The name column is placed first, at x 0, and carries its bar unconditionally
+- Column spacing places the columns: 2 is the shipped grid, 0 and 10 move it
+- Column spacing: `/mm set` holds its bounds and the open window follows
 - A window with every column disabled still lays out
 - The title bar always takes its height: a stored header.show = false zeroes nothing
 - bodyWidth is the frame minus its padding, whatever the grid inside it costs
@@ -1913,7 +1921,7 @@ Total.
 - The name's room is a FIXED span, not the length of the names on screen
 - The share slot fits a full 100.0%, at any configured font size
 
-### test_tooltip_builders.lua (23)
+### test_tooltip_builders.lua (24)
 
 - CellTooltip opens on the hovered cell and heads with the player and the stat
 - CellTooltip honors the anchor setting and falls back to the default
@@ -1925,6 +1933,7 @@ Total.
 - CellTooltip says 'no data' rather than showing an empty frame
 - showSpells = false keeps the header and drops the breakdown
 - hideInCombat refuses the hover outright
+- Show tooltips off never opens one, over a cell, a name, a breakdown spell or a death
 - An unresolvable spell is shown by ID rather than dropped
 - The avoidable column tags nothing per spell — no Deadly, no Overkill
 - Those flags are never truth-tested anywhere — a secret boolean would raise
@@ -1939,7 +1948,7 @@ Total.
 - A tooltip resolves its window from row.windowId when it was not handed one
 - Tooltip:Hide is unconditional
 
-### test_tooltip_deaths.lua (60)
+### test_tooltip_deaths.lua (61)
 
 - Tooltip: hovering a death row lists its events, OLDEST first
 - Tooltip: a death row never reaches the client's spell tooltip
@@ -1957,6 +1966,7 @@ Total.
 - Tooltip: a death with no recap keeps the header too
 - Tooltip: a Deaths cell lists the DEATHS, not a spell breakdown
 - Tooltip: a Deaths cell shows one line per death, newest first
+- Tooltip: a Deaths cell lists 12 deaths, or Maximum deaths, where 0 is all of them
 - Tooltip: the death line ships naming the KILLER and not the spell
 - Tooltip: a death line names who and what landed the killing blow
 - Tooltip: either half of a death line can be switched off on its own
@@ -2204,7 +2214,7 @@ Total.
 - Export.Open: seeding the metric re-applies no meter window
 - Export [TIMING]: the open writes one line with logging on
 
-### test_insights.lua (39)
+### test_insights.lua (42)
 
 - Insights: while restricted, Build reads nothing and answers 'Available after combat'
 - Insights: Plain answers nil for a secret, never a guess
@@ -2245,6 +2255,9 @@ Total.
 - Insights: the raid and wipe scenarios open Insights, and the wipe's window empties at the reset
 - Insights [TIMING]: the open, the first sections and a pick each write one line with logging on
 - Insights cache: test mode, a session and live each answer their own model with the window open
+- Insights: its scale ships at 1, reaches the open window at once and is held to 0.5 .. 2
+- Insights: Master scale and Tool window scale leave it alone
+- Insights: a dragged window keeps its place when its scale changes
 
 ### test_fade.lua (17)
 
@@ -2521,7 +2534,7 @@ Total.
 ### test_settings_layout.lua (12)
 
 - Layout: Frame's Size and position holds Size, then Position with the lock and the clamp, then Layer with the strata
-- Layout: Death timestamps lives on Tooltip > Contents > Deaths, first and on its own line
+- Layout: Death timestamps lives on Tooltip > Contents > Deaths, beside Maximum deaths
 - Layout: the composed font blocks wear options-ui-§16's canonical labels
 - Layout: the relabels of the pass
 - Layout: every color mode that offers Per-statistic says where that palette is edited
@@ -2532,6 +2545,36 @@ Total.
 - Rework: Tooltip's strip, Contents on two headings, and Bar > Background mirroring Bars > Bar
 - Rework: Columns' Column header tab heads its font block Font
 - Layout: the title bar cannot be hidden, and no Header row says it needs Show title bar
+
+### test_settings_words.lua (27)
+
+- Words: every drawn setting says its own default once, straight after what it does
+- Words: only a fixed sentence follows a default
+- Words: a Quick style broadcast and the window's name say no default
+- Governed: Tooltip > General's rows need Show tooltips
+- Governed: the window's Border style and thickness need a color mode other than Skin
+- Governed: Control opacity needs Reveal controls on hover
+- Governed: a cell border's style, thickness and skin companion need Show border
+- Governed: the icon's position, border and size need Show icon
+- Governed: each Maximum row needs the list it caps
+- Words: Windows > Frame > Size and position (D-6)
+- Words: Windows > Frame > Background and border (D-7)
+- Words: Windows > Frame > Rows (D-8)
+- Words: Windows > Header > Title bar (D-9)
+- Words: the Title bar tab is one subject, under no heading
+- Words: Windows > Header > Text (D-10)
+- Words: Windows > Header > Controls (D-11)
+- Words: Windows > Bars > Bar (D-12)
+- Words: Windows > Bars > Text (D-13)
+- Words: Windows > Bars > Icons (D-14)
+- Words: Windows > Tooltip > General (D-15)
+- Words: Windows > Tooltip > Contents (D-16)
+- Words: Windows > Tooltip > Bar (D-17)
+- Words: Windows > Tooltip > Text (D-18)
+- Words: Windows > Visibility > Rules (D-19)
+- Words: Windows > Columns > Column header (D-20)
+- Words: Minimap button says it is account-wide, in the standard's words (D-21)
+- Words: General > Behavior (D-22)
 
 ### test_slash.lua (52)
 
@@ -2664,7 +2707,7 @@ Total.
 - Slash profile: with no library `/mm profile` names what is missing and switches nothing
 - Slash profile: the stub's ProfileSwitch answers false with the same line
 
-### test_disabled.lua (32)
+### test_disabled.lua (46)
 
 - Disabled 1: enabled, the addon registers, arms and draws something at all
 - Disabled 3: every registration the addon made is actually UNREGISTERED
@@ -2675,16 +2718,27 @@ Total.
 - Disabled 4b3: a stood-down ask arms nothing and records a notice another addon claimed
 - Disabled 4b4: a retry that fires while stood down, never canceled, writes nothing
 - Disabled 4c: a staggered chat dump's queued lines are canceled, not left to wake
+- Disabled 4d: the held skin picker's next-frame start is canceled by the stand-down
+- Disabled 4e: Insights' next-frame section draw is canceled, and the next open books its own
 - Disabled 5: every frame that was shown is hidden
+- Disabled 5b: the export window closes with the addon and stays closed
+- Disabled 5c: the export window closes for a performance capture too
+- Disabled 5b: the export's copy window closes with the addon and stays closed
+- Disabled 5c: the export's copy window closes for a performance capture too
+- Disabled 5b: an idle simulator window closes with the addon and stays closed
+- Disabled 5c: an idle simulator window closes for a performance capture too
+- Disabled 5d: standing down builds no export window that was never opened
 - Disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - Disabled 7: every reserved verb and the bare command answer normally
 - Disabled 7: the host's `profile` verb answers while disabled, bare and with a name
 - Disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal
 - Disabled 7: every FEATURE verb refuses on exactly one line and reaches no seam
+- Disabled 7: under the perf hold alone every FEATURE verb answers the one capture line
+- Disabled 7: every refusal site past the dispatcher takes its line from the one helper
 - Disabled 8: left-click opens the panel and writes nothing, in either state
 - Disabled 8b: right-click opens the menu with only Enabled live, and writes nothing
 - Disabled 8c: the key press refuses exactly as /mm toggle does
-- Disabled 9: re-enabling restores the registration set it had
+- Disabled 9: re-enabling restores the registration set it had, and nothing more
 - Disabled 9: the rebuild reflects a setting changed WHILE disabled
 - Disabled 10: releasing one hold does not resurrect an addon the other holds down
 - Disabled 10: the perf hold is session-only and the disabled hold is stored
@@ -2697,6 +2751,9 @@ Total.
 - Disabled 10: an explicit WindowProto:Show while stood down refuses and shows nothing
 - Disabled 11: /mm toggle under a perf suspend shows nothing and says why
 - Disabled 12: a window created while disabled carries no OnUpdate, and enable arms it
+- Disabled 13: standing up from the disabled hold in a fight ends test mode, said once
+- Disabled 13: standing up from the perf hold in a fight ends test mode, said once
+- Disabled 13: standing up out of combat leaves test mode on and says nothing
 - Disabled: the stand-down and the stand-up are one [Lifecycle] line each, naming the holds
 
 ### test_library_lines.lua (11)
@@ -2712,6 +2769,43 @@ Total.
 - Library lines: the launcher's registration, written at login, lands when logging turns on
 - Library lines: rejected events, recorded at OnEnable, land when logging turns on
 - Library lines: after a Clear, an unchanged steady-state pass speaks again
+
+### test_trace_coverage.lua (34)
+
+- Trace: a schema migration at login is in the log once logging is turned on, as one line
+- Trace: a login with nothing to migrate writes no [Migrate] line
+- Trace: the window seeded into an empty profile at login is in the log once logging is on
+- Trace: a window that draws only the meter notice says so once, with the client's reason
+- Trace: the meter notice speaks again when the meter goes away a second time
+- Trace: a window shown by a toggle or by a rule says so, and only when it was hidden
+- Trace: Insights says which segment it drew, and is quiet while nothing changes
+- Trace: Insights opened in combat names the notice it showed instead
+- Trace: an empty breakdown names why it is empty: no source, sealed, or no spells
+- Trace: a breakdown with spells gives no reason, and entering names its kind and segment
+- Trace: with logging off none of these paths reaches the sink, a gate or the segment word
+- Trace: a refused export formats nothing with logging off, and reads the same with it on
+- Trace: a simulation formats nothing with logging off
+- Trace: a stopped simulation gives its reason and events once, and this addon's own counts beside it
+- Trace: a command the addon refuses names the command and the reason, once
+- Trace: a command that succeeds writes no refusal
+- Trace: test mode refused by a running simulation names its guard
+- Trace: a refused batch write names the path that stopped it, as a single write does
+- Trace: a meter reset is named, and so are the breakdowns it closes
+- Trace: the busy meter events still leave no [Event] line
+- Trace: a skin picker held by combat leaves one hold line and one release line
+- Trace: an error in a Windows page dropdown is logged once per distinct error
+- Trace: the pass summary names the segment it read, and a changed segment is a new line
+- Trace: the pass summary names the column its reason came from
+- Trace: a death left out as a feign is counted on the pass summary, and only then
+- Trace: Insights' two segments are each summarized once, however often it re-reads them
+- Trace: a source each Insights segment drops is said once a segment, not on every update
+- Trace: the diagnostics report names the segment a window reads in words
+- Trace: a menu pick, the window key or Insights refused while stood down says why, once
+- Trace: the window key and Insights write no refusal while the addon is up
+- Trace: a Windows page action refused by the addon leaves one line with the sentence chat shows
+- Trace: Copy with no source window picked says so in chat and in the log, and copies nothing
+- Trace: a rename the settings writer refuses is logged by the writer alone
+- Trace: a column change the addon refuses leaves one line, and none beside the writer's
 
 ### test_options_panel.lua (37)
 
@@ -2918,7 +3012,7 @@ Total.
 - D4: a skin's border art takes the class tint with Show border on
 - D4: the tooltip's bar border thickness is the skin's real style's, the player's under None
 - D4: with no library the tooltip bar's backdrop is the player's color and opacity
-- L9: the Export modal's title reads Export
+- L9: the Export modal's title reads the addon's name and Export
 - skin gate: every allow row names a cause of the run's SKIN_CAUSES.md, or MC
 
 ### test_skin_fonts.lua (15)
@@ -2962,13 +3056,15 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
-### test_window_titles.lua (3)
+### test_window_titles.lua (5)
 
 - window titles: the short name is the brand without Ka0s
 - window titles: the debug console reads the bare name
 - window titles: the perf panel reads the bare name
+- window titles: Insights reads the addon's name and the view
+- window titles: Export and its copy window read the addon's name and the view
 
-### test_header_buttons.lua (11)
+### test_header_buttons.lua (14)
 
 - Header buttons: the meter window's seven marks are HeaderButtons', extras · settings · close
 - Header buttons: the meter strip sits HEADER.PAD in from the band's corner, HEADER.GAP apart
@@ -2981,6 +3077,9 @@ Total.
 - Header buttons: a config pass that does not fold or expand leaves the minimize mark alone
 - Header buttons: the Export modal is a companion, its title bar reads the close alone
 - Header buttons: the Export modal's close hides it, in every skin
+- Header buttons: the Insights window carries the settings mark beside its close
+- Header buttons: Insights' settings mark opens the settings and takes Insights off them
+- Header buttons: Insights stays up when combat refuses the settings
 
 ### test_header_band.lua (12)
 
@@ -3106,7 +3205,7 @@ Total.
 - Columns: leaving the Column list tab mid-drag cancels the reorder BEFORE the scroll clear
 - Columns: the block editor's explanatory line sits a row gap above the list, never flush (LibKa0s#127)
 
-### test_windows_rail.lua (16)
+### test_windows_rail.lua (17)
 
 - Windows rail: the seven entries register under their page keys, on both builds
 - Windows rail: the band, then the rail General..Columns, 120 wide, opening on General
@@ -3124,6 +3223,7 @@ Total.
 - Windows rail: SelectTab on an entry key selects the entry and its tab; the addon page stays the library's
 - Windows rail: selecting an entry is refused in combat and moves nothing
 - Windows rail: OpenOptionsPage in combat opens nothing and selects nothing
+- Windows rail: the name box renames the window it shows, when another has the same name
 
 ### test_confirm_combat.lua (4)
 
@@ -3132,7 +3232,7 @@ Total.
 - Confirm in combat: neither press opens its popup in combat
 - Confirm in combat: out of combat both accepts still act
 
-### test_degraded.lua (38)
+### test_degraded.lua (39)
 
 - Degraded: the library really is absent, so every case below is measuring a stub
 - Degraded: every seam soft-optionals its major, so a missing library is not a load error
@@ -3168,6 +3268,7 @@ Total.
 - Degraded: the bus stub still hands every receiver a target, untracked
 - Degraded: with only LibKa0s-Slash missing, a disabled left click opens the panel and raises nothing
 - Degraded: the stub's disabled-line format is the library's, byte for byte
+- Degraded: the stub's perf-hold line is the library's, byte for byte
 - Degraded: /mm disable stores enabled=false and stands the addon down with no library
 - Degraded: /mm enable after /mm disable restores the registrations with no library
 - Degraded: with only the Options majors missing, /mm disable and /mm enable still work
@@ -3299,10 +3400,10 @@ Total.
 | test_mediasetup.lua | 7 |
 | test_envsetup.lua | 13 |
 | test_sim_seam.lua | 10 |
-| test_sim_world.lua | 20 |
-| test_sim_drivers.lua | 10 |
+| test_sim_world.lua | 21 |
+| test_sim_drivers.lua | 11 |
 | test_sim_session.lua | 26 |
-| test_sim_e2e.lua | 18 |
+| test_sim_e2e.lua | 22 |
 | test_sim_checkbox.lua | 12 |
 | test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 6 |
@@ -3325,7 +3426,7 @@ Total.
 | test_aggregator_preview.lua | 20 |
 | test_aggregator_sort.lua | 20 |
 | test_window.lua | 50 |
-| test_window_layout.lua | 18 |
+| test_window_layout.lua | 20 |
 | test_window_static.lua | 1 |
 | test_window_header.lua | 65 |
 | test_window_header_sort.lua | 17 |
@@ -3344,13 +3445,13 @@ Total.
 | test_targets.lua | 28 |
 | test_tooltip.lua | 16 |
 | test_tooltip_lines.lua | 41 |
-| test_tooltip_builders.lua | 23 |
-| test_tooltip_deaths.lua | 60 |
+| test_tooltip_builders.lua | 24 |
+| test_tooltip_deaths.lua | 61 |
 | test_tooltip_place.lua | 13 |
 | test_drilldown.lua | 60 |
 | test_export.lua | 67 |
 | test_export_modal.lua | 50 |
-| test_insights.lua | 39 |
+| test_insights.lua | 42 |
 | test_fade.lua | 17 |
 | test_menu_selected.lua | 3 |
 | test_visibility.lua | 47 |
@@ -3361,13 +3462,15 @@ Total.
 | test_schema_defaults.lua | 18 |
 | test_settings_pin.lua | 2 |
 | test_settings_layout.lua | 12 |
+| test_settings_words.lua | 27 |
 | test_slash.lua | 52 |
 | test_slash_diagnostics.lua | 25 |
 | test_reports.lua | 17 |
 | test_slash_refusal.lua | 11 |
 | test_slash_profile.lua | 11 |
-| test_disabled.lua | 32 |
+| test_disabled.lua | 46 |
 | test_library_lines.lua | 11 |
+| test_trace_coverage.lua | 34 |
 | test_options_panel.lua | 37 |
 | test_options_tabs.lua | 17 |
 | test_skinsetup.lua | 24 |
@@ -3381,8 +3484,8 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
-| test_window_titles.lua | 3 |
-| test_header_buttons.lua | 11 |
+| test_window_titles.lua | 5 |
+| test_header_buttons.lua | 14 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
 | test_skin_settings.lua | 5 |
@@ -3390,9 +3493,9 @@ Total.
 | test_glyphs.lua | 1 |
 | test_columnblocks.lua | 43 |
 | test_columns.lua | 15 |
-| test_windows_rail.lua | 16 |
+| test_windows_rail.lua | 17 |
 | test_confirm_combat.lua | 4 |
-| test_degraded.lua | 38 |
+| test_degraded.lua | 39 |
 | test_surface_parity.lua | 5 |
 | test_eol.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
@@ -3403,4 +3506,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2857** |
+| **Total** | **2952** |

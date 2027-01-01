@@ -161,6 +161,28 @@ test("SimDrivers: a death booked for a tick happens on that tick", function()
     done()
 end)
 
+test("SimDrivers: a raised death leaves its mate fighting, each at its own time of the evening", function()
+    -- The raid night (test-sim 2026-12-31, TS-35): one mate dies again and again, and each recap reads
+    -- as long ago as the rest of the fight still lasts, not half a second after the last one.
+    -- red under: no raise (the next living mate dies instead), or every recap stamped now.
+    local inst, D, w, clock, done = session()
+    D.FormGroup(5)
+    inst.mocks.time = function() return 500000 end
+    D.Fight({ name = "Night", ticks = 4, secondsPerTick = 600, ends = true, deaths = {
+        { tick = 2, role = "DAMAGER", raised = true }, { tick = 3, role = "DAMAGER", raised = true } } })
+    clock.advance(D.TICK * 2)
+    local deaths = w.current.deaths
+    assertEqual(#deaths, 2)
+    assertEqual(deaths[1].guid, deaths[2].guid, "the same mate, twice")
+    assertTrue(not w.current.dead[deaths[1].guid], "the mate is still down")
+    assertEqual(w.recaps[deaths[2].recapID].events[1].timestamp, 500000 - 1200, "the first, two ticks from the end")
+    assertEqual(w.recaps[deaths[1].recapID].events[1].timestamp, 500000 - 600, "the second, one tick from the end")
+    local before = w.current.totals.DamageDone[deaths[1].guid]
+    clock.advance(D.TICK)
+    assertTrue(w.current.totals.DamageDone[deaths[1].guid] > before, "a raised mate deals no damage")
+    done()
+end)
+
 -- ── the reset ─────────────────────────────────────────────────────────────────────────────────
 
 test("SimDrivers: Reset empties the segments and reaches DAMAGE_METER_RESET through the dispatch", function()

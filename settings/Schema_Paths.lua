@@ -715,8 +715,10 @@ function NS.SetByPaths(writes, windowId, summary)
         local act, scope = tostring(summary):match("^(%S+)%s+(.*)$")
         opts.act, opts.scope = act or tostring(summary), scope or ""
     end
-    local ok, err, why = S.SetMany(entries, opts)
+    local ok, err, why, at = S.SetMany(entries, opts)
     if ok then return true end
+    -- Named as NS.SetByPath names its own: the entry that stopped the batch, by its path.
+    traceRefused(entries[at] and entries[at].path, err)
     return false, err, why
 end
 

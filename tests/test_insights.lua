@@ -218,7 +218,11 @@ test("Insights: nothing is written to the saved variables", function()
     local _, NS = scene()
     NS.Insights.Build(CURRENT, nil)
     NS.InsightsView.Open(NS.Database.GetWindows()[1])
-    assertNil(rawget(NS.db.profile, "insights"))
+    -- The profile's `insights` holds its scale row alone (D-3), at its default.
+    local n = 0
+    for key in pairs(NS.db.profile.insights) do n = n + 1; assertEqual(key, "scale") end
+    assertEqual(n, 1)
+    assertEqual(NS.db.profile.insights.scale, 1)
     assertNil(rawget(NS.db.global, "insights"))
 end)
 
@@ -351,7 +355,7 @@ test("Insights view: test mode shows the amber strip under the title bar, and on
     assertTrue(select(2, f.testStrip:GetPoint(1)) == f.titleBar, "the strip is not docked under the title bar")
     assertEqual(topY(f.picker), pickerY - f.testStrip:BodyOffset(), "the picker did not move under the strip")
     assertEqual(topY(f.scroll), scrollY - f.testStrip:BodyOffset(), "the body did not move under the strip")
-    assertEqual(f.title:GetText(), "Insights", "a title word beside the strip")
+    assertEqual(f.title:GetText(), "Multi Meters \194\183 Insights", "a title word beside the strip")
     mocks.__fireTimers()
     assertTrue(NS.InsightsView.state.model.preview, "the open window did not redraw on the placeholder group")
 
@@ -823,4 +827,51 @@ test("Insights cache: test mode, a session and live each answer their own model 
     smocks.__fireTimers()
     assertTrue(gamma(SV.state.model) ~= nil, "the live players are not back after the stop")
     undo()
+end)
+
+-- ---------------------------------------------------------------------------
+-- Its own scale (docs/settings/2026-12-30/, D-3)
+-- ---------------------------------------------------------------------------
+
+test("Insights: its scale ships at 1, reaches the open window at once and is held to 0.5 .. 2", function()
+    -- red under: the row with no `onChange`, View.Open without the apply, or the row's range dropped.
+    local _, NS = scene()
+    local V = NS.InsightsView
+    local f = V.Open(currentWindow(NS))
+    assertEqual(f:GetScale() or 1, 1, "the shipped window is its own size")
+
+    NS.Slash:OnSlash("set insights.scale 1.5")
+    assertEqual(f:GetScale(), 1.5, "an open window did not follow")
+    NS.Slash:OnSlash("set insights.scale 9")
+    assertEqual(NS.GetSetting("insights.scale"), 2, "held at the most")
+    assertEqual(f:GetScale(), 2)
+    NS.Slash:OnSlash("set insights.scale 0.1")
+    assertEqual(NS.GetSetting("insights.scale"), 0.5, "held at the least")
+
+    V.Hide()
+    NS.db.profile.insights.scale = 1.2   -- a profile switch writes no row
+    V.Open(currentWindow(NS))
+    assertEqual(f:GetScale(), 1.2, "the next open did not read the stored scale")
+end)
+
+test("Insights: Master scale and Tool window scale leave it alone", function()
+    -- red under: Insights reading either of the other two scales.
+    local _, NS = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    NS.SetByPath("master.scale", 1.5)
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(f:GetScale() or 1, 1)
+end)
+
+test("Insights: a dragged window keeps its place when its scale changes", function()
+    -- A frame's offsets are in its own scale, so the same numbers at another scale are another place.
+    -- red under: SetScale alone.
+    local _, NS = scene()
+    local f = NS.InsightsView.Open(currentWindow(NS))
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", 300, -150)
+    NS.SetByPath("insights.scale", 1.5)
+    local _, _, _, x, y = f:GetPoint(1)
+    assertEqual(x, 200)
+    assertEqual(y, -100)
 end)

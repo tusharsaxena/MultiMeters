@@ -59,7 +59,7 @@ they are untouched by the library's absence and route straight into `modules/Win
 rather than duplicating its rules. Window keys accept either an id or a name: a number is an id, a
 string is a name, matched case-insensitively but stored exactly as typed.
 
-`export` and `insights` are the two window verbs that end somewhere other than the registry. `export` it resolves a window the
+`export` and `insights` are the two window verbs that end somewhere other than the registry. `export` resolves a window the
 same way `/mm toggle` does, then hands the **config** — not the live instance — to `NS.Export:Open`. A window in the registry that has never been built still points at a segment, and
 its numbers are as exportable as a drawn one's. Named with no argument it means the window the
 settings panel is pointed at, falling back to the first in the registry, because the CLI has no
@@ -140,7 +140,7 @@ and the bare `/mm` opens the settings panel; only the nine feature verbs (`skin`
 [disabled-state.md](disabled-state.md).
 
 **The gate is the library's, and the live set is its data** (LibKa0s-Slash minor 13; the thirteenth verb, `diagnostics`, from minor 16). The host passes
-two descriptor fields. `isEnabled` asks `NS.IsDisabled` at dispatch time and never caches it, so the
+three descriptor fields. `isPerfHeld` is the capture's half, below. `isEnabled` asks `NS.IsDisabled` at dispatch time and never caches it, so the
 command after `/mm enable` works. The live set is `liveVerbs`, which the host builds from the
 library's `LIVE_VERBS`, the standard's thirteen reserved verbs, plus `profile` and `probe` and nothing
 else. It is read from the library rather than copied, so it never narrows the reserved set. `profile`
@@ -158,12 +158,15 @@ to need it (`debug-logging-§14`).
 **The Show window key binding refuses like `/mm toggle`** (`launcher-§6`). The *Toggle meter windows*
 key clicks `MultiMetersToggleWindows`, whose OnClick is the launcher's `toggleWindow` function: it
 runs the `toggle` verb's own handler, the one this dispatcher calls. Called that way the handler skips
-the gate above, so the function carries it: while disabled it prints `NS.Slash:DisabledLine()`, the
-line the dispatcher prints for `/mm toggle`, and returns. Under the perf hold alone it reaches the
-verb, which answers with its suspend line, as `/mm toggle` does.
+the gate above, so the function carries it: while stood down it prints `NS.StandDownRefusal()`, the
+line the dispatcher prints for `/mm toggle` under the same hold, and returns.
 
-It asks `NS.IsDisabled`, not `NS.IsStoodDown`. A perf-suspended addon is stood down but not disabled,
-and a line telling someone mid-capture to type `/mm enable` would be the wrong advice.
+**A performance capture refuses the same nine verbs in other words.** `isEnabled` asks
+`NS.IsDisabled`, not `NS.IsStoodDown`: a perf-suspended addon is stood down but not disabled, and a line
+telling someone mid-capture to type `/mm enable` would be the wrong advice. `isPerfHeld` (Slash minor 24)
+answers that case with `Not available during a performance capture.`; the live verbs are unchanged, and
+the disabled line wins when both holds are taken. The other refusal sites and their one helper:
+[disabled-state.md](disabled-state.md#which-refusal-by-hold).
 
 ## Degraded behavior
 
@@ -192,6 +195,7 @@ Every refusal is one line in chat and changes nothing.
 | When | The line |
 |---|---|
 | A feature verb while the addon is disabled | `Ka0s Multi Meters is disabled — enable it with /mm enable` (the library's `cli:DisabledLine()`) |
+| A feature verb during a performance capture's suspended arm | `Not available during a performance capture.` (the library's `cli:PerfHeldLine()`) |
 | An unknown verb, enabled or disabled | `unknown command '<verb>'`, then the index. A typo is not refused, so the disabled line never answers one |
 | A schema-CLI verb or `profile` on a library-absent load | `/mm <verb> is unavailable. <cause>.` |
 | `/mm profile <name>` naming no stored profile | `No profile named '<name>'.`, then `Did you mean '<stored>'?` when exactly one stored name matches ignoring case, then the list. Nothing is created |
@@ -203,7 +207,6 @@ Every refusal is one line in chat and changes nothing.
 | `/mm export` while an export may not run | the reason `NS.Export.Available()` gives, or `export is not available right now.` |
 | `/mm export <name>` naming no window | `No window named '<name>'.` |
 | `/mm insights <name>` naming no window | `No window named '<name>'.` |
-| `/mm insights` while stood down by a perf capture | `Insights is not available while Multi Meters is turned off.` |
 | `/mm debug feign <word>` with an unknown word | `unknown feign argument '<word>' — /mm debug feign on\|off, or /mm debug feign to print the recording.` |
 | `/mm test` during combat | `modules/WindowManager.lua`'s own line; nothing more is printed here |
 

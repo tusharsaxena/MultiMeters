@@ -63,8 +63,8 @@ measuring.
 the saved-variable ring and the clickable step panel are **the library's** — not hand-rolled here.
 
 [`core/PerfSetup.lua`](../core/PerfSetup.lua) supplies only the part that this addon alone can know:
-which paths are worth measuring, and what "inert" means here. It sits **tenth in the core block**,
-after `core/CoreSetup.lua` and before `core/DebugLogSetup.lua`. That position is load-bearing in two
+which paths are worth measuring, and what "inert" means here. It sits **thirteenth in the core block**,
+after `core/LifecycleSetup.lua` and before `core/DebugLogSetup.lua`. That position is load-bearing in two
 directions:
 
 - It must load **before every module**, because each module file takes `local Perf = NS.Perf` as a
@@ -73,7 +73,7 @@ directions:
   string resolved once at `:New`. Higher in the block it would capture nil and stamp every capture
   record `v?` — unattributable the moment it leaves the session.
 
-The version itself is read from the **TOC manifest** through `NS.Compat`, with `NS.version` as the
+The version itself is read from the **TOC manifest** through `NS.Version()` (`core/EnvSetup.lua`), with `NS.version` as the
 fallback, so `/mm version` and a capture record cannot disagree, and neither can drift from the
 packaged build.
 
@@ -134,10 +134,11 @@ columns is 140 cells per pass, and per-row is the only grain at which *"the wind
 cheaper-than-real average, because the early returns it skipped are exactly the cheap ones.
 
 Two notes on reading a report, both important enough that
-[`perf-analysis/README.md`](perf-analysis/README.md) repeats them: the nesting above is **declared,
-not observed** (every call site passes two arguments to `Perf.Note`, never a `parentKey`), and
-`Note()` records an undeclared key anyway — so a new bucket can be added ad hoc the moment a capture
-points at one, and it simply will not appear in the report until it is declared here.
+[`perf-analysis/README.md`](perf-analysis/README.md) repeats them: a capture from a current build
+reports the nesting above as **observed**, because every nested call site passes its `parentKey` (the
+first capture, `20260909-014604`, predates that and printed it as declared only), and `Note()`
+records an undeclared key anyway — so a new bucket can be added ad hoc the moment a capture points at
+one, and it simply will not appear in the report until it is declared here.
 
 ## The gated bracket idiom
 
@@ -393,13 +394,13 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
 ### Large data and the login, world-entry and regen frames (performance-§14)
 
 - **Large data: none.** No LoadOnDemand dependency, no ForeverDB, no embedded data table (the largest
-  Lua file is `locales/enUS.lua`, 97 KB), and no SavedVariables walk that grows with play. So the
+  Lua file is `locales/enUS.lua`, 96 KB), and no SavedVariables walk that grows with play. So the
   diagnostics report has no load line to print, and `DEPENDENCIES.md` says `Large data: none`.
 - **No login timer walks the SavedVariables.** The migrations run once in `OnInitialize`; the only
   login timer is the first-run skin picker's, two seconds after a login or reload.
 - **Nothing unasked in those frames.** The login frame builds the first meter window only (the rest are
   stepped); the world-entry frame books the picker two seconds out; the regen frame fans out one
-  message, and a picker combat held shows a frame later (`C_Timer.After(0)`). The LibSharedMedia font
+  message, and a picker combat held shows a frame later (`C_Timer.NewTimer(0)`, which the stand-down cancels). The LibSharedMedia font
   preload and the skin picker's warm run in LibKa0s-Stepper's idle slot (`fontPreload = "idle"`,
   `skinPickerWarm = "idle"`, settings/OptionsSetup.lua).
 - **The static check** runs as `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }` in

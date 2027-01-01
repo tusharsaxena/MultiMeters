@@ -748,10 +748,14 @@ local function applyTestMode(enabled, keepShown)
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
 end
 
---- Print a refused test-mode start and repaint the panel's checkbox.
+--- Print a refused test-mode start and repaint the panel's checkbox. The refusal names its guard in
+--- the log too (debug-logging-§8, Diagnosis), since the [Test] line a start writes never comes.
+--- @param msg string    the sentence the player is shown
+--- @param guard string  what refused it, in the log's plain English
 --- @return boolean false
-local function refuseTestStart(msg)
+local function refuseTestStart(msg, guard)
     if NS.Print then NS.Print(msg) end
+    if NS.State and NS.State.debug and NS.Debug then NS.Debug("Test", "start refused: %s", guard) end
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
     return false
 end
@@ -787,13 +791,11 @@ function M:SetTestMode(enabled, opts)
     -- Test mode and a simulation are exclusive (MultiMeters#60): each refuses
     -- while the other runs, and the simulation's start refuses test mode.
     if enabled and NS.Sim and NS.Sim:IsActive() then
-        return refuseTestStart(L["Test mode is not available while a simulation runs."])
+        return refuseTestStart(L["Test mode is not available while a simulation runs."],
+            "a simulation is running")
     end
     if enabled and not M:IsTest() and fighting() then
-        -- The refusal names its guard in the log too (debug-logging-§8,
-        -- Diagnosis), since the [Test] line a start writes never comes.
-        if NS.State and NS.State.debug and NS.Debug then NS.Debug("Test", "start refused: in combat") end
-        return refuseTestStart(L["Cannot start test mode during combat"])
+        return refuseTestStart(L["Cannot start test mode during combat"], "in combat")
     end
     local keepShown = not enabled and not (NS.IsStoodDown and NS.IsStoodDown())
     if type(opts) == "table" and opts.keepShown == false then keepShown = false end
@@ -813,6 +815,13 @@ function M:EndTestModeForCombat()
     if not M:IsTest() then return end
     applyTestMode(false, false)
     if NS.Print then NS.Print(L["Test mode off \226\128\148 combat started"]) end
+end
+
+--- The addon is standing up (core/LifecycleSetup.lua): end test mode when a fight is under way.
+--- A stood-down addon does not hear PLAYER_REGEN_DISABLED, so a pull that began meanwhile ended
+--- nothing (preview-mode). `fighting` is the check that refuses a start, so the two cannot disagree.
+function M:EndTestModeIfFighting()
+    if fighting() then M:EndTestModeForCombat() end
 end
 
 function M:IsTest()
@@ -838,21 +847,20 @@ end
 --- put it back at the next zone change. That is what a player who typed
 --- `/mm toggle` in the middle of a pull wants.
 ---
---- NOTHING SHOWS WHILE STOOD DOWN. The disabled case never gets here -- the slash
---- gate refuses first, naming `/mm enable`, and the launcher menu grays its *Show
---- window* entry -- so the caller this refusal answers is the perf hold, and its
---- line says so (performance-§6).
+--- NOTHING SHOWS WHILE STOOD DOWN. The slash gate, the launcher menu and the key all
+--- refuse first; this is the backstop for any other caller, with the same one line for
+--- the hold that is taken (NS.StandDownRefusal, slash-commands-§7).
 ---
 --- @param name string|nil
 --- @return boolean ok, string|nil err
 function M:Toggle(name)
     if NS.IsStoodDown and NS.IsStoodDown() then
-        return false, L["Windows are suspended while a performance capture runs."]
+        return false, NS.StandDownRefusal()
     end
     if name == nil then
         local anyShown = M:AnyShown()
         for _, inst in ipairs(M.All()) do
-            if anyShown then inst:Hide("toggled") else inst:Show() end
+            if anyShown then inst:Hide("toggled") else inst:Show("toggled") end
         end
         return true
     end
@@ -861,7 +869,7 @@ function M:Toggle(name)
     if not inst then
         return false, unknownWindow(name)
     end
-    if inst:IsShown() then inst:Hide("toggled") else inst:Show() end
+    if inst:IsShown() then inst:Hide("toggled") else inst:Show("toggled") end
     return true
 end
 

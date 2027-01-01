@@ -372,6 +372,28 @@ local function compose(name, spec)
     return maker(spec)
 end
 
+--- Compose a block whose rows in `paths` need another setting on, and say so (options-ui-§21).
+---
+--- The tail is the composer's own `needs` (anti-patterns #106), which it puts on EVERY row of a block.
+--- Where only some rows are governed, the block is composed twice and those rows are taken from the copy
+--- that has it. A composer is a pure function of its spec, so the two copies differ in nothing else.
+---
+--- @param name string   the composer's member name
+--- @param spec table    its declaration
+--- @param label string  the governing row's exact label, or what it has to be set to
+--- @param paths table   the governed rows' paths
+--- @return table rows
+local function composeNeeding(name, spec, label, paths)
+    local needing = { needs = label }
+    for k, v in pairs(spec) do needing[k] = v end
+    local rows, governed = compose(name, spec), {}
+    for _, path in ipairs(paths) do governed[path] = true end
+    for i, row in ipairs(compose(name, needing)) do
+        if governed[row.path] then rows[i] = row end
+    end
+    return rows
+end
+
 --- Re-dress composed rows with this addon's own shipped ranges and sentences.
 ---
 --- The composers take `keys`, `defaults` and `labels`, so a block can be composed
@@ -474,6 +496,37 @@ local function followsSkin(kind, spec)
     spec.labels, spec.defaults, spec.tooltips = spec.labels or {}, spec.defaults or {}, spec.tooltips or {}
     spec.labels[f.leaf], spec.defaults[f.leaf], spec.tooltips[f.leaf] = f.label, true, f.tip
     return spec
+end
+
+--- A `disabledIf` for a row that does nothing while the switch at `path` is off: gray while it is. Read
+--- at each repaint, so the row follows its parent whichever route wrote it. The row's own words say
+--- "Needs <label>." as well (options-ui-§21): `tail` on a hand-written row, `needs` on a composed one.
+--- @param path string  the parent bool's path
+--- @return function
+local function unless(path)
+    return function() return not NS.GetSetting(path) end
+end
+
+--- Gray `paths` as well while no border shows. Shown is the Show border row's answer: its stored value,
+--- or yes while the skin draws a border of its own, when the library holds that row on (its
+--- `skinValue`, OptionsCompose minor 18). What the library already grays them for still does.
+--- @param rows table      a composed border block with its Show border row
+--- @param showPath string  that row's path
+--- @param paths table     the rows that draw nothing without a border
+local function needShownBorder(rows, showPath, paths)
+    local byPath = {}
+    for _, row in ipairs(rows) do byPath[row.path] = row end
+    local show = byPath[showPath]
+    if not show then return end
+    local function hidden()
+        return not (NS.GetSetting(showPath) or (show.skinValue and show.skinValue(show)))
+    end
+    for _, path in ipairs(paths) do
+        local row, already = byPath[path], byPath[path].disabledIf
+        row.disabledIf = function(self)
+            return hidden() or (type(already) == "function" and already(self)) or false
+        end
+    end
 end
 
 --- Mark a composed block for expansion where it sits. See expandBlocks below.
@@ -617,7 +670,7 @@ local MASTER_ROWS, MASTER_TAIL = compose("MasterControls", {
         alpha        = L["It multiplies into each window's own Window opacity under Windows > Frame > Size and position."],
         locked       = L["It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."],
         debugConsole = L["It does not turn debug logging on."],
-        minimap      = L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."],
+        minimap      = L["Account-wide: shared by every profile."],
         testMode     = L["Combat ends it, and /mm test does the same."],
         simMode      = L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."],
     },
@@ -791,10 +844,13 @@ withMode(FRAME_BG_ROWS, "window.frame.backdropColor", {
     page = "frame", group = L["Background and border"], subgroup = L["Background"],
     label = L["Background color mode"],
     classColorSource = "player",
-    desc = L["What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."],
+    desc = L["What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."],
 })
 
-local FRAME_BORDER_ROWS = compose("BorderGroup", {
+--- Gray while the window's edge is the skin's own, which reads neither of the rows below.
+local function edgeIsSkins() return NS.GetSetting("window.frame.borderColorMode") == "skin" end
+
+local FRAME_BORDER_ROWS = composeNeeding("BorderGroup", {
     prefix = "window.frame.",
     page = "frame", group = L["Background and border"], subgroup = L["Border"],
     omit = { useClassColorBorder = true },
@@ -809,16 +865,18 @@ local FRAME_BORDER_ROWS = compose("BorderGroup", {
         borderStyle = "Blizzard Tooltip", borderSize = 2,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around the window."],
+        borderSize = L["Thickness of the window's border, in pixels."],
+    },
     classColor = { source = "player" },
-})
+}, L["Border color mode set to Class color or Custom color"], { "window.frame.borderStyle", "window.frame.borderSize" })
 dress(FRAME_BORDER_ROWS, {
     ["window.frame.borderStyle"] = {
-        values = lsmValues("border"),
-        desc = L["LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."],
+        values = lsmValues("border"), disabledIf = edgeIsSkins,
     },
     ["window.frame.borderSize"] = {
-        min = 0, max = 32, step = 1, fmt = "%d px",
-        desc = L["Border edge size in pixels. Read only under Class or Custom color."],
+        min = 0, max = 32, step = 1, fmt = "%d px", disabledIf = edgeIsSkins,
     },
     ["window.frame.borderColor"] = { desc = L["Color of the window border. Not read while the mode beside it is Skin."] },
 })
@@ -828,7 +886,7 @@ withMode(FRAME_BORDER_ROWS, "window.frame.borderColor", {
     page = "frame", group = L["Background and border"], subgroup = L["Border"],
     label = L["Border color mode"],
     classColorSource = "player",
-    desc = L["What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."],
+    desc = L["What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."],
 })
 
 -- ── Header > Text (options-ui-§16's font block; "Title text" until the 2026-12-09 rework) ──
@@ -842,19 +900,22 @@ local HEADER_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 0.82, b = 0, a = 1 },
         fontFlags = "@skin", fontShadow = true,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     -- The color mode's Skin answer (its default) is this title's companion, so no bool (minor 20).
     colorFromSkin = false,
     classColor = { source = "player" },
     extra = { followRow("window.header.shadowFromSkin", L["Use the skin's shadow"],
-        L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."]) },
+        L["Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."]) },
 }))
 dress(HEADER_TEXT_ROWS, {
     ["window.header.font"] = {
         values = lsmValues("font"),
         desc = L["Font for the window's title and the fight name beside it."],
     },
-    ["window.header.size"] = { fmt = "%d px", desc = L["Text size in pixels."] },
+    ["window.header.size"] = { fmt = "%d pt" },
     ["window.header.color"] = { desc = L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."] },
     ["window.header.outline"] = {
         values = OUTLINE_VALUES, sorting = OUTLINE_SORT,
@@ -870,7 +931,7 @@ withMode(HEADER_TEXT_ROWS, "window.header.color", {
     page = "header", group = L["Text"],
     label = L["Font color mode"],
     classColorSource = "player",
-    desc = L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."],
+    desc = L["What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."],
 })
 
 -- ── Bars > Bar: Fill, Background and Border (options-ui-§16) ────────────────
@@ -906,7 +967,7 @@ local BARS_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
         -- legal on a secret and adds no update of its own. Off is the snap.
         path = "window.bars.animate", type = "bool", default = true,
         label = L["Animate bar fills"],
-        desc = L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."],
+        desc = L["Slide each bar to its new length between refreshes instead of jumping. It works in combat."],
     }, {
         -- The row animations (issue #62, modules/Row_Anim.lua), each its own
         -- switch beside the fill slide. The rank slide and the fades are on by
@@ -987,10 +1048,10 @@ withMode(BARS_BG_ROWS, "window.bars.bgColor", {
     page = "bars", group = L["Bar"], subgroup = L["Background"],
     label = L["Bar background color mode"],
     classColorSource = "unit",
-    desc = L["What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."],
+    desc = L["What colors the tint behind each bar. Class color works in combat too."],
 })
 
-local BARS_BORDER_ROWS = compose("BorderGroup", followsSkin("border", {
+local BARS_BORDER_ROWS = composeNeeding("BorderGroup", followsSkin("border", {
     prefix = "window.bars.",
     page = "bars", group = L["Bar"], subgroup = L["Border"],
     -- The group's own "Show border" toggle, which options-ui-§16 allows to lead the
@@ -1006,10 +1067,14 @@ local BARS_BORDER_ROWS = compose("BorderGroup", followsSkin("border", {
         borderShow = false, borderStyle = "None", borderSize = 1,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around each bar. None is a flat outline in the border color."],
+        borderSize = L["Thickness of the border around each bar, in pixels."],
+    },
     classColor = { source = "unit" },
     extra = { followRow("window.bars.borderColorFromSkin", L["Use the skin's color"],
         L["Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."]) },
-}))
+}), L["Show border"], { "window.bars.borderStyle", "window.bars.borderThickness", "window.bars.borderStyleFromSkin" })
 dress(BARS_BORDER_ROWS, {
     ["window.bars.border"] = { desc = L["Draw an outline around each bar."] },
     ["window.bars.borderStyle"] = {
@@ -1018,24 +1083,24 @@ dress(BARS_BORDER_ROWS, {
         -- treats it as one -- it is what keeps the cheap four-texture outline as the
         -- default and puts a backdrop on a cell only for a player who has actually
         -- asked for edge art.
-        desc = L["Edge art drawn around each bar. None is a flat outline in the color below, which is what this setting has always drawn."],
     },
     ["window.bars.borderThickness"] = {
         min = 1, max = 8, step = 1, fmt = "%d px",
-        desc = L["How thick the outline around each bar is, in pixels."],
         validate = isNumberIn(1, 8),
     },
     ["window.bars.borderColor"] = {
-        desc = L["Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."],
+        desc = L["Color of the border around each bar."],
     },
 })
+needShownBorder(BARS_BORDER_ROWS, "window.bars.border", {
+    "window.bars.borderStyle", "window.bars.borderThickness", "window.bars.borderStyleFromSkin" })
 withMode(BARS_BORDER_ROWS, "window.bars.borderColor", {
     path = "window.bars.borderColorMode", type = "string", default = "custom",
     values = CONTROLCOLOR_VALUES, sorting = CONTROLCOLOR_SORT,
     page = "bars", group = L["Bar"], subgroup = L["Border"],
     label = L["Border color mode"],
     classColorSource = "unit",
-    desc = L["What colors the outline around each bar. Class is the class of the row being drawn."],
+    desc = L["What colors the border around each bar. Class color is the class of the player in the row."],
 })
 
 -- ── Bars > Text > Font (options-ui-§16's font block) ────────────────────────
@@ -1049,6 +1114,9 @@ local BARS_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 1, b = 1, a = 1 },
         fontFlags = "@skin", fontShadow = true,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     classColor = { source = "unit" },
     -- The two companions first, so the three "Use the skin's ..." rows sit together after the
@@ -1058,7 +1126,7 @@ local BARS_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
     followRow("window.text.colorFromSkin", L["Use the skin's color"],
         L["Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."]),
     followRow("window.text.shadowFromSkin", L["Use the skin's shadow"],
-        L["Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+        L["Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     {
         path = "window.text.alpha", type = "number", default = 1.0,
         min = 0, max = 1, step = 0.01, isPercent = true,
@@ -1072,7 +1140,7 @@ dress(BARS_TEXT_ROWS, {
         values = lsmValues("font"),
         desc = L["Font used for every number in the grid. A monospace font such as JetBrains Mono keeps columns from shifting as the numbers change; the default matches the window header."],
     },
-    ["window.text.size"] = { fmt = "%d px", desc = L["Text size in pixels."] },
+    ["window.text.size"] = { fmt = "%d pt" },
     ["window.text.color"] = { desc = L["Color of the numbers and names."] },
     ["window.text.outline"] = {
         values = OUTLINE_VALUES, sorting = OUTLINE_SORT,
@@ -1112,7 +1180,7 @@ local TIP_BAR_ROWS = compose("BarGroup", followsSkin("texture", {
     extra = { {
         path = "window.tooltip.barSpacing", type = "number", default = 1,
         min = 0, max = 12, step = 1, fmt = "%d px",
-        label = L["Line spacing (px)"], desc = L["Gap in pixels between one tooltip line and the next."],
+        label = L["Line spacing (px)"], desc = L["Gap between the tooltip's lines, in pixels."],
         validate = isNumberIn(0, 12),
     } },
 }))
@@ -1190,6 +1258,10 @@ local TIP_BARBORDER_ROWS = compose("BorderGroup", followsSkin("border", {
         borderStyle = "None", borderSize = 1,
         borderColor = { r = 0, g = 0, b = 0, a = 1 },
     },
+    tooltips = {
+        borderStyle = L["Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."],
+        borderSize = L["Thickness of the border around each spell bar, in pixels."],
+    },
     classColor = { source = "unit" },
     extra = { followRow("window.tooltip.barBorderColorFromSkin", L["Use the skin's color"],
         L["Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."]) },
@@ -1197,11 +1269,9 @@ local TIP_BARBORDER_ROWS = compose("BorderGroup", followsSkin("border", {
 dress(TIP_BARBORDER_ROWS, {
     ["window.tooltip.barBorderStyle"] = {
         values = lsmValues("border"),
-        desc = L["LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."],
     },
     ["window.tooltip.barBorderSize"] = {
         min = 0, max = 16, step = 1, fmt = "%d px",
-        desc = L["Border edge size in pixels."],
         validate = isNumberIn(0, 16),
     },
     ["window.tooltip.barBorderColor"] = {
@@ -1227,13 +1297,16 @@ local TIP_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 1, b = 1, a = 1 },
         fontFlags = "@skin", fontShadow = false,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     classColor = { source = "unit" },
     extra = {
         followRow("window.tooltip.textColorFromSkin", L["Use the skin's color"],
             L["Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."]),
         followRow("window.tooltip.fontShadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+            L["Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     },
 }))
 dress(TIP_TEXT_ROWS, {
@@ -1242,8 +1315,7 @@ dress(TIP_TEXT_ROWS, {
         desc = L["Font used for the tooltip's spell names and numbers."],
     },
     ["window.tooltip.fontSize"] = {
-        min = 6, max = 32, step = 1, fmt = "%d px",
-        desc = L["Tooltip text size in pixels."],
+        min = 6, max = 32, step = 1, fmt = "%d pt",
         validate = isNumberIn(6, 32),
     },
     ["window.tooltip.textColor"] = {
@@ -1277,6 +1349,9 @@ local COLHEAD_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         fontColor = { r = 1, g = 0.82, b = 0, a = 1 },
         fontFlags = "@skin", fontShadow = false,
     },
+    tooltips = {
+        fontSize = L["Height of the text, in points."],
+    },
     flagsFromSkin = true,
     -- One strip across the whole window, so `class` can only be the local player's,
     -- exactly as it is for the title bar above it.
@@ -1285,7 +1360,7 @@ local COLHEAD_TEXT_ROWS = compose("FontGroup", followsSkin("font", {
         followRow("window.columnHeader.colorFromSkin", L["Use the skin's color"],
             L["Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."]),
         followRow("window.columnHeader.shadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."]),
+            L["Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."]),
     },
 }))
 dress(COLHEAD_TEXT_ROWS, {
@@ -1294,7 +1369,7 @@ dress(COLHEAD_TEXT_ROWS, {
         desc = L["Font used for the column header strip above the rows."],
     },
     ["window.columnHeader.size"] = {
-        fmt = "%d px", desc = L["Column header text size in pixels."],
+        fmt = "%d pt",
         validate = isNumberIn(6, 32),
     },
     ["window.columnHeader.color"] = { desc = L["Color of the column header labels."] },
@@ -1312,7 +1387,7 @@ withMode(COLHEAD_TEXT_ROWS, "window.columnHeader.color", {
     page = "columns", group = L["Column header"], subgroup = L["Font"],
     label = L["Font color mode"],
     classColorSource = "player",
-    desc = L["What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."],
+    desc = L["What colors the column labels. Per-statistic draws each label in its own column's color."],
 })
 
 local COLHEAD_BG_ROWS = compose("ColorPair", {
@@ -1327,7 +1402,7 @@ local COLHEAD_BG_ROWS = compose("ColorPair", {
 })
 dress(COLHEAD_BG_ROWS, {
     ["window.columnHeader.bgColor"] = {
-        desc = L["Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."],
+        desc = L["Color drawn behind the column header strip."],
     },
 })
 -- NO `bgColorMode` on the title bar's own background, but this strip keeps one: it
@@ -1340,7 +1415,7 @@ withMode(COLHEAD_BG_ROWS, "window.columnHeader.bgColor", {
     page = "columns", group = L["Column header"], subgroup = L["Background"],
     label = L["Background color mode"],
     classColorSource = "player",
-    desc = L["What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."],
+    desc = L["What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."],
 })
 
 -- ---------------------------------------------------------------------------
@@ -1409,4 +1484,5 @@ NS.SchemaCompose = {
     isNumberIn           = isNumberIn,
     lsmValues            = lsmValues,
     refreshVisibility    = refreshVisibility,
+    unless               = unless,
 }

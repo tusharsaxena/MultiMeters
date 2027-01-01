@@ -174,7 +174,7 @@ test("Windows rail: General is one General tab holding the window's acts and a C
     -- red under: the old Window / Copy from pair, or Copy from left on a tab of its own
     assertEqual(P.tabLabels(), L["General"])
     assertEqual(ctx.activeTab, L["General"])
-    for _, b in ipairs({ "Duplicate window", "Delete window", "Copy" }) do
+    for _, b in ipairs({ "Duplicate window", "Delete window\226\128\166", "Copy" }) do
         assertTrue(has(ctx.scroll, "Button", L[b]), "General draws " .. b)
     end
     -- New window is the band's create control (options-ui-§14, item 020 MUL-L17), not a General act.
@@ -445,4 +445,25 @@ test("Windows rail: OpenOptionsPage in combat opens nothing and selects nothing"
     -- red under: selecting the entry before asking whether the open is allowed
     assertEqual(#opened, 0, "a category switch is protected: refused, never deferred")
     assertEqual(ctx.activeSection, "windows")
+end)
+
+test("Windows rail: the name box renames the window it shows, when another has the same name", function()
+    -- `/mm set window.name` can give two windows one name, and a rename by name takes the first.
+    -- red under: doRename handing WindowManager the active window's name instead of its id.
+    local P = env()
+    local list = P.NS.Database.GetWindows
+    assertTrue(P.NS.WindowManager:Create("Beta"))
+    local one, two = list()[1], list()[2]
+    assertTrue(P.NS.SetByPath("window.name", one.name, two.id))
+    P.NS.State.SetActiveWindow(two.id)
+    local before = one.name
+    P.show()
+    local made, box = P.inst.mocks.LibStub("AceGUI-3.0", true).__created, nil
+    for _, w in ipairs(made) do
+        if w.type == "EditBox" and w.labelText == P.L["Window name"] and not w.__released then box = w end
+    end
+    assertTrue(box ~= nil, "General draws the name box")
+    box:__fire("OnEnterPressed", "Gamma")
+    assertEqual(list()[2].name, "Gamma")
+    assertEqual(list()[1].name, before)
 end)

@@ -1,4 +1,4 @@
--- tests/test_sim_e2e.lua — the six /mm sim scenarios end to end (modules/SimScenario.lua).
+-- tests/test_sim_e2e.lua — the eight /mm sim scenarios end to end (modules/SimScenario.lua).
 --
 -- MM-16 (MultiMeters#60). Every scenario runs twice on a fresh, enabled instance, through the host's
 -- REAL refusal and prepare:
@@ -54,7 +54,8 @@ local function grid(ns, which, sessionID)
     for i, row in ipairs(result) do
         out.rows[i] = { guid = row.guid, name = row.name, isPet = row.isPet and true or false, dd = cell(row, "DamageDone"),
             dt = cell(row, "DamageTaken"), deaths = cell(row, "Deaths"), recapID = row.deathRecapID,
-            isPlayer = row.isLocalPlayer and true or false, owner = row.ownerGuid }
+            isPlayer = row.isLocalPlayer and true or false, owner = row.ownerGuid,
+            class = row.classFilename, unowned = row.isUnowned and true or false }
     end
     return out
 end
@@ -478,6 +479,50 @@ CHECK.contexts = function(obs, tag)
     end
 end
 
+-- The delve scenario (test-sim 2026-12-30, TS-32): the two rows no group member owns. A companion
+-- the client files under `None` with a class (issue #56), and a guardian it files as an Ally.
+-- red under: no `delve` scenario; or a companion with another creature id, which the grid drops.
+CHECK.delve = function(obs, tag)
+    assertEqual(obs[1].context, "delve", tag .. ": context after the zone step")
+    local o = obs[2]
+    assertEqual(#o.roster, 1, tag .. ": the player stays solo")
+    assertEqual(#o.sessions, 1, tag .. ": one segment")
+    local named, unowned = {}, 0
+    for _, r in ipairs(o.current.rows) do
+        named[r.name] = r
+        if r.unowned then unowned = unowned + 1 end
+    end
+    assertEqual(unowned, 2, tag .. ": the unowned rows")
+    local companion, guardian = named["Valeera Sanguinar"], named["Sample Guardian"]
+    assertTrue(companion ~= nil, tag .. ": the companion was dropped off the grid")
+    assertEqual(companion.class, "ROGUE", tag .. ": the companion's class")
+    assertTrue(companion.dd > 0 and companion.dt > 0, tag .. ": the companion's numbers")
+    assertTrue(guardian ~= nil, tag .. ": the guardian was dropped off the grid")
+    assertTrue(guardian.unowned and guardian.owner == nil and guardian.dd > 0, tag .. ": the guardian's own row")
+    assertEqual(o.current.ddTotal, sum(o.current.rows, "dd"), tag .. ": the total counts a row the grid lacks")
+end
+
+-- The night scenario (test-sim 2026-12-30, TS-33): the widest text a window draws, totals in the
+-- billions over a length in hours. Since 2026-12-31 (TS-35) one mate also dies 15 times over the evening,
+-- more than a Deaths cell's tooltip lists as shipped.
+-- red under: no `night` scenario; a shorter secondsPerTick; or no raised deaths.
+CHECK.night = function(obs, tag)
+    assertGroup(obs[1], 20, tag)
+    assertEqual(obs[2].context, "raid", tag .. ": context after the zone step")
+    local o = obs[3]
+    assertTrue(o.current.rows[1].dd >= 1e9, tag .. ": no row in the billions: " .. tostring(o.current.rows[1].dd))
+    assertTrue(o.length >= 3600, tag .. ": the segment is under an hour")
+    assertEqual(o.lengthText, "4:12:00", tag .. ": the drawn length")
+    local deaths = o.world.segments[1].deaths
+    assertEqual(#deaths, 15, tag .. ": the evening's deaths")
+    local row = rowOf(o.current, deaths[1].guid)
+    assertEqual(row.deaths, 15, tag .. ": one mate's Deaths cell")
+    assertFalse(row.isPlayer, tag .. ": the player died for a mate")
+    assertTrue(row.dd >= 1e9, tag .. ": the mate stopped dealing damage after a raise")
+    assertEqual(o.tipLines[0] - o.tipLines[12], 3, tag .. ": Maximum deaths 0 lists the three past the shipped 12")
+    assertEqual(o.tipLines[12] - o.tipLines[3], 9, tag .. ": Maximum deaths 3 lists nine fewer")
+end
+
 --- Per scenario, work done right after a step's observation (both runs).
 MID = {
     dungeon = {
@@ -500,6 +545,28 @@ MID = {
             rawset(data, "mergePets", raw)
         end,
     },
+    night = {
+        [3] = function(inst, o)
+            local ns = inst.NS
+            o.length = ns.Provider.GetSessionDuration(ns.Constants.SESSION_TYPE.Current)
+            o.lengthText = ns.Format.Duration(o.length)
+            -- The Deaths cell's tooltip off the engine's own row, at three caps (TS-35).
+            local cfg = windowCfg(ns, "current")
+            local row
+            for _, r in ipairs(ns.Aggregator.Build(cfg)) do
+                if r.guid == o.world.segments[1].deaths[1].guid then row = r end
+            end
+            local tip, anchor = inst.mocks.GameTooltip, inst.mocks.__stubFrame("Frame")
+            o.tipLines = {}
+            for _, cap in ipairs({ 0, 3, 12 }) do
+                cfg.tooltip = { maxDeaths = cap }
+                tip:ClearLines()
+                ns.Tooltip:CellTooltip(row, "Deaths", anchor, cfg)
+                o.tipLines[cap] = #tip.__lines
+            end
+            ns.Tooltip:Hide()
+        end,
+    },
     wipe = {
         [5] = function(inst, o)
             o.globalBefore = inst.globalRoster
@@ -508,9 +575,9 @@ MID = {
     },
 }
 
-local NAMES = { "dungeon", "raid", "wipe", "zone", "ranks", "contexts" }
+local NAMES = { "dungeon", "raid", "wipe", "zone", "ranks", "contexts", "delve", "night" }
 
-test("Sim e2e: SimScenario lists the six scenarios, each with labeled, tipped steps", function()
+test("Sim e2e: SimScenario lists the eight scenarios, each with labeled, tipped steps", function()
     local inst = T.load{ enable = true }
     local SC = inst.NS.SimHost.SCENARIOS
     for i, name in ipairs(NAMES) do
@@ -569,13 +636,14 @@ end)
 --
 -- preview-mode, *Kept current at every release*, Currency: data naming game content matches the
 -- season the TOC's ## Interface names. The names below were checked against wago.tools' Retail DB2
--- at 12.0.5.67823 (docs/test-sim/2026-12-09/04_PLAN.md, TS-3); a boss is fought in its own instance.
+-- at 12.1.7.71586 (docs/test-sim/2026-12-30/01_INVENTORY.md); a boss is fought in its own instance.
 
 local CURRENT_ZONES = {
     magisters  = { true,  "party", "Magisters' Terrace" },
     windrunner = { true,  "party", "Windrunner Spire" },
     voidspire  = { true,  "raid",  "The Voidspire" },
     harandar   = { false, "none",  "Harandar" },
+    enclave    = { true,  "scenario", "The Shadow Enclave" },
 }
 local BOSS_HOME = { ["Arcanotron Custos"] = "magisters", ["Imperator Averzian"] = "voidspire" }
 
@@ -618,6 +686,7 @@ local FIGHT_DEATHS = {
     dungeonBoss = { 15 },
     raidBoss = { 11, 16 },
     wipeBoss = { 13, 16, 21 },
+    raidNight = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 },   -- TS-35
 }
 
 test("Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the same point (R4-MM1)", function()
@@ -640,7 +709,7 @@ test("Sim e2e: every fight books 10 s of dense ticks, deaths rescaled to the sam
             assertTrue(death.tick <= f.ticks, key .. ": a death after the last tick")
         end
     end
-    assertEqual(n, 7, "the seven fights (ranksSurge since TS-24)")
+    assertEqual(n, 9, "the nine fights (delveTrash and raidNight since TS-32 and TS-33)")
     assertTrue(Host.FIGHTS.wipeBoss.deaths[3].all, "the wipe's last death is everyone")
 end)
 
@@ -659,7 +728,7 @@ test("Sim e2e: a fight step's label shows its wall duration, e.g. Pull Trash (10
             end
         end
     end
-    assertEqual(fights, 10, "every scenario's fight steps (the ranks scenario's three since TS-24)")
+    assertEqual(fights, 12, "every scenario's fight steps (delve's and night's one each since TS-32 and TS-33)")
 end)
 
 -- One scenario's recorded fights, each held to the 10 s / 21-tick pace: the gate still shut at

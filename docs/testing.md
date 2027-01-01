@@ -57,9 +57,8 @@ deliberately skips it.
 
 That derivation is not fussiness. **A short library load list does not raise.** It leaves the
 dependent major unregistered, the host's setup file falls back to its degradation stub, and the
-suite happily measures the stub — green, and testing nothing. Five seams in this addon degrade that
-way (`core/CoreSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`, `settings/Slash.lua`,
-`settings/OptionsSetup.lua`), so `tests/run.lua` also asserts by name that
+suite happily measures the stub — green, and testing nothing. Every seam file in this addon degrades
+that way ([module-map.md](module-map.md#libka0s-seams) lists them), so `tests/run.lua` also asserts by name that
 35 library files are all present: `Core.lua`, `DebugLog.lua`, `Slash.lua`, `Options.lua`,
 `OptionsWidgets.lua`, `OptionsCompose.lua`, `OptionsScroll.lua`, the v1.84.0 peels (`OptionsFlow.lua`,
 `OptionsTabbed.lua`, `OptionsSkinPickerRows.lua`, `SkinDefsOthers.lua`, `SkinOwnerTokens.lua`,
@@ -111,6 +110,10 @@ environment falls through to the process's real `_G`, which holds no client API 
 unbound `_G.X` would read nil and every secret-value case would quietly measure the *absent-API
 fallback* instead of the API. `tests/run.lua` closes that by publishing the kit-built environment
 back as `mocks._G`, per instance.
+
+`tests/test_trace_coverage.lua` follows the log rather than one module: what a pasted trace has to
+explain, one group of cases per row of `docs/debug-coverage/2026-12-30/`. `tests/test_library_lines.lua`
+beside it holds the lines LibKa0s writes.
 
 ### The suites the 2026-09-09 peel added
 
@@ -175,7 +178,13 @@ pins where a minimized window's mode word sits (TS-29): after the name under LEF
 before it under RIGHT, at the name's width plus the gap, moved by a rename, for TEST MODE and for SIM. The
 2026-12-26 re-look (`docs/test-sim/2026-12-26/`) pins the Insights model cache across the modes
 (TS-31): with the window open, test mode, a session and live each answer their own model, and the
-player's rows come back when either mode ends.
+player's rows come back when either mode ends. The 2026-12-30 re-look (`docs/test-sim/2026-12-30/`)
+adds two scenarios: `tests/test_sim_world.lua` pins the delve companion's and the guardian's sources and
+that neither moves the group's seeded numbers (TS-32), and `tests/test_sim_e2e.lua` plays `delve`, both
+rows on the grid with no owner, and `night`, a row in the billions over 4:12:00 (TS-33).
+The 2026-12-31 re-look (`docs/test-sim/2026-12-31/`) gives that night one mate's 15 deaths (TS-35):
+`tests/test_sim_drivers.lua` pins that a raised death leaves its mate fighting and is stamped at its own time, and
+the `night` runs that the Deaths cell's tooltip lists more, or fewer, as Maximum deaths moves.
 
 `modules/Window.lua` split into the band across the top and the geometry underneath.
 `tests/test_window_header.lua` is the title strip, the column header buttons, the segment picker and
@@ -272,7 +281,7 @@ staying in chat, and the stub streaming to chat.
 
 ### The kit's own suites
 
-The vendored kit is revision 82 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.145.0).
+The vendored kit is revision 84 (`Kit.VERSION` in `tests/_kit/framework.lua`, with LibKa0s v1.152.0).
 Its suites are declared in `tests/run.lua` by the pair form, `{ name = ..., dir = "tests/_kit/" }`:
 `test_layout_cap`, `test_prose`, `test_eol`, `test_diagnostics_contract`, `test_lizard_sighted`, the
 two skin gates below, `test_client_globals`, and `test_toc_paths`. The last arrived with kit revision
@@ -538,14 +547,13 @@ directions: a new path nobody argued for is a red, and so is a row for a path th
 
 `library-stack-§8` makes LibKa0s-Media's catalog the addon's vocabulary for marks, so a red is
 cleared one of two ways — use `NS.Icon`, or add the row saying why the catalog cannot answer at that
-site. Twelve rows say why today. Five of them decline a mark the catalog does carry and defer to
+site. Nine rows say why today. Three of them decline a mark the catalog does carry and defer to
 deviation-register rows in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations) rather than
-arguing in place: the pair in `settings/ColumnBlocks.lua`, the tooltip's TARGET glyph and the
-window's size-grabber pair. Three further cases hold those pointers honest: a fourth asserting the
+arguing in place: the pair in `settings/ColumnBlocks.lua` and the tooltip's TARGET glyph. Three further cases hold those pointers honest: a fourth asserting the
 ColumnBlocks register row is still there, so *"register row"* cannot quietly become a phrase, a fifth
 asserting that row's `settings/ColumnBlocks.lua:<from>-<to>` citation still names the lines the two
-declarations are on, and a sixth asserting the same of the `modules/Tooltip.lua` and
-`modules/Window.lua` rows, each with a Decided date and a re-check trigger.
+declarations are on, and a sixth asserting the same of the `modules/Tooltip.lua`
+row, with a Decided date and a re-check trigger.
 
 **The quote is part of the pattern.** An occurrence counts when it opens a string, in either form
 Lua has — `"Interface\\…"` or the long-bracket `[[Interface\…]]` — and not otherwise, because a

@@ -100,6 +100,7 @@ call from `core/Database.lua` (`architecture-§4`):
 | `modules/Roster.lua` | Treats it as a roster change and rebuilds lazily |
 | `modules/Aggregator.lua`, `modules/DrillDown.lua` | Treat it as a meter reset; every drill-down exits |
 | `modules/Format.lua`, `modules/Targets.lua` | Invalidate their caches, on private bus targets |
+| `modules/Insights_View.lua` | Re-applies Insights window scale (`insights.scale`), on a private bus target taken when the window is first built |
 | `settings/Profiles.lua` | `H.RefreshPanel(ctx, true)`, on a private bus target (above) |
 
 The full catalog is in [message-bus.md](message-bus.md).
@@ -132,7 +133,8 @@ stub's own reset loop uses the same named predicate, so a profiles row is safe o
 ## What is per-profile and what is account-wide
 
 **In the profile:** the window registry (`windows`, an array, and the `nextWindowId` counter), the
-master `enabled` switch, the `master` controls, the addon-wide `data` settings, the remembered
+master `enabled` switch, the `master` controls, the addon-wide `data` settings, `sim` (the step
+delay), `general` (the fade and the tool window scale), `insights` (its scale), `statColors`, the remembered
 `export` choices and the `skin` (which skin, its Scope, its font and texture overrides and whether
 the first-run picker was closed). A window's whole look lives inside its own entry, so a profile copy is a deep table
 copy. The shape is in [schema.md → `db.profile`](schema.md#dbprofile--the-profile-tree).

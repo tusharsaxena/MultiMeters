@@ -7,11 +7,12 @@
 -- segment per player in their class color), Utility vs output, Avoidable damage with its spells,
 -- and Deaths with the killing blow.
 --
--- A COMPANION, like the export modal (standalone-windows, *Settings is on every window but a
--- companion*): it opens from a meter window's segment menu (*Insights*) and from `/mm insights
--- [window]`, starts on that window's segment, keeps a segment picker of its own (Current, Overall
--- and every stored segment) that never moves the meter window's, and saves no position. Escape and
--- its close mark hide it.
+-- A WINDOW OF ITS OWN, NOT A COMPANION (standalone-windows, *Settings is on every window but a
+-- companion*; MM-A-48, the owner's ruling of 2026-12-31): it opens from a meter window's segment menu
+-- (*Insights*) and from `/mm insights [window]`, starts on that window's segment, keeps a segment
+-- picker of its own (Current, Overall and every stored segment) that never moves the meter window's,
+-- and stays open when that window hides, so it carries the settings mark. It saves no position.
+-- Escape and its close mark hide it, and so does its settings mark, which opens the panel under it.
 --
 -- IN COMBAT IT SAYS "Available after combat" AND COMPUTES NOTHING. Refresh asks Insights.Build,
 -- which reads nothing while the restriction holds; the charts are released and the notice shows.
@@ -31,13 +32,13 @@
 -- does (modules/Window_Frame.lua): amber for test mode, cyan for a session, docked under the title bar,
 -- the picker and the body moved down by the shown strip's BodyOffset. The title carries no word (one
 -- marker per mode). TEST_MODE_CHANGED and SIM_CHANGED place the strips and book a refresh, so an open
--- window never keeps the other mode's model. Nothing in this companion minimizes.
+-- window never keeps the other mode's model. Nothing in this window minimizes.
 --
 -- No LibKa0s Charts (a degraded install): the window opens with its picker and says so.
 --
 -- THE FIRST OPEN IS SPLIT (PL-R-MultiMeters, perf audit W9). The open frame builds the window, the
 -- model and the cards and shows the library's loading state where the sections go; the section
--- chrome (headers and list panels) is built and the sections drawn one frame later (C_Timer.After 0),
+-- chrome (headers and list panels) is built and the sections drawn one frame later (a C_Timer.NewTimer 0),
 -- which hides the loading state. Every later open draws whole in its own frame. A notice (combat, no
 -- data) needs no sections, so it shows at once and builds no section chrome.
 
@@ -66,6 +67,8 @@ local SEP = " \194\183 "
 -- How long a bus message waits before the one refresh it books: long enough to gather a pull's
 -- per-stat burst, short enough to read as immediate (MM-REV).
 local REFRESH_DELAY = 0.2
+-- The scale's range, the same as its row's (settings/Schema_General.lua).
+local SCALE_MIN, SCALE_MAX = 0.5, 2
 
 -- The picker's two synthetic values; a stored segment's value is its session id.
 local CURRENT, OVERALL = "Current", "Overall"
@@ -182,7 +185,16 @@ end
 -- The frame
 -- ---------------------------------------------------------------------------
 
---- The dragging title bar with the companion's close mark (the export modal's shape).
+--- The settings mark's click. Insights is a strata above the client's settings panel and in the same
+--- place, so it goes once the panel opens; combat refuses the panel (NS.OpenOptionsPanel says so),
+--- and then Insights stays.
+local function openSettings()
+    local refused = InCombatLockdown and InCombatLockdown()
+    if NS.OpenOptionsPanel then NS.OpenOptionsPanel() end
+    if not refused then View.Hide() end
+end
+
+--- The dragging title bar with its settings and close marks.
 local function makeTitleBar(f)
     local bar = CreateFrame("Frame", nil, f)
     bar:SetPoint("TOPLEFT", 1, -1)
@@ -194,10 +206,11 @@ local function makeTitleBar(f)
     bar:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
     local caption = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     caption:SetPoint("CENTER")
-    caption:SetText(L["Insights"])
+    caption:SetText(Const.BRAND_SHORT .. SEP .. L["Insights"])
     f.title = caption
     local hb = W and type(W.HeaderButtons) == "function" and W.HeaderButtons(bar, {
-        owner = addonName, frame = f, companion = true, close = function() NS.FadeHide(f) end,
+        owner = addonName, frame = f, close = function() NS.FadeHide(f) end,
+        settings = openSettings, settingsTip = L["Open settings"],
     }) or nil
     if hb then
         f.closeButton = hb.close
@@ -368,12 +381,31 @@ local function ensureFrame()
         local function mode() View.PlaceStrips(); View.RefreshSoon() end
         bus:RegisterMessage(MSG.TEST_MODE_CHANGED, mode)
         bus:RegisterMessage(MSG.SIM_CHANGED, mode)
+        bus:RegisterMessage(MSG.PROFILE_CHANGED, View.ApplyScale)
     end
     f.bus = bus
 
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, FRAME_NAME) end
     frame = f
     return f
+end
+
+--- Put the stored `insights.scale` on the window (General > Window), if it is built. Its own scale:
+--- Master scale is the meter windows' and Tool window scale the library windows'. A frame's offsets are
+--- in its own scale, so a dragged window's are converted and it stays where it was put.
+function View.ApplyScale()
+    if not (frame and frame.SetScale) then return end
+    local want = NS.GetSetting and tonumber(NS.GetSetting("insights.scale")) or 1
+    want = math.max(SCALE_MIN, math.min(SCALE_MAX, want))
+    local old = frame.GetScale and frame:GetScale() or 1
+    -- GetScale answers a 32-bit float, so two equal scales read a hair apart.
+    if math.abs(old - want) < 0.001 then return end
+    local point, rel, relPoint, x, y = frame:GetPoint(1)
+    frame:SetScale(want)
+    if point then
+        frame:ClearAllPoints()
+        frame:SetPoint(point, rel or UIParent, relPoint, (x or 0) * old / want, (y or 0) * old / want)
+    end
 end
 
 --- The frame, building it on first ask (nil with no client).
@@ -544,6 +576,21 @@ function View.NoticeText()
     return nil
 end
 
+--- What the redraw put on screen: the segment with its counts, or the notice shown instead
+--- (debug-logging-§8, View open and recompute). Both shapes share ONE key of the console's change
+--- gate, so a notice between two equal draws is a change and a repeated draw is not.
+local function traceDraw(text)
+    if not (NS.State and NS.State.debug) then return end
+    local segment = NS.Database.SegmentWord(state.sessionType, state.sessionID)
+    if text then
+        NS.DebugChanged("insights", "Insights", "segment=%s notice: %s", segment, text)
+        return
+    end
+    local model = state.model
+    NS.DebugChanged("insights", "Insights", "segment=%s players=%d deaths=%d", segment,
+        #model.players, #(model.deaths or {}))
+end
+
 --- Redraw the window: the picker always; the charts only when the model or the notice moved since the
 --- last draw, or when `force` (an open: the skin may have moved while the window was hidden). A
 --- refresh that answers the cached model (modules/Insights.lua, THE MODEL CACHE) releases nothing and
@@ -560,6 +607,7 @@ local function draw(f, force)
     end
     if same then return end
     f.drawn = { model = state.model, text = text }
+    traceDraw(text)
     if f.ctx then
         f.ctx:ReleaseAll()
         hideChrome(f)
@@ -589,15 +637,17 @@ local function draw(f, force)
 end
 
 --- Book the first open's section draw one frame ahead (THE FIRST OPEN IS SPLIT). Answers false, and
---- the caller draws whole now, on a client with no C_Timer.After. A booking already made stands.
+--- the caller draws whole now, on a client with no C_Timer.NewTimer. A booking already made stands,
+--- until View.Hide cancels it.
 function View.DeferSections(f)
     if f.sectionsBooked then return true end
-    if not (C_Timer and C_Timer.After) then
+    if not (C_Timer and C_Timer.NewTimer) then
         f.sectionsPending = false
         return false
     end
     f.sectionsBooked = true
-    C_Timer.After(0, function()
+    f.sectionsTimer = C_Timer.NewTimer(0, function()
+        f.sectionsTimer = nil
         f.sectionsBooked = false
         if not (frame == f and NS.FadeShown(f)) or (NS.IsStoodDown and NS.IsStoodDown()) then return end
         f.sectionsPending = false
@@ -654,11 +704,14 @@ end
 -- ---------------------------------------------------------------------------
 
 --- Open Insights on a meter window's segment (`win` a Window instance or config; nil keeps the
---- last target). Refused, with a chat line, while the addon is stood down.
+--- last target). Refused, with a chat line and the same sentence in the log, while the addon is
+--- stood down.
 --- @return table|nil  the frame, or nil when it did not open
 function View.Open(win)
     if NS.IsStoodDown and NS.IsStoodDown() then
-        if NS.Print then NS.Print(L["Insights is not available while Multi Meters is turned off."]) end
+        local line = NS.StandDownRefusal()
+        if line and NS.Print then NS.Print(line) end
+        if line and NS.Debug then NS.Debug("Insights", "refused: %s", line) end
         return nil
     end
     if win ~= nil then state.sessionType, state.sessionID = View.TargetOf(win) end
@@ -666,6 +719,7 @@ function View.Open(win)
     local t = NS.OpenTimer and NS.OpenTimer("Insights", "open")
     local f = ensureFrame()
     if t then t:Mark("frame") end
+    View.ApplyScale()
     View.PlaceStrips()
     View.Refresh(true)
     if t then t:Mark("model and draw"); t:Done() end
@@ -679,7 +733,12 @@ end
 
 --- Hide the window with a fade-out (the stand-down's step, and a no-op before the first open).
 function View.Hide()
-    if frame then NS.FadeHide(frame) end
+    if frame then
+        NS.FadeHide(frame)
+        -- A section draw booked for the next frame goes with it, and stays owed to the next open.
+        if frame.sectionsTimer then frame.sectionsTimer:Cancel() end
+        frame.sectionsTimer, frame.sectionsBooked = nil, false
+    end
     state.model = nil
     -- The stand-down cancels every AceTimer, a booked refresh included, so the guard reopens here.
     refreshPending = false

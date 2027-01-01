@@ -182,7 +182,7 @@ local ROLE_SHAPE = {
 -- standard v2.129.0).
 -- The `name` is for the test RECAP, whose events carry the client's own spell
 -- name exactly as a live recap's do; each is the name wago.tools' SpellName
--- gives at 12.0.5.67823.
+-- gives at 12.1.7.71586.
 local PREVIEW_SPELLS = {
     { id = 116858, name = "Chaos Bolt"   },
     { id = 348,    name = "Immolate"     },
@@ -209,7 +209,7 @@ local PREVIEW_SCALE = {
 -- THE ENEMIES, for the one column whose rows are not group members:
 -- EnemyDamageTaken, which modules/Targets.lua walks to build a damage dealer's
 -- Targets section (test-sim 2026-12-09, TS-5). Non-person data: Magisters'
--- Terrace's own encounters (wago.tools JournalEncounter, 12.0.5.67823), the
+-- Terrace's own encounters (wago.tools JournalEncounter, 12.1.7.71586), the
 -- dungeon the simulator's `dungeon` scenario enters. The creature ids are
 -- invented, as the simulator's are; nothing resolves them. `share` is the part
 -- of each member's damage that enemy took, so the three sum to the member's

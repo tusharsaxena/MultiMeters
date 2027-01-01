@@ -176,6 +176,22 @@ function Database.PinnedSegment(data)
     return nil
 end
 
+--- What a window reads, as one plain word for the log and the diagnostics report: `Overall`,
+--- `Current` or `Expired`, or `#7` for a pinned segment. Never localized and never shown to the
+--- player (modules/Window_Header.lua's SessionLabel is that). A type this build does not know
+--- prints as its number.
+---
+--- @param sessionType number|nil
+--- @param sessionID number|nil  the pinned id, as PinnedSegment answers it
+--- @return string
+function Database.SegmentWord(sessionType, sessionID)
+    if sessionID ~= nil and sessionID ~= NS.Constants.NO_SEGMENT then return "#" .. tostring(sessionID) end
+    for word, value in pairs(NS.Constants.SESSION_TYPE) do
+        if value == sessionType then return word end
+    end
+    return tostring(sessionType)
+end
+
 --- The live window array. THE traversal seam: every consumer that reads or
 --- mutates the registry goes through here, so the `db.profile.windows` walk
 --- lives in exactly one place.
@@ -258,8 +274,9 @@ function Database.SeedWindows()
     if #windows == 0 then
         local id = Database.NextWindowId()
         windows[1] = NS.DefaultWindow(id, Database.WindowName(1))
-        if NS.State and NS.State.debug and not reseedQuietly then
-            NS.Debug("Init", "seeded default window id=%d", id)
+        -- Held until logging is turned on: the seed runs at login, when it is off.
+        if NS.DebugAtEnable and not reseedQuietly then
+            NS.DebugAtEnable("Init", "seeded default window id=%d", id)
         end
     end
 
@@ -352,6 +369,8 @@ local function rebuild(key)
 
     -- Per-session state that was derived from the OLD profile is now wrong.
     if NS.State then
+        -- Ahead of the wipe, which is what closes an open breakdown.
+        if NS.DrillDown and NS.DrillDown.TraceExitAll then NS.DrillDown.TraceExitAll() end
         NS.State.SetActiveWindow(nil)
         NS.State.WipeCache()
     end

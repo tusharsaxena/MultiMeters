@@ -183,6 +183,10 @@ local function refusalLine(inst)
         :format(inst.NS.Constants.BRAND, "/mm enable")
 end
 
+--- The collection's one line under the `perf` hold alone (slash-commands-§7, *Which refusal, by
+--- hold*), spelled here and pinned against the library's constant in "Disabled 7" below.
+local PERF_LINE = "Not available during a performance capture."
+
 -- ---------------------------------------------------------------------------
 -- 1. Baseline
 -- ---------------------------------------------------------------------------
@@ -423,6 +427,40 @@ test("Disabled 4c: a staggered chat dump's queued lines are canceled, not left t
     assertEqual(sent, 1, "a line went out after the stand-down")
 end)
 
+test("Disabled 4d: the held skin picker's next-frame start is canceled by the stand-down", function()
+    -- The combat edge starts a picker combat held one frame later (core/SkinSetup.lua).
+    -- red under: booking that frame on a handle-less C_Timer.After.
+    local inst, NS = scene()
+    NS:OnCombatChanged("PLAYER_REGEN_ENABLED")
+    assertTrue(#inst.mocks.__timers() > 0, "the fixture needs the start booked")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "the picker's start is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "the canceled start still woke")
+end)
+
+test("Disabled 4e: Insights' next-frame section draw is canceled, and the next open books its own", function()
+    -- The first open draws its sections one frame later (modules/Insights_View.lua, DeferSections).
+    -- red under: booking that frame on a handle-less C_Timer.After; or canceling it with
+    --            `sectionsBooked` left set, so the next open waits for a draw that never comes.
+    local inst, NS = scene()
+    NS.WindowManager:SetTestMode(true)
+    inst.mocks.__fireTimers()
+    local f = NS.InsightsView.Open(NS.WindowManager.All()[1])
+    assertTrue(f ~= nil and f.sectionsBooked == true, "the fixture needs the section draw booked")
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__timers(), 0, "the section draw is still armed")
+    assertEqual(inst.mocks.__fireTimers(), 0, "the canceled draw still woke")
+    assertTrue(f.sectionsPending, "a canceled draw must stay owed")
+
+    assertTrue(NS.SetByPath("enabled", true))
+    assertEqual(NS.InsightsView.Open(NS.WindowManager.All()[1]), f)
+    assertTrue(f.sectionsBooked, "the next open booked no section draw")
+    inst.mocks.__fireTimers()
+    assertFalse(f.sectionsPending, "the sections were never drawn")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 5. Nothing is on screen
 -- ---------------------------------------------------------------------------
@@ -438,6 +476,66 @@ test("Disabled 5: every frame that was shown is hidden", function()
     for _, frame in ipairs(shownBefore) do
         assertFalse(frame:IsVisible() == true, "a frame on screen at baseline is still on screen")
     end
+end)
+
+--- The windows that answer to neither the show ladder nor the window manager (MM-A-50), each opened
+--- the way a player does and read through its own frame. `open` answers the frame's shown reader.
+local COMPANIONS = {
+    { name = "the export window", open = function(_, NS)
+        local f = NS.Export.Open(NS.WindowManager.All()[1])
+        return function() return f:IsVisible() == true end
+    end },
+    { name = "the export's copy window", open = function(_, NS)
+        NS.Export.Open(NS.WindowManager.All()[1])
+        local copy = NS.Export.Handle():GetCopyWindow()
+        copy:Show("sample")
+        return function() return copy:GetFrame():IsVisible() == true end
+    end },
+    { name = "an idle simulator window", open = function(_, NS)
+        NS.Sim:ShowPanel()
+        return function() return NS.Sim:IsPanelShown() == true end
+    end },
+}
+
+--- Open `row`'s window, take the addon down by `down`, bring it back by `up`: it closes with the
+--- addon and stays closed, because the stand-up reopens nothing the player had open.
+local function closesWithTheAddon(row, down, up)
+    local inst, NS = scene()
+    local shown = row.open(inst, NS)
+    assertTrue(shown(), "the fixture needs " .. row.name .. " open")
+    down(NS)
+    assertTrue(NS.IsStoodDown(), "the addon did not stand down")
+    assertFalse(shown(), row.name .. " is still on screen")
+    assertEqual(#inst.mocks.__timers(), 0, "closing " .. row.name .. " armed a timer")
+    up(NS)
+    inst.mocks.__fireTimers()
+    assertFalse(NS.IsStoodDown(), "the addon did not stand up")
+    assertFalse(shown(), row.name .. " reopened by itself")
+end
+
+for _, row in ipairs(COMPANIONS) do
+    test("Disabled 5b: " .. row.name .. " closes with the addon and stays closed", function()
+        -- red under: dropping `export.Hide()` from standDownExport, either half of Export.Hide,
+        --            or `NS.Sim:HidePanel()` from standDown (Sim:Stop leaves an idle window up).
+        closesWithTheAddon(row,
+            function(NS) assertTrue(NS.SetByPath("enabled", false)) end,
+            function(NS) assertTrue(NS.SetByPath("enabled", true)) end)
+    end)
+
+    test("Disabled 5c: " .. row.name .. " closes for a performance capture too", function()
+        -- red under: hanging the same calls on the stored switch instead of the latch.
+        closesWithTheAddon(row,
+            function(NS) NS.Perf.Suspend() end,
+            function(NS) NS.Perf.Resume() end)
+    end)
+end
+
+test("Disabled 5d: standing down builds no export window that was never opened", function()
+    -- red under: Export.Hide going through Export.Handle(), or through the copy window's GetFrame.
+    local inst, NS = scene()
+    local before = #inst.mocks.__frames
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(#inst.mocks.__frames, before, "the stand-down made a frame")
 end)
 
 -- ---------------------------------------------------------------------------
@@ -693,6 +791,79 @@ test("Disabled 7: every FEATURE verb refuses on exactly one line and reaches no 
     assertEqual(#shownFrames(inst), 0, "a refused verb still showed something")
 end)
 
+test("Disabled 7: under the perf hold alone every FEATURE verb answers the one capture line", function()
+    -- slash-commands-§7, *Which refusal, by hold*: `enabled` is on, so `/mm enable` would be false
+    -- advice. The live verbs keep answering, and with both holds taken the disabled line wins.
+    -- red under: no `isPerfHeld` on settings/Slash.lua's descriptor.
+    T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    local inst, NS = scene()
+    local live = {}
+    for _, verb in ipairs(RESERVED) do live[verb] = true end
+    for _, verb in ipairs(HOST_LIVE) do live[verb] = true end
+    -- Through the write seam first, as the section asks: the disabled hold taken, then released.
+    assertTrue(NS.SetByPath("enabled", false))
+    assertTrue(NS.SetByPath("enabled", true))
+
+    local disabled = refusalLine(inst)
+    local function assertEachRefuses(want, never)
+        inst.mocks.__resetSvWrites()
+        local gated = 0
+        for _, entry in ipairs(NS.COMMANDS) do
+            local verb = entry[1]
+            if not live[verb] then
+                gated = gated + 1
+                local lines = say(inst, verb)
+                assertEqual(#lines, 1, "`/mm " .. verb .. "` said " .. #lines .. " lines")
+                assertTrue(lines[1]:find(want, 1, true) ~= nil, "`/mm " .. verb .. "` said: " .. lines[1])
+                assertTrue(lines[1]:find(never, 1, true) == nil, "`/mm " .. verb .. "` said: " .. lines[1])
+            end
+        end
+        assertTrue(gated >= 6, "only " .. gated .. " feature verbs; the gate proves nothing")
+        assertEqual(#inst.mocks.__svWrites(), 0, "a refused verb still reached the write seam")
+        assertEqual(#shownFrames(inst), 0, "a refused verb still showed something")
+    end
+
+    NS.Perf.Suspend()
+    assertEachRefuses(PERF_LINE, disabled)
+    for _, command in ipairs({ "version", "get enabled", "perf help", "profile", "probe" }) do
+        local lines = say(inst, command)
+        assertTrue(#lines >= 1, "`/mm " .. command .. "` said nothing during a capture")
+        assertTrue(lines[1]:find(PERF_LINE, 1, true) == nil, "`/mm " .. command .. "` was refused")
+    end
+
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEachRefuses(disabled, PERF_LINE)
+    NS.Perf.Resume()
+end)
+
+test("Disabled 7: every refusal site past the dispatcher takes its line from the one helper", function()
+    -- The window manager's toggle, Insights' open and the simulator's start are each reached without
+    -- the dispatcher too (a menu entry, a key press, a header control), and each used its own words.
+    -- red under: any of the three spelling its own line, or the simulator asking for the disabled
+    -- line whenever the addon is stood down.
+    local inst, NS = scene()
+    local function assertSites(want, label)
+        local ok, err = NS.WindowManager:Toggle()
+        assertFalse(ok, label .. ": Toggle did not refuse")
+        assertEqual(err, want, label .. ": Toggle")
+        assertEqual(NS.SimHost.Refusal({}), want, label .. ": the simulator's start")
+        local n = #inst.mocks.__chat
+        assertEqual(NS.InsightsView.Open(), nil, label .. ": Insights opened")
+        local lines = chatSince(inst, n)
+        assertEqual(#lines, 1, label .. ": Insights said " .. #lines .. " lines")
+        assertTrue(lines[1]:find(want, 1, true) ~= nil, label .. ": Insights said " .. lines[1])
+    end
+
+    assertEqual(NS.StandDownRefusal(), nil, "an addon that is up refuses nothing")
+    NS.Perf.Suspend()
+    assertSites(PERF_LINE, "perf")
+    assertTrue(NS.SetByPath("enabled", false))
+    assertSites(refusalLine(inst), "both holds")
+    NS.Perf.Resume()
+    assertSites(refusalLine(inst), "disabled")
+    assertTrue(NS.SetByPath("enabled", true))
+end)
+
 -- ---------------------------------------------------------------------------
 -- 8. The launcher
 -- ---------------------------------------------------------------------------
@@ -728,7 +899,7 @@ test("Disabled 8b: right-click opens the menu with only Enabled live, and writes
 function()
     -- Step 8's other half: the right button opens the options menu, which the
     -- library draws and grays from the descriptor's `isEnabled`. While disabled
-    -- only Enabled is clickable; Locked, Test mode and Show window are grayed, and
+    -- only Enabled is clickable; Locked, Test mode, Sim mode and Show window are grayed, and
     -- opening the menu (or clicking a grayed entry) writes no SavedVariables,
     -- shows no frame and prints no line. The menu fake is the addon-local
     -- tests/mock_menu.lua, installed the way tests/test_launchersetup.lua does.
@@ -751,7 +922,7 @@ function()
     assertEqual(opened, 0, "a right click that found its menu does not also open the panel")
     local m = menu.last
     assertTrue(m:Find("Enabled").enabled, "Enabled must stay clickable while disabled")
-    for _, prefix in ipairs({ "Locked", "Test mode", "Show window" }) do
+    for _, prefix in ipairs({ "Locked", "Test mode", "Sim mode", "Show window" }) do
         local entry = m:Find(prefix)
         assertTrue(entry ~= nil, "no menu entry " .. prefix)
         assertFalse(entry.enabled, prefix .. " is not grayed while disabled")
@@ -769,11 +940,10 @@ test("Disabled 8c: the key press refuses exactly as /mm toggle does", function()
     -- launcher's handler calls the verb's own handler directly, which bypasses the
     -- dispatcher's disabled gate, so the press carries that refusal itself: one line,
     -- the very line `/mm toggle` prints, no write and no window. Under the perf hold
-    -- alone the addon is not disabled, so the press reaches the manager and prints
-    -- `/mm toggle`'s suspend line instead, never the disabled one.
-    -- red under: a press with no disabled guard (it reaches M:Toggle and prints the
-    -- perf suspend line while the addon is off), or a guard that asked IsStoodDown
-    -- (it would print the disabled line, naming `/mm enable`, mid-capture).
+    -- alone the addon is not disabled, so the press prints the capture line instead,
+    -- never the disabled one.
+    -- red under: a guard that printed the disabled line whenever the addon is stood
+    -- down (it would name `/mm enable` mid-capture).
     local inst, NS = scene()
     local button = inst.mocks.__frameByName["MultiMetersToggleWindows"]
     assertTrue(button ~= nil, "no Show window binding button")
@@ -809,7 +979,7 @@ test("Disabled 8c: the key press refuses exactly as /mm toggle does", function()
 
     assertEqual(#perfGot, 1, "a press under the perf hold printed " .. #perfGot .. " lines")
     assertEqual(perfGot[1], perfWant[1], "a perf-hold press did not answer as /mm toggle does")
-    assertTrue(perfGot[1] ~= got[1], "a perf-hold press printed the disabled line")
+    assertTrue(perfGot[1]:find(PERF_LINE, 1, true) ~= nil, "not the capture line: " .. perfGot[1])
     assertEqual(after, shown, "a perf-hold press changed the windows")
     assertEqual(writes, 0, "a perf-hold press wrote SavedVariables")
 end)
@@ -818,8 +988,9 @@ end)
 -- 9. Restoration, from CURRENT state
 -- ---------------------------------------------------------------------------
 
-test("Disabled 9: re-enabling restores the registration set it had", function()
-    -- red under: a standUp that rebuilt from a snapshot taken on the way down.
+test("Disabled 9: re-enabling restores the registration set it had, and nothing more", function()
+    -- red under: a standUp that skipped a module's OnEnable or the bus replay (one missing), or one
+    --            that registered an event the first enable did not (one extra).
     local inst, NS = scene()
     local before = regSet(inst)
 
@@ -829,6 +1000,9 @@ test("Disabled 9: re-enabling restores the registration set it had", function()
     local after = regSet(inst)
     for _, key in ipairs(sortedKeys(before)) do
         assertTrue(after[key] ~= nil, "not restored: " .. key)
+    end
+    for _, key in ipairs(sortedKeys(after)) do
+        assertTrue(before[key] ~= nil, "registered only after re-enabling: " .. key)
     end
 end)
 
@@ -1079,10 +1253,9 @@ function()
 end)
 
 test("Disabled 11: /mm toggle under a perf suspend shows nothing and says why", function()
-    -- The slash gate refuses feature verbs only while DISABLED (its line names
-    -- `/mm enable`, wrong advice mid-capture), so `/mm toggle` reaches the
-    -- manager under the perf hold. It must refuse there, on its own line.
-    -- red under: dropping M:Toggle's IsStoodDown refusal.
+    -- The slash gate refuses it with the capture line; M:Toggle's own refusal, for the
+    -- callers past the gate, is pinned in "Disabled 7" above.
+    -- red under: no `isPerfHeld` on settings/Slash.lua's descriptor.
     local inst, NS = scene()
     NS.Perf.Suspend()
     assertFalse(anyWindowShown(NS), "the fixture needs suspend to hide")
@@ -1090,9 +1263,8 @@ test("Disabled 11: /mm toggle under a perf suspend shows nothing and says why", 
     local lines = say(inst, "toggle")
     assertFalse(anyWindowShown(NS), "/mm toggle showed a window during a perf suspend")
     assertTrue(#lines >= 1, "/mm toggle printed nothing")
-    local want = NS.L["Windows are suspended while a performance capture runs."]
-    assertTrue(lines[#lines]:find(want, 1, true) ~= nil,
-        "the last line is not the suspend line: " .. tostring(lines[#lines]))
+    assertTrue(lines[#lines]:find(PERF_LINE, 1, true) ~= nil,
+        "the last line is not the capture line: " .. tostring(lines[#lines]))
     NS.Perf.Resume()
 end)
 
@@ -1115,6 +1287,73 @@ function()
     for _, w in ipairs(M.All()) do
         assertTrue(w.frame:GetScript("OnUpdate") ~= nil,
             "enable left a window without its OnUpdate: " .. tostring(w.id))
+    end
+end)
+
+-- ---------------------------------------------------------------------------
+-- 13. Test mode across a stand-down and a fight (preview-mode, MM-A-53)
+-- ---------------------------------------------------------------------------
+--
+-- Test mode ends when combat starts, on an event a stood-down addon no longer hears. So the
+-- stand-up asks whether a fight is under way before it brings the windows back.
+
+--- Each hold's way down and way back up.
+local TEST_MODE_HOLDS = {
+    disabled = {
+        down = function(NS) assertTrue(NS.SetByPath("enabled", false)) end,
+        up   = function(NS) assertTrue(NS.SetByPath("enabled", true)) end,
+    },
+    perf = {
+        down = function(NS) NS.Perf.Suspend() end,
+        up   = function(NS) NS.Perf.Resume() end,
+    },
+}
+
+--- Test mode on, down by `hold`, then up again, in a fight or out of one. The chat lines are the
+--- ones the stand-up printed.
+local function testModeAcross(hold, inCombat)
+    local inst, NS = scene()
+    NS.Database.GetWindows()[1].visibility.hideInCombat = true
+    -- The scene's own Show outranks the rules; only what the stand-up does is measured here.
+    for _, w in ipairs(NS.WindowManager.All()) do w.forcedShow = nil end
+    assertTrue(NS.WindowManager:SetTestMode(true))
+    TEST_MODE_HOLDS[hold].down(NS)
+    assertFalse(anyWindowShown(NS), "the fixture needs the stand-down to hide")
+    if inCombat then
+        inst.mocks.setInCombat(true)
+        inst.mocks.__fire("PLAYER_REGEN_DISABLED")
+    end
+    assertTrue(NS.WindowManager:IsTest(), "the stand-down itself does not end test mode")
+    local n = #inst.mocks.__chat
+    TEST_MODE_HOLDS[hold].up(NS)
+    local ended = 0
+    for _, line in ipairs(chatSince(inst, n)) do
+        if tostring(line):find(NS.L["Test mode off \226\128\148 combat started"], 1, true) then ended = ended + 1 end
+    end
+    return NS, ended
+end
+
+for _, hold in ipairs({ "disabled", "perf" }) do
+    test("Disabled 13: standing up from the " .. hold .. " hold in a fight ends test mode, said once", function()
+        -- red under: core/LifecycleSetup.lua's standUp without EndTestModeIfFighting.
+        local NS, ended = testModeAcross(hold, true)
+        assertFalse(NS.WindowManager:IsTest(), "test mode came back in a fight")
+        assertEqual(ended, 1, "the line saying so")
+        for _, w in ipairs(NS.WindowManager.All()) do
+            assertFalse(w.testStrip:IsShown(), "the test strip is up in a fight")
+        end
+        assertFalse(NS.WindowManager.All()[1].frame:IsShown(),
+            "the ending overruled a window's hide-in-combat rule")
+    end)
+end
+
+test("Disabled 13: standing up out of combat leaves test mode on and says nothing", function()
+    -- red under: the stand-up, or the stand-down, ending test mode whatever the player is doing.
+    for hold in pairs(TEST_MODE_HOLDS) do
+        local NS, ended = testModeAcross(hold, false)
+        assertTrue(NS.WindowManager:IsTest(), hold .. ": test mode went with the stand-down")
+        assertEqual(ended, 0, hold .. ": a line about combat with no combat")
+        assertTrue(anyWindowShown(NS), hold .. ": no window came back")
     end
 end)
 

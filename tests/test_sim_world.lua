@@ -383,6 +383,42 @@ test("SimWorld: solo, the player's role is left to the spec read, as the client'
     done()
 end)
 
+test("SimWorld: helpers fight as sources of their own and leave the seeded numbers alone", function()
+    -- test-sim 2026-12-30, TS-32. The companion is filed under None with a class and its creature id,
+    -- the guardian as a classless Ally (issue #56's two shapes). Clearing them puts the next fight back.
+    -- red under: no World.SetHelpers; or helper rates drawn from the world's generator.
+    local W = World()
+    local SDT = NS.Constants.SOURCE_DISPLAY_TYPE
+    local a, b = W.New(5, PLAYER), W.New(5, PLAYER)
+    W.SetHelpers(a, true)
+    local function pull(w)
+        W.SetGroup(w, 5)
+        W.OpenSegment(w, "Trash")
+        for _ = 1, 4 do W.Tick(w, 2) end
+        return W.Session(w, "current", stat("DamageDone"))
+    end
+    local helped, plain = pull(a), pull(b)
+    local companion, guardian, rest = nil, nil, {}
+    for _, src in ipairs(helped.combatSources) do
+        if src.sourceCreatureID == 248567 then companion = src
+        elseif src.name == "Sample Guardian" then guardian = src
+        else rest[#rest + 1] = src.sourceGUID .. ":" .. src.totalAmount end
+    end
+    assertTrue(companion ~= nil and guardian ~= nil, "a helper has no Damage Done source")
+    assertEqual(companion.sourceDisplayType, SDT.None)
+    assertEqual(companion.classFilename, "ROGUE")
+    assertEqual(guardian.sourceDisplayType, SDT.Ally)
+    assertEqual(guardian.classFilename, nil)
+    assertEqual(table.concat(rest, ","), totals(plain), "the helpers moved the group's own numbers")
+    local detail = W.SourceDetail(a, "current", stat("DamageDone"), companion.sourceGUID, 248567)
+    assertEqual(detail.totalAmount, companion.totalAmount, "the companion's breakdown")
+    for _, src in ipairs(W.Session(a, "current", stat("HealingDone")).combatSources) do
+        assertTrue(src.name ~= "Sample Guardian", "a guardian that only hits has a Healing source")
+    end
+    W.SetHelpers(a, false)
+    assertEqual(#pull(a).combatSources, #plain.combatSources, "the helpers stayed for the next fight")
+end)
+
 test("SimWorld: a surge multiplies one member's damage and clearing it puts the rate back", function()
     -- test-sim 2026-12-14, TS-24: the one world edit the ranks scenario's surge makes.
     -- red under: no World.Surge.

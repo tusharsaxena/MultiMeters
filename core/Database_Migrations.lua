@@ -1139,8 +1139,9 @@ function NS:RunMigrations()
     -- 0 (or nothing) is UNSTAMPED: a fresh install or a legacy account. v1 is
     -- the shipped shape and every step is idempotent against a fresh default
     -- profile, so both start the walk at v1.
-    local v = tonumber(g.schemaVersion) or 0
-    if v < 1 then v = 1 end
+    local stored = tonumber(g.schemaVersion) or 0
+    local v = stored < 1 and 1 or stored
+    local first = v
 
     while v < CURRENT_DB_VERSION do
         local step = migrations[v]
@@ -1148,8 +1149,8 @@ function NS:RunMigrations()
             -- No registered migrator for this jump. Stamp the current version
             -- rather than spinning: a real schema change would have registered
             -- its step before CURRENT_DB_VERSION moved.
-            if NS.State and NS.State.debug then
-                NS.Debug("Migrate", "no step registered at v%d; stamped v%d", v, CURRENT_DB_VERSION)
+            if NS.DebugAtEnable then
+                NS.DebugAtEnable("Migrate", "no step registered at v%d; stamped v%d", v, CURRENT_DB_VERSION)
             end
             g.schemaVersion = CURRENT_DB_VERSION
             break
@@ -1157,10 +1158,15 @@ function NS:RunMigrations()
         step(db)
         -- Reached only when the step returned: the runner owns the stamp.
         g.schemaVersion = v + 1
-        if NS.State and NS.State.debug then
-            NS.Debug("Migrate", "v%d -> v%d", v, v + 1)
-        end
         v = v + 1
+    end
+
+    -- ONE line for the walk, through the console's AT-ENABLE queue (debug-logging-§8): this runs at
+    -- login, when logging is always off, so NS.Debug dropped it every time and settings lost to an
+    -- update could not be told from settings never saved. A login with no step to run writes nothing.
+    -- The STORED stamp leads it, so a new install reads `v0`, not an old account's `v1`.
+    if v > first and NS.DebugAtEnable then
+        NS.DebugAtEnable("Migrate", "v%d -> v%d (%d steps)", stored, v, v - first)
     end
 
     -- The stamp is per account and following the skin leaves no shape to read, so a profile made

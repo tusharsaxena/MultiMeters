@@ -197,19 +197,6 @@ Diagnostics.safe   = safe
 Diagnostics.shown  = shown
 Diagnostics.probe  = probe
 
---- Point `out` at the debug console for one report, or clear it again.
----
---- `emit` stays a file-local and the siblings set it through here rather than
---- keeping a copy, so there is still exactly one sink and one place that clears
---- it. A sibling holding its own would route half a report into the console and
---- the other half into chat, which is the failure this whole file exists to stop
---- somebody from having to diagnose from a screenshot.
----
---- @param fn function|nil
-function Diagnostics.SetEmit(fn)
-    emit = fn
-end
-
 --- One topic probe (`/mm debug recap`, `identity`, `feign`) as a REPORT
 --- (debug-logging-§15, the owner's ruling of 2026-11-08, LibKa0s#79).
 ---
@@ -981,10 +968,9 @@ local RUNTIME = {
 --- the runtime sections above. The rejected events close the report, where
 --- debug-logging-§14's content contract puts them (STD-10 (e)).
 ---
---- The recap section is reached through the shared table because it lives in
---- core/Diagnostics_DeathRecap.lua, which loads after this file; it is resolved
---- when the section RUNS, so a sibling that failed to load costs its one
---- `section death recap failed` line and nothing else.
+--- The death-recap probe is NOT one of them: it took 35 lines, most of them a list
+--- of client functions, to answer a question about one feature. The report keeps
+--- one line naming its command (the debug coverage ruling of 2026-12-31).
 local SECTIONS = {
     { "atlases",          reportAtlases },
     { "number formatting", reportFormatter },
@@ -996,7 +982,7 @@ local SECTIONS = {
     { "tooltip width",    reportTooltipWidth },
     { "targets",          reportTargets },
     { "provider order",   reportProviderOrder },
-    { "death recap",      function() return Diagnostics.reportDeathRecap() end },
+    { "death recap",      function() out("death recap: run /mm probe recap") end },
     { "events",           reportEvents },
 }
 

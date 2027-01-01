@@ -406,6 +406,8 @@ end
 --- @param guid string|nil          the source to describe
 --- @param creatureID number|nil    for enemy sources, which have no player GUID
 --- @return table|nil  { combatSpells, maxAmount, totalAmount }, or nil
+--- @return string|nil why  "sealed" when the client answered a table this context may not read; the
+---                        breakdown's log line names it (modules/DrillDown.lua)
 function Provider.GetSourceDetail(a, b, c, d, e, f)
     local sessionType, statKey, guid, creatureID, sessionID = args(a, b, c, d, e, f)
 
@@ -435,7 +437,7 @@ function Provider.GetSourceDetail(a, b, c, d, e, f)
 
     -- A sealed session cannot be indexed at all, so handing it back would move
     -- the raise from here into the tooltip. Refusing is the whole job.
-    if not Secrets.CanAccessTable(source) then return nil end
+    if not Secrets.CanAccessTable(source) then return nil, "sealed" end
 
     return source
 end

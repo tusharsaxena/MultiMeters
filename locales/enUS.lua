@@ -137,7 +137,6 @@ L["Statistic colors"] = "Statistic colors"
 -- "Background" and "Border" are not repeated here: they are already declared
 -- below, and one key is one string whichever surface asks for it. Since item 020
 -- they are subsection headings on Bars > Bar and Tooltip > Bar.
-L["Layout"] = "Layout"
 L["Color"] = "Color"
 -- General > Behavior's two data rows (the 2026-12-09 settings rework, C-1), and Header >
 -- Controls' merged size-and-fade heading (C-5).
@@ -169,6 +168,8 @@ L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] =
     "How long a window or display takes to fade out, in seconds. 0 hides it at once."
 L["Tool window scale"] = "Tool window scale"
+L["Insights window scale"] = "Insights window scale"
+L["Scale of the Insights window. Separate from Master scale."] = "Scale of the Insights window. Separate from Master scale."
 L["Window name"] = "Window name"
 -- A rename to a blank (or all-whitespace) name, answered by WindowManager:Rename.
 L["A window name cannot be empty."] = "A window name cannot be empty."
@@ -180,7 +181,7 @@ L["Create a new window with the default settings."] =
 L["Duplicate window"] = "Duplicate window"
 L["Create a copy of the active window, including every setting and column."] =
     "Create a copy of the active window, including every setting and column."
-L["Delete window"] = "Delete window"
+L["Delete window…"] = "Delete window…"
 L["Delete the active window. This cannot be undone."] =
     "Delete the active window. This cannot be undone."
 L["Delete the window '%s'?"] = "Delete the window '%s'?"
@@ -226,14 +227,17 @@ L["Position"] = "Position"
 L["Layer"] = "Layer"
 L["Quick style"] = "Quick style"
 L["Width (px)"] = "Width (px)"
-L["Window width in pixels."] = "Window width in pixels."
+L["Width of the window, in pixels."] = "Width of the window, in pixels."
 L["Height (px)"] = "Height (px)"
-L["Window height in pixels."] = "Window height in pixels."
+L["Height of the window, in pixels."] = "Height of the window, in pixels."
 L["Window scale"] = "Window scale"
-L["Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."] =
-    "Scale multiplier applied to the whole window. Multiplied by Master scale on the General page > Master controls."
+L["Scale of the whole window."] = "Scale of the whole window."
+L["Multiplied by Master scale on the General page > Master controls."] =
+    "Multiplied by Master scale on the General page > Master controls."
 L["Window opacity"] = "Window opacity"
-L["Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."] = "Overall opacity of the window. Multiplied by Master opacity on the General page > Master controls."
+L["Opacity of the whole window."] = "Opacity of the whole window."
+L["Multiplied by Master opacity on the General page > Master controls."] =
+    "Multiplied by Master opacity on the General page > Master controls."
 L["Frame strata"] = "Frame strata"
 L["Which layer the window sits in relative to the rest of your interface."] =
     "Which layer the window sits in relative to the rest of your interface."
@@ -245,27 +249,27 @@ L["Background color"] = "Background color"
 L["Color drawn behind the rows. Not read while the mode beside it is Skin."] =
     "Color drawn behind the rows. Not read while the mode beside it is Skin."
 L["Border style"] = "Border style"
-L["LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."] =
-    "LibSharedMedia border texture drawn around the window. Read only under Class or Custom color."
+L["Border texture drawn around the window."] = "Border texture drawn around the window."
 L["Border thickness (px)"] = "Border thickness (px)"
-L["Border edge size in pixels."] = "Border edge size in pixels."
-L["Border edge size in pixels. Read only under Class or Custom color."] =
-    "Border edge size in pixels. Read only under Class or Custom color."
+L["Thickness of the border around each spell bar, in pixels."] = "Thickness of the border around each spell bar, in pixels."
+L["Thickness of the window's border, in pixels."] = "Thickness of the window's border, in pixels."
+L["Border color mode set to Class color or Custom color"] = "Border color mode set to Class color or Custom color"
 L["Border color"] = "Border color"
 L["Color of the window border. Not read while the mode beside it is Skin."] =
     "Color of the window border. Not read while the mode beside it is Skin."
 L["Background and border"] = "Background and border"
 L["Padding (px)"] = "Padding (px)"
-L["Gap in pixels between the window edge and the rows inside it."] =
-    "Gap in pixels between the window edge and the rows inside it."
+L["Gap between the window's edge and the rows inside it, in pixels."] =
+    "Gap between the window's edge and the rows inside it, in pixels."
 L["Lock window"] = "Lock window"
-L["When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."] =
-    "When unlocked you can drag the window to reposition it and drag its corner to resize. Nothing else changes \226\128\148 for placeholder rows use Test mode (the General page > Master controls). Lock frame there locks or unlocks every window at once."
+L["Lock this window"] = "Lock this window"
+L["Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."] =
+    "Stop this window being dragged or resized. Lock frame on the General page > Master controls does the same for every window at once."
 L["When unlocked you can drag the window to reposition it, and it fills with placeholder data so you can see the layout."] =
     "When unlocked you can drag the window to reposition it, and it fills with placeholder data so you can see the layout."
 L["Keep on screen"] = "Keep on screen"
-L["Prevent the window from being dragged off the edge of the screen."] =
-    "Prevent the window from being dragged off the edge of the screen."
+L["Keep the window from being dragged off the edge of the screen."] =
+    "Keep the window from being dragged off the edge of the screen."
 L["Show close button"] = "Show close button"
 L["Draw a close button in the title bar."] = "Draw a close button in the title bar."
 L["Show close"] = "Show close"
@@ -281,7 +285,8 @@ L["Name the fight this window is showing, in the header to the left of the contr
 L["Show segment picker"] = "Show segment picker"
 L["Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."] = "Choose which fight this window shows. The fight name beside the buttons is turned on and off by Show fight name."
 L["Show reset"] = "Show reset"
-L["Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."] = "Clear every recorded combat session. Asks first -- it wipes the game's own meter data too, not just this addon's."
+L["Clear every recorded combat session. It asks first, because the game's own meter data goes too."] =
+    "Clear every recorded combat session. It asks first, because the game's own meter data goes too."
 L["Show export"] = "Show export"
 L["Export this window's segment to CSV or to chat."] = "Export this window's segment to CSV or to chat."
 L["Reveal controls on hover"] = "Reveal controls on hover"
@@ -313,13 +318,13 @@ L["Control hover color"] = "Control hover color"
 L["Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."] =
     "Color the control under the pointer is drawn in. Not read while the mode beside it is Skin."
 L["Control opacity"] = "Control opacity"
-L["How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."] =
-    "How faint a control NOT under the pointer is drawn, while Reveal controls on hover is on. With the reveal off there is nothing faded and this is not read."
+L["Opacity of the controls the pointer is not over."] = "Opacity of the controls the pointer is not over."
+L["Needs Reveal controls on hover."] = "Needs Reveal controls on hover."
 L["Control hover opacity"] = "Control hover opacity"
-L["How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."] =
-    "How opaque the control under the pointer is drawn. With Reveal controls on hover off, every control sits at this."
+L["Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."] =
+    "Opacity of the control under the pointer. With Reveal controls on hover off, every control is drawn at this."
 L["Control size (px)"] = "Control size (px)"
-L["How large each header control is drawn, in pixels."] = "How large each header control is drawn, in pixels."
+L["Size of each header control, in pixels."] = "Size of each header control, in pixels."
 L["Show resize grip"] = "Show resize grip"
 L["Draw a drag handle in the bottom-right corner for resizing."] =
     "Draw a drag handle in the bottom-right corner for resizing."
@@ -334,8 +339,8 @@ L["Move the window selected on the Windows page back to the center of the screen
 L["Title bar"] = "Title bar"
 L["Font for the window's title and the fight name beside it."] =
     "Font for the window's title and the fight name beside it."
-L["What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."] =
-    "What colors the window's title and the fight name beside it. Skin is the skin's title color; Class color is your own -- a window-wide strip has no other class it could mean."
+L["What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."] =
+    "What colors the window's title and the fight name beside it. Skin is the skin's title color. Class color is your own class."
 L["Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."] =
     "Color of the window's title and the fight name beside it. Not read while the mode beside it is Skin."
 L["Controls"] = "Controls"
@@ -349,18 +354,18 @@ L["Background color mode"] = "Background color mode"
 -- surfaces it cannot say anything true about; the window's two take Skin, Class color
 -- and Custom color (MM-A1), the bar borders' Class color and Custom color.
 L["Border color mode"] = "Border color mode"
-L["What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."] =
-    "What colors the fill inside the window. Skin is the skin's own window fill; Class color is your own -- a window is not about any one row."
-L["What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."] =
-    "What draws the edge around the window. Skin is the skin's own edge -- its style, thickness and color -- and the style and thickness above apply under Class or Custom color. Class color is your own."
-L["What colors the outline around each bar. Class is the class of the row being drawn."] =
-    "What colors the outline around each bar. Class is the class of the row being drawn."
+L["What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."] =
+    "What colors the fill inside the window. Skin is the skin's own window fill. Class color is your own class."
+L["What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."] =
+    "What draws the edge around the window. Skin is the skin's own edge, with its style, thickness and color. Class color is your own class."
+L["What colors the border around each bar. Class color is the class of the player in the row."] =
+    "What colors the border around each bar. Class color is the class of the player in the row."
 L["What colors the border around each spell bar. Class is the player you are hovering."] =
     "What colors the border around each spell bar. Class is the player you are hovering."
-L["What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."] =
-    "What colors the column labels. Per-statistic gives each label its own column's color, which is the one surface where that is literally per column."
-L["What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."] =
-    "What colors the strip behind the column labels. Per-statistic tints each label's own cell with that column's color, which is the one surface where that is literally per column."
+L["What colors the column labels. Per-statistic draws each label in its own column's color."] =
+    "What colors the column labels. Per-statistic draws each label in its own column's color."
+L["What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."] =
+    "What colors the strip behind the column labels. Per-statistic tints the strip behind each label in its own column's color."
 L["What colors the numbers and names. Class is the class of the row being drawn; Per-statistic is the color of the column each cell sits in."] =
     "What colors the numbers and names. Class is the class of the row being drawn; Per-statistic is the color of the column each cell sits in."
 L["What colors the tooltip's text. Class is the class of the player you are hovering; Per-statistic is the color of the column the grid is sorted by."] =
@@ -389,27 +394,29 @@ L["Set the font outline for the cell text, both header strips and the tooltip at
 -- with the strings that labeled them: each said something already on screen.
 -- The header draws the window's name now.
 L["Title bar height (px)"] = "Title bar height (px)"
-L["Height of the title bar in pixels."] = "Height of the title bar in pixels."
-L["Title bar background"] = "Title bar background"
+L["Height of the title bar, in pixels."] = "Height of the title bar, in pixels."
 L["Use the skin's background"] = "Use the skin's background"
-L["Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."] =
-    "Draw the title bar in the skin's title bar color. The color above is kept but not read while this is on."
-L["Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."] =
-    "Color drawn behind the title bar. The column-header strip has its own, under Windows > Columns > Column header. Not read while Use the skin's background is on."
+L["Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."] =
+    "Draw the title bar in the skin's title bar color. Background color is kept but not read while this is on."
+L["Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."] =
+    "Color drawn behind the title bar. The column header strip has its own, on Windows > Columns > Column header. Not read while Use the skin's background is on."
 L["Text alignment"] = "Text alignment"
-L["Where the window's title and the fight name beside it sit horizontally."] = "Where the window's title and the fight name beside it sit horizontally."
+L["Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."] =
+    "Where the window's title and the fight name beside it sit in the title bar. Not read while Use the skin's alignment is on."
 
 -- ---------------------------------------------------------------------------
 -- Rows page
 -- ---------------------------------------------------------------------------
 
-L["Maximum rows"] = "Maximum rows"
-L["Largest number of rows to draw. Set to 0 to draw as many as the window has room for."] =
-    "Largest number of rows to draw. Set to 0 to draw as many as the window has room for."
+L["Maximum rows (0 = as many as fit)"] = "Maximum rows (0 = as many as fit)"
+L["The most rows this window draws, up to 40."] = "The most rows this window draws, up to 40."
 L["Row height (px)"] = "Row height (px)"
-L["Height of one row in pixels."] = "Height of one row in pixels."
+L["Height of one row, in pixels. The column header strip is as tall as a row."] =
+    "Height of one row, in pixels. The column header strip is as tall as a row."
 L["Row spacing (px)"] = "Row spacing (px)"
-L["Gap in pixels between adjacent rows."] = "Gap in pixels between adjacent rows."
+L["Column spacing (px)"] = "Column spacing (px)"
+L["Gap between the rows, in pixels."] = "Gap between the rows, in pixels."
+L["Gap between the columns, in pixels."] = "Gap between the columns, in pixels."
 L["Growth direction"] = "Growth direction"
 L["Whether rows stack downward from the header or upward from the bottom."] =
     "Whether rows stack downward from the header or upward from the bottom."
@@ -460,10 +467,10 @@ L["Opacity of the filled part of each bar."] = "Opacity of the filled part of ea
 L["Border"] = "Border"
 L["Show border"] = "Show border"
 L["Draw an outline around each bar."] = "Draw an outline around each bar."
-L["How thick the outline around each bar is, in pixels."] =
-    "How thick the outline around each bar is, in pixels."
-L["Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."] =
-    "Color of the outline around each bar. It used to be the skin's own edge color, which no setting could reach."
+L["Thickness of the border around each bar, in pixels."] = "Thickness of the border around each bar, in pixels."
+L["Border texture drawn around each bar. None is a flat outline in the border color."] =
+    "Border texture drawn around each bar. None is a flat outline in the border color."
+L["Color of the border around each bar."] = "Color of the border around each bar."
 L["Shade every other row slightly so the grid is easier to read across. Sits behind each cell's bar background (Windows > Bars > Bar), so a strong tint there will hide it."] =
     "Shade every other row slightly so the grid is easier to read across. Sits behind each cell's bar background (Windows > Bars > Bar), so a strong tint there will hide it."
 L["Draw a thin outline around each bar."] = "Draw a thin outline around each bar."
@@ -473,8 +480,8 @@ L["Which edge of the cell each bar grows from."] =
 -- The animated fill (issue #23): the client interpolates the bar, so it is legal
 -- on a secret and needs no OnUpdate of ours.
 L["Animate bar fills"] = "Animate bar fills"
-L["Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."] =
-    "Slide each bar to its new length between refreshes instead of jumping. The game draws the motion itself, so it works in combat and costs no extra updates."
+L["Slide each bar to its new length between refreshes instead of jumping. It works in combat."] =
+    "Slide each bar to its new length between refreshes instead of jumping. It works in combat."
 -- The row animations (issue #62, modules/Row_Anim.lua), one switch each. Test mode is static, so each
 -- description names the scenario that plays it (test-sim 2026-12-14, TS-25).
 L["Slide rows to new ranks"] = "Slide rows to new ranks"
@@ -493,26 +500,28 @@ L["Briefly light up a cell when its number changes. Out of combat only: in comba
 
 L["Content"] = "Content"
 L["Left text"] = "Left text"
-L["What to show on the left of each cell. Set it to Total for the `1.41M  83.2K` pair; leave it empty for the per-second figure alone."] =
-    "What to show on the left of each cell. Set it to Total for the `1.41M  83.2K` pair; leave it empty for the per-second figure alone."
+L["What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."] =
+    "What to show on the left of each cell. The first smart value shows the per-second figure where the column has one, and the total elsewhere. The other shows both side by side. None leaves it empty."
 L["Right text"] = "Right text"
-L["What to show on the right of each cell. Per-second figures are only shown for Damage and Healing."] =
-    "What to show on the right of each cell. Per-second figures are only shown for Damage and Healing."
+L["What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."] =
+    "What to show on the right of each cell. Only Damage and Healing have a per-second figure, and a column without one shows nothing here."
 L["Number format"] = "Number format"
+L["How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."] =
+    "How large numbers are written, in the cells and in the tooltip. The three short forms differ in how many decimals they keep. Full writes every digit, without separators."
 L["Abbreviate large numbers (12.4M) or show them in full (12,400,000)."] =
     "Abbreviate large numbers (12.4M) or show them in full (12,400,000)."
 L["Abbreviated (12.4M)"] = "Abbreviated (12.4M)"
 L["Abbreviated, no decimals (12M)"] = "Abbreviated, no decimals (12M)"
 L["Abbreviated, two decimals (12.40M)"] = "Abbreviated, two decimals (12.40M)"
 L["Full (12400000)"] = "Full (12400000)"
-L["Maximum name length (characters)"] = "Maximum name length (characters)"
-L["Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."] =
-    "Truncate a name past this many characters. 0 shows the whole name. The realm is always stripped."
+L["Maximum name length (0 = no limit)"] = "Maximum name length (0 = no limit)"
+L["The most characters of a player's name to show. The realm is never shown."] =
+    "The most characters of a player's name to show. The realm is never shown."
 L["Font"] = "Font"
 L["Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."] =
     "Font used for every number in the grid. A monospace font keeps the columns from shifting as the numbers change."
 L["Font size"] = "Font size"
-L["Text size in pixels."] = "Text size in pixels."
+L["Height of the text, in points."] = "Height of the text, in points."
 L["Font flags"] = "Font flags"
 L["Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the text. From skin follows the Font outline on the Skin tab."
@@ -533,18 +542,18 @@ L["Show icon"] = "Show icon"
 L["Show one icon beside each player's name: their specialization where it is known, and their class where it is not."] =
     "Show one icon beside each player's name: their specialization where it is known, and their class where it is not."
 L["Icon size (px)"] = "Icon size (px)"
-L["Size of the row icons in pixels."] = "Size of the row icons in pixels."
+L["Size of the icon, in pixels."] = "Size of the icon, in pixels."
+L["Needs Show icon."] = "Needs Show icon."
 L["Icon position"] = "Icon position"
-L["Which side of the player's name the icons sit on."] =
-    "Which side of the player's name the icons sit on."
+L["Which side of the player's name the icon sits on."] = "Which side of the player's name the icon sits on."
 
 -- ---------------------------------------------------------------------------
 -- Tooltip page
 -- ---------------------------------------------------------------------------
 
 L["Tooltip scale"] = "Tooltip scale"
-L["How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."] =
-    "How large the tooltip is drawn. It is put back to normal when the tooltip closes, so nothing else in the interface inherits it."
+L["Scale of the tooltip. Other addons' tooltips and the game's are not changed."] =
+    "Scale of the tooltip. Other addons' tooltips and the game's are not changed."
 L["What colors the filled part of each tooltip bar. Class is the player you are hovering; Per-statistic is the color of the column the grid is sorted by."] =
     "What colors the filled part of each tooltip bar. Class is the player you are hovering; Per-statistic is the color of the column the grid is sorted by."
 L["Color of the filled part, when the mode above is Custom."] =
@@ -559,6 +568,10 @@ L["Opacity of the unfilled part of each tooltip bar."] =
     "Opacity of the unfilled part of each tooltip bar."
 
 L["Tooltip side"] = "Tooltip side"
+L["Show tooltips"] = "Show tooltips"
+L["Show a tooltip when you hover a cell or a name in this window."] =
+    "Show a tooltip when you hover a cell or a name in this window."
+L["Needs Show tooltips."] = "Needs Show tooltips."
 L["The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."] =
     "The tooltip opens beside the window, so it never covers the rows. Choose which side it tries first; with no room there it opens on the other side."
 -- The two choices (AD-92-MM): the rule's own order, right then left, and its mirror.
@@ -570,34 +583,31 @@ L["Show spell breakdown"] = "Show spell breakdown"
 L["List the individual spells behind a cell's number when you hover it."] =
     "List the individual spells behind a cell's number when you hover it."
 L["X offset (px)"] = "X offset (px)"
-L["Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."] =
-    "Nudge the tooltip sideways from where it opens beside the window. Positive moves it right, negative left. It never moves over the window: the nudge only pushes a tooltip further out on the side it points to."
+L["Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window."] =
+    "Horizontal offset from where the tooltip opens beside the window, in pixels. Positive is right, negative is left. It never moves over the window."
 L["Y offset (px)"] = "Y offset (px)"
-L["Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."] =
-    "Nudge the tooltip up or down from where it opens beside the window. Positive moves it up."
+L["Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."] =
+    "Vertical offset from where the tooltip opens beside the window, in pixels. Positive is up, negative is down."
 L["Maximum spells (0 = all)"] = "Maximum spells (0 = all)"
-L["How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."] =
-    "How many spells to list in the breakdown before stopping. 0 lists every spell the breakdown found."
+L["The most spells the breakdown lists."] = "The most spells the breakdown lists."
+L["Needs Show spell breakdown."] = "Needs Show spell breakdown."
 L["Show all statistics on name hover"] = "Show all statistics on name hover"
 L["Hovering a player's name shows every enabled statistic for that player at once."] =
     "Hovering a player's name shows every enabled statistic for that player at once."
 L["Hide tooltips in combat"] = "Hide tooltips in combat"
-L["Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."] =
-    "Suppress tooltips while you are in combat so nothing sits under your cursor mid-pull."
+L["Show no tooltips over the meter while you are in combat."] = "Show no tooltips over the meter while you are in combat."
 
 L["LibSharedMedia statusbar texture drawn behind each spell line."] =
     "LibSharedMedia statusbar texture drawn behind each spell line."
 L["Line spacing (px)"] = "Line spacing (px)"
-L["Gap in pixels between one tooltip line and the next."] =
-    "Gap in pixels between one tooltip line and the next."
-L["LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."] =
-    "LibSharedMedia border drawn around each spell bar. Most border art is cut for a window rather than a 14px line, so it may look heavy here."
+L["Gap between the tooltip's lines, in pixels."] = "Gap between the tooltip's lines, in pixels."
+L["Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."] =
+    "Border texture drawn around each spell bar. Most border textures are made for windows and look heavy on a bar."
 L["Color of the border around each spell bar."] =
     "Color of the border around each spell bar."
 
 L["Font used for the tooltip's spell names and numbers."] =
     "Font used for the tooltip's spell names and numbers."
-L["Tooltip text size in pixels."] = "Tooltip text size in pixels."
 L["Outline and monochrome flags applied to the tooltip text. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the tooltip text. From skin follows the Font outline on the Skin tab."
 
@@ -609,11 +619,11 @@ L["Add whoever landed the killing blow to each line of the Deaths list. Left off
 L["Name the killing spell"] = "Name the killing spell"
 L["Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off."] =
     "Add the spell that landed the killing blow to each line of the Deaths list. A melee swing is named Melee; a spell the client cannot name is left off."
-L["On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."] =
-    "On a Damage cell, list which enemies this player hit. Cross-referenced from the enemy damage taken column, so it is unavailable while a pull is in progress."
+L["On a Damage cell, list the enemies this player hit. Not available while you are in combat."] =
+    "On a Damage cell, list the enemies this player hit. Not available while you are in combat."
 L["Maximum targets"] = "Maximum targets"
-L["How many enemies to list before stopping."] =
-    "How many enemies to list before stopping."
+L["The most enemies the list shows."] = "The most enemies the list shows."
+L["Needs Show targets."] = "Needs Show targets."
 
 -- ---------------------------------------------------------------------------
 -- Columns page
@@ -627,12 +637,10 @@ L["How many enemies to list before stopping."] =
 L["Column header"] = "Column header"
 L["Font used for the column header strip above the rows."] =
     "Font used for the column header strip above the rows."
-L["Column header text size in pixels."] = "Column header text size in pixels."
 L["Outline and monochrome flags applied to the column headers. From skin follows the Font outline on the Skin tab."] =
     "Outline and monochrome flags applied to the column headers. From skin follows the Font outline on the Skin tab."
 L["Color of the column header labels."] = "Color of the column header labels."
-L["Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."] =
-    "Color drawn behind the column header strip. Transparent by default \226\128\148 the strip has never had a backdrop."
+L["Color drawn behind the column header strip."] = "Color drawn behind the column header strip."
 L["Color of the amount and percentage on each tooltip line."] =
     "Color of the amount and percentage on each tooltip line."
 
@@ -695,8 +703,7 @@ L["Hide in pet battles"] = "Hide in pet battles"
 L["Hide the window while a pet battle is on screen."] =
     "Hide the window while a pet battle is on screen."
 L["Hide while dead"] = "Hide while dead"
-L["Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."] =
-    "Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."
+L["Hide the window while you are dead or a ghost."] = "Hide the window while you are dead or a ghost."
 L["Combat"] = "Combat"
 L["Hide in combat"] = "Hide in combat"
 L["Hide the window while you are fighting."] = "Hide the window while you are fighting."
@@ -750,24 +757,24 @@ L["Row background opacity"] = "Row background opacity"
 L["How strong the class tint is. Low values read as a tint rather than as a second bar."] =
     "How strong the class tint is. Low values read as a tint rather than as a second bar."
 L["Bar background color mode"] = "Bar background color mode"
-L["What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."] =
-    "What colors the tint behind each bar. Class is the default and keeps working mid-fight, because a class is never hidden the way a number is."
+L["What colors the tint behind each bar. Class color works in combat too."] =
+    "What colors the tint behind each bar. Class color works in combat too."
 L["Sort ascending"] = "Sort ascending"
 L["Merge pets into their owner"] = "Merge pets into their owner"
-L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."] =
-    "Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."
+L["Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."] =
+    "Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."
 L["Put the smallest numbers at the top. Off means largest first, which is what a meter is usually read for."] =
     "Put the smallest numbers at the top. Off means largest first, which is what a meter is usually read for."
 L["Which column's numbers decide the row order."] =
     "Which column's numbers decide the row order."
 L["Refresh interval (seconds)"] = "Refresh interval (seconds)"
-L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."] =
-    "Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."
+L["How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."] =
+    "How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."
 -- The simulator's pace (R3-SIM-MM): the General page's Behavior tab, under its own heading.
 L["Simulator"] = "Simulator"
 L["Simulation step delay (seconds)"] = "Simulation step delay (seconds)"
-L["Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."] =
-    "Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."
+L["Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."] =
+    "Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."
 -- The confirmation the header's reset control opens. Its BUTTON label and
 -- tooltip went with the settings-page button that used to sit beside it: the
 -- one way to reach this now is the control on the window whose numbers you are
@@ -827,8 +834,8 @@ L["Use the skin's border"] = "Use the skin's border"
 -- The title alignment, icon border and header band companions (FS-MM-FIX).
 L["Use the skin's alignment"] = "Use the skin's alignment"
 L["Use the skin's icon border"] = "Use the skin's icon border"
-L["Place the title where the skin places a title. The alignment above is kept but not read while this is on."] =
-    "Place the title where the skin places a title. The alignment above is kept but not read while this is on."
+L["Place the title where the skin places a title. Text alignment is kept but not read while this is on."] =
+    "Place the title where the skin places a title. Text alignment is kept but not read while this is on."
 L["Draw the skin's icon border around the icon. Off, the icon has no border."] =
     "Draw the skin's icon border around the icon. Off, the icon has no border."
 L["Draw the strip in the skin's list header color while the mode is Custom. The background color is kept but not read while this is on."] =
@@ -845,8 +852,8 @@ L["Use the skin's color"] = "Use the skin's color"
 L["Use the skin's shadow"] = "Use the skin's shadow"
 L["Draw this border in the skin's border style and thickness. Both are kept but not read while this is on."] =
     "Draw this border in the skin's border style and thickness. Both are kept but not read while this is on."
-L["Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the title in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the title in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."] =
     "Draw the outline in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."
 L["Draw the bars in the skin's bar fill color while the mode is Custom. The bar color is kept but not read while this is on."] =
@@ -857,20 +864,20 @@ L["Draw the filled part in the skin's bar fill color while the mode is Custom, a
     "Draw the filled part in the skin's bar fill color while the mode is Custom, and for a row with no class. The bar color is kept but not read while this is on."
 L["Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the numbers in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the numbers and names in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the numbers and names in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the unfilled part in the skin's bar background while the mode is Custom. The background color and opacity are kept but not read while this is on."] =
     "Draw the unfilled part in the skin's bar background while the mode is Custom. The background color and opacity are kept but not read while this is on."
 L["Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."] =
     "Draw the border in the skin's bar border color while the mode is Custom. The border color is kept but not read while this is on."
 L["Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the tooltip's text in the skin's HUD text color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the tooltip's text in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the tooltip's text in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."] =
     "Draw the column labels in the skin's HUD label color while the mode is Custom. The font color is kept but not read while this is on."
-L["Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."] =
-    "Draw the column labels in the skin's text shadow. Draw shadow is kept but not read while this is on."
+L["Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."] =
+    "Draw the column labels in the skin's text shadow. Font shadow is kept but not read while this is on."
 L["Draw this text in the skin's font. The font picker is kept but not read while this is on, unless Ignore fonts is ticked on the Skin tab."] =
     "Draw this text in the skin's font. The font picker is kept but not read while this is on, unless Ignore fonts is ticked on the Skin tab."
 L["Draw these bars in the skin's texture. The texture picker is kept but not read while this is on."] =
@@ -902,8 +909,7 @@ L["It locks or unlocks every window at once, the same as /mm lock, and reads tic
     "It locks or unlocks every window at once, the same as /mm lock, and reads ticked only while every window is locked."
 L["It does not turn debug logging on."] =
     "It does not turn debug logging on."
-L["Shared by every profile, because the button belongs to the installation rather than to one character's layout."] =
-    "Shared by every profile, because the button belongs to the installation rather than to one character's layout."
+L["Account-wide: shared by every profile."] = "Account-wide: shared by every profile."
 L["Combat ends it, and /mm test does the same."] =
     "Combat ends it, and /mm test does the same."
 L["Ticking it is /mm sim and opens the sim panel; combat, a group, an instance or a reload ends a fight."] =
@@ -1118,9 +1124,8 @@ L["Allowed values: %s"] = "Allowed values: %s"
 L["Windows are locked."] = "Windows are locked."
 L["Windows are unlocked \226\128\148 drag them into place."] =
     "Windows are unlocked \226\128\148 drag them into place."
-L["Windows are suspended while a performance capture runs."] =
-    "Windows are suspended while a performance capture runs."
 L["No window is selected."] = "No window is selected."
+L["Pick a source window first."] = "Pick a source window first."
 -- `/mm enable` / `/mm disable`'s acknowledgment when the composed `enabled` row is absent
 -- (settings/Slash.lua doEnabled). The live CliSet's echo is the library's own formatter.
 L["enabled = %s"] = "enabled = %s"
@@ -1212,7 +1217,8 @@ L["Blizzard\226\128\153s death recap cannot open a simulated death."] =
 L["Blizzard\226\128\153s death recap cannot open a test-mode death."] =
     "Blizzard\226\128\153s death recap cannot open a test-mode death."
 L["The simulator needs LibKa0s-Sim-1.0."] = "The simulator needs LibKa0s-Sim-1.0."
--- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words.
+-- The Slash stub's perf-hold line (settings/Slash.lua), the library's PERF_HELD words. No refusal
+-- site has words of its own: each asks NS.StandDownRefusal (slash-commands-§7).
 L["Not available during a performance capture."] = "Not available during a performance capture."
 L["v%s"] = "v%s"
 L["v%s slash commands"] = "v%s slash commands"
@@ -1269,6 +1275,8 @@ L["Heal"] = "Heal"
 L["Time of day"] = "Time of day"
 L["How long ago"] = "How long ago"
 L["Death timestamps"] = "Death timestamps"
+L["Maximum deaths (0 = all)"] = "Maximum deaths (0 = all)"
+L["The most deaths the Deaths tooltip lists."] = "The most deaths the Deaths tooltip lists."
 L["How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."] = "How a death is labeled in the Deaths tooltip. Also used by the death list in the window's breakdown."
 
 -- The simulator's host (modules/Sim.lua, MultiMeters#60): the start's refusals, the gate's line,
@@ -1278,7 +1286,6 @@ L["A simulation cannot start in an instance."] = "A simulation cannot start in a
 L["A simulation cannot start in combat."] = "A simulation cannot start in combat."
 L["A simulation cannot start while General visibility hides every window."] =
     "A simulation cannot start while General visibility hides every window."
-L["A simulation cannot start while the addon is disabled."] = "A simulation cannot start while the addon is disabled."
 L["Ends"] = "Ends"
 L["Leave your group before starting a simulation."] = "Leave your group before starting a simulation."
 L["Multi Meters - SIM"] = "Multi Meters - SIM"
@@ -1312,6 +1319,8 @@ L["Wipe and reset (5)"] = "Wipe and reset (5)"
 L["Zone change between segments (5)"] = "Zone change between segments (5)"
 L["Rank changes, joins and leaves (5)"] = "Rank changes, joins and leaves (5)"
 L["Every visibility context (solo)"] = "Every visibility context (solo)"
+L["Delve with a companion (solo)"] = "Delve with a companion (solo)"
+L["Raid night: billions over hours (20)"] = "Raid night: billions over hours (20)"
 L["Form a %d-player group"] = "Form a %d-player group"
 L["Form a %d-player raid"] = "Form a %d-player raid"
 L["Enter %s"] = "Enter %s"
@@ -1324,6 +1333,10 @@ L["A mate joins the group"] = "A mate joins the group"
 L["Re-ranks"] = "Re-ranks"
 L["the tank surges past the damage dealers, then falls back"] =
     "the tank surges past the damage dealers, then falls back"
+L["Beside you"] = "Beside you"
+L["Open Insights on the pull"] = "Open Insights on the pull"
+L["a delve companion, and a guardian no one in the group owns"] =
+    "a delve companion, and a guardian no one in the group owns"
 L["Fires"] = "Fires"
 L["Ends with"] = "Ends with"
 L["World"] = "World"
@@ -1341,7 +1354,7 @@ L["%d members"] = "%d members"
 L["segments cleared"] = "segments cleared"
 
 -- The Insights window (issue #61): modules/Insights.lua, modules/Insights_View.lua, the `insights`
--- verb, the segment menu's entry and the dungeon, raid and wipe scenarios' Insights steps.
+-- verb, the segment menu's entry and the dungeon, raid, wipe, delve and night scenarios' Insights steps.
 L["Available after combat"] = "Available after combat"
 L["Group damage per second: the damage done over the segment's length"] =
     "Group damage per second: the damage done over the segment's length"
@@ -1367,8 +1380,6 @@ L["%s, death %d"] = "%s, death %d"
 L["Killing blow: %s"] = "Killing blow: %s"
 L["The Insights charts need LibKa0s."] = "The Insights charts need LibKa0s."
 L["No data for this segment."] = "No data for this segment."
-L["Insights is not available while Multi Meters is turned off."] =
-    "Insights is not available while Multi Meters is turned off."
 L["Group DPS"] = "Group DPS"
 L["Group HPS"] = "Group HPS"
 L["Length"] = "Length"

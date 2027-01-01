@@ -453,7 +453,11 @@ local function newPass(window)
 
         dropped  = 0,
         unfolded = 0,
+        -- Deaths the feign filter left out, for the log's summary line (logPass).
+        feigned  = 0,
         reason   = nil,
+        -- Which column `reason` came from, for the same line.
+        reasonColumn = nil,
     }
 end
 
@@ -500,6 +504,15 @@ local function localClaim(src)
     return Roster.LocalGUID()
 end
 
+--- The change gate's key for a pass: the window's own id, or, for a build with no window behind it
+--- (Insights and the export use a word for an id), that word and the segment. Insights re-reads two
+--- segments on every update, and under one key each summary looked like a change of the other. A real
+--- window keeps one key, so going from Overall to a segment and back is written as the change it is.
+local function passKey(pass, segment)
+    if type(pass.windowId) == "number" then return pass.windowId end
+    return tostring(pass.windowId) .. ":" .. segment
+end
+
 --- Say WHY a source was refused, on the first drop of the pass only.
 ---
 --- `rows=0 dropped=N` is the shape every "my window is empty" report takes, and
@@ -522,7 +535,8 @@ end
 --- and counted otherwise. Every argument is already a string, so the run is
 --- holdable. The pass summary's `dropped=` still moves on its own line.
 local function logDrop(pass, src, guid)
-    NS.DebugSteady(pass.windowId, "Aggregator",
+    local segment = NS.Database.SegmentWord(pass.sessionType, pass.sessionID)
+    NS.DebugSteady(passKey(pass, segment), "Aggregator",
         "dropped guid=%s secret=%s access=%s member=%s owner=%s local=%s/%s class=%s/%s display=%s lookup=%s",
         NS.SafeToString(guid), tostring(Secrets.IsSecret(guid)),
         tostring(Secrets.CanAccess(guid)),
@@ -908,13 +922,15 @@ end
 --- one nil test and the table below is never built — which is what the comment
 --- used to claim and did not do.
 ---
+--- @param pass table            tallies the deaths left out, for the log's summary line
 --- @param active any            the Feign module, or nil where the column is not counted
 --- @param traceJudge function|nil  the armed recorder from judgeTracer, or nil
 --- @param src table             the provider source under judgment
 --- @return boolean|nil          truthy only for a death the filter drops
-local function judgeDeath(active, traceJudge, src)
+local function judgeDeath(pass, active, traceJudge, src)
     local feigned = active and active.ShouldDropDeath
         and active.ShouldDropDeath(src.guid, src.deathRecapID)
+    if feigned then pass.feigned = pass.feigned + 1 end
     if traceJudge then
         traceJudge("judge", {
             order = { "guid", "recap", "dropped" },
@@ -1012,7 +1028,9 @@ local function scanColumn(pass, statKey)
     local column = Provider.GetColumn(pass.sessionType, statKey, pass.sessionID, "aggregate")
     pass.columns[statKey] = column
     pass.columnTotals[statKey] = column.totalAmount
-    if column.reason and pass.reason == nil then pass.reason = column.reason end
+    if column.reason and pass.reason == nil then
+        pass.reason, pass.reasonColumn = column.reason, statKey
+    end
 
     local stat = Const.STAT_BY_KEY[statKey]
     local isCount = stat and stat.isCount or false
@@ -1044,7 +1062,7 @@ local function scanColumn(pass, statKey)
     local traceJudge = judgeTracer(Feign)
 
     for index, src in ipairs(column.sources) do
-        local feigned = judgeDeath(Feign, traceJudge, src)
+        local feigned = judgeDeath(pass, Feign, traceJudge, src)
         placeSource(pass, statKey, src, index, isSortColumn, feigned, maxAmount, isCount, touched)
     end
 
@@ -1125,18 +1143,23 @@ local function deriveRowFacts(kept, pass)
     end
 end
 
---- ONE line per pass, arguments only — the format string is never built at the
---- call site and nothing here concatenates (debug-logging-§3).
+--- ONE line per pass, and nothing is built for it before the logging check (debug-logging-§4). The
+--- segment is on it because Overall against Current is the usual cause of numbers that do not match
+--- another meter, and the reason names the column it came from. `feigned` appears only when a death
+--- was left out as a Feign Death.
 ---
 --- Through DebugSteady rather than Debug, because a pass on a 0.25s timer reports
 --- the same eight fields four times a second and evicts the buffer with them. A
 --- CHANGE still emits on the pass it happens; see core/DebugLogSetup.lua.
 local function logPass(pass, keptCount)
     if not State.debug then return end
-    NS.DebugSteady(pass.windowId, "Aggregator",
-        "window=%s cols=%d rows=%d dropped=%d unfolded=%d sort=%s/%s reason=%s",
-        tostring(pass.windowId), #pass.keys, keptCount, pass.dropped, pass.unfolded,
-        pass.mode, pass.applied, pass.reason or "ok")
+    local segment = NS.Database.SegmentWord(pass.sessionType, pass.sessionID)
+    NS.DebugSteady(passKey(pass, segment), "Aggregator",
+        "window=%s segment=%s cols=%d rows=%d dropped=%d unfolded=%d%s sort=%s/%s reason=%s%s",
+        tostring(pass.windowId), segment, #pass.keys, keptCount, pass.dropped, pass.unfolded,
+        pass.feigned > 0 and (" feigned=" .. pass.feigned) or "",
+        pass.mode, pass.applied, pass.reason or "ok",
+        pass.reasonColumn and (" (" .. pass.reasonColumn .. ")") or "")
 end
 
 --- The last RENDER pass per window id, for `/mm diagnostics` (DX-MM): one small

@@ -396,26 +396,47 @@ end)
 
 test("Launcher menu: a perf capture is not the disabled state; the entries stay live", function()
     -- isEnabled asks NS.IsDisabled, the store setEnabled writes, so the Enabled box and the setting
-    -- cannot disagree. A capture's suspend is the addon's own hold, and each verb answers it in its
-    -- own words: Show window runs `/mm toggle`, which prints the suspend line.
-    -- red under: `isEnabled` asking NS.IsStoodDown, which unticks Enabled mid-capture.
+    -- cannot disagree. A capture's suspend is the addon's own hold, and every feature entry answers it
+    -- with the collection's one line and does nothing (slash-commands-§7, *Which refusal, by hold*).
+    -- red under: `isEnabled` asking NS.IsStoodDown, which unticks Enabled mid-capture; or an entry
+    -- that reaches its verb's handler with no refusal of its own, past the dispatcher's gate.
     local inst = T.load{ enable = true }
     local NS = inst.NS
     NS.Launcher:Register()
     NS.Perf.Suspend()
 
-    local menu = openMenu(inst)
-    local enabled = menu:Checked("Enabled")
-    local live = menu:Find("Show window").enabled
-    local n = #inst.mocks.__chat
-    menu:Click("Show window")
-    local said = inst.mocks.__chat[n + 1]
+    local want = "Not available during a performance capture."
+    local calls = {}
+    for _, verb in ipairs({ "lock", "test", "toggle" }) do calls[verb] = spyVerb(NS, verb) end
+    local opens = { sim = 0, skin = 0 }
+    NS.Sim.RunVerb = function() opens.sim = opens.sim + 1 end
+    NS.RunSkinVerb = function() opens.skin = opens.skin + 1 end
+
+    local seen = {}
+    local enabled = openMenu(inst):Checked("Enabled")
+    for _, prefix in ipairs({ "Locked", "Test mode", "Sim mode", "Show window", "Open skin selector" }) do
+        local menu = openMenu(inst)
+        local n = #inst.mocks.__chat
+        local live = true
+        if prefix == "Open skin selector" then
+            menu:ClickButton(prefix)
+        else
+            live = menu:Find(prefix).enabled
+            menu:Click(prefix)
+        end
+        seen[prefix] = { live = live, n = #inst.mocks.__chat - n, line = inst.mocks.__chat[n + 1] }
+    end
     NS.Perf.Resume()
 
     assertTrue(enabled, "a perf capture unticked Enabled")
-    assertTrue(live, "a perf capture grayed Show window")
-    local want = NS.L["Windows are suspended while a performance capture runs."]
-    assertTrue(said ~= nil and said:find(want, 1, true) ~= nil, "not the suspend line: " .. tostring(said))
+    for prefix, s in pairs(seen) do
+        assertTrue(s.live, "a perf capture grayed " .. prefix)
+        assertEqual(s.n, 1, prefix .. " printed " .. s.n .. " lines")
+        assertTrue(s.line:find(want, 1, true) ~= nil, prefix .. " said: " .. tostring(s.line))
+    end
+    for verb, got in pairs(calls) do assertEqual(#got, 0, "a refused entry still ran /mm " .. verb) end
+    assertEqual(opens.sim, 0, "a refused Sim mode still ran the sim verb")
+    assertEqual(opens.skin, 0, "a refused skin entry still opened the picker")
 end)
 
 test("Launcher menu: with no context-menu API, right-click opens the settings panel", function()

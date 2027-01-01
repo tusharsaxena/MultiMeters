@@ -91,7 +91,7 @@ LibKa0s absent nothing is wrapped, and `NS.SimSeam` and `NS.Sim` are the library
 
 ## What `LibKa0s-Compat-1.0` answers
 
-Eight of the forty-six are the library's. These four since LibKa0s v1.55.0:
+Eight of the forty-seven are the library's. These four since LibKa0s v1.55.0:
 
 - `GetSpellInfo`
 - `GetSpellTexture`

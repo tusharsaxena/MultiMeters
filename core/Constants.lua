@@ -38,8 +38,8 @@ NS.Const = Constants
 Constants.BRAND = "Ka0s Multi Meters"
 
 -- The name a window's title bar reads, without the brand word (standalone-windows, *Title text*;
--- WT-MM, owner ruling 2026-12-18): the debug console's and the perf panel's titles. Everything else
--- listed above keeps BRAND.
+-- WT-MM, owner ruling 2026-12-18): the debug console's and the perf panel's titles, and the
+-- front half of the Insights and Export windows' (MM-A-52). Everything else listed above keeps BRAND.
 Constants.BRAND_SHORT = "Multi Meters"
 
 -- ---------------------------------------------------------------------------
@@ -239,14 +239,13 @@ Constants.COMPANION_CREATURE_IDS = {
 --- a player who wants a narrow deaths column still has one.
 Constants.COLUMN_WIDTH = 92
 
--- Gap between two adjacent columns. Not a setting: it is the visual seam that
--- keeps two numbers from reading as one, and a player who wants more space
--- widens the column.
+-- The shipped gap between two adjacent columns: the visual seam that keeps two
+-- numbers from reading as one. A player changes it with `window.rows.columnSpacing`
+-- (Row spacing's neighbor), and this is what a window that stores none draws with.
 --
--- Lives here rather than in modules/Window.lua because the layout builder and
--- core/Database_Migrations.lua's width migration both have to agree on it — the migration
--- sizes a frame to hold the grid the layout builder is about to lay out, and two
--- copies of "2" is the duplicate that drifts the first time one of them changes.
+-- Lives here rather than in modules/Window.lua because core/Database_Migrations.lua's
+-- width migration sizes an old frame to hold the grid at this gap. That step ran
+-- before the setting existed, so it keeps the constant and never reads the setting.
 Constants.COLUMN_GAP = 2
 
 -- The narrowest a stat column may be drawn.

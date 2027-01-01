@@ -19,19 +19,19 @@ secret-value rules the checks refer to.
 |---|---|---|
 | INSTALL-1 to INSTALL-19 | [Install, load and reload](#install) | First login, SavedVariables shape, `/reload`, logout, old-file upgrades, the pruned icon set, the simulator seam at load, the one-time HUD and chrome skin resets, Retail only (the Forever client does not list it) |
 | SLASH-1 to SLASH-33 | [Slash commands](#slash) | Banner, help, every verb, CLI refusals, the minimap button, the Show window key binding and the General page's Keybindings tab |
-| PANEL-1 to PANEL-71 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names |
+| PANEL-1 to PANEL-91 | [Settings panel](#panel) | Tree, Windows page, entry shapes, text and color controls, Defaults, combat lock, the Columns editor, color drags, widget reuse, scroll kept on refresh, the 2026-10-24 settings-layout pass, note gaps, the 2026-12-09 settings rework, confirmations refused at the accept in combat, the Header rows' title bar tails, no Show title bar row, the General page's Window tab (the fade, Tool window scale), a composed row's default, the windows Tool window scale's tooltip names, the 2026-12-30 settings review (new rows, Needs lines and defaults in every tooltip) |
 | PROFILE-1 to PROFILE-17 | [Profiles](#profile) | The Profiles page, resets, the `/mm profile` verb |
-| STATE-1 to STATE-12 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library |
+| STATE-1 to STATE-15 | [Enable, disable, lock and Test mode](#state) | Stand-down, disabled refusals, perf suspension, lock, Test mode, its people all from the library, the export and simulator windows closing, Test mode ending when the addon is turned back on in a fight |
 | WIN-1 to WIN-69 | [Windows and the header](#win) | Header controls, the strip's extras · settings · close order, minimize, reset, no line under the title, scale, border, drag, multi-window, the library resize grip, the empty state, the test-mode strip, the title word only while the strip is not shown, the header matched to Ka0s DPS Race's title bar, the 30px title bar, the export bubble at its neighbors' size, the segment picker in test mode, minimize on the library's mark and fold, a title bar that always draws, the window fade, the folded mode word on the library's fold, the grip hidden on a locked window, the fade on test mode's and a simulated zone's edges |
 | VIS-1 to VIS-14 | [Visibility](#vis) | Contexts and hide rules, the group and combat reads through Compat, the one event dispatch entry |
 | GRID-1 to GRID-44 | [What the grid shows](#grid) | Text slots, numbers, names, pets, sorting, empty states, bar animation, segments, the roster reads through Compat, the self pin, a pet and cross-realm rows in test mode, the row animations (rank slide, fades, change pulse) |
-| TIP-1 to TIP-45 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago |
+| TIP-1 to TIP-47 | [Tooltips, drill-down and deaths](#tip) | Cell and name tooltips opening beside the window, breakdowns, death list and recap, tooltip styling, Targets (in test mode and a simulation too), a test-mode death kept off Blizzard's recap, test and simulated deaths reading minutes ago, tooltips switched off, the length of the Deaths list |
 | EXPORT-1 to EXPORT-67 | [Export](#export) | The modal, its close (a companion, no settings mark), the whisper box, the CSV window and file, Print to Chat, `/mm export`, an export in test mode printing only, the modal's fade, the strip on an export of samples |
-| INSIGHTS-1 to INSIGHTS-18 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade |
+| INSIGHTS-1 to INSIGHTS-20 | [Insights](#insights) | The Insights window (issue #61): its two entries, the cards, Overall, the sections, nothing computed in combat, the picker, test mode and the simulator, skins and the stand-down, one rebuild when a pull ends, the test and sim strips under its title bar, test mode's Overall, its fade, its own scale |
 | COMBAT-1 to COMBAT-33 | [Restricted pulls](#combat) | Secret values mid-pull, live ranking, identity ambiguity, refusals, the number format mid-pull, only certain cells mid-fight |
-| DIAG-1 to DIAG-54 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade |
+| DIAG-1 to DIAG-59 | [Diagnostics](#diag) | Debug console, perf capture, the diagnostics report, the report verbs in the console with one chat pointer, measurement captures, the event trace, rejected events, resizing the console, copy windows and perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own slash and Lifecycle lines, state lines at enable, the perf capture's client line, the console's minimize mark, the library windows' fade, the trace of what opened and why it is empty, refusals and a meter reset in the log, a quiet log over a dungeon, menu, key and settings page refusals in the log, Copy with no source window |
 | DEGRADED-1 to DEGRADED-12 | [LibKa0s absent](#degraded) | The library-absent install, no resize grip, the pre-skin look, a report in chat |
-| SIM-1 to SIM-26 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the six scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows |
+| SIM-1 to SIM-29 | [The simulator](#sim) | `/mm sim`: the step panel and auto-run, the refusals and stops, the eight scenarios (the contexts walk and the ranks scenario among them), the sim strip, export and diagnostics during a run, the Master controls Sim mode checkbox and its window rule, every start opening the step panel, the group from the library's sample crowd, every sample spell resolving in game, your own row wearing the sample name, a stop leaving Insights as it found it, a minimized window's SIM word, Insights in the raid and wipe scenarios, the ranks scenario's moving rows, the delve scenario's companion and guardian, the raid night's billions |
 | SKIN-1 to SKIN-60 | [Skins](#skin) | Ka0s Default after the one-time HUD and chrome resets, the Skin tab, each skin live on every surface family, the HUD's "Use the skin's ..." companions, the overrides and the Scope (Ignore fonts reaching the HUD), the first-run picker, EllesmereUI on and off, profiles and combat, a stored pick of the deleted Friz, a menu's selected row apart from its plain rows |
 | LOC-1 | [Non-English client](#non-english-client) | The CSV header on another locale |
 
@@ -86,7 +86,7 @@ secret-value rules the checks refer to.
 - **INSTALL-7. Upgrade from v12 (title bar and control colors).** Log in with a file saved at
   `schemaVersion` 12 or earlier, on a window with its title bar off and at least one of *Control class
   color* / *Control hover class color* ticked → the title bar is still off and the control colors are
-  exactly as they were; Header → **Title bar** shows the toggle unticked; Header → **Button style**
+  exactly as they were; Header → **Title bar** shows the toggle unticked; Header → **Controls**
   shows **Class color** for whichever flag was ticked, not Custom; after `/reload` nothing moves; a
   second, inactive profile is carried across too. A title bar back on, or colors reset to Custom,
   means the step wrote a default. Result: pass (owner-marked 2026-10-10)
@@ -244,7 +244,7 @@ secret-value rules the checks refer to.
   Solo`, then `/mm window copy Raid Solo` → *Copied everything from 'Raid'.* and Solo takes Raid's
   settings (the source is the first word, so a source whose name has a space is copied from Windows
   → General instead); `/mm window delete Solo` → *Window 'Solo' deleted.* with no confirmation (the
-  panel's **Delete window** asks first, WIN-34); `/mm window delete Raid` the same. Result:
+  panel's **Delete window…** asks first, WIN-34); `/mm window delete Raid` the same. Result:
 - **SLASH-12. `/mm config` in combat.** Enter combat (a dummy is fine), type `/mm config`, then a bare
   `/mm` → each refuses with one gray notice; leaving combat does not open the panel (nothing was
   queued). Result: pass (owner-marked 2026-10-10)
@@ -351,7 +351,7 @@ right. Open the panel with `/mm config`.
   whether it reads as tabs or wants Blizzard's tab atlas; changing it is a
   `LibKa0s/OptionsWidgets.lua` change, not a Multi Meters one. Result: pass (owner-marked 2026-10-10)
 - **PANEL-13. Entry shapes.** Visit each entry → the tabs read, in order, each holding the rows named:
-  **Frame**: General (Lock window, Keep on screen, then the four *(all surfaces)* rows), Size and
+  **Frame**: General (Lock this window, Keep on screen, then the four *(all surfaces)* rows), Size and
   position (Width, Height, Scale, Opacity, Frame strata, Padding), Background and border (a
   *Background* heading with Background color and Background color mode, then a *Border* heading with
   Border style, Border thickness, Border color and Border color mode), Row (Maximum rows, Row height,
@@ -490,7 +490,7 @@ right. Open the panel with `/mm config`.
   AddOn*. After combat the page on screen draws without a click. "Two pages covered and one rendering"
   is the failure. Result: pass (owner-marked 2026-10-10)
 - **PANEL-31. The Windows → General entry.** Rename the window in the name box and press Enter, click
-  **New window**, **Duplicate window**, then **Delete window** and confirm; then under *Copy settings
+  **New window**, **Duplicate window**, then **Delete window…** and confirm; then under *Copy settings
   from* pick the other window as Source window and Bars under Settings to copy, and click **Copy** → the
   entry shows one tab, General; each act works, and the band follows a new or duplicated window; the
   copy changes only the active window's Bars settings. Result: pass (owner-marked 2026-10-10)
@@ -574,7 +574,7 @@ right. Open the panel with `/mm config`.
   Settings window. The four choices (Low, Medium, High, Dialog) and the stored value are unchanged.
   Result: pass (owner-marked 2026-10-24)
 - **PANEL-50. The settings-layout pass keeps every setting (SM-MM-LY, item 020, 2026-10-24).** Before
-  updating, note a few non-default values on each Windows entry (for example Width, Lock window,
+  updating, note a few non-default values on each Windows entry (for example Width, Lock this window,
   Row height, Show fight name, Bar color mode, Death timestamps, Tooltip X offset, one Visibility
   rule and a Column header font) and General's Master opacity. Update, `/reload`, and open the
   settings → every value reads as you left it, on its new tab; no setting is missing, none has
@@ -589,7 +589,7 @@ right. Open the panel with `/mm config`.
   Windows > Bars > Text and Windows > Columns > Column header. Result: pass (owner-marked 2026-10-24)
 - **PANEL-52. Windows band and General entry (item 020).** The band shows the Active window picker
   with **New window** beside it; clicking it creates a window and the band follows it. The General
-  entry shows Window name, then **Duplicate window** and **Delete window** on one line, then Copy
+  entry shows Window name, then **Duplicate window** and **Delete window…** on one line, then Copy
   settings from. Hover Source window → "The window to copy from. Pick what to copy beside it, then
   press Copy."; hover Copy → "Copy the chosen settings from the source window onto this one.".
   Settings to copy lists Everything, Frame and header buttons, Rows, Title bar and title text, Bars,
@@ -601,7 +601,7 @@ right. Open the panel with `/mm config`.
   to copy is unchanged; PANEL-62 checks the new sentence.) Result: pass (owner-marked 2026-10-24)
 - **PANEL-53. Frame (item 020).** The strip reads Size and position, Quick style, Background and
   border, Rows, and the entry opens on Size and position: a *Geometry* heading (Width | Height,
-  **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock window | Keep on
+  **Window scale** | **Window opacity**, Padding) and a *Placement* heading (Lock this window | Keep on
   screen, then Frame strata alone on its line). Hover Window scale and Window opacity → each ends
   "Multiplied by Master scale (or Master opacity) on the General page > Master controls.". Quick
   style holds only the six "(all surfaces)" rows under *All surfaces*: the four broadcasts, then Use
@@ -622,12 +622,12 @@ right. Open the panel with `/mm config`.
   *Size* (Control size), *Color* (the two color pairs), *Opacity* (Reveal controls on hover alone, then
   Control opacity | Control hover opacity). Every control still does what it did. (Amended by MM-05, 2026-10-29, the skinning rollout: the
   companion under Title text.) (Amended by MM-A1, 2026-10-29, the skinning rollout: the title bar's companion; every color mode on the tab opens
-  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: the strip reads Title bar, **Text**, Controls, and Controls ends on one *Size and opacity* heading after *Color*.) Result: Passed (owner, 2026-11-02)
+  on Skin, Class color, Custom color.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: Title text also carries **Use the skin's shadow** and, after Text alignment, **Use the skin's alignment**, which grays Text alignment while ticked.) (Superseded in part by PANEL-62, the 2026-12-09 settings rework: the strip reads Title bar, **Text**, Controls, and Controls ends on one *Size and opacity* heading after *Color*.) (Superseded in part by PANEL-78: the Title bar tab has no headings, and its swatch is Background color.) Result: Passed (owner, 2026-11-02)
 - **PANEL-55. Bars (item 020).** The strip reads Bar, Text, Icons. Bar → *Fill* (the bar rows with
   **Use the skin's texture** after them, fill direction, Animate bar fills), *Background* (the three
   bar background rows) and *Border* (**Show border** leads, then style, thickness, color and its mode,
   and **Use the skin's border**). Text → *Content* (Left text | Right
-  text, Number format | **Maximum name length**; no Death timestamps here) and *Style* (the font rows
+  text, Number format | **Maximum name length (0 = no limit)**; no Death timestamps here) and *Style* (the font rows
   with Font color / Font color mode / Font flags / Font shadow and **Use the skin's font**, then Text
   opacity). Hover Bar color mode, Bar background color mode and Font color mode → each ends
   "Per-statistic colors are set on the General page > Statistic colors.". (Amended by MM-05, 2026-10-29, the skinning rollout: the three
@@ -693,14 +693,14 @@ right. Open the panel with `/mm config`.
   repeat with `/mm sim start dungeon` running → the simulation ends. Hover the Windows page's
   **Defaults** → it ends "The General page's Defaults also unlocks every window.". Windows → Frame →
   Size and position: *Size* (**Width (px)** | **Height (px)**, Window scale | Window opacity, **Padding
-  (px)**), *Position* (Lock window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
+  (px)**), *Position* (Lock this window | Keep on screen), *Layer* (Frame strata). Frame → Rows → *Grid*
   (**Row height (px)** | **Row spacing (px)**, ...) and *Highlighting* (Highlight yourself | Use the
   skin's row marker, Alternating background | Use the skin's row stripe, Highlight on mouseover). Header
   → the strip reads Title bar, **Text**, Controls; Title bar shows **Title bar height (px)**; Controls →
   *Shown*, *Color*, then *Size and opacity* (**Control size (px)** alone, Reveal controls on hover alone,
   Control opacity | Control hover opacity); no *Size* or *Opacity* heading of its own. Bars → Text →
-  *Content* (hover **Number format** → it ends "The tooltip's numbers use it too."; **Maximum name length
-  (characters)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
+  *Content* (hover **Number format** → it names the cells and the tooltip; **Maximum name length
+  (0 = no limit)**) and *Font* (Font | Font size, Font color | Font color mode, Font flags | Font shadow,
   Use the skin's font | Use the skin's color, Use the skin's shadow | Text opacity); Bars → Icons shows
   **Icon size (px)**; Bars → Bar → Border and Frame → Background and border → Border show **Border
   thickness (px)**. Tooltip → General shows **X offset (px)** | **Y offset (px)**; Contents → *Breakdown*
@@ -716,7 +716,7 @@ right. Open the panel with `/mm config`.
   tooltip names Window too, "Restore Master controls, Behavior, Statistic colors, Window and Skin ...";
   PANEL-66 checks it.) Result: pass (owner-marked 2026-12-10)
 - **PANEL-63. A confirmation accepted in combat is refused (LG, LibKa0s v1.130.0 `O.RefuseInCombat`;
-  options-ui-§2).** With two windows, open Windows → General → **Delete window** out of combat and leave
+  options-ui-§2).** With two windows, open Windows → General → **Delete window…** out of combat and leave
   the popup up; pull a training dummy, then press **Yes** → the window stays, one gray *settings are
   locked during combat* line prints, and pressing **Yes** on a second such popup in the same pull prints
   nothing more. Repeat with General → **Reset all settings**, and with `/mm resetall` typed mid-pull → the
@@ -779,7 +779,70 @@ right. Open the panel with `/mm config`.
   Window → **Tool window scale** → "Scales this addon's debug console, copy, export, simulator, performance
   and skin picker windows. Separate from Master scale.", then "Default: 1.". Open each: `/mm debug`, the
   console's **Copy**, `/mm export`, `/mm sim`, `/mm perf` and `/mm skin`. Fail: an icon window named, one of the
-  six missing, or a Lua error. Result:
+  six missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-73. Column spacing (SETTINGS D-2).** Windows → Frame → Rows → **Column spacing (px)** 10 → in the open meter
+  window the columns move apart and each header label stays over its column. Set 0 → they touch. Set 2 → the grid is
+  as it was. Drag the window as narrow as it goes at 10 → every column still shows its number. Fail: a label off its
+  column, a clipped last column, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-74. Delete window… (SETTINGS D-5).** Windows → General → the button reads **Delete window…**, with the three
+  dots, and still asks first. Fail: no dots, or a window gone without the question. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-75. Frame > Size and position, the words (SETTINGS D-6).** Windows → Frame → Size and position → hover each
+  row → plain sentences with the default in each; the lock is **Lock this window**, and Window scale and Window
+  opacity end on *Multiplied by Master scale / Master opacity on the General page > Master controls.* Fail: a cut
+  tooltip, a default that is not the shipped one, or an old label. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-76. Frame > Background and border, the words (SETTINGS D-7).** Windows → Frame → Background and border: with
+  **Border color mode** on Skin (as shipped), **Border style** and **Border thickness (px)** are gray and their
+  tooltips end on *Needs Border color mode set to Class color or Custom color.* Choose Class color → both come alive
+  at once and draw. Choose Skin → gray again, and the skin edge is back. Fail: a live row that does nothing, or a gray
+  one under Class or Custom color. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-77. Frame > Rows, the words (SETTINGS D-8).** Windows → Frame → Rows → the count reads **Maximum rows (0 =
+  as many as fit)** and its tooltip says up to 40; every row gives its default. Set 3 → three rows; 0 → as many as
+  fit. Fail: a cut label, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-78. Header > Title bar, the words (SETTINGS D-9).** Windows → Header → Title bar → three rows and no
+  heading: **Title bar height (px)**, **Background color** and **Use the skin's background**. The swatch's tooltip
+  names Use the skin's background and no color mode. Fail: a *Layout* or *Background* heading, or a sentence about a
+  color mode beside it. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-79. Header > Text, the words (SETTINGS D-10).** Windows → Header → Text → **Font size** says *Height of the
+  text, in points.*, **Use the skin's shadow** names **Font shadow**, and **Text alignment** says it is not read while
+  Use the skin's alignment is on, when it is gray. Fail: *Draw shadow* named anywhere, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-80. Header > Controls, the words (SETTINGS D-11).** Windows → Header → Controls: with **Reveal controls on
+  hover** off, **Control opacity** is gray and its tooltip ends on *Needs Reveal controls on hover.* Tick it → the
+  slider is live at once and moves the resting controls. Fail: a live slider that does nothing, or an old sentence.
+  Result: pass (the owner's word, 2027-01-01)
+- **PANEL-81. Bars > Bar, the words (SETTINGS D-12).** Windows → Bars → Bar → Border, under Ka0s Default: with **Show
+  border** off, **Border style**, **Border thickness (px)** and **Use the skin's border** are gray and end on *Needs
+  Show border.* Tick it → they come alive at once. Change to a skin that draws its own bar border and untick Show
+  border → the border still draws and Use the skin's border stays live. No tooltip on the tab tells what a setting
+  used to do. Fail: a live row with no border on screen, or all three gray while one shows. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-82. Bars > Text, the words (SETTINGS D-13).** Windows → Bars → Text → the last Content row reads **Maximum
+  name length (0 = no limit)**; set 0 → whole names, 5 → five characters. **Number format** no longer explains why
+  there are no separators, and **Use the skin's shadow** names **Font shadow**. Fail: a cut label, *Draw shadow*
+  named, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-83. Bars > Icons, the words (SETTINGS D-14).** Windows → Bars → Icons → untick **Show icon** → **Icon
+  position**, **Use the skin's icon border** and **Icon size (px)** gray out and end on *Needs Show icon.* Tick it →
+  they are live at once. Fail: a live row with no icon drawn. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-84. Tooltip > General, the words (SETTINGS D-15).** Windows → Tooltip → General → hover the rows → the
+  offsets say which way positive goes, **Hide tooltips in combat** says what it does and no more, and all five end on
+  *Needs Show tooltips.* Fail: the word nudge, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-85. Tooltip > Contents, the words (SETTINGS D-16).** Windows → Tooltip → Contents: with **Show targets**
+  off, as shipped, **Maximum targets** is gray and ends on *Needs Show targets.*; tick it → live at once. The same for
+  **Maximum spells (0 = all)** under **Show spell breakdown**. Fail: a live row under a list that is off. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-86. Tooltip > Bar, the words (SETTINGS D-17).** Windows → Tooltip → Bar → **Line spacing (px)** and **Border
+  thickness (px)** say pixels, and **Border style** says most border textures look heavy on a bar. Fail: an old
+  sentence, or a missing default. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-87. Tooltip > Text, the words (SETTINGS D-18).** Windows → Tooltip → Text → **Font size** says points and
+  **Use the skin's shadow** names **Font shadow**. Fail: *Draw shadow* named, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-88. Visibility > Rules, the words (SETTINGS D-19).** Windows → Visibility → Rules → hover a few of the 17
+  rows → each ends on *Default: on.* under Show in and *Default: off.* under Hide when and Combat, and **Hide while
+  dead** says only what it does. Fail: a row with no default. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-89. Columns > Column header, the words (SETTINGS D-20).** Windows → Columns → Column header → **Background
+  color** gives one default, the skin's color, and **Use the skin's shadow** names **Font shadow**. Fail: *Transparent
+  by default*, *Draw shadow* named, or an old sentence. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-90. Master controls, the minimap button (SETTINGS D-21).** General → Master controls → hover **Minimap
+  button** → it says *Account-wide: shared by every profile.* Fail: an older sentence about the installation. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-91. General > Behavior, the words (SETTINGS D-22).** General → Behavior → hover the three rows → each says
+  its default, and **Refresh interval (seconds)** says how often the windows redraw. Fail: an old sentence, or a
+  missing default. Result: pass (the owner's word, 2027-01-01)
 
 ## PROFILE
 
@@ -866,10 +929,11 @@ right. Open the panel with `/mm config`.
   mode or in a fight). Result: pass (owner-marked 2026-10-10)
 - **STATE-5. A perf capture suspends the windows.** `/mm perf start`, then `/mm perf measure b` (the
   suspended arm, which stands the windows down at once). During it: type `/mm toggle` → no window
-  appears and chat prints *Windows are suspended while a performance capture runs.*; right-click the
+  appears and chat prints *Not available during a performance capture.*; right-click the
   minimap button → **Enabled** still ticked and nothing grayed; click **Show window** → the same line
   and no window; left-click → the panel still opens. `/mm perf cancel` afterwards brings the windows
-  back. Result: pass (owner-marked 2026-10-10)
+  back. (Amended 2026-12-31, MM-A-44: this pass was recorded on the line's old wording; the new one is
+  STATE-13's check.) Result: pass (owner-marked 2026-10-10)
 - **STATE-6. Lock and Test mode are independent.** With Test mode off, `/mm lock off` → a real
   (possibly empty) grid, no placeholder rows. `/mm test on` with the window locked → placeholders.
   Unticking Test mode on an unlocked window clears the placeholders. Result: pass (owner-marked 2026-10-10)
@@ -904,6 +968,29 @@ right. Open the panel with `/mm config`.
   *Mockshade*, *Samplehex*, *Mockbrew*, *Samplegrove* or *Mockfrost* appears. Unlock a window with test
   mode off → its preview rows are the same ten. Fail: a name outside those ten, a row with no spec icon,
   the order changing between loads, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **STATE-13. A perf capture refuses every feature command with one line (MM-A-44).** `/mm perf start`,
+  then `/mm perf measure b`. Type `/mm toggle`, `/mm test`, `/mm lock`, `/mm window list`, `/mm export`,
+  `/mm insights`, `/mm skin`, `/mm reset-positions` and `/mm sim start` → each prints *Not available during
+  a performance capture.* once, and nothing opens or changes. In the minimap menu click **Locked**,
+  **Test mode**, **Sim mode**, **Show window** and **Open skin selector**, and press the *Toggle meter
+  windows* key → the same line each time. `/mm version`, `/mm config` and `/mm perf` still answer. Type
+  `/mm disable`, then `/mm toggle` → the line naming `/mm enable` instead. `/mm enable`, `/mm perf cancel`
+  → every command works again. Fail: any other wording, a second line, a window opening, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **STATE-14. The export and simulator windows close with the addon (MM-A-50).** Out of combat, after a
+  fight, open a window's export and press **Export to CSV**, so the copy window is up over the export
+  window. `/mm disable` → both close with the meter windows. `/mm enable` → the meter windows come back,
+  and neither export window does. `/mm sim` without starting a scenario → the simulator's window opens;
+  `/mm disable` → it closes, and `/mm enable` does not bring it back. Open the export and the idle
+  simulator's window again, then `/mm perf start` and `/mm perf measure b` → both close; `/mm perf cancel`
+  → neither comes back. Fail: any of the three left on screen or reopening by itself, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **STATE-15. Turning the addon back on in a fight ends Test mode (MM-A-53).** `/mm test`, then
+  `/mm disable`. Hit a dummy and, still in combat, `/mm enable` → chat prints *Test mode off — combat
+  started* once, and the windows come back on the real (possibly empty) grid with no amber strip, or stay
+  hidden if their Visibility → Combat rule says so. Out of combat, `/mm test`, `/mm disable`, `/mm enable`
+  → the windows come back still in Test mode, and that line is not printed. Fail: placeholder rows during
+  the fight, the line twice, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## WIN
 
@@ -921,7 +1008,7 @@ right. Open the panel with `/mm config`.
   any combination hidden → the title stays clear of the strip. Result: pass (owner-marked 2026-10-10)
 - **WIN-5. The strip is centered.** The strip, the window name and the session line sit on one line,
   centered in the title bar, with equal gaps above the row and below it to the bar's bottom (no divider since R4-SEP). Change Header
-  → Title bar → **Header height**, Header → Text → **Font size** and Header → Button style →
+  → Title bar → **Header height**, Header → Text → **Font size** and Header → Controls →
   **Control size** → all three stay on the shared line. Result: pass (owner-marked 2026-10-10)
 - **WIN-6. Exactly one control reveals.** Sweep the pointer along the strip, on an unlocked and on a
   locked window → only the control under the pointer comes to full alpha and turns gold, following
@@ -992,7 +1079,7 @@ right. Open the panel with `/mm config`.
   setting. The grip is LibKa0s-Core's since MultiMeters#58: 16 px (it was 12) and one pixel inside
   the corner; it must not cover the last row's value at the minimum size. Result: pass (owner-marked 2026-10-10)
 - **WIN-25. The lock governs the title-bar drag, not the cells.** `/mm lock off` (or untick Frame →
-  General → Lock window), drag the window by its title bar → it moves as one object (persistence
+  General → Lock this window), drag the window by its title bar → it moves as one object (persistence
   across `/reload` is INSTALL-4). `/mm lock on`, drag the title bar again → it does not move. Locked
   and unlocked alike, hovering a cell shows its tooltip. Result: pass (owner-marked 2026-10-10)
 - **WIN-26. Resetting positions.** With one window, `/mm reset-positions` → *Moved 1 window back to
@@ -1015,7 +1102,7 @@ right. Open the panel with `/mm config`.
 - **WIN-32. Duplicate.** **Duplicate window** → the new window is offset 24px down and right. Result: pass (owner-marked 2026-10-10)
 - **WIN-33. The band is keyed by id.** Name two windows "Raid" → each is still selectable in the band.
   Result: pass (owner-marked 2026-10-10)
-- **WIN-34. Delete.** **Delete window** → it confirms first; on the last window → refused with *The
+- **WIN-34. Delete.** **Delete window…** → it confirms first; on the last window → refused with *The
   last window cannot be deleted.* Result: pass (owner-marked 2026-10-10)
 - **WIN-35. Deleting the selected window.** Delete the window the band is on → every Windows entry
   re-renders against the first surviving window, with no empty widgets. Result: pass (owner-marked 2026-10-10)
@@ -1076,7 +1163,7 @@ right. Open the panel with `/mm config`.
   the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Text → Font outline *None*; Header → Text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
 - **WIN-50. The controls match DPS Race's color (2026-10-24).** Same profile, pointer away from the
   window → every header control is the light gray DPS Race's controls rest in, at full strength (none
-  faded); point at one → only it turns gold, and back to gray on leaving. Header → Button style shows
+  faded); point at one → only it turns gold, and back to gray on leaving. Header → Controls shows
   Reveal controls on hover unticked and Control color at 70/70/72% gray. Result: pass (owner-marked 2026-10-24)
 - **WIN-51. The controls sit on the title's line (2026-10-24).** Same profile → each icon is 12px in an
   18px slot, its top and bottom level with the title's, and the strip's spacing matches DPS Race's
@@ -1163,7 +1250,7 @@ right. Open the panel with `/mm config`.
   link color, the close in red. Header → Controls, hide minimize → the padlock and everything left of
   it move right by one slot, and the gear and the close do not move; set Control size to 10 and to 32 →
   the gaps stay even and the title never runs under the strip. Pick Obsidian and WoW Midnight → the
-  same. Then Header → Button style, set the control color mode to **Custom** and pick a color (a
+  same. Then Header → Controls, set the control color mode to **Custom** and pick a color (a
   blue, say) → all seven controls take it; pick another skin on the Skin tab → all seven keep the
   blue without hovering the strip (amended by the AD-86-MM review: a skin switch used to put six of
   them back to the skin's gray until the next hover). Fail: the gear anywhere but beside the close,
@@ -1178,7 +1265,7 @@ right. Open the panel with `/mm config`.
   changed. On an unlocked window with rows, hover minimize → one tooltip, *Minimize window*, above it
   (never two stacked). Click it → the window shrinks to its title bar, the top edge does not move, the
   rows, the column headers, the notice and the resize grip all go, the control turns to the expand
-  art and its tooltip reads *Expand window*. With Header → Button style's control color set to
+  art and its tooltip reads *Expand window*. With Header → Controls' control color set to
   **Custom** (a blue), minimize and expand → the control stays blue both ways, never the skin's gray.
   Lock the window, expand it → no grip; unlock it while collapsed (`/mm lock off`) → still no grip;
   expand → the grip is back. Collapse, `/reload` → still collapsed, and expanding gives back the exact
@@ -1329,7 +1416,7 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   accented character → no replacement box. Result: pass (owner-marked 2026-10-10)
 - **GRID-11. Spell names keep their hyphens.** Drill into a player → a spell name containing a hyphen
   keeps it (the realm strip does not reach breakdown rows). Result: pass (owner-marked 2026-10-10)
-- **GRID-12. Always show yourself.** In a raid, on the shipped window (Frame → Row → **Maximum rows**
+- **GRID-12. Always show yourself.** In a raid, on the shipped window (Frame → Row → **Maximum rows (0 = as many as fit)**
   0) with Frame → Row → **Always show yourself** on (the default), be ranked below the last visible row
   → the last row drawn is you and the rows above are the top of the list in order. Scroll with the
   wheel until your own row is in view → the last slot returns to its own rank and you appear once.
@@ -1414,10 +1501,10 @@ Every rule ships **off**, so each hide rule has to be switched on for its check.
   combat the client's menu still opens with plain entries and no tick (amended by SD-SK-MM, 2026-11-20: mid-pull it is the skinned menu, ticked, SKIN-53). Fail: no tick, two ticks, or a
   tick that stays on the old entry. Result: not run
 - **GRID-36. The self pin in test mode (TS-8, test-sim 2026-12-09).** `/mm test` → the placeholder
-  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows**
+  marked as you is the tenth and last row, *Sampleiron*. Windows → Frame → Rows → set **Maximum rows (0 = as many as fit)**
   to 5 with **Always show yourself** on → five rows, the top four by rank and *Sampleiron* pinned into
   the fifth slot. Untick **Always show yourself** → the fifth slot is the fifth-ranked member. Set
-  **Maximum rows** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
+  **Maximum rows (0 = as many as fit)** back to 0. Fail: no pinned row at a cap of 5, two rows for you, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
 - **GRID-37. Merge pets in test mode (TS-9, test-sim 2026-12-09).** With General → Behavior → **Merge
   pets** off (the default), `/mm test` → beside the ten members a pet row, *Mockfang*, *Samplehunter*'s
@@ -1640,6 +1727,14 @@ among them (TIP-1, TIP-4 to TIP-9, TIP-12 to TIP-17 and TIP-20) mid-pull, where 
   line) → every inline icon shows no rough Blizzard border at its edges, a touch tighter than before
   (8..92 of 100 a side), and each still lines up with its line's text. Fail: a visible icon border, an
   icon off its line, or a Lua error. Result: owner reported pass (2026-12-25)
+- **TIP-46. Show tooltips (SETTINGS D-1).** Windows → Tooltip → General → untick **Show tooltips** → the five rows
+  below it gray out. Hover a cell, a name, and in a breakdown a spell and a death → nothing opens; the title bar
+  buttons still say what they do. Tick it → the rows are live and every tooltip is back. Fail: an empty tooltip, a row
+  still live, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **TIP-47. Maximum deaths (SETTINGS D-1).** `/mm sim start night` and let the pull finish, then hover the Deaths
+  cell that reads 15 → 12 lines. Tooltip → Contents → **Maximum deaths (0 = all)** 3 → three lines, the newest. 0 →
+  all 15. (Test mode's rows hold three deaths at most, so they cannot show the cap.) Fail: another number of lines,
+  or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## EXPORT
 
@@ -1647,10 +1742,10 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
 
 - **EXPORT-1. The modal opens over its window.** Out of combat after a pull, drag a window to a corner
   and click its export control → the modal opens centered on that window. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-2. The modal's title bar.** Its title reads **Export**, drags the modal, and ends in the
+- **EXPORT-2. The modal's title bar.** Its title reads **Multi Meters · Export** (MM-A-52), drags the modal, and ends in the
   collection's close icon (the one the window header draws), gray at rest and red under the pointer; a
   thin gray multiplication sign means LibKa0s was not told the addon folder or the art is missing.
-  Result: pass (owner-marked 2026-10-10)
+  Result: pass (the owner's word, 2027-01-01)
 - **EXPORT-3. The modal's layout (FU-MM-EXPORT, LibKa0s#163).** The modal is LibKa0s's export window now. Three selectors
   stacked, **Metric**, **Lines**, **Channel** (in that order, the owner's O1), each reading
   `Label: value`, with no Data set or Format row, then two buttons side by side, **Export to CSV** at the
@@ -1707,8 +1802,8 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Result: owner reported pass (2026-12-25)
 - **EXPORT-22. The CSV window.** With several players in the segment, **Export to CSV** → a wider
   window opens above the modal (the modal stays visible under it), centered on the meter window,
-  titled **Export — Ctrl+C, then Esc**, ending in the same close icon, its text in the bundled
-  JetBrains Mono with the digit columns lined up. Result: pass (owner-marked 2026-10-10)
+  titled **Multi Meters · Export — Ctrl+C, then Esc** (MM-A-52), ending in the same close icon, its text in
+  the bundled JetBrains Mono with the digit columns lined up. Result:
 - **EXPORT-23. Pre-selected, from the top.** The whole text is highlighted the moment it appears, with
   the view at the top of the file. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-24. Copying.** Ctrl+C, paste into a text editor → the whole CSV with its line breaks, not one
@@ -1859,9 +1954,9 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Result: owner reported pass (2026-12-25)
 - **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters;
   FU-MM-EXPORT).** The title band is the library window's now. Open the Export modal under Ka0s Default
-  and under one other skin → "Export" sits centered in the title band, clear of the close mark, in one
-  line. Fail: a title under the close mark, wrapped, or off center.
-  Result: owner reported pass (2026-12-25)
+  and under one other skin → "Multi Meters · Export" (MM-A-52) sits centered in the title band, clear of the
+  close mark, in one line. Fail: a title under the close mark, wrapped, or off center.
+  Result:
 - **EXPORT-64. A pull with the modal open grays it at once (FU-MM-EXPORT, LibKa0s#163).** Open the Export modal out of
   combat, then pull (or wait for the restriction) → the red status line *Export is not available while
   the game restricts combat data.* appears above the buttons, both buttons gray and the modal grows by
@@ -1890,9 +1985,10 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
 
 - **INSIGHTS-1. It opens from the segment menu.** Out of combat after a pull, open a window's segment
   control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
-  opens in the middle of the screen, titled **Insights**, with a close mark and no gear, and its picker
-  reads the segment that window shows. Fail: no entry, a tick on it, a gear, or a Lua error.
-  Result: pass (owner-marked 2026-12-16)
+  opens in the middle of the screen, titled **Multi Meters · Insights** (MM-A-52), and its picker reads the
+  segment that window shows. (Its gear is INSIGHTS-19's check.) Fail: no entry, a tick on it, a title
+  without the addon's name, or a Lua error.
+  Result:
 - **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
   panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
   'Nowhere'.` in chat. With the addon disabled, `/mm insights` is refused with the disabled line.
@@ -1941,12 +2037,12 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-11. The test and sim strips (TS-19, test-sim 2026-12-14).** `/mm test`, open Insights → an
   amber strip sits directly under its title bar, the picker and the cards below it, and the title reads
-  just **Insights**. With it open, untick Settings → General → Master controls → **Test mode** → the strip
-  goes, the picker moves back up and the window redraws on live data (or *No data for this segment.*).
+  just **Multi Meters · Insights** (MM-A-52), with no mode word. With it open, untick Settings → General →
+  Master controls → **Test mode** → the strip goes, the picker moves back up and the window redraws on live data (or *No data for this segment.*).
   `/mm sim start dungeon` and play it to its last step → the Insights window it opens carries a cyan
   strip under its title bar; `/mm sim stop` → the strip goes. Fail: either mode's figures with no strip,
   a strip over the picker, a title word beside a strip, a placeholder figure left after test mode ends,
-  or a Lua error. Result: pass (owner-marked 2026-12-16)
+  or a Lua error. Result:
 - **INSIGHTS-12. Test mode's Overall is a longer run (TS-26, test-sim 2026-12-14).** `/mm test`, open
   Insights on Current → the cards read a 3:32 length; the **Overall** cards under the divider read 10:36
   with the same **Group DPS** and **Group HPS** as the segment's. With two meter windows, one on Current
@@ -1979,20 +2075,31 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   row of their own (and back when unticked). In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
   killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
   the killing blow was named before, an over-budget pick, or a Lua error. Result: owner reported pass (2026-12-25)
-- **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open
+- **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters; the longer title, MM-A-52).** Open
   Insights, then narrow it to its minimum width → the title stays centered while it fits; once it does
   not, it slides left and ends in an ellipsis, never under the close mark. Widen it → it is centered
-  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result: owner reported pass (2026-12-25)
+  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **INSIGHTS-17. The cards look like the Farm Session boxes (LibKa0s v1.143.0).** Client: both. Open
   Insights with recorded fights (or test mode), Loot History's Farm Session panel beside it → every card,
   Overall's too, has its small gray label on top and its larger white figure under it, centered, on the
   same card; a figure with a color of its own keeps it; the cards are the size they were. Switch skins →
-  they follow. Fail: a gold figure, a figure over its label, the two overlapping, or a Lua error. Result:
+  they follow. Fail: a gold figure, a figure over its label, the two overlapping, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **INSIGHTS-18. The bars reach close to their names and numbers (LibKa0s v1.145.0).** Client: both. Open
   Insights with recorded fights (or test mode) → in every section the bars start a small gap after the longest
   name and end a small gap before the numbers, all bars of a section start and end level, and no name or number
   is cut that has room. With the window open, change the skin and the font → the bars are laid again at once.
-  Fail: a wide empty strip beside the numbers, text over a bar, a name newly cut with "…", or a Lua error. Result:
+  Fail: a wide empty strip beside the numbers, text over a bar, a name newly cut with "…", or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **INSIGHTS-19. The settings gear (MM-A-48).** Open Insights out of combat → its title bar ends with a gear
+  and the close mark, in that order, and hovering the gear says *Open settings*. Click it → this addon's
+  settings open and Insights fades out, so nothing covers them. Open Insights again, enter combat and click
+  the gear → chat says the settings can't open in combat and Insights stays up. Hide every meter window with
+  `/mm toggle` → Insights stays. Fail: no gear, Insights left over the settings, Insights gone in combat with
+  no settings, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **INSIGHTS-20. Insights window scale (SETTINGS D-3).** Open Insights out of combat and drag it off center. General →
+  Window → **Insights window scale** 1.50 → it grows at once, its top-left corner stays put and it stays on screen.
+  The meter windows, the debug console and the export window keep their size. Close it, `/reload` and open it → still
+  1.50. Set 1.00 → its first size. Fail: a jump, a window partly off screen, another window resized, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
 
 ## COMBAT
 
@@ -2117,7 +2224,7 @@ stayed empty; "no errors" from a dummy is not evidence here.
 ## DIAG
 
 - **DIAG-1. The debug log.** `/mm debug on`, `/mm debug` to open the console, complete a pull → an
-  `[Aggregator]` line whenever a pass differs from the one before, such as `window=1 cols=6 rows=5
+  `[Aggregator]` line whenever a pass differs from the one before, such as `window=1 segment=Overall cols=6 rows=5
   dropped=0 unfolded=0 sort=value/value reason=ok` (`sort=value/value` between packs, `value/provider`
   mid-pull, where the game's order stands in); a run of identical passes is folded into one line
   ending `(xN)` about every ten seconds, and `[Render] window N drew …` lines behave the same way. A
@@ -2378,6 +2485,43 @@ stayed empty; "no errors" from a dummy is not evidence here.
   in order under its own tag. Run it again while it is still filling → the second report follows the
   first, never interleaved. Press Copy mid-fill → the copy window holds the whole report. Fail: a hitch,
   out-of-order or interleaved lines, a truncated copy, or a Lua error. Result: owner reported pass (2026-12-25)
+- **DIAG-55. The log says what opened and why something is empty (debug coverage 2026-12-30, DC-2 to DC-5).**
+  `/mm debug on`, console open. `/mm toggle` twice → `[Window] 1 hidden (toggled)`, then `[Window] 1 shown
+  (toggled)`. Zone into a place where a visibility rule hides the window and back out → the hidden and the
+  shown line each name the rule. Turn Blizzard's damage meter off in the game's options → one `[Render]
+  window 1 drew nothing: meter unavailable (…)` line with the game's reason; turn it on again → a `drew`
+  line follows. In combat, open Insights → `[Insights] segment=… notice: …`; after combat →
+  `[Insights] segment=… players=N deaths=N`. Open a breakdown mid-pull and one out of combat → the `rows`
+  line gives a count, or `n=0` with a reason in brackets, and `<secret>` appears nowhere in either. Fail:
+  a missing line, a line that repeats while nothing changes, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **DIAG-56. Refusals, a meter reset and the simulator in the log (debug coverage 2026-12-30, DC-6 to DC-9, DC-12, DC-13, DC-16).**
+  `/mm debug on`, console open. `/mm toggle nope`, `/mm window delete` with the only window's name, and
+  `/mm export` in combat → chat answers as before, and each leaves one `[Cmd] refused …` line with the same
+  sentence. Open a breakdown, then reset Blizzard's damage meter → one `[Event] DAMAGE_METER_RESET …` line and
+  `[DrillDown] exit all (1 view)`. `/mm sim`, then stop it → the library's `[Sim] stopped (…)` line once and
+  `[Sim] sends: …, segments: …` beside it. Fail: a refusal said twice, a missing line, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **DIAG-57. A quiet log over a dungeon, and the shorter report (debug coverage 2026-12-30, DC-10, DC-11, DC-15, DC-17).**
+  `/mm debug on`, Insights open on Current, run a dungeon (with a hunter who feigns, if you have one) → every
+  `[Aggregator]` line names its segment, a feigned death shows as `feigned=1`, and between two pulls with
+  nothing happening the console adds no lines. `/mm diagnostics` → the `sessions` lines read `type=Overall` or
+  `type=Current`, and the death recap is one line naming `/mm probe recap`; that command still writes the
+  whole probe. Fail: two `window=insights` lines taking turns, a `type=` with a number, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **DIAG-58. Refusals in the menu, by the key and on a settings page (debug coverage 2026-12-31, DC-1 and DC-2).**
+  `/mm debug on`, console open, a key set for *Toggle meter windows*. `/mm disable`, press the key → one chat
+  line, and one `[Launcher] refused: …` line with the same sentence. `/mm enable`; with one window left, press
+  *Delete window…* on the Windows page → `[Cfg] refused: The last window cannot be deleted.` On Columns, untick
+  blocks until one is left and untick that one → `[Cfg] refused: A window must keep at least one column.`
+  Fail: a refusal said twice, a missing line, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **DIAG-59. Copy with no source window picked (debug coverage 2026-12-31, second run, DC-1).** With two windows,
+  `/mm debug on`, open Windows → General and press **Copy** before picking a *Source window* → chat says
+  *Pick a source window first.* once, the log gets one `[Cfg] refused: Pick a source window first.`, and nothing is
+  copied. Pick a source and press **Copy** → it copies, with no refusal line. Fail: a silent button, the line twice,
+  or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
 
 ## DEGRADED
 
@@ -2586,6 +2730,25 @@ brackets. Start each from a `/reload`, solo, in the open world, with test mode o
   and the run plays on; `/mm sim panel` again → it shows. `/mm sim stop` → the close mark is back, and
   Escape closes the idle panel. Fail: a close mark or an Escape close mid-run, a close mark missing
   once idle, a run stopped by hiding the panel, or a Lua error. Result: pass (owner-marked 2026-12-17)
+- **SIM-27. The delve scenario's companion and guardian (TS-32, test-sim 2026-12-30).** `/mm sim start
+  delve` → three steps: *Enter The Shadow Enclave*, *Pull Trash (10 s)*, *Open Insights on the pull*. The
+  grid shows your own row, *Valeera Sanguinar* in the rogue color with a rogue icon, and *Sample Guardian*
+  with a Damage figure and nothing under Healing or Interrupts. (A Hunter or Warlock also sees their own
+  pet.) Turn **Merge pets** on → the companion and the guardian keep their rows. Hover their Damage cells →
+  named spells with icons. Hover the *Pull* row in the step panel → its tip has a *Beside you* line. Fail:
+  either row missing, a `#<id>` caption, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **SIM-28. The raid night's billions and hours (TS-33, test-sim 2026-12-30).** `/mm sim start night` and
+  let the pull finish → the top Damage totals read in billions and fit their column at its default width;
+  the segment picker lists *Imperator Averzian (raid night)* with *4:12:00*; the last step's Insights cards
+  show the billions and the length without cutting them off. Fail: a total cut off or drawn over
+  its neighbor at the default number format, a wrong length, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **SIM-29. The raid night's fifteen deaths (TS-35, test-sim 2026-12-31).** `/mm sim start night` → hover the *Pull*
+  row in the step panel → its tip says *15 deaths*. Once the pull ends, one damage dealer's Deaths cell reads 15 and
+  their Damage still reads in billions. Click that cell → the breakdown lists 15 deaths, newest first, each about 12
+  minutes from the next, and scrolls when the window is shorter than the list. Windows → Tooltip → Contents → Death timestamps
+  on *ago* → they run from about 36m to about 204m ago. The last step's Insights deaths panel
+  shows its first ten. Fail: two deaths with one time, a death on your own row, the mate's Damage stopped, or a Lua
+  error. Result: pass (the owner's word, 2027-01-01)
 
 ## SKIN
 
@@ -2815,7 +2978,7 @@ so the text is as wide as under Ka0s Default (the stored size is never rewritten
   Ka0s Default last → in every skin the title, the column labels, the cells and a cell tooltip's
   lines read about as wide as under Ka0s Default: a skin whose face runs narrow draws a little
   larger (Obsidian's text is a size or so bigger) and no label, name or number is clipped or runs
-  into its neighbor; with Bars → Text → Maximum name length (characters) set, a name at the cap still fits its
+  into its neighbor; with Bars → Text → Maximum name length (0 = no limit) set, a name at the cap still fits its
   column. Untick Bars → Text → *Use the skin's font* → the cells draw the stored size again; tick
   **Ignore fonts** → every size is the stored one. `/mm get window.text.size` prints the same number
   throughout (the stored size is never rewritten). (Amended by MM-F01, 2026-10-31, the font pickers and skin faces run, LibKa0s v1.83.0: every new face is measured against Prototype too, so run this again; a font override with a Ka0s face also scales to Prototype's width, and a non-Ka0s media face stays unscaled. Report a clipped header control, name or number under any skin.) Result: Owner reported pass, 2026-10-31
@@ -3040,3 +3203,36 @@ each with an empty `Result:`.
 
 Owed (R2-MM, the LibKa0s v1.149.0 re-vendor, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-71,
 with an empty `Result:`.
+
+Owed (TS-32 and TS-33, the 2026-12-30 test and sim re-look, `docs/test-sim/2026-12-30/`): SIM-27 and SIM-28,
+each with an empty `Result:`.
+
+Owed (TS-35, the 2026-12-31 test and sim re-look, `docs/test-sim/2026-12-31/`): SIM-29, with an empty `Result:`;
+TIP-47, not run yet, now uses the raid night.
+
+Owed (the fixes from the 2026-12-31 standards audit, `docs/audits/2026-12-31/`): STATE-13 and
+INSIGHTS-19, each with an empty `Result:`; STATE-5 amended for the new line and INSIGHTS-1 for the gear.
+
+Owed (MM-A-50, the second 2026-12-31 standards audit, `docs/audits/2026-12-31-2/`): STATE-14, with an
+empty `Result:`.
+
+Owed (MM-A-53, the third 2026-12-31 standards audit, `docs/audits/2026-12-31-3/`): STATE-15, with an
+empty `Result:`.
+
+Owed (MM-A-52, the same audit: the addon's name in two windows' titles): INSIGHTS-1, INSIGHTS-16, EXPORT-2,
+EXPORT-22 and EXPORT-63 re-opened, the earlier passes dropped because the titles changed, each with an
+empty `Result:`.
+
+Owed (TS-37, the 2027-01-01 test and sim re-look, `docs/test-sim/2027-01-01/`): INSIGHTS-11 re-opened for the
+same new title, with an empty `Result:`.
+
+Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
+INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.
+
+Owed (the 2026-12-30 debug coverage check, `docs/debug-coverage/2026-12-30/`): DIAG-55 to
+DIAG-57, each with an empty `Result:`.
+
+Owed (the 2026-12-31 debug coverage check, `docs/debug-coverage/2026-12-31/`): DIAG-58, with an empty `Result:`.
+
+Owed (the second 2026-12-31 debug coverage check, `docs/debug-coverage/2026-12-31-2/`): DIAG-59, with an empty
+`Result:`.

@@ -36,7 +36,7 @@ a subscriber's nil-index again. The table below names messages by key.
 | `RESTRICTION_CHANGED` | `core/MultiMeters.lua` | every `Window`, the export modal (`modules/Export.lua`'s target, repainting LibKa0s-Export-1.0's window through `win:Refresh()`), the Insights window (`modules/Insights_View.lua`) | `{ type, state }` |
 | `COMBAT_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window`, the Insights window (TS-22: its gate reads the player's combat) | — |
 | `PLAYER_STATE_CHANGED` | `core/MultiMeters.lua` | `Visibility`, every `Window` | — |
-| `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua` | `{ newProfileKey }` |
+| `PROFILE_CHANGED` | `core/Database.lua` (`fireProfileChanged`) | `Format`, `Roster`, `Aggregator`, `Targets`, `WindowManager`, `DrillDown`, `Visibility`, `settings/Profiles.lua`, the Insights window once built (`modules/Insights_View.lua`, `ApplyScale`) | `{ newProfileKey }` |
 | `CONFIG_CHANGED` | `settings/Schema_Paths.lua` (`NS.SetByPath`, and once per batch from `NS.SetByPaths`) | `Format`, every `Window` | `{ section, windowId, group }` |
 | `WINDOWS_CHANGED` | `modules/WindowManager.lua` (`announce`) | `DrillDown`; the settings panel repaints on the same registry actions through `NS.RefreshOptionsPanel`, by direct call rather than by subscription | `{ windowId, action }` |
 | `TEST_MODE_CHANGED` | `core/State.lua` (`State.SetTestMode`) | `Roster`, every `Window` (`ApplyTestStrip`, never `ApplyConfig`), the Insights window (its strips and a refresh, TS-19), an open export modal (its strip, MM-171) | `{ enabled }` |

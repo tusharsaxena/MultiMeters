@@ -348,7 +348,8 @@ local FEIGN_DEATH_SPELL = 5384
 -- argument, so booleans go in raw, and the fields come last because only a
 -- trailing `...` passes all of its values. Left out: the player-state block
 -- (mount, vehicle, form, gliding, pet battle, death; owner ruling), and the
--- spellcast, system-message and DAMAGE_METER_* traffic, which fires constantly.
+-- spellcast, system-message and DAMAGE_METER_* updates, which fire constantly.
+-- A meter RESET is not one of those: it empties every window, so it is named.
 local function traceEvent(event, fmt, ...)
     if not (NS.State and NS.State.debug) then return end
     NS.Debug("Event", "%s lockdown=%s restricted=%s" .. (fmt or ""), event,
@@ -433,11 +434,11 @@ function NS:OnCombatChanged(event)
     if event == "PLAYER_REGEN_DISABLED" then
         local M = NS.WindowManager
         if M and M.EndTestModeForCombat then M:EndTestModeForCombat() end
-    elseif event == "PLAYER_REGEN_ENABLED" and NS.ResumeSkinPicker then
+    elseif event == "PLAYER_REGEN_ENABLED" and NS.ResumeSkinPickerSoon then
         -- A first-run skin picker start combat held (core/SkinSetup.lua) shows once, a frame AFTER
         -- this one: the regen frame carries every addon's deferred combat work, and a build no
         -- player asked for never stacks on it (performance-§13). No timer: at once, as before.
-        if C_Timer and C_Timer.After then C_Timer.After(0, NS.ResumeSkinPicker) else NS.ResumeSkinPicker() end
+        NS.ResumeSkinPickerSoon()
     end
     self:SendMessage(MSG.COMBAT_CHANGED)
 end
@@ -600,9 +601,13 @@ function NS:OnMeterSession(_, statType, sessionID)
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end
 end
 
-function NS:OnMeterReset()
+function NS:OnMeterReset(event)
+    traceEvent(event or "DAMAGE_METER_RESET")
     local Perf = NS.Perf
     local t0 = Perf and Perf.on and debugprofilestop()
+    -- Ahead of the wipe, which is what closes an open breakdown.
+    local DrillDown = NS.DrillDown
+    if DrillDown and DrillDown.TraceExitAll then DrillDown.TraceExitAll() end
     if NS.State then NS.State.WipeCache() end
     self:SendMessage(MSG.METER_RESET)
     if t0 then Perf.Note("meterEvent", debugprofilestop() - t0) end
@@ -663,6 +668,7 @@ end
 --- @param window table  a window config from the profile
 --- @return boolean show, string reason  the reason names the step that decided,
 ---   which is what `/mm diagnostics` prints and what a test asserts on.
+--- @return string|nil rule  with "shown", the context rule that let the window through
 function NS.ShouldShow(window)
     -- STEP 0 — THE LATCH, and it now answers for BOTH reasons this addon can be
     -- inert: the player's master switch and a perf capture's suspended arm
@@ -714,10 +720,13 @@ function NS.ShouldShow(window)
     -- (a partial install) fails OPEN so a broken module cannot make the addon
     -- look uninstalled.
     local Visibility = NS.GetModule and NS:GetModule("Visibility", true)
+    local rule
     if Visibility and Visibility.Allows then
         local ok, reason = Visibility:Allows(window)
         if not ok then return false, reason or "context" end
+        rule = reason
     end
 
-    return true, "shown"
+    -- The third answer names the context that let it through, for the [Window] shown line.
+    return true, "shown", rule
 end

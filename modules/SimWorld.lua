@@ -43,7 +43,8 @@ local PET_GUID_FMT = "Pet-0-9998-SIM%04d"
 -- Recap timestamps are the WALL CLOCK at the death (World.Die reads time()), so Death timestamps
 -- on *ago* reads a simulated death seconds ago (test-sim 2026-12-09, TS-6). The clock is not drawn
 -- from the seeded generator, so a replay of one seed still gives the same people and numbers.
--- A fixed epoch read every death a hundred thousand minutes ago.
+-- A fixed epoch read every death a hundred thousand minutes ago. A raid night's deaths say how long
+-- before now they happened (World.Die's `ago`, test-sim 2026-12-31, TS-35), so they spread over it.
 local function wallClock() return (_G.time and _G.time()) or 0 end
 
 World.SIM_ID_BASE = SIM_ID_BASE
@@ -51,16 +52,16 @@ World.SIM_ID_BASE = SIM_ID_BASE
 -- { inInstance, instanceType, name, isDelve }
 --
 -- CURRENT CONTENT (preview-mode, *Kept current at every release*, Currency). The names are the
--- season the TOC's ## Interface names, checked against wago.tools' Retail DB2 at 12.0.5.67823:
--- JournalInstance 1300, 1299 and 1307 (Current Season) and UiMap 2413 (docs/test-sim/2026-12-09/
--- 04_PLAN.md, TS-3). Re-check them when ## Interface moves to a new season.
+-- season the TOC's ## Interface names, checked against wago.tools' Retail DB2 at 12.1.7.71586:
+-- JournalInstance 1300, 1299 and 1307 and UiMap 2413 (docs/test-sim/2026-12-30/01_INVENTORY.md).
+-- Re-check them when ## Interface moves to a new season.
 local ZONES = {
     magisters  = { true,  "party", "Magisters' Terrace" },
     windrunner = { true,  "party", "Windrunner Spire" },
     voidspire  = { true,  "raid",  "The Voidspire" },
     harandar   = { false, "none",  "Harandar" },
     -- The other four visibility contexts, for the `contexts` scenario (TS-7): Map 2759 (an arena,
-    -- the newest the 12.0.5 Map table holds), 2799 (a Midnight battleground), 2952 (a Midnight
+    -- found in the 12.1.7 Map table, as the other three were), 2799 (a Midnight battleground), 2952 (a Midnight
     -- delve, MapDifficulty 208) and 3074 (a Midnight scenario, MapDifficulty 12). A delve reports
     -- the "scenario" instance type, as the client's does; its fourth field is what IsInDelve answers.
     cage        = { true, "arena",    "Cage of Carnage" },
@@ -109,6 +110,19 @@ local ENEMY_SPELLS = {
     { id = 6603, name = "Auto Attack" }, { id = 133, name = "Fireball" },
     { id = 589, name = "Shadow Word: Pain" }, { id = 8921, name = "Moonfire" },
 }
+
+-- THE HELPERS NO GROUP MEMBER OWNS (test-sim 2026-12-30, TS-32): the two kinds of row
+-- modules/Aggregator.lua's unownedAllyRow admits, drawn by the `delve` scenario.
+--   * The delve companion. The client files her under `None` with a class and her creature id
+--     (issue #56), so the grid keeps her only while Constants.COMPANION_CREATURE_IDS holds that id.
+--     The id and the name are the game's own, read from that table; nothing resolves them.
+--   * A guardian the unit API never tied to an owner: an Ally with a creature GUID and no class. The
+--     name is invented and says so. It only hits, so it has a Damage Done source and no other.
+-- Their rates are fixed, never drawn from w.rng, so a fight with them leaves the seeded numbers of
+-- everyone else where they were.
+local COMPANION_ID = 248567
+local HELPER_GUID_FMT = "Creature-0-9998-2952-1-%d-SIM%07d"
+local GUARDIAN = { creatureID = 299201, name = "Sample Guardian" }
 
 -- How much of each stat a role produces: the proportions of modules/Aggregator_Preview.lua's
 -- ROLE_SHAPE, copied (that file's locals are its own).
@@ -174,6 +188,34 @@ local function attachPet(w, m, n, name)
     w.known[guid] = m.pet
 end
 
+--- The companion and the guardian, built once per world.
+local function buildHelpers(w)
+    local companionRates = {}
+    for _, stat in ipairs(RATE_STATS) do
+        companionRates[stat] = BASE_RATE[stat] * ROLE_SHAPE.DAMAGER[stat] * 0.5
+    end
+    local companion = {
+        guid = HELPER_GUID_FMT:format(COMPANION_ID, 1), name = NS.Constants.COMPANION_CREATURE_IDS[COMPANION_ID],
+        creatureID = COMPANION_ID, classFilename = "ROGUE", spells = CLASSES.ROGUE.spells,
+        displayType = "None", rates = companionRates,
+    }
+    local guardian = {
+        guid = HELPER_GUID_FMT:format(GUARDIAN.creatureID, 2), name = GUARDIAN.name,
+        creatureID = GUARDIAN.creatureID, isPet = true, spells = PET_SPELLS,
+        rates = { DamageDone = BASE_RATE.DamageDone * 0.2 },
+    }
+    w.known[companion.guid], w.known[guardian.guid] = companion, guardian
+    return { companion, guardian }
+end
+
+--- Put the companion and the guardian beside the group from the next tick on, or take them away.
+--- They are meter sources only: no unit token names them and they are in no roster, as the client has
+--- it, and nobody's death entry picks them.
+function World.SetHelpers(w, on)
+    if on and not w.helperPool then w.helperPool = buildHelpers(w) end
+    w.helpers = on and w.helperPool or {}
+end
+
 --- The library's crowd for `seed`, or an empty one without it (the simulator needs the library).
 local function crowd(seed)
     local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
@@ -224,6 +266,7 @@ function World.New(seed, player)
     local w = {
         rng = newRng(seed), group = { inGroup = false, inRaid = false, size = 0 }, zone = ZONES.harandar,
         combat = false, segments = {}, current = nil, recaps = {}, nextId = 1, pending = 0, known = {},
+        helpers = {},
     }
     local class = CLASSES[player.classFilename] and player.classFilename or "WARRIOR"
     local role = VALID_ROLE[player.role] and player.role or "DAMAGER"
@@ -308,7 +351,8 @@ end
 local function tickMember(seg, m, seconds)
     local surge = m.surge or 1
     for _, stat in ipairs(RATE_STATS) do
-        add(seg.totals[stat], m.guid, m.rates[stat] * seconds * (stat == "DamageDone" and surge or 1))
+        local rate = m.rates[stat]   -- a guardian has no rate for a stat it never makes
+        if rate then add(seg.totals[stat], m.guid, rate * seconds * (stat == "DamageDone" and surge or 1)) end
     end
     local dealt = m.rates.DamageDone * seconds * surge
     if m.pet then
@@ -332,7 +376,7 @@ function World.Surge(w, guid, factor)
     if m then m.surge = (factor and factor ~= 1) and factor or nil end
 end
 
---- Grow every living member's numbers by rate x seconds; the enemy takes the group's damage.
+--- Grow every living member's and every helper's numbers by rate x seconds; the enemy takes their damage.
 function World.Tick(w, seconds)
     local seg = w.current
     if not seg or seg.closed then return end
@@ -342,6 +386,7 @@ function World.Tick(w, seconds)
     for _, m in ipairs(w.members) do
         if not seg.dead[m.guid] then dealt = dealt + tickMember(seg, m, seconds) end
     end
+    for _, m in ipairs(w.helpers) do dealt = dealt + tickMember(seg, m, seconds) end
     seg.enemy.total = seg.enemy.total + dealt
 end
 
@@ -365,14 +410,21 @@ local function buildRecap(seg, now)
 end
 
 --- One death in the current segment: a Deaths row and its recap. Answers the recap id.
-function World.Die(w, guid)
+--- @param ago number|nil  seconds before now the recap is stamped (0 when absent)
+function World.Die(w, guid, ago)
     local seg = w.current
     if not seg or not w.known[guid] then return nil end
     local recapID = nextId(w)
     table.insert(seg.deaths, 1, { guid = guid, time = seg.duration, recapID = recapID })
     seg.dead[guid] = true
-    w.recaps[recapID] = buildRecap(seg, wallClock())
+    w.recaps[recapID] = buildRecap(seg, wallClock() - (ago or 0))
     return recapID
+end
+
+--- Raise a dead member: they fight on from the next tick, and the death stays counted
+--- (test-sim 2026-12-31, TS-35).
+function World.Raise(w, guid)
+    if w.current then w.current.dead[guid] = nil end
 end
 
 --- The meter reset: every segment and recap goes.
@@ -415,11 +467,12 @@ end
 local function allyRow(w, guid, total, duration)
     local m = w.known[guid]
     return {
-        sourceGUID = guid, name = m.name, classFilename = (not m.isPet) and m.classFilename or nil,
+        sourceGUID = guid, sourceCreatureID = m.creatureID, name = m.name,
+        classFilename = (not m.isPet) and m.classFilename or nil,
         specIconID = (not m.isPet) and m.specIconID or nil,
         isLocalPlayer = m.isLocalPlayer and true or false,
         totalAmount = total, amountPerSecond = duration > 0 and floor(total / duration) or 0,
-        sourceDisplayType = displayType("Ally"),
+        sourceDisplayType = displayType(m.displayType or "Ally"),
     }
 end
 

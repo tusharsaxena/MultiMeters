@@ -3,8 +3,8 @@
 --
 -- The owner's ruling Q3 of 2026-11-16: every window's title-bar marks read, left to right, the
 -- window's own extras · settings · close, the close in the corner and the settings mark beside it,
--- built by `W.HeaderButtons` and opening this addon's settings. Two windows here carry a title bar
--- of their own:
+-- built by `W.HeaderButtons` and opening this addon's settings. Three windows here carry a title
+-- bar of their own:
 --
 --   * the meter window, whose seven marks are modules/HeaderControls.lua's. HeaderButtons builds
 --     them (the order, the settings mark, the close through MakeCloseButton); HeaderControls keeps
@@ -13,7 +13,8 @@
 --     docs/ARCHITECTURE.md's deviation register;
 --   * the Export modal, whose close is HeaderButtons' outright. It is a companion of the meter
 --     window that opened it (standard v2.119.0, *Settings is on every window but a companion*), so
---     it is built with companion = true and carries no settings mark (FB-MM-01).
+--     it is built with companion = true and carries no settings mark (FB-MM-01);
+--   * the Insights window, settings · close, which outlives the meter window it opened from (MM-A-48).
 --
 -- EACH CASE ON ITS OWN INSTANCE: a skin change and an opened modal are session state.
 
@@ -292,4 +293,50 @@ test("Header buttons: the Export modal's close hides it, in every skin", functio
         modal.closeButton:_run("OnClick")
         assertEqual(modal:IsShown(), false, skin .. ": the close left the modal up")
     end
+end)
+
+-- ── the Insights window ──────────────────────────────────────────────────────────────────────
+--
+-- Not a companion (MM-A-48, the owner's Option A of 2026-12-31): it stays open when its meter
+-- window hides, so it owes the settings mark (standalone-windows, *Settings is on every window but
+-- a companion*).
+
+local function insightsScene()
+    local inst = T.load{}
+    local NS = inst.NS
+    local f = NS.InsightsView.Open(NS.Database.GetWindows()[1])
+    assertTrue(type(f) == "table" and NS.InsightsView.IsShown(), "Insights opened")
+    return inst, NS, f
+end
+
+test("Header buttons: the Insights window carries the settings mark beside its close", function()
+    -- red under: companion = true, which draws the close alone.
+    local _, _, f = insightsScene()
+    local hb = f.headerButtons
+    assertTrue(type(hb) == "table", "the marks were not built by W.HeaderButtons")
+    assertEqual(table.concat(hb.order, ","), "settings,close", "the strip's order")
+    assertEqual(hb.companion, nil, "Insights is still built as a companion")
+    assertEqual(hb.optOut, nil, "Insights opted out of its settings mark")
+    assertTrue(f.closeButton == hb.close and hb.close ~= nil, "the close is not HeaderButtons'")
+end)
+
+test("Header buttons: Insights' settings mark opens the settings and takes Insights off them", function()
+    -- Insights sits a strata above the client's settings panel, in the same place.
+    -- red under: a mark not wired to NS.OpenOptionsPanel, or Insights left over the panel.
+    local _, NS, f = insightsScene()
+    local opened = 0
+    NS.OpenOptionsPanel = function() opened = opened + 1 end
+    f.headerButtons.settings:_run("OnClick")
+    assertEqual(opened, 1, "the settings mark opened nothing")
+    assertEqual(NS.InsightsView.IsShown(), false, "Insights still covers the settings")
+end)
+
+test("Header buttons: Insights stays up when combat refuses the settings", function()
+    -- red under: hiding before the panel is known to open.
+    local inst, NS, f = insightsScene()
+    local real = inst.mocks.InCombatLockdown
+    inst.mocks.InCombatLockdown = function() return true end
+    f.headerButtons.settings:_run("OnClick")
+    inst.mocks.InCombatLockdown = real
+    assertEqual(NS.InsightsView.IsShown(), true, "a refused open closed Insights")
 end)

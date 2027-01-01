@@ -85,17 +85,13 @@ end
 
 -- ── refusals ──────────────────────────────────────────────────────────────────────────────────
 
-local function disabledLine()
-    local Sl = NS.Slash
-    if Sl and Sl.DisabledLine then return Sl:DisabledLine() end
-    return L["A simulation cannot start while the addon is disabled."]
-end
-
 -- Each answers (line, guard) or nil, checked in this order. The library runs the refusal inside
 -- NS.SimSeam:Live, so every read below answers the real client.
 local CHECKS = {
     function()
-        if NS.IsStoodDown() then return disabledLine(), "stoodDown" end
+        -- The one line for the hold taken (core/LifecycleSetup.lua). With no line to give, the
+        -- library's own stood-down check refuses the start right after this ladder.
+        if NS.IsStoodDown() then return NS.StandDownRefusal(), "stoodDown" end
     end,
     function()
         if NS.State.testMode then return L["Turn test mode off before starting a simulation."], "testMode" end
@@ -244,7 +240,7 @@ function Host.Prepare(session, _, opts, ready)
     NS.RealEventFilter = Host.OnRealEvent
     NS:SendMessage(MSG.SIM_CHANGED, { active = true })
     NS.Sim:Fire("DAMAGE_METER_RESET")
-    debug("world built for %s (seed %s)", tostring(opts and opts.scenario), tostring(opts and opts.seed))
+    debug("world built for %s (seed %s)", opts and opts.scenario, opts and opts.seed)
     ready()
 end
 
@@ -297,8 +293,8 @@ local STOP_STEPS = {
         local w = session.mm or Host.world
         Host.lastStop = { reason = tostring(reason), events = session.events or 0, sends = session.mmSends or 0,
             segments = w and #w.segments or 0 }
-        debug("simulation stopped (%s): %d events, %d sends", tostring(reason), Host.lastStop.events,
-            Host.lastStop.sends)
+        -- Only what the library's own `stopped (<reason>): N events` line cannot know (debug-logging-§4).
+        debug("sends: %d, segments: %d", Host.lastStop.sends, Host.lastStop.segments)
         Host.world = nil
     end,
 }

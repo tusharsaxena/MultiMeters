@@ -335,7 +335,9 @@ function DrillDown:Enter(window, row, statKey, kind)
     }
 
     if State.debug and Debug then
-        Debug("DrillDown", "enter window=%s stat=%s", tostring(id), statKey)
+        -- Never the player's name: it can be secret, and the row under it is on screen.
+        Debug("DrillDown", "enter window=%s stat=%s kind=%s segment=%s", tostring(id), statKey,
+            views[id].kind, NS.Database.SegmentWord(views[id].sessionType, views[id].sessionID))
     end
     announce(id, true)
     return true
@@ -357,9 +359,22 @@ function DrillDown:Exit(window)
     return true
 end
 
+--- Say how many breakdowns are about to close together, when any is open.
+---
+--- A SEAM OF ITS OWN because the views usually go before ExitAll runs: they live in
+--- State.Cache("DrillDown"), and the meter reset and the profile change both wipe every cache first.
+--- Those two call this ahead of the wipe. It counts only while logging is on.
+function DrillDown.TraceExitAll()
+    if not (State.debug and Debug) then return end
+    local open = 0
+    for _ in pairs(views) do open = open + 1 end
+    if open > 0 then Debug("DrillDown", "exit all (%d view%s)", open, open == 1 and "" or "s") end
+end
+
 --- Leave every drill-down. Used on a profile swap and on a meter reset, where
 --- the captured GUIDs describe data that no longer exists.
 function DrillDown:ExitAll()
+    DrillDown.TraceExitAll()
     local any = false
     for id in pairs(views) do
         views[id] = nil
@@ -665,14 +680,27 @@ end
 
 --- The source detail a spells view reads: a test row answers for itself (the
 --- provider has no such source, the same reason as modules/Tooltip.lua's copy of
---- this branch), otherwise the provider's GetSourceDetail.
+--- this branch), otherwise the provider's GetSourceDetail, with its second answer: "sealed" when the
+--- client handed over a source this context may not read.
 local function spellSource(view)
     local A = NS.Aggregator
     local source = A and A.TestSourceDetail and A.TestSourceDetail(view.guid, view.statKey)
     if source ~= nil then return source end
     local P = provider()
-    return P and P.GetSourceDetail
-        and P:GetSourceDetail(view.sessionType, view.statKey, view.guid, nil, view.sessionID)
+    if not (P and P.GetSourceDetail) then return nil end
+    return P:GetSourceDetail(view.sessionType, view.statKey, view.guid, nil, view.sessionID)
+end
+
+--- Why a breakdown came out with no rows, for its log line; "" when it has some. Called with
+--- logging on only. A list whose every entry was refused reads "sealed" like a refused list: the
+--- spells are there and this context may not read them.
+local function emptyReason(rows, source, why)
+    if #rows > 0 then return "" end
+    if type(source) ~= "table" then return why == "sealed" and " (sealed)" or " (no source)" end
+    local spells, Secrets = source.combatSpells, NS.Secrets
+    if type(spells) ~= "table" or not Secrets then return " (no spells)" end
+    if not Secrets.CanAccessTable(spells) or type(spells[1]) == "table" then return " (sealed)" end
+    return " (no spells)"
 end
 
 --- One row per accessible spell of `source`, in the API's order, capped.
@@ -729,13 +757,14 @@ function DrillDown:BuildRows(window)
         return deathList, DrillDown.Title(window), true
     end
 
-    local rows = spellRows(spellSource(view), view)
+    local source, why = spellSource(view)
+    local rows = spellRows(source, view)
 
     if t0 then Perf.Note("aggregate", debugprofilestop() - t0, "refresh") end
     if State.debug and NS.DebugSteady then
         -- Change-gated: one line when the breakdown moves, not one per refresh.
-        NS.DebugSteady(windowIdOf(window), "DrillDown", "rows window=%s stat=%s n=%d",
-            tostring(windowIdOf(window)), view.statKey, #rows)
+        NS.DebugSteady(windowIdOf(window), "DrillDown", "rows window=%s stat=%s n=%d%s",
+            tostring(windowIdOf(window)), view.statKey, #rows, emptyReason(rows, source, why))
     end
 
     return rows, DrillDown.Title(window), true

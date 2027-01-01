@@ -227,7 +227,9 @@ local function takeColumn(pass, statKey)
     column = Provider.GetColumn(pass.sessionType, statKey, pass.sessionID, "aggregate")
     pass.columns[statKey] = column
     pass.columnTotals[statKey] = column.totalAmount
-    if column.reason and pass.reason == nil then pass.reason = column.reason end
+    if column.reason and pass.reason == nil then
+        pass.reason, pass.reasonColumn = column.reason, statKey
+    end
     return column, isCount
 end
 

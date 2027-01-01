@@ -148,7 +148,7 @@ local ROWS = {
         path = "window.visibility.hideWhenDead", type = "bool", default = false,
         page = "visibility", group = L["Rules"], subgroup = L["Hide when"],
         label = L["Hide while dead"],
-        desc = L["Hide the window while you are dead or a ghost. Off by default: reading the meter while dead is most of what it is for."],
+        desc = L["Hide the window while you are dead or a ghost."],
         onChange = refreshVisibility,
     },
     -- Two independent rules rather than one tri-state control. Ticking both is a
@@ -247,14 +247,14 @@ local ROWS = {
         path = "data.mergePets", type = "bool", default = false,
         page = "general", group = L["Behavior"], subgroup = L["Meter data"],
         label = L["Merge pets into their owner"],
-        desc = L["Add a pet's numbers to its owner's row instead of giving it its own. Blizzard's combat restriction forbids the addition while you are fighting, so a merged pet's numbers are missing until the pull ends."],
+        desc = L["Add a pet's numbers to its owner's row instead of giving the pet a row of its own. In combat the game hides the numbers, so a merged pet's part is missing until the fight ends."],
     },
     {
         path = "data.throttle", type = "number", default = 0.25,
         min = Const.THROTTLE_MIN, max = Const.THROTTLE_MAX, step = 0.05, fmt = "%.2fs",
         page = "general", group = L["Behavior"], subgroup = L["Meter data"],
         label = L["Refresh interval (seconds)"],
-        desc = L["Seconds between refreshes. Lower is more responsive and costs more; the display updates at most this often no matter how fast the game reports numbers."],
+        desc = L["How often the windows redraw, in seconds. Lower follows the fight more closely and costs more."],
         validate = isNumberIn(Const.THROTTLE_MIN, Const.THROTTLE_MAX),
     },
     {
@@ -266,7 +266,7 @@ local ROWS = {
         fmt = "%.1fs",
         page = "general", group = L["Behavior"], subgroup = L["Simulator"],
         label = L["Simulation step delay (seconds)"],
-        desc = L["Paces /mm sim: how many seconds the simulator waits between steps as it plays. A change takes effect from the next step."],
+        desc = L["Paces /mm sim: how long the simulator waits between two steps, in seconds. A change takes effect from the next step."],
         validate = function(v) return NS.SimHost.ValidStepDelay(v) end,
     },
 
@@ -438,6 +438,18 @@ do
     end
 end
 
+-- THE INSIGHTS WINDOW'S OWN SCALE, last on the Window tab: that window follows neither Master scale
+-- (the meter windows) nor Tool window scale (the library's), so it has a row of its own.
+NS.Schema[#NS.Schema + 1] = {
+    path = "insights.scale", type = "number", default = 1,
+    min = 0.5, max = 2, step = 0.05, fmt = "%.2f",
+    page = "general", group = L["Window"],
+    label = L["Insights window scale"],
+    desc = L["Scale of the Insights window. Separate from Master scale."],
+    validate = isNumberIn(0.5, 2),
+    onChange = function() if NS.InsightsView then NS.InsightsView.ApplyScale() end end,
+}
+
 -- ---------------------------------------------------------------------------
 -- The two passes over the finished array
 -- ---------------------------------------------------------------------------
@@ -454,14 +466,41 @@ expandBlocks(NS.Schema)
 --
 -- THE PALETTE IS EXEMPT and is the only exemption the rule has: `statColors.*` is
 -- one color per STATISTIC, identifying a column rather than a player, so there is
--- no class for it to take and no mode beside it to warn about.
+-- no class for it to take and no mode beside it to warn about. The title bar's
+-- background has no mode either (the documented deviation in docs/ARCHITECTURE.md),
+-- so the sentence is left off it as well.
 --
 -- And every color MODE whose value set offers Per-statistic is told where that
 -- palette is edited.
-for _, row in ipairs(NS.Schema) do
-    if row.type == "color" and row.path:sub(1, 11) ~= "statColors." then
-        row.desc = (row.desc or "") .. " " .. SWATCH_NOTE
-    elseif type(row.values) == "table" and row.values.stat ~= nil then
-        row.desc = (row.desc or "") .. " " .. STAT_NOTE
+--
+-- THE SAME PASS SAYS EACH ROW'S DEFAULT AND ITS TAIL (options-ui-§32). The library works out
+-- "Default: <value>." at the hover, from the row's own default, for a row stamped with
+-- `defaultAfter`, and puts it right after the stamped words (OptionsDefaultLine.lua). Its composers
+-- stamp their own rows; this stamps the hand-written ones, so no locale string repeats a default it
+-- could come to disagree with. `row.tail`, a "Needs ..." or "Multiplied by ..." sentence, goes last.
+--
+-- Not stamped: a color, whose swatch shows it; a hidden row, which has no tooltip; the Quick style
+-- broadcasts, which hold the last value sent and not a state a default could describe; and the window
+-- name, since every window is created with a name of its own.
+local QUICK_STYLE = L["Quick style"]
+local function saysDefault(row)
+    return row.defaultAfter == nil and type(row.desc) == "string" and row.type ~= "color"
+        and not row.hidden and row.group ~= QUICK_STYLE and row.path ~= "window.name"
+end
+
+--- The sentence that follows `row`'s default, or nil.
+local function noteOf(row)
+    if row.type == "color" then
+        local noMode = row.path:sub(1, 11) == "statColors." or row.path == "window.header.bgColor"
+        return not noMode and SWATCH_NOTE or nil
     end
+    if type(row.values) == "table" and row.values.stat ~= nil then return STAT_NOTE end
+    return nil
+end
+
+for _, row in ipairs(NS.Schema) do
+    if saysDefault(row) then row.defaultAfter = row.desc end
+    local note = noteOf(row)
+    if note then row.desc = (row.desc or "") .. " " .. note end
+    if row.tail then row.desc = row.desc .. " " .. row.tail end
 end

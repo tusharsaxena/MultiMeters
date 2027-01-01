@@ -97,13 +97,15 @@ test("Skin HUD: the eight companions ship on, as rows defaulted on, each governi
         local row = rowAt(NS, path)
         assertTrue(row ~= nil and row.default == true, path .. " is not a meta row defaulted on")
     end
-    -- No swatch and no font size is governed; a thickness beside a bar-family border is.
+    -- No swatch and no font size is governed by the skin; a thickness beside a bar-family border is, and
+    -- a row another setting governs says "Needs ..." (options-ui-§21, tests/test_settings_words.lua).
     for _, row in ipairs(NS.Schema) do
         -- The fade's two sliders (LibKa0s#98, General > Window) are governed by the fade switch, not
         -- by a skin companion: the library's FadeRows predicate.
         if row.disabledIf ~= nil and row.path ~= "general.fadeIn" and row.path ~= "general.fadeOut" then
             assertTrue(row.type ~= "color", row.path .. ": a swatch stays live beside its companion")
-            assertTrue(row.type ~= "number" or row.path:lower():find("border", 1, true) ~= nil,
+            assertTrue(row.type ~= "number" or row.path:lower():find("border", 1, true) ~= nil
+                or (row.tooltip or row.desc):find(" Needs ", 1, true) ~= nil,
                 row.path .. " follows the skin, but a font size never does")
         end
     end

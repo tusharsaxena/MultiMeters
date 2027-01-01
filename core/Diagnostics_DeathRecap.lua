@@ -11,8 +11,8 @@
 -- issue, and can therefore be deleted with that issue — which it could not be
 -- while it was a block in the middle of an 1800-line file.
 --
--- It also rides along in `/mm diagnostics`, so the section function is published
--- back onto the shared table at the foot of the block — see the comment there.
+-- It runs only from its own command. `/mm diagnostics` keeps one line naming that
+-- command (core/Diagnostics.lua's section list; the ruling of 2026-12-31).
 --
 -- NOTHING WAS REWRITTEN ON THE WAY OUT. What follows is the block that used to
 -- sit under the "Death recap" banner in core/Diagnostics.lua, in its order.
@@ -518,19 +518,7 @@ local function reportDeathRecap()
     reportRecapVerdict(apis, answered, probed)
 end
 
--- PUBLISHED so core/Diagnostics.lua's Report() can still include this section.
--- The entry point stayed with the frame when the probe moved out here, and a
--- file-local of this file is no longer reachable from there. It is read at CALL
--- time off the shared table, so it constrains load order no further than the
--- file-scope resolution at the top of this file already does.
-Diagnostics.reportDeathRecap = reportDeathRecap
-
---- `/mm debug recap` — the probe on its own.
----
---- It rides along in the full report too, so a player running `/mm diagnostics`
---- after a dungeon hands the evidence over for free. The dedicated verb exists
---- because the answer wanted here is specific enough to ask for on its own, and
---- forty lines of atlas and font output around it makes it harder to read.
+--- `/mm probe recap`, or `/mm debug recap` — the probe, as a report of its own.
 function Diagnostics.ReportDeathRecap()
     Diagnostics.RunTopic("debug recap", reportDeathRecap)
 end

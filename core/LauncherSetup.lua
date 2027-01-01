@@ -38,7 +38,8 @@ local addonName, NS = ...
 -- (a)), is the Show window entry now.
 --
 -- EVERY TOGGLE IS THE SLASH VERB'S OWN HANDLER, looked up in `NS.COMMANDS` at click time and called
--- exactly as the dispatcher calls it, with no argument (`/mm lock`, `/mm test`, `/mm toggle` bare
+-- exactly as the dispatcher calls it, behind the same refusal while stood down (`refused`, below),
+-- with no argument (`/mm lock`, `/mm test`, `/mm toggle` bare
 -- are the toggles). Nothing is reimplemented here: the verb's refusals (test mode refuses to start
 -- in combat), its chat acknowledgment and its write seam are what the menu gets. A private path
 -- from this file would be a second implementation of each verb, free to drift from the first.
@@ -126,10 +127,10 @@ end
 -- non-secure Button: it toggles non-secure windows, so a press in combat taints nothing.
 --
 -- THE KEY REFUSES EXACTLY AS `/mm toggle` DOES. runVerb calls the verb's handler directly and so
--- skips the dispatcher's disabled gate (settings/Slash.lua), which the menu never needed because
--- the library grays the entry while disabled. A key cannot be grayed, so `toggleWindows` carries
--- that gate itself and prints the dispatcher's own line. Under the perf hold alone the addon is not
--- disabled: the press reaches M:Toggle, which prints its suspend line, as `/mm toggle` does.
+-- skips the dispatcher's gate (settings/Slash.lua). The library grays the menu's entries while
+-- disabled, but a key cannot be grayed, and under the perf hold alone nothing is (the addon is not
+-- disabled). So the key and every feature entry of the menu ask `refused` first, which prints the
+-- line the dispatcher would for the hold that is taken.
 --
 -- BUILT BEFORE THE LIBRARY-ABSENT FORK below, which returns early, so a degraded install still
 -- answers the player's key.
@@ -137,16 +138,22 @@ end
 -- PERMANENT: players' keys are stored against this name, so renaming it unbinds every one of them.
 local TOGGLE_BUTTON = "MultiMetersToggleWindows"
 
---- The Show window toggle, for the menu entry and the key alike. Refuses while disabled with the
---- dispatcher's own line, resolved at call time: settings/Slash.lua loads after core/, and its
---- degraded stub answers DisabledLine too.
+--- Whether the addon is stood down, printing the one refusal line for the hold taken
+--- (NS.StandDownRefusal, core/LifecycleSetup.lua; its degraded Slash stub answers both lines too).
+--- The log gets the same sentence (debug-logging-§8): nothing past here reaches the dispatcher,
+--- which logs its own refusals.
+--- @return boolean
+local function refused()
+    if not (NS.IsStoodDown and NS.IsStoodDown()) then return false end
+    local line = NS.StandDownRefusal()
+    if line and NS.Print then NS.Print(line) end
+    if line and NS.Debug then NS.Debug("Launcher", "refused: %s", line) end
+    return true
+end
+
+--- The Show window toggle, for the menu entry and the key alike.
 local function toggleWindows()
-    if NS.IsDisabled and NS.IsDisabled() then
-        local Sl = NS.Slash
-        if NS.Print and Sl and Sl.DisabledLine then NS.Print(Sl:DisabledLine()) end
-        return
-    end
-    runVerb("toggle")
+    if not refused() then runVerb("toggle") end
 end
 
 do
@@ -195,10 +202,11 @@ function NS.IsSimMode()
 end
 
 --- Off: the bare verb (its status line and the sim window). On: stop a running sim, then close the
---- window.
+--- window. Refused while stood down, as `/mm sim` is.
 function NS.ToggleSim()
     local s = NS.Sim
     if type(s) ~= "table" or type(s.RunVerb) ~= "function" then return end
+    if refused() then return end
     if not NS.IsSimMode() then
         s:RunVerb("")
         return
@@ -275,8 +283,8 @@ end
 --   Enabled is `not NS.IsDisabled()`: the `enabled` setting, the store `setEnabled` writes. NOT
 --   `NS.IsStoodDown`, which the retired left-click gate asked so a perf capture refused the click
 --   too. As a menu box that answer would untick Enabled mid-capture over a setting that is on,
---   and gray three entries whose verbs answer the capture themselves (`/mm toggle` prints the
---   suspend line).
+--   and gray the feature entries with *enable the addon first*, which is false advice then. They
+--   stay live and print the capture line instead (`refused`, above).
 --   Locked is `WindowManager:IsLocked()`, which is true only while EVERY window's own
 --   `frame.locked` is on. That is the *Lock frame* row's `get` (settings/Schema_Compose.lua),
 --   a view over the per-window locks rather than a lock of its own, and the answer `/mm lock`
@@ -371,13 +379,15 @@ NS.Launcher = Launcher:New({
     -- THE OPTIONS MENU'S PAIRS (Launcher minor 4) -- see "THE BUTTONS" in the header. Each toggle
     -- is the slash verb's own handler; each accessor is the one the tooltip or the verb reads.
     -- `setEnabled` is handed the state the addon is moving TO, which picks the verb.
-    openSkinPicker = function() if NS.RunSkinVerb then NS.RunSkinVerb() end end,
+    openSkinPicker = function()
+        if NS.RunSkinVerb and not refused() then NS.RunSkinVerb() end
+    end,
     isEnabled      = isEnabled,
     setEnabled     = function(on) runVerb(on and "enable" or "disable") end,
     isLocked       = isLocked,
-    toggleLock     = function() runVerb("lock") end,
+    toggleLock     = function() if not refused() then runVerb("lock") end end,
     isTestMode     = isTestMode,
-    toggleTestMode = function() runVerb("test") end,
+    toggleTestMode = function() if not refused() then runVerb("test") end end,
     isWindowShown  = isWindowShown,
     toggleWindow   = toggleWindows,
 
