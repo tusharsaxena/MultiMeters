@@ -301,7 +301,7 @@ aggregator's contract is to **drop the row, not guess**.
 
 Deferring the scoring feature rests on exactly this fact — see [scope.md](scope.md#deferred-scoring).
 
-## 5. The three sort modes, and identity mode
+## 5. The four sort modes, and identity mode
 
 | Mode | Behavior | Legal in combat? |
 |---|---|---|
@@ -481,8 +481,8 @@ pass, after the row cap, so nothing is divided for rows nobody will see. It reac
 **plain number** — every other figure on a cell is opaque.
 
 The consequence is worth stating plainly, because it looks like a bug and is not: **a column
-configured to show percentages goes quiet in combat.** That is why the text slots default to
-total/rate.
+configured to show percentages goes quiet in combat.** That is why neither
+text slot ships as `percent`.
 
 ## 6. The formatter
 

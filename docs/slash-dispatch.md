@@ -59,7 +59,7 @@ they are untouched by the library's absence and route straight into `modules/Win
 rather than duplicating its rules. Window keys accept either an id or a name: a number is an id, a
 string is a name, matched case-insensitively but stored exactly as typed.
 
-`export` and `insights` are the two window verbs that end somewhere other than the registry. `export` it resolves a window the
+`export` and `insights` are the two window verbs that end somewhere other than the registry. `export` resolves a window the
 same way `/mm toggle` does, then hands the **config** — not the live instance — to `NS.Export:Open`. A window in the registry that has never been built still points at a segment, and
 its numbers are as exportable as a drawn one's. Named with no argument it means the window the
 settings panel is pointed at, falling back to the first in the registry, because the CLI has no

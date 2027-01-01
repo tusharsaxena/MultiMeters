@@ -149,9 +149,17 @@ db.profile = {
         mergePets = false,             -- a pet's own row, or added to its owner's
         throttle  = 0.25,              -- seconds between refreshes
     },
+    sim          = { stepDelay = 1 },  -- seconds between two simulator steps
+    general      = {                   -- the window fade and the library windows' scale
+        fade      = true,
+        fadeIn    = 0.2,               -- seconds; 0 is no fade
+        fadeOut   = 0.2,
+        toolScale = 1,
+    },
+    insights     = { scale = 1 },      -- the Insights window's own scale
     export       = {                   -- how the player last exported a segment
-        metric    = "",                -- a Constants.STATS key, or "" for
-                                       -- "match the exporting window's sort column"
+        metric    = "DamageDone",      -- a Constants.STATS key (the first one); reseeded
+                                       -- from the exporting window's sort column on open
         channel   = "SELF",            -- a Constants.EXPORT_CHANNELS key
         whisperTo = "",                -- meaningful only while channel is WHISPER
         lines     = 5,                 -- ranked lines per chat export, 1..MAX_ROWS
@@ -163,13 +171,15 @@ db.profile = {
         ignoreFonts = false,           -- the Scope: leave every font the client's (the HUD: each window's pick)
         font        = "",              -- an LSM font key overriding the skin's face; "" = the skin's default
         texture     = "",              -- an LSM statusbar key overriding the skin's bar; "" = the skin's default
+        outline     = "hud",           -- the Font outline: hud | all | off
         pickerSeen  = false,           -- the first-run skin picker was closed on this profile
+        fullSkinReset = false,         -- the v23 step's record; no row
     },
     -- statColors.* (the per-statistic palette) is stored here too; see its section
 }
 ```
 
-Eight keys, and that is the design working rather than the profile being thin. A window is an
+Eleven keys, and that is the design working rather than the profile being thin. A window is an
 **instance, not a singleton** (design §6): there are no global display settings, so `frame`,
 `header`, `rows`, `bars`, `text`, `icons`, `tooltip`, `visibility`, `columns` and `data` all live
 inside one window's config. What is left at profile level is the handful of things that cannot
@@ -498,9 +508,8 @@ audience leaves the one fact the player needs unstated. A stored `AUTO` folds to
 `lines` is clamped to `Constants.MAX_ROWS` rather than to a literal, because the aggregator truncates
 an export there anyway and a slider offering 60 would be offering a number the send could not honor.
 
-The modal writes every choice back through `NS.SetByPath`, so the panel's four widgets and the
-modal's own copies of the same controls are two views of one preference rather than two preferences
-that drift.
+The modal writes every choice back through `NS.SetByPath`, so the modal and
+`/mm set export.*` are two routes to one preference rather than two preferences that drift.
 
 ### What is deliberately *not* in the profile
 
@@ -522,7 +531,7 @@ schema validator.
 {
     id   = <number>,     -- stamped by NS.DefaultWindow / Database.SeedWindows
     name = "Multi Meters #1",  -- Database.WindowName(n); shown in the picker and, optionally, in the header
-    frame = {...}, header = {...}, rows = {...}, bars = {...}, text = {...},
+    frame = {...}, header = {...}, columnHeader = {...}, rows = {...}, bars = {...}, text = {...},
     icons = {...}, tooltip = {...}, visibility = {...}, columns = {...}, data = {...},
 }
 ```
@@ -548,9 +557,10 @@ deviation](ARCHITECTURE.md#documented-deviations)). Font sizes stay the player's
 `frame.borderStyle`, is chrome and has none. Two more, `window.barTextureFromSkin` and
 `window.fontFromSkin`, are meta rows (below). The v23 step put every stored window on the ones that existed then, once.
 
-Those ten group names are also `modules/WindowManager.lua`'s `COPY_GROUPS` and the settings panel's
+Those group names, all but `columnHeader`, are also `modules/WindowManager.lua`'s `COPY_GROUPS` and the settings panel's
 "Settings to copy" dropdown — one list, three jobs. **A group added to the template and not to
-`COPY_GROUPS` simply never copies.**
+`COPY_GROUPS` simply never copies**, and `columnHeader` is one: the column header strip's look stays the
+target window's own, under *Everything* too.
 
 ### The four meta rows
 
@@ -701,7 +711,7 @@ skin's background", shipped on: the skin's `title.bg` while on (clear for a skin
 band), the swatch, kept and never disabled, while off. `migrations[20]` (v20 → v21) moved every stored
 window onto both, once.
 
-**The face is `GameFontNormal` spelled out** — Friz Quadrata, 12px, a 1/-1 drop shadow, and since
+**The size and shadow are `GameFontNormal`'s spelled out** — 12px, a 1/-1 drop shadow, and since
 LibKa0s v1.82.0 the flags From skin (the Skin tab's Font outline, HUD text only by default; Off is the
 old unoutlined look) —
 because that is what Ka0s DPS Race's title bar draws (`Style.FONT.TITLE`) and the two headers sit side
@@ -959,8 +969,8 @@ Tester's showroom). `migrations[25]` (v25 → v26) prunes them from every stored
 name, because renaming it to `showClose` for symmetry would migrate every stored profile in exchange
 for a consistency nobody can see. All seven sit under Windows > Header, on one tab —
 **Controls** — window-acting first (close, minimize, lock, settings), then meter-acting (segment
-picker, reset, export). Their size, hover reveal and colors sit in the tab below it, **Button
-style**.
+picker, reset, export). Their colors, size and hover reveal sit on the same tab, under its
+*Color* and *Size and opacity* headings.
 
 **There is no `resizeGrip` key.** There was, and it was read once while the frame was being built —
 so unticking it did nothing until a reload. The grip follows the **lock**: drawn while the window is
@@ -1480,8 +1490,8 @@ subgroup     a heading drawn INSIDE a tab, whenever the value CHANGES within a
              holding -- Background, Border, Layout, Icon, Color, Opacity,
              All surfaces -- never a repeat of its own tab's name, and never a
              second tab level. Like a group it must be CONTIGUOUS, or its heading
-             prints twice. Four tabs carry them; the rest hold one kind of control
-             and need none.
+             prints twice. Most of the Windows rail's tabs carry them; a tab
+             holding one kind of control needs none.
 label, desc  displayed strings, localized at declaration through NS.L. The flow
              engine reads `row.tooltip or row.desc`, and this addon spells it
              `desc` everywhere -- including on composed rows, where `dress()`
@@ -1601,10 +1611,16 @@ The default refresh for every row is the `CONFIG_CHANGED` message `NS.SetByPath`
 `settings/Schema_Paths.lua` is its **one sender**. Windows subscribe and re-read their upvalues; the
 panel re-reads its scalars. `onChange` exists only where the message genuinely cannot express the effect:
 
-- every `window.visibility.*` row and `enabled` → `refreshVisibility()`, because the effect is a
-  window appearing or disappearing (the show ladder's decision), not a window redrawing;
+- every `window.visibility.*` row and `master.visibility` → `refreshVisibility()`, because the effect
+  is a window appearing or disappearing (the show ladder's decision), not a window redrawing;
+- `enabled` → `NS.SyncEnabledHold()`, the stand-down latch;
+- `window.data.sortColumn`, `.sortMode` and `.sortAscending` → `dropFrozenOrder()`, which wipes the
+  aggregator's cache;
+- the six [meta rows](#the-four-meta-rows) → their broadcast;
+- the `skin.*` rows but `skin.pickerSeen` → `core/SkinSetup.lua`'s apply functions, each its own half;
+- `insights.scale` → `InsightsView.ApplyScale()`.
 
-That is the only one. The minimap row used to be the second, with a `refreshMinimap` reactor that
+The minimap row used to be another, with a `refreshMinimap` reactor that
 called LibDBIcon directly; moving the button is part of the **write** now, in the row's `set` above,
 so `/mm set` and the checkbox cannot take different routes to it. `refreshVisibility` lives in
 `settings/Schema_Compose.lua` alongside the composers, and resolves
@@ -1677,7 +1693,7 @@ addresses named leaves; it has no vocabulary for "move this column above that on
 **one hidden row**, written whole:
 
 ```lua
-{ path = "window.columns", page = "columns", group = L["Columns"], hidden = true,
+{ path = "window.columns", page = "columns", group = L["Column list"], hidden = true,
   validate = isColumnList, normalize = normalizeColumns }      -- no `default`
 ```
 
@@ -1766,7 +1782,7 @@ end
 The presence test is `stored[k] == nil`. **It is never `stored[k] or template[k]`.**
 
 `or` cannot tell *unset* from a stored `false`, `""` or `0`, and this profile is full of exactly
-those values — `frame.locked = false`, `header.title = ""`, `rows.maxRows = 0`,
+those values — `frame.locked = false`, `skin.font = ""`, `rows.maxRows = 0`,
 `bars.border = false`, `icons.showIcon = false`, `visibility.world = false`. An `or` merge would
 silently reset a user's deliberate "off" back to the shipped "on" on every single login, and would
 do it invisibly, because the setting they turned off would simply be on again.

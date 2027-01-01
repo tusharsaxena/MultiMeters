@@ -86,7 +86,7 @@ secret-value rules the checks refer to.
 - **INSTALL-7. Upgrade from v12 (title bar and control colors).** Log in with a file saved at
   `schemaVersion` 12 or earlier, on a window with its title bar off and at least one of *Control class
   color* / *Control hover class color* ticked → the title bar is still off and the control colors are
-  exactly as they were; Header → **Title bar** shows the toggle unticked; Header → **Button style**
+  exactly as they were; Header → **Title bar** shows the toggle unticked; Header → **Controls**
   shows **Class color** for whichever flag was ticked, not Custom; after `/reload` nothing moves; a
   second, inactive profile is carried across too. A title bar back on, or colors reset to Custom,
   means the step wrote a default. Result: pass (owner-marked 2026-10-10)
@@ -1008,7 +1008,7 @@ right. Open the panel with `/mm config`.
   any combination hidden → the title stays clear of the strip. Result: pass (owner-marked 2026-10-10)
 - **WIN-5. The strip is centered.** The strip, the window name and the session line sit on one line,
   centered in the title bar, with equal gaps above the row and below it to the bar's bottom (no divider since R4-SEP). Change Header
-  → Title bar → **Header height**, Header → Text → **Font size** and Header → Button style →
+  → Title bar → **Header height**, Header → Text → **Font size** and Header → Controls →
   **Control size** → all three stay on the shared line. Result: pass (owner-marked 2026-10-10)
 - **WIN-6. Exactly one control reveals.** Sweep the pointer along the strip, on an unlocked and on a
   locked window → only the control under the pointer comes to full alpha and turns gold, following
@@ -1163,7 +1163,7 @@ right. Open the panel with `/mm config`.
   the skin's face, so the Friz Quadrata match needs the companion off.) (Amended by MM-01, 2026-10-30, the skin fonts run, LibKa0s v1.82.0: the title's flags ship *From skin*, so the unoutlined Friz Quadrata match also needs the Skin tab's Font outline on *Off*, or Header → Text → Font outline *None*; Header → Text shows Font outline *From skin*.) (Amended by FS-MM-FLIP and FS-MM-FIX, 2026-11-01: the title now follows the skin's `title.align`, centered under every shipped skin, and its shadow is Ka0s Default's `mm.hudShadow`. For the DPS Race match untick Use the skin's alignment as well as the font companion.) Result: Passed (owner, 2026-11-02)
 - **WIN-50. The controls match DPS Race's color (2026-10-24).** Same profile, pointer away from the
   window → every header control is the light gray DPS Race's controls rest in, at full strength (none
-  faded); point at one → only it turns gold, and back to gray on leaving. Header → Button style shows
+  faded); point at one → only it turns gold, and back to gray on leaving. Header → Controls shows
   Reveal controls on hover unticked and Control color at 70/70/72% gray. Result: pass (owner-marked 2026-10-24)
 - **WIN-51. The controls sit on the title's line (2026-10-24).** Same profile → each icon is 12px in an
   18px slot, its top and bottom level with the title's, and the strip's spacing matches DPS Race's
@@ -1250,7 +1250,7 @@ right. Open the panel with `/mm config`.
   link color, the close in red. Header → Controls, hide minimize → the padlock and everything left of
   it move right by one slot, and the gear and the close do not move; set Control size to 10 and to 32 →
   the gaps stay even and the title never runs under the strip. Pick Obsidian and WoW Midnight → the
-  same. Then Header → Button style, set the control color mode to **Custom** and pick a color (a
+  same. Then Header → Controls, set the control color mode to **Custom** and pick a color (a
   blue, say) → all seven controls take it; pick another skin on the Skin tab → all seven keep the
   blue without hovering the strip (amended by the AD-86-MM review: a skin switch used to put six of
   them back to the skin's gray until the next hover). Fail: the gear anywhere but beside the close,
@@ -1265,7 +1265,7 @@ right. Open the panel with `/mm config`.
   changed. On an unlocked window with rows, hover minimize → one tooltip, *Minimize window*, above it
   (never two stacked). Click it → the window shrinks to its title bar, the top edge does not move, the
   rows, the column headers, the notice and the resize grip all go, the control turns to the expand
-  art and its tooltip reads *Expand window*. With Header → Button style's control color set to
+  art and its tooltip reads *Expand window*. With Header → Controls' control color set to
   **Custom** (a blue), minimize and expand → the control stays blue both ways, never the skin's gray.
   Lock the window, expand it → no grip; unlock it while collapsed (`/mm lock off`) → still no grip;
   expand → the grip is back. Collapse, `/reload` → still collapsed, and expanding gives back the exact

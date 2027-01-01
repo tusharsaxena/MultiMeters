@@ -1,6 +1,6 @@
 # Settings panel
 
-Nine pages, registered as **canvas-layout subcategories** under one parent category so they share
+Three pages, registered as **canvas-layout subcategories** under one parent category so they share
 the header, the breadcrumb, the scroll and the flow engine. Within a page, `settings/Schema.lua`'s
 `group` field is a **tab**: `LibKa0s-Options-1.0`'s `RenderTabbedSchema` partitions a page's rows
 by `group`, in declaration order, and draws one tab per distinct group — there is no second field

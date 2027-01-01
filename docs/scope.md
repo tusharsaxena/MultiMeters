@@ -38,8 +38,8 @@ Retail only, by the owner's decision (see [ARCHITECTURE.md](ARCHITECTURE.md)) ·
 - **Copy settings from**, with a group filter — copying one window's columns onto another while
   leaving its position and visibility rules alone is the actual request behind the feature.
 - **Current vs Overall sessions**, per window, plus the historical session list the client keeps.
-- **Three sort modes** — value, provider order, roster order — with the fallback ladder described
-  in [data-flow.md](data-flow.md#5-the-three-sort-modes-and-identity-mode). The sort freeze that
+- **Four sort modes** — value, name, provider order, roster order — with the fallback ladder described
+  in [data-flow.md](data-flow.md#5-the-four-sort-modes-and-identity-mode). The sort freeze that
   section used to carry is retired: it was keyed on `sourceGUID`, which is secret exactly when a
   freeze would have been wanted, so a mid-pull row never had a key to hold steady. The engine's own
   ranking under identity mode replaces it.
@@ -161,7 +161,7 @@ These have been considered and explicitly declined.
   read is exactly the one this addon may never perform on a live cell. Confining column management to
   `settings/Columns.lua` removes the hazard rather than guarding against it (rule R3).
 - **Bar colors that depend on the value** — "color by rank", "color above threshold", a gradient from
-  the column max. All four shipped color modes (class, role, per-statistic, custom) are
+  the column max. All three shipped color modes (class, per-statistic, custom) are
   value-independent by necessity: deciding a color from a number requires comparing it, which is
   illegal for the whole of a pull, which is exactly when a meter is read.
 - **Persisting meter numbers.** Nothing this addon stores in SavedVariables is a meter value. Holding
@@ -189,16 +189,11 @@ These have been considered and explicitly declined.
   `amountPerSecond` ships on the same source row as `totalAmount`, so one `DamageDone` read fills
   both halves of the Damage column. A separate Dps column would be a second session read for a number
   already in hand.
-- **A shipped bar texture — still not drawn here, but no longer for want of one.** The font and the
-  icons this addon draws (JetBrains Mono under the OFL, Open Iconic under MIT) come from the bundled
-  LibKa0s payload rather than from this repo, and since LibKa0s v1.9.2 that payload also carries
-  seven statusbar textures registered with LSM as `Ka0s Gradient` and `Ka0s Underline` / `Overline`
-  1, 2 and 4. **This addon does not select any of them.** Bars still default to an LSM statusbar the
-  player already has, and both costs that kept a shipped texture out are now paid by the library
-  rather than by this repo — a license notice beside the bytes, and one registry key for the whole
-  collection. What is left is a default-value decision nobody has made, which is
-  [issue #4](https://github.com/tusharsaxena/MultiMeters/issues/4)'s to make; a player who wants the
-  Ka0s look can already pick it out of the dropdown.
+- **A bar texture shipped from this repo.** The fonts, icons and bar textures this addon draws come from
+  the bundled LibKa0s payload, which pays both costs that kept a shipped texture out: a license notice
+  beside the bytes, and one registry key for the whole collection. Bars ship on the library's
+  `Ka0s Default` statusbar and follow the skin's bar texture until a player unticks the companion
+  ([schema.md](schema.md#bars--the-statusbar-in-every-cell)).
 
 ## Known limitations
 
@@ -232,8 +227,8 @@ Valeera Sanguinar (248567) is measured today.
 **Percentage text slots go quiet in combat.** A percentage is a division. `modules/Aggregator.lua`
 computes it once per cell when the operands are accessible and answers `nil` when they are not —
 which is most of a pull — and `nil` means "cannot be known right now", never "zero percent". A column
-configured to show percentages simply renders no text while restricted. This is why the text slots
-default to total and rate.
+configured to show percentages simply renders no text while restricted. This is why neither
+text slot ships as `percent`: the left is `smart`, the right `none`.
 
 ### The rest
 
@@ -392,7 +387,7 @@ default to total and rate.
   mode calls "the order", and nothing in Blizzard's documentation says `combatSources` arrives
   ranked. `/mm diagnostics`'s **provider order** section checks it out of combat, where comparison is
   legal, and refuses inside a pull rather than reporting an all-clear it did not earn.
-- **Percentage text slots render empty in combat.** By design; the slots default to total and rate.
+- **Percentage text slots render empty in combat.** By design; neither slot ships as `percent`.
 - **Exporting is unavailable for the whole of a pull.** Both halves — the CSV and the chat dump —
   refuse while the Combat restriction is active, and say so in a sentence rather than producing a
   file of `<secret>`. The reason is `tostring`, which is not a permitted operation on a secret; the

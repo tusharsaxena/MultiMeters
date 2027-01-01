@@ -63,8 +63,8 @@ measuring.
 the saved-variable ring and the clickable step panel are **the library's** — not hand-rolled here.
 
 [`core/PerfSetup.lua`](../core/PerfSetup.lua) supplies only the part that this addon alone can know:
-which paths are worth measuring, and what "inert" means here. It sits **tenth in the core block**,
-after `core/CoreSetup.lua` and before `core/DebugLogSetup.lua`. That position is load-bearing in two
+which paths are worth measuring, and what "inert" means here. It sits **thirteenth in the core block**,
+after `core/LifecycleSetup.lua` and before `core/DebugLogSetup.lua`. That position is load-bearing in two
 directions:
 
 - It must load **before every module**, because each module file takes `local Perf = NS.Perf` as a
@@ -73,7 +73,7 @@ directions:
   string resolved once at `:New`. Higher in the block it would capture nil and stamp every capture
   record `v?` — unattributable the moment it leaves the session.
 
-The version itself is read from the **TOC manifest** through `NS.Compat`, with `NS.version` as the
+The version itself is read from the **TOC manifest** through `NS.Version()` (`core/EnvSetup.lua`), with `NS.version` as the
 fallback, so `/mm version` and a capture record cannot disagree, and neither can drift from the
 packaged build.
 

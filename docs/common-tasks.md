@@ -87,7 +87,7 @@ it *and* the order it lands in a new window if it ships enabled.
 {
     key = "Absorbs", enumValue = Constants.STAT_TYPE.Absorbs,
     label = "Absorbs", shortLabel = "ABS",
-    isRate = false, defaultWidth = 78, defaultEnabled = false,
+    isRate = false, defaultWidth = Constants.COLUMN_WIDTH, defaultEnabled = false,
 },
 ```
 
@@ -105,8 +105,8 @@ it *and* the order it lands in a new window if it ships enabled.
 - `isRate` is true **only** where `amountPerSecond` is meaningful — `DamageDone` and `HealingDone`.
   Counting stats do carry the field, but "0.42 interrupts per second" is noise, and this flag is
   what makes the right-hand text slot stay empty for them.
-- `defaultWidth` must fit the abbreviated form the formatter produces at that magnitude, and it must
-  fall inside the column editor's **24–240** range or `NS.SetByPath` will refuse to store it.
+- `defaultWidth` is `Constants.COLUMN_WIDTH` for every statistic. No column stores a width:
+  `WindowProto:BuildLayout` divides the frame evenly across the visible columns.
 
 **2. Add `label` and `shortLabel` to `locales/enUS.lua`.**
 
@@ -139,11 +139,12 @@ correct rather than broken, but it means two columns read alike.
 **Gotchas.**
 - `defaultEnabled = true` changes what a **new** window ships with. It does **not** appear in an
   existing profile: `Database.EnsureWindowShape` deliberately leaves the `columns` array alone,
-  because key-filling it would re-add columns the user removed. Existing users add it from the
-  Columns entry, or `/mm resetall`.
+  because key-filling it would re-add columns the user removed. `normalizeColumns` appends it,
+  unticked, the next time that window's column list is written, and the player ticks it on the
+  Columns entry.
 - Removing a stat from the catalog is safe: `WindowProto:BuildLayout` and
-  `Aggregator.columnKeys` both drop a column whose key `STAT_BY_KEY` does not answer, and the
-  Columns entry still **lists** it (labeled with its raw key) so the player can remove it.
+  `Aggregator.columnKeys` both skip a column whose key `STAT_BY_KEY` does not answer, and
+  `normalizeColumns` drops the entry the next time the column list is written.
 - Never add `Dps` or `Hps`. `amountPerSecond` ships on the same source row as `totalAmount`, so one
   `DamageDone` read fills both halves of the column; querying them would double the session reads
   for a number the addon already holds.
@@ -154,8 +155,8 @@ correct rather than broken, but it means two columns read alike.
 
 Two destinations, one modal, and a hard refusal in combat.
 
-**In the client.** Click the **export glyph** in any window's title bar — the fourth button, one slot
-left of the padlock — or type `/mm export` (`/mm export <window>` for a window that is not the one
+**In the client.** Click the **export glyph** in any window's title bar — the leftmost
+button — or type `/mm export` (`/mm export <window>` for a window that is not the one
 the settings picker is on). The modal that opens offers **Metric**, **Channel** and **Lines**, plus a
 whisper-name box that appears only while the channel is Whisper, and two actions:
 
@@ -328,8 +329,8 @@ row's own default. A row that only works while another is on carries `tail = L["
 
 **4. Where the value is read**, wire the behavior. Not in the row: the row's job is storage plus a
 `CONFIG_CHANGED` announcement, and every window already re-applies itself on that message. Add an
-`onChange` **only** if the effect is something the message genuinely cannot express — today that is
-the visibility ladder needing a re-run, and LibDBIcon needing to be told to look again.
+`onChange` **only** if the effect is something the message genuinely cannot express; the rows that have
+one are listed in [schema.md](schema.md#onchange--the-exception-not-the-rule).
 
 **5. `lua tests/run.lua`.** It asserts `NS.ValidateSchema() == 0`, which is what catches a typo'd
 path (writes land on a key nothing reads — the panel renders, the widget shows the row's default,
@@ -417,7 +418,7 @@ Profiles, and nothing nests under Windows since MultiMeters#55.
 
 ```lua
 -- `_` and not `addonName`: the first vararg is the folder name, and a page file has no use
--- for it. Ten files in this addon do read it and spell it out; every other file spells it
+-- for it. Seventeen files in this addon do read it and spell it out; every other file spells it
 -- `_`, and `luacheck` reports the difference since `M4c-06` removed the blanket that hid it.
 local _, NS = ...
 local L = NS.L
@@ -533,8 +534,8 @@ resolves at call time; one that closes over a value resolves to nil forever.
 preserved. Lowercase a sub-verb (it is an identifier); leave the remainder exactly as typed if it is
 a window name (that is user data, and folding it resolves something the user did not name).
 
-**4. Name every sub-verb in the entry's own `desc`.** The generated help index, the settings landing
-page and the README's command table all read that string and nothing else — a sub-verb missing there
+**4. Name every sub-verb in the entry's own `desc`.** The generated help index and the settings
+landing page both read that string and nothing else — a sub-verb missing there
 is a sub-verb nobody can discover (`slash-commands-§4`).
 
 **5. Decide nothing about the disabled state — the library already has.** `settings/Slash.lua` hands
@@ -595,8 +596,8 @@ a mistyped key raises at the call site, and that holds for a sender as well as a
 idempotent, and a duplicate wipe is a far smaller problem than a window that keeps drawing rows for
 sessions that no longer exist.
 
-**3. Subscribe.** An AceAddon module (`Provider`, `Roster`, `Aggregator`, `WindowManager`,
-`Visibility`, `Tooltip`, `DrillDown`) is its own AceEvent target and registers in `OnEnable`.
+**3. Subscribe.** An AceAddon module (`Provider`, `Roster`, `Feign`, `Aggregator`,
+`WindowManager`, `Visibility`, `DrillDown`) is its own AceEvent target and registers in `OnEnable`.
 Anything else — a window instance, `modules/Format.lua` — takes a private target from
 `NS.NewBusTarget()`.
 
@@ -626,6 +627,8 @@ than one bracket declares none: `providerRead` runs inside `aggregate` on a refr
 ```lua
 buckets = {
     { key = "meterEvent" },
+    { key = "spellEvent" },
+    { key = "systemEvent" },
     { key = "refresh" },
     { key = "providerRead" },
     { key = "aggregate",    within = "refresh" },
@@ -774,9 +777,8 @@ OptionsComposeMaster.lua
 
 That assertion is not decoration. A short load list does not raise — it leaves the dependent major
 unregistered, the host's setup file falls back to its degradation stub, and the suite happily
-measures the stub: green, and testing nothing (`testing-§9`). This addon has **five** seams that
-degrade that way — `core/CoreSetup.lua`, `core/PerfSetup.lua`, `core/DebugLogSetup.lua`,
-`settings/Slash.lua`, `settings/OptionsSetup.lua`.
+measures the stub: green, and testing nothing (`testing-§9`). Every seam file in this addon
+degrades that way ([module-map.md](module-map.md#libka0s-seams) lists them).
 
 **4. Line endings.** The repo pins CRLF via `.gitattributes`, and `tests/_kit/run-automated-tests.sh`
 **must stay LF** — a `#!/usr/bin/env bash` line followed by CRLF makes the kernel look for an

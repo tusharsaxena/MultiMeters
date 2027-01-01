@@ -133,7 +133,8 @@ stub's own reset loop uses the same named predicate, so a profiles row is safe o
 ## What is per-profile and what is account-wide
 
 **In the profile:** the window registry (`windows`, an array, and the `nextWindowId` counter), the
-master `enabled` switch, the `master` controls, the addon-wide `data` settings, the remembered
+master `enabled` switch, the `master` controls, the addon-wide `data` settings, `sim` (the step
+delay), `general` (the fade and the tool window scale), `insights` (its scale), `statColors`, the remembered
 `export` choices and the `skin` (which skin, its Scope, its font and texture overrides and whether
 the first-run picker was closed). A window's whole look lives inside its own entry, so a profile copy is a deep table
 copy. The shape is in [schema.md → `db.profile`](schema.md#dbprofile--the-profile-tree).
