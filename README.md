@@ -70,7 +70,7 @@ To watch the meter work without a group, type `/mm sim` or tick **Sim mode** nex
 
 Multi Meters wears one of nine skins, and a picker asks you to choose one the first time you log in on a profile. `/mm skin` opens that picker again: hover or select a skin to preview it on the windows, press **Apply** to keep it, or close it to put everything back. The eye in its header turns test mode on or off so the preview has rows to paint. General → Skin holds the same choice plus the font, bar texture, **Font outline**, **Ignore fonts** (keep every font your own), a button to copy your skin to your other Ka0s addons, and EllesmereUI's look if you have it. Each window font, bar texture and border follows the skin while its **Use the skin's** box is ticked; untick it to bring your own pick back.
 
-Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off.
+Windows fade in when they open and out when they close: the meters, Insights, the Export window and the debug console. General → Window sets how long each fade takes, from 0 to 1 second, or turns fading off. **Tool window scale** on the same tab resizes the export window, the skin picker, the simulator panel and the debug windows.
 
 Rows slide to their new place when the order changes, and fade in and out as players join and leave the list. Windows → Bars → Bar has a switch for each, next to the one for the bar fill slide, and **Flash changed values** (off to start with) briefly lights a cell whose number changed. That one works out of combat only, because in combat the game hides the numbers from addons.
 
