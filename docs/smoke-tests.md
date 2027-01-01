@@ -2037,12 +2037,12 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   combat ends, a stall at the pull's end that is gone with Insights closed, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **INSIGHTS-11. The test and sim strips (TS-19, test-sim 2026-12-14).** `/mm test`, open Insights → an
   amber strip sits directly under its title bar, the picker and the cards below it, and the title reads
-  just **Insights**. With it open, untick Settings → General → Master controls → **Test mode** → the strip
-  goes, the picker moves back up and the window redraws on live data (or *No data for this segment.*).
+  just **Multi Meters · Insights** (MM-A-52), with no mode word. With it open, untick Settings → General →
+  Master controls → **Test mode** → the strip goes, the picker moves back up and the window redraws on live data (or *No data for this segment.*).
   `/mm sim start dungeon` and play it to its last step → the Insights window it opens carries a cyan
   strip under its title bar; `/mm sim stop` → the strip goes. Fail: either mode's figures with no strip,
   a strip over the picker, a title word beside a strip, a placeholder figure left after test mode ends,
-  or a Lua error. Result: pass (owner-marked 2026-12-16)
+  or a Lua error. Result:
 - **INSIGHTS-12. Test mode's Overall is a longer run (TS-26, test-sim 2026-12-14).** `/mm test`, open
   Insights on Current → the cards read a 3:32 length; the **Overall** cards under the divider read 10:36
   with the same **Group DPS** and **Group HPS** as the segment's. With two meter windows, one on Current
@@ -3222,6 +3222,9 @@ empty `Result:`.
 Owed (MM-A-52, the same audit: the addon's name in two windows' titles): INSIGHTS-1, INSIGHTS-16, EXPORT-2,
 EXPORT-22 and EXPORT-63 re-opened, the earlier passes dropped because the titles changed, each with an
 empty `Result:`.
+
+Owed (TS-37, the 2027-01-01 test and sim re-look, `docs/test-sim/2027-01-01/`): INSIGHTS-11 re-opened for the
+same new title, with an empty `Result:`.
 
 Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and
 INSIGHTS-20, each with an empty `Result:`. PANEL-54 is superseded in part, as its own note says.
