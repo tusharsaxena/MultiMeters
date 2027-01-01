@@ -48,32 +48,6 @@
         "Keep the test-mode window on screen beside the settings"
       ],
       "shows": "The Column list tab: every statistic as a block with its tick and drag handle, the Active window dropdown at the top"
-    },
-    {
-      "id": "05-insights",
-      "file": "05-insights.png",
-      "skin": "ka0s",
-      "setup": [
-        "Hide your name (/console UnitNameOwn 0) and move the chat frame out of the way",
-        "/mm test (not /mm sim)",
-        "/mm insights",
-        "Drag the Insights window clear of the meter window",
-        "Scrolled to the top"
-      ],
-      "shows": "The Insights window on the sample fight: the figure cards, the Overall cards and the Shares bars"
-    },
-    {
-      "id": "06-insights-deaths",
-      "file": "06-insights-deaths.png",
-      "skin": "ka0s",
-      "setup": [
-        "Hide your name (/console UnitNameOwn 0) and move the chat frame out of the way",
-        "/mm test (not /mm sim)",
-        "/mm insights",
-        "Drag the Insights window clear of the meter window",
-        "Scrolled to the bottom"
-      ],
-      "shows": "The rest of the Insights window: Utility vs output, Avoidable damage, the avoidable spells and Deaths"
     }
   ],
   "slides": [
@@ -283,83 +257,7 @@
       ]
     },
     {
-      "id": "06-insights",
-      "layout": "callouts",
-      "shot": "05-insights",
-      "crop": "auto",
-      "kicker": "INSIGHTS",
-      "headline": [
-        "Why the fight",
-        "went that way"
-      ],
-      "body": "Once the fight ends, one window sums it up: the group's output,\nkicks, dispels, deaths and who did what share of it.",
-      "callouts": [
-        {
-          "title": "The fight",
-          "text": "DPS, HPS, length, kicks, dispels and deaths",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Overall",
-          "text": "The whole run beside this one pull",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Shares",
-          "text": "Each player's part of damage, healing and kicks",
-          "target": [
-            0.5,
-            0.5
-          ]
-        }
-      ]
-    },
-    {
-      "id": "07-insights-deaths",
-      "layout": "callouts",
-      "shot": "06-insights-deaths",
-      "crop": "auto",
-      "kicker": "INSIGHTS",
-      "headline": [
-        "Who kicked,",
-        "who died, and to what"
-      ],
-      "body": "Who did the kicks and dispels and where they placed on damage,\nwhat hurt most that could be avoided, and every killing blow.",
-      "callouts": [
-        {
-          "title": "Utility vs output",
-          "text": "Kicks and dispels beside damage rank",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Avoidable damage",
-          "text": "By player, and the spells that did it",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Deaths",
-          "text": "What killed each player",
-          "target": [
-            0.5,
-            0.5
-          ]
-        }
-      ]
-    },
-    {
-      "id": "08-skins",
+      "id": "06-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
