@@ -883,19 +883,19 @@
     },
     {
       "id": "PERF:ceiling:windowsTab_frame2",
-      "asked_by": "debug",
+      "asked_by": "tests",
       "apply_in": "fixes",
       "kind": "code",
-      "question": "May the byte ceiling of the windowsTab_frame2 performance check go up? It is 107 bytes over, and was before the debug step.",
+      "question": "May the byte ceiling of the windowsTab_frame2 performance check go up by about 2%? The recorded release run fails on it every time, by 107 bytes, while a trial run passes.",
       "evidence": "tests/perf_budgets.lua:87",
-      "before": "254307 bytes measured against a ceiling of 254200, so tests/perf.lua fails. It read the same at f49a75a, the commit that set the ceiling. Its time, calls, frames and widgets are all inside.",
-      "after": "The ceiling becomes 259400, the measured figure plus about 2%, with the reason beside it. No other ceiling moves.",
-      "recommendation": "Yes, after a look at why the figure differs from the 249219 noted beside the ceiling. The release tests cannot pass until it is settled.",
+      "before": "254307 bytes against a ceiling of 254200, so the 2.3.0 release run is amber and the release gate refuses it (docs/automated-tests/20270101-103345/perf.txt). Time, API calls, frames and widgets are all inside. The earlier answer was closed without raising the ceiling, because plain lua tests/perf.lua reads 249219. That figure holds only with no arguments: tests/perf.lua reads 254307 whenever it is given --out or --label, and the release runner always gives --out. Five runs with --out, one with --label and four with neither agreed on this.",
+      "after": "The ceiling becomes 259400, which is 254307 plus about 2%, with the reason beside it: measure with --out, as the runner does. No other ceiling moves. The release battery is then run again.",
+      "recommendation": "Yes. The addon does no more work than the trial shows; only the way the check is started moves the figure. No time budget changes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": "yes, as recommended",
-      "date": "2026-12-31",
-      "applied": true
+      "answer": null,
+      "date": null,
+      "applied": false
     },
     {
       "id": "DEBUG:missing:settings/Windows.lua:doCopy",
