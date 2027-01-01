@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "MultiMeters",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "8331e9f58d105feaa470cd02bb77eb5bbf5696bc",
+  "evaluated_head": "199dd25e8edbcadd5b2d18b951caeb61d7ed5f7f",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1042,13 +1042,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "8331e9f58d105feaa470cd02bb77eb5bbf5696bc",
+      "head": "9d34a15e66a98a8ecdb3f176381ed7f7aeb37683",
       "commits": [
-        "8331e9f58d105feaa470cd02bb77eb5bbf5696bc",
-        "8cd4d3669e5178f2ca59c3a18082526f0183f069"
+        "9d34a15e66a98a8ecdb3f176381ed7f7aeb37683"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "199dd25e8edbcadd5b2d18b951caeb61d7ed5f7f",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "199dd25e8edbcadd5b2d18b951caeb61d7ed5f7f",
+      "commits": []
     }
   ]
 }

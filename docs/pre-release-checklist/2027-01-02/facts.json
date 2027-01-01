@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/MultiMeters",
   "addon": "MultiMeters",
-  "head": "8331e9f58d105feaa470cd02bb77eb5bbf5696bc",
+  "head": "199dd25e8edbcadd5b2d18b951caeb61d7ed5f7f",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail",
     "slug": "tusharsaxena/MultiMeters"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 105,
+  "commits_since_tag": 107,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 617,
@@ -736,10 +734,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -778,6 +776,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "9d34a15e66",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "97e605d919",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "8331e9f58d",
         "subject": "Docs: last sync before 2.3.0 (the README names Tool window scale)",
@@ -1503,6 +1513,13 @@
         ]
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/SkinSetup.lua",
         "vendored": false,
         "debug_named": false,
@@ -1971,8 +1988,244 @@
     "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
   },
   "screenshots": {
-    "last_commit_date": "2027-01-02",
-    "visual_candidates": [],
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "9d34a15e66",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
+        "sha": "8331e9f58d",
+        "date": "2027-01-02",
+        "subject": "Docs: last sync before 2.3.0 (the README names Tool window scale)"
+      },
+      {
+        "sha": "4b03cfa247",
+        "date": "2027-01-01",
+        "subject": "MM-A-52: name the addon in the Insights and Export title bars"
+      },
+      {
+        "sha": "a68ca82218",
+        "date": "2027-01-01",
+        "subject": "MM-A-53: end test mode when the addon stands up in a fight"
+      },
+      {
+        "sha": "fd8fd0a856",
+        "date": "2026-12-31",
+        "subject": "DC-1: Say that Copy needs a source window, in chat and in the log"
+      },
+      {
+        "sha": "f1d1c9a7b9",
+        "date": "2026-12-31",
+        "subject": "DC-1 + DC-2: Log refusals from the menu, the key, Insights and the settings pages"
+      },
+      {
+        "sha": "3fdc7152b5",
+        "date": "2026-12-31",
+        "subject": "MM-A-50: close the export and simulator windows when the addon stands down"
+      },
+      {
+        "sha": "0ef122130c",
+        "date": "2026-12-31",
+        "subject": "SB-SET: Window name is a plain settings box again; LibKa0s v1.152.0"
+      },
+      {
+        "sha": "32005e586e",
+        "date": "2026-12-31",
+        "subject": "README: Say how to sort by a column and how to leave a breakdown"
+      },
+      {
+        "sha": "580cd3afd5",
+        "date": "2026-12-31",
+        "subject": "TS-35: test/sim re-look 2026-12-31, with fifteen deaths in the raid night"
+      },
+      {
+        "sha": "98f1c37b3c",
+        "date": "2026-12-31",
+        "subject": "DC-3 + DC-15: Name the rule behind a shown window, and split the dropped-source line by segment"
+      },
+      {
+        "sha": "7a9c85195d",
+        "date": "2026-12-31",
+        "subject": "DC-10, DC-11, DC-14 to DC-17: Name the segment and the feigns, quiet Insights, and shorten the report"
+      },
+      {
+        "sha": "8c88f2b47f",
+        "date": "2026-12-31",
+        "subject": "DC-6 to DC-9, DC-12, DC-13, DC-16: Log refusals, a meter reset, held work and caught errors"
+      },
+      {
+        "sha": "92659aebab",
+        "date": "2026-12-31",
+        "subject": "DC-1 to DC-5: Say what opened, what was migrated and why a view is empty"
+      },
+      {
+        "sha": "1c40ee1c90",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-21 + D-22: Reword the minimap note and General > Behavior"
+      },
+      {
+        "sha": "72a6322386",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-19 + D-20: Reword Visibility > Rules and Column header"
+      },
+      {
+        "sha": "3317af5475",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-17 + D-18: Reword Tooltip > Bar and Text"
+      },
+      {
+        "sha": "cda868d650",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-16: Reword Tooltip > Contents and gray each Maximum row with its list"
+      },
+      {
+        "sha": "7bd981cb6f",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-15: Reword Tooltip > General"
+      },
+      {
+        "sha": "5240d3db31",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-14: Reword Bars > Icons and gray its rows with no icon"
+      },
+      {
+        "sha": "81f81a9fd6",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-13: Reword Bars > Text"
+      },
+      {
+        "sha": "fd88732017",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-12: Reword Bars > Bar and gray the border rows with no border shown"
+      },
+      {
+        "sha": "fbfba46798",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-11: Reword Header > Controls and gray Control opacity with the reveal off"
+      },
+      {
+        "sha": "cc9c6086e4",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-10: Reword Header > Text"
+      },
+      {
+        "sha": "274e55b7d0",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-9: Reword Header > Title bar and drop its headings"
+      },
+      {
+        "sha": "b378d4dcff",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-8: Reword Frame > Rows"
+      },
+      {
+        "sha": "81b1f1fcaf",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-7: Gray the window border rows while the skin draws the edge"
+      },
+      {
+        "sha": "1f7e4cb7bd",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-6: Reword Frame > Size and position"
+      },
+      {
+        "sha": "98af4c9bae",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-5: Name the button Delete window…"
+      },
+      {
+        "sha": "b8ec4c18bb",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-1: Add Show tooltips and Maximum deaths"
+      },
+      {
+        "sha": "917b6e851a",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-3: Add Insights window scale"
+      },
+      {
+        "sha": "13129e3e1c",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-2: Add Column spacing beside Row spacing"
+      },
+      {
+        "sha": "b8aa3734f8",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-6 to D-22: Say each setting's default in its tooltip"
+      },
+      {
+        "sha": "b487be05c8",
+        "date": "2026-12-31",
+        "subject": "MM-A-48: Give the Insights window the settings gear"
+      },
+      {
+        "sha": "0f50eb835b",
+        "date": "2026-12-31",
+        "subject": "DEAD:core/Diagnostics.lua:Diagnostics.SetEmit: Remove the unused export"
+      },
+      {
+        "sha": "7db2c2535d",
+        "date": "2026-12-31",
+        "subject": "MM-A-45: Put the two one-frame timers on handles the stand-down cancels"
+      },
+      {
+        "sha": "7f4c4b72b6",
+        "date": "2026-12-31",
+        "subject": "MM-A-44: Answer a performance capture with the one standard line"
+      },
+      {
+        "sha": "5b07ab992e",
+        "date": "2026-12-31",
+        "subject": "Re-vendor LibKa0s v1.151.1"
+      },
+      {
+        "sha": "662b2d4959",
+        "date": "2026-12-31",
+        "subject": "SB-MM-02: Window name stores on Enter or Save and shows whether it did"
+      },
+      {
+        "sha": "288c4cc4fe",
+        "date": "2026-12-31",
+        "subject": "SB-MM-01: re-vendor LibKa0s v1.151.0"
+      },
+      {
+        "sha": "137a724541",
+        "date": "2026-12-30",
+        "subject": "README: How the grid works heading (documentation-§1 item 6), the segment menu's order, and two questions"
+      },
+      {
+        "sha": "66aad737b8",
+        "date": "2026-12-30",
+        "subject": "TS-32 + TS-33 + TS-34: test/sim re-look 2026-12-30, with a delve and a raid night scenario"
+      },
+      {
+        "sha": "8275967b42",
+        "date": "2026-12-29",
+        "subject": "R2-MM: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "a8bd0f6dd0",
+        "date": "2026-12-28",
+        "subject": "RV-MM-F: a re-dressed composed row says its default"
+      },
+      {
+        "sha": "ae039b3538",
+        "date": "2026-12-28",
+        "subject": "MM-171: mark sample exports"
+      },
+      {
+        "sha": "c5c5e35275",
+        "date": "2026-12-28",
+        "subject": "RV-MM: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "3db5f5864d",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
     "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
   },
   "pkgmeta": {
@@ -1994,6 +2247,7 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "MultiMeters.toc",
       "README.md",
       "core/Constants.lua",
       "core/Database.lua",
@@ -2005,6 +2259,7 @@
       "core/LauncherSetup.lua",
       "core/LifecycleSetup.lua",
       "core/MultiMeters.lua",
+      "core/Namespace.lua",
       "core/SkinSetup.lua",
       "defaults/Profile.lua",
       "libs/LibKa0s/CalloutSettings.lua",
