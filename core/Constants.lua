@@ -38,8 +38,8 @@ NS.Const = Constants
 Constants.BRAND = "Ka0s Multi Meters"
 
 -- The name a window's title bar reads, without the brand word (standalone-windows, *Title text*;
--- WT-MM, owner ruling 2026-12-18): the debug console's and the perf panel's titles. Everything else
--- listed above keeps BRAND.
+-- WT-MM, owner ruling 2026-12-18): the debug console's and the perf panel's titles, and the
+-- front half of the Insights and Export windows' (MM-A-52). Everything else listed above keeps BRAND.
 Constants.BRAND_SHORT = "Multi Meters"
 
 -- ---------------------------------------------------------------------------

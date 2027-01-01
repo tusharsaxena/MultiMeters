@@ -1742,10 +1742,10 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
 
 - **EXPORT-1. The modal opens over its window.** Out of combat after a pull, drag a window to a corner
   and click its export control → the modal opens centered on that window. Result: pass (owner-marked 2026-10-10)
-- **EXPORT-2. The modal's title bar.** Its title reads **Export**, drags the modal, and ends in the
+- **EXPORT-2. The modal's title bar.** Its title reads **Multi Meters · Export** (MM-A-52), drags the modal, and ends in the
   collection's close icon (the one the window header draws), gray at rest and red under the pointer; a
   thin gray multiplication sign means LibKa0s was not told the addon folder or the art is missing.
-  Result: pass (owner-marked 2026-10-10)
+  Result:
 - **EXPORT-3. The modal's layout (FU-MM-EXPORT, LibKa0s#163).** The modal is LibKa0s's export window now. Three selectors
   stacked, **Metric**, **Lines**, **Channel** (in that order, the owner's O1), each reading
   `Label: value`, with no Data set or Format row, then two buttons side by side, **Export to CSV** at the
@@ -1802,8 +1802,8 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Result: owner reported pass (2026-12-25)
 - **EXPORT-22. The CSV window.** With several players in the segment, **Export to CSV** → a wider
   window opens above the modal (the modal stays visible under it), centered on the meter window,
-  titled **Export — Ctrl+C, then Esc**, ending in the same close icon, its text in the bundled
-  JetBrains Mono with the digit columns lined up. Result: pass (owner-marked 2026-10-10)
+  titled **Multi Meters · Export — Ctrl+C, then Esc** (MM-A-52), ending in the same close icon, its text in
+  the bundled JetBrains Mono with the digit columns lined up. Result:
 - **EXPORT-23. Pre-selected, from the top.** The whole text is highlighted the moment it appears, with
   the view at the top of the file. Result: pass (owner-marked 2026-10-10)
 - **EXPORT-24. Copying.** Ctrl+C, paste into a text editor → the whole CSV with its line breaks, not one
@@ -1954,9 +1954,9 @@ Everything here works at a target dummy; the combat refusals are COMBAT-23 to CO
   Result: owner reported pass (2026-12-25)
 - **EXPORT-63. The Export title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters;
   FU-MM-EXPORT).** The title band is the library window's now. Open the Export modal under Ka0s Default
-  and under one other skin → "Export" sits centered in the title band, clear of the close mark, in one
-  line. Fail: a title under the close mark, wrapped, or off center.
-  Result: owner reported pass (2026-12-25)
+  and under one other skin → "Multi Meters · Export" (MM-A-52) sits centered in the title band, clear of the
+  close mark, in one line. Fail: a title under the close mark, wrapped, or off center.
+  Result:
 - **EXPORT-64. A pull with the modal open grays it at once (FU-MM-EXPORT, LibKa0s#163).** Open the Export modal out of
   combat, then pull (or wait for the restriction) → the red status line *Export is not available while
   the game restricts combat data.* appears above the buttons, both buttons gray and the modal grows by
@@ -1985,9 +1985,10 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
 
 - **INSIGHTS-1. It opens from the segment menu.** Out of combat after a pull, open a window's segment
   control → the menu ends with a divider and **Insights**, with no tick. Click it → the Insights window
-  opens in the middle of the screen, titled **Insights**, and its picker reads the segment that window
-  shows. (Its gear is INSIGHTS-19's check.) Fail: no entry, a tick on it, or a Lua error.
-  Result: pass (owner-marked 2026-12-16)
+  opens in the middle of the screen, titled **Multi Meters · Insights** (MM-A-52), and its picker reads the
+  segment that window shows. (Its gear is INSIGHTS-19's check.) Fail: no entry, a tick on it, a title
+  without the addon's name, or a Lua error.
+  Result:
 - **INSIGHTS-2. `/mm insights`.** `/mm insights` → it opens on the segment of the window the settings
   panel points at; `/mm insights <name>` on that window's; `/mm insights Nowhere` → `No window named
   'Nowhere'.` in chat. With the addon disabled, `/mm insights` is refused with the disabled line.
@@ -2074,10 +2075,10 @@ pull with a group, at a dummy, or in `/mm sim start dungeon`.
   row of their own (and back when unticked). In a raid night with more than ten deaths, the Deaths list shows ten rows, each with its
   killing blow. Fail: a stale figure after a new pull or a reset, a death row with **unknown** where
   the killing blow was named before, an over-budget pick, or a Lua error. Result: owner reported pass (2026-12-25)
-- **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters).** Open
+- **INSIGHTS-16. The Insights title stays centered and unclipped (LibKa0s#140, IR-R-MultiMeters; the longer title, MM-A-52).** Open
   Insights, then narrow it to its minimum width → the title stays centered while it fits; once it does
   not, it slides left and ends in an ellipsis, never under the close mark. Widen it → it is centered
-  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result: owner reported pass (2026-12-25)
+  again. Fail: an overlap with the controls, a wrapped title, or a Lua error. Result:
 - **INSIGHTS-17. The cards look like the Farm Session boxes (LibKa0s v1.143.0).** Client: both. Open
   Insights with recorded fights (or test mode), Loot History's Farm Session panel beside it → every card,
   Overall's too, has its small gray label on top and its larger white figure under it, centered, on the
@@ -3216,6 +3217,10 @@ Owed (MM-A-50, the second 2026-12-31 standards audit, `docs/audits/2026-12-31-2/
 empty `Result:`.
 
 Owed (MM-A-53, the third 2026-12-31 standards audit, `docs/audits/2026-12-31-3/`): STATE-15, with an
+empty `Result:`.
+
+Owed (MM-A-52, the same audit: the addon's name in two windows' titles): INSIGHTS-1, INSIGHTS-16, EXPORT-2,
+EXPORT-22 and EXPORT-63 re-opened, the earlier passes dropped because the titles changed, each with an
 empty `Result:`.
 
 Owed (the 2026-12-30 settings review, `docs/settings/2026-12-30/`): PANEL-73 to PANEL-91, TIP-46, TIP-47 and

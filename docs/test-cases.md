@@ -3012,7 +3012,7 @@ Total.
 - D4: a skin's border art takes the class tint with Show border on
 - D4: the tooltip's bar border thickness is the skin's real style's, the player's under None
 - D4: with no library the tooltip bar's backdrop is the player's color and opacity
-- L9: the Export modal's title reads Export
+- L9: the Export modal's title reads the addon's name and Export
 - skin gate: every allow row names a cause of the run's SKIN_CAUSES.md, or MC
 
 ### test_skin_fonts.lua (15)
@@ -3056,11 +3056,13 @@ Total.
 - Title bar: meter-window controls rest in icon.tint and light in text.link; the close lights in close.hot
 - Title bar: the Export modal's close says Close above it and paints icon.tint, then close.hot
 
-### test_window_titles.lua (3)
+### test_window_titles.lua (5)
 
 - window titles: the short name is the brand without Ka0s
 - window titles: the debug console reads the bare name
 - window titles: the perf panel reads the bare name
+- window titles: Insights reads the addon's name and the view
+- window titles: Export and its copy window read the addon's name and the view
 
 ### test_header_buttons.lua (14)
 
@@ -3482,7 +3484,7 @@ Total.
 | test_skin_fonts.lua | 15 |
 | test_skin_window.lua | 13 |
 | test_titlebar.lua | 4 |
-| test_window_titles.lua | 3 |
+| test_window_titles.lua | 5 |
 | test_header_buttons.lua | 14 |
 | test_header_band.lua | 12 |
 | test_skin_picker.lua | 22 |
@@ -3504,4 +3506,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2950** |
+| **Total** | **2952** |

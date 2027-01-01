@@ -206,7 +206,7 @@ local function makeTitleBar(f)
     bar:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
     local caption = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     caption:SetPoint("CENTER")
-    caption:SetText(L["Insights"])
+    caption:SetText(Const.BRAND_SHORT .. SEP .. L["Insights"])
     f.title = caption
     local hb = W and type(W.HeaderButtons) == "function" and W.HeaderButtons(bar, {
         owner = addonName, frame = f, close = function() NS.FadeHide(f) end,

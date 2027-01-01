@@ -355,7 +355,7 @@ test("Insights view: test mode shows the amber strip under the title bar, and on
     assertTrue(select(2, f.testStrip:GetPoint(1)) == f.titleBar, "the strip is not docked under the title bar")
     assertEqual(topY(f.picker), pickerY - f.testStrip:BodyOffset(), "the picker did not move under the strip")
     assertEqual(topY(f.scroll), scrollY - f.testStrip:BodyOffset(), "the body did not move under the strip")
-    assertEqual(f.title:GetText(), "Insights", "a title word beside the strip")
+    assertEqual(f.title:GetText(), "Multi Meters \194\183 Insights", "a title word beside the strip")
     mocks.__fireTimers()
     assertTrue(NS.InsightsView.state.model.preview, "the open window did not redraw on the placeholder group")
 

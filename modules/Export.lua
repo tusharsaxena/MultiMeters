@@ -79,6 +79,9 @@ local L     = NS.L
 -- edited by tools whose encoding cannot be assumed; the escape always survives.
 local EM_DASH = " \226\128\148 "
 
+-- The title bar names the addon, then the view (standalone-windows, *Title text*; MM-A-52).
+local WINDOW_TITLE = Const.BRAND_SHORT .. " \194\183 " .. L["Export"]
+
 --- Resolve a collaborator by either shape it can have: a plain table hung on NS,
 --- or an AceAddon module in the registry. Same helper modules/Window.lua uses,
 --- and here for a second reason as well — modules/ load order relative to this
@@ -804,7 +807,7 @@ end
 --- Every sentence the window says, in this addon's locale (the library has none).
 local function windowStrings()
     return {
-        title     = L["Export"],
+        title     = WINDOW_TITLE,
         button    = L["Export to CSV"],   -- CSV only; the library formats in the label it would say
         channel   = L["Channel: "],
         whisperTo = L["Whisper to:"] .. " ",
@@ -825,7 +828,7 @@ local function descriptor()
         addonName  = NS.name,
         name       = "MultiMetersExportWindow",
         copyName   = "MultiMetersExportCopyWindow",
-        copyTitle  = L["Export"] .. EM_DASH .. L["Ctrl+C, then Esc"],
+        copyTitle  = WINDOW_TITLE .. EM_DASH .. L["Ctrl+C, then Esc"],
         font       = Const.FONT_MONO,
         fontSize   = 10,
         -- DIALOG (LAYERS.STRATA.MODAL): above the HUD windows, below the copy window
@@ -868,7 +871,7 @@ end
 -- The view: one dataset, CSV only. Every function in it reads `invoker` at call
 -- time, so one table serves every Open.
 local VIEW = {
-    title    = L["Export"],
+    title    = WINDOW_TITLE,   -- the library's window shows this one, over strings.title
     formats  = { "csv" },
     datasets = { { key = "segment", label = L["Segment"], get = segmentTable } },
 }
